@@ -346,15 +346,14 @@ public final class BlacksmithService {
         if (data.isToolUpgradeNotified()) return;
 
         // SDV Farmer.showToolUpgradeAvailability: no message on festival days, nor on a Friday after the
-        // Community Center is complete when it is not raining (Clint is at the saloon). Retry next day.
+        // Community Center is complete when it is not raining. Retry next day.
         if (com.stardew.craft.festival.FestivalService.isFestivalDay()) return;
         com.stardew.craft.time.StardewTimeManager time = com.stardew.craft.time.StardewTimeManager.get();
         boolean friday = Math.floorMod(time.getCurrentDay() - 1, 7) == 4;
         String weather = com.stardew.craft.weather.WeatherManager.getCurrentWeather(player.serverLevel());
         boolean raining = "Rain".equals(weather) || "Storm".equals(weather) || "GreenRain".equals(weather);
         if (friday && !raining
-                && com.stardew.craft.communitycenter.state.CCStoryFlags.hasFlag(
-                        player, com.stardew.craft.communitycenter.state.CCStoryFlags.CC_IS_COMPLETE)) return;
+                && com.stardew.craft.communitycenter.state.CCStoryFlags.finishedCommunityCenter(data)) return;
         data.setToolUpgradeNotified(true);
         PlayerDataManager.get().setDirty();
 

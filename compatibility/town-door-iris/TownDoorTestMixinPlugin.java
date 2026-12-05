@@ -21,7 +21,17 @@ public final class TownDoorTestMixinPlugin implements IMixinConfigPlugin {
         cleaner.setDistribution(null);
     }
     @Override public String getRefMapperConfig() { return null; }
-    @Override public boolean shouldApplyMixin(String targetClassName, String mixinClassName) { return true; }
+    private final com.stardew.craft.compat.render.TownDoorRendererCompatibility renderers =
+            new com.stardew.craft.compat.render.TownDoorRendererCompatibility();
+
+    @Override public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        String id = mixinClassName.contains(".TownDoorSodium") ? "sodium" :
+                mixinClassName.contains(".TownDoorIris") ? "iris" : null;
+        if (id == null) return true;
+        var mod = net.neoforged.fml.loading.LoadingModList.get().getModFileById(id);
+        if (mod == null) throw new IllegalStateException("Renderer test fixture missing " + id);
+        return renderers.applies(id, mixinClassName, path -> mod.getFile().findResource(path));
+    }
     @Override public void acceptTargets(Set<String> myTargets, Set<String> otherTargets) {}
     @Override public List<String> getMixins() { return null; }
     @Override public void preApply(String targetClassName, ClassNode targetClass, String mixinClassName, IMixinInfo info) {}

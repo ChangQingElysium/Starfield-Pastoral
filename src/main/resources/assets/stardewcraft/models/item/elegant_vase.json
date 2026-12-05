@@ -1,0 +1,24 @@
+{
+ "parent": "stardewcraft:block/elegant_vase/original_held",
+ "loader": "neoforge:separate_transforms",
+ "base": {
+  "parent": "stardewcraft:block/elegant_vase/original_held"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "minecraft:item/generated",
+   "loader": "neoforge:item_layers",
+   "textures": {
+    "layer0": "stardewcraft:item/elegant_vase"
+   }
+  }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "stardewcraft:upholstery": 1
+   },
+   "model": "stardewcraft:item/elegant_vase_painted"
+  }
+ ]
+}

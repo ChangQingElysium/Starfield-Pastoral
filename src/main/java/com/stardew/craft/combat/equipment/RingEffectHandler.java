@@ -13,7 +13,10 @@ import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.Explosion;
+import net.minecraft.world.level.ExplosionDamageCalculator;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -31,6 +34,22 @@ import java.util.List;
 @net.neoforged.fml.common.EventBusSubscriber(modid = com.stardew.craft.StardewCraft.MODID)
 @SuppressWarnings("null")
 public class RingEffectHandler {
+
+    // Ring.onMonsterSlay uses damageFarmers=false. Keep the normal blast effects
+    // without hitting farmers, livestock, or loose products in a crowded hutch.
+    static final ExplosionDamageCalculator RING_BLAST = new ExplosionDamageCalculator() {
+        private boolean target(Entity entity) {
+            return entity instanceof LivingEntity living && CombatTargetRules.isCombatMonster(living);
+        }
+
+        @Override public boolean shouldDamageEntity(Explosion explosion, Entity entity) {
+            return target(entity);
+        }
+
+        @Override public float getKnockbackMultiplier(Entity entity) {
+            return target(entity) ? super.getKnockbackMultiplier(entity) : 0;
+        }
+    };
 
     @SubscribeEvent(
             priority = EventPriority.LOWEST,
@@ -97,7 +116,7 @@ public class RingEffectHandler {
             }
             case NAPALM_RING -> {
                 // Explosion at killed mob position (small, no block damage)
-                player.level().explode(null, killed.getX(), killed.getY(), killed.getZ(),
+                killed.level().explode(null, null, RING_BLAST, killed.position(),
                         2.0f, false, net.minecraft.world.level.Level.ExplosionInteraction.NONE);
             }
             case HOT_JAVA_RING -> {

@@ -1,0 +1,61 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "sign": "stardewcraft:block/cinema/billboard/sign",
+    "letters": "stardewcraft:cinema_signs/ticket_board",
+    "particle": "stardewcraft:block/cinema/billboard/steel"
+  },
+  "elements": [
+    {
+      "from": [
+        6,
+        0,
+        5
+      ],
+      "to": [
+        10,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sign",
+          "uv": [
+            5.125,
+            0.8125,
+            5.375,
+            1.8125
+          ]
+        },
+        "south": {
+          "texture": "#sign",
+          "uv": [
+            5.4375,
+            0.8125,
+            5.6875,
+            1.8125
+          ]
+        },
+        "west": {
+          "texture": "#sign",
+          "uv": [
+            5.75,
+            0.8125,
+            6.0,
+            1.8125
+          ]
+        },
+        "east": {
+          "texture": "#sign",
+          "uv": [
+            6.0625,
+            0.8125,
+            6.3125,
+            1.8125
+          ]
+        }
+      }
+    }
+  ]
+}

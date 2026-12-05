@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/vanilla_villa",
+  "textures": {
+    "haft": "stardewcraft:block/decor/vanilla_villa_paint"
+  }
+}

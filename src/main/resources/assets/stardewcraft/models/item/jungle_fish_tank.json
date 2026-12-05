@@ -1,0 +1,145 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "textures": {
+    "particle": "stardewcraft:block/aquarium/jungle_fish_tank_particle"
+  },
+  "base": {
+    "parent": "builtin/entity",
+    "textures": {
+      "particle": "stardewcraft:block/aquarium/jungle_fish_tank_particle"
+    },
+    "display": {
+      "ground": {
+        "rotation": [
+          0,
+          0,
+          0
+        ],
+        "translation": [
+          0,
+          2,
+          0
+        ],
+        "scale": [
+          0.1657,
+          0.1657,
+          0.1657
+        ]
+      },
+      "fixed": {
+        "rotation": [
+          0,
+          180,
+          0
+        ],
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.2207,
+          0.2207,
+          0.2207
+        ]
+      },
+      "thirdperson_righthand": {
+        "rotation": [
+          70,
+          0,
+          0
+        ],
+        "translation": [
+          0,
+          2,
+          0
+        ],
+        "scale": [
+          0.184,
+          0.184,
+          0.184
+        ]
+      },
+      "thirdperson_lefthand": {
+        "rotation": [
+          70,
+          0,
+          0
+        ],
+        "translation": [
+          0,
+          2,
+          0
+        ],
+        "scale": [
+          0.184,
+          0.184,
+          0.184
+        ]
+      },
+      "firstperson_righthand": {
+        "rotation": [
+          10,
+          150,
+          0
+        ],
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.184,
+          0.184,
+          0.184
+        ]
+      },
+      "firstperson_lefthand": {
+        "rotation": [
+          10,
+          210,
+          0
+        ],
+        "translation": [
+          0,
+          0,
+          0
+        ],
+        "scale": [
+          0.184,
+          0.184,
+          0.184
+        ]
+      },
+      "gui": {
+        "rotation": [
+          20,
+          30,
+          0
+        ],
+        "scale": [
+          0.2,
+          0.2,
+          0.2
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/jungle_fish_tank"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/jungle_fish_tank_dyed"
+    }
+  ]
+}

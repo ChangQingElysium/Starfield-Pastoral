@@ -97,7 +97,7 @@ public record CraftingMenuInventoryActionPayload(int action, int slotIndex, bool
 
     private static void handleClickSlot(ServerPlayer player, int slotIndex, boolean rightClick, boolean splitStack) {
         Inventory inv = player.getInventory();
-        if (slotIndex < 0 || slotIndex >= inv.items.size()) {
+        if (slotIndex < 0 || slotIndex >= com.stardew.craft.inventory.FarmBackpack.capacity(inv.player)) {
             return;
         }
 
@@ -230,7 +230,7 @@ public record CraftingMenuInventoryActionPayload(int action, int slotIndex, bool
         }
 
         if (slotIndex < 9) {
-            moveStackToRange(inv, stack, 9, inv.items.size());
+            moveStackToRange(inv, stack, 9, com.stardew.craft.inventory.FarmBackpack.capacity(inv.player));
         } else {
             moveStackToRange(inv, stack, 0, 9);
         }
@@ -299,7 +299,7 @@ public record CraftingMenuInventoryActionPayload(int action, int slotIndex, bool
         }
 
         int max = Math.min(carried.getMaxStackSize(), inv.getMaxStackSize());
-        for (int i = 0; i < inv.items.size() && carried.getCount() < max; i++) {
+        for (int i = 0; i < com.stardew.craft.inventory.FarmBackpack.capacity(inv.player) && carried.getCount() < max; i++) {
             ItemStack slotStack = inv.items.get(i);
             if (slotStack.isEmpty() || !ItemStack.isSameItemSameComponents(slotStack, carried)) {
                 continue;
@@ -344,7 +344,7 @@ public record CraftingMenuInventoryActionPayload(int action, int slotIndex, bool
     }
 
     private static boolean validSlot(Inventory inv, int slotIndex) {
-        return slotIndex >= 0 && slotIndex < inv.items.size();
+        return slotIndex >= 0 && slotIndex < com.stardew.craft.inventory.FarmBackpack.capacity(inv.player);
     }
 
     private static void moveStackToRange(Inventory inv, ItemStack source, int startInclusive, int endExclusive) {

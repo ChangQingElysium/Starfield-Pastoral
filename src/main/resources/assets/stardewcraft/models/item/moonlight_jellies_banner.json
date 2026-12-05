@@ -1,6 +1,26 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/jellies/moonlight_jellies_banner_held"
+  },
   "textures": {
-    "layer0": "stardewcraft:item/jellies/moonlight_jellies_banner"
-  }
+    "particle": "stardewcraft:block/jellies/moonlight_jellies_banner_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/jellies/moonlight_jellies_banner"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/moonlight_jellies_banner_dyed"
+    }
+  ]
 }

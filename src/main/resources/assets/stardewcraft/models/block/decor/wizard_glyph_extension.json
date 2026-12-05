@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "stardewcraft:block/wizard_tables/wizard_table/particle"
+  },
+  "elements": []
+}

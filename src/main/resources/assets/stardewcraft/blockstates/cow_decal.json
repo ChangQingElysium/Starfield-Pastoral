@@ -1,0 +1,244 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "cell": "0",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/0_0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/0_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/0_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/0_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/1_0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/1_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/1_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/1_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/2_0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/2_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/2_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/2_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/0_1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/0_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/0_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/0_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/1_1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/1_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/1_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/1_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/2_1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/2_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/2_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/furniture/cow_decal/2_1",
+        "y": 270
+      }
+    }
+  ]
+}

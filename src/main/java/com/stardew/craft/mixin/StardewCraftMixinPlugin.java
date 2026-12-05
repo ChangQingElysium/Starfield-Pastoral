@@ -1,5 +1,7 @@
 package com.stardew.craft.mixin;
 
+import com.stardew.craft.compat.render.TownDoorRendererCompatibility;
+
 import net.neoforged.fml.loading.LoadingModList;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
@@ -9,6 +11,7 @@ import java.util.List;
 import java.util.Set;
 
 public final class StardewCraftMixinPlugin implements IMixinConfigPlugin {
+    private final TownDoorRendererCompatibility doorHooks = new TownDoorRendererCompatibility();
     private static final String PURPLE_SHORTS_BOBBER_MIXIN =
             "com.stardew.craft.mixin.FishingHookRendererPurpleShortsBobberMixin";
 
@@ -54,11 +57,12 @@ public final class StardewCraftMixinPlugin implements IMixinConfigPlugin {
             LoadingModList modList = LoadingModList.get();
             return modList != null && modList.getModFileById("sodium") != null;
         }
-        if (mixinClassName.startsWith("com.stardew.craft.mixin.TownDoorSodium")) {
-            return hasRendererVersion("sodium", "0.6.13");
-        }
-        if (mixinClassName.startsWith("com.stardew.craft.mixin.TownDoorIris")) {
-            return hasRendererVersion("iris", "1.8.12");
+        if (mixinClassName.startsWith("com.stardew.craft.mixin.TownDoorSodium")
+                || mixinClassName.startsWith("com.stardew.craft.mixin.TownDoorIris")) {
+            String id = mixinClassName.contains(".TownDoorIris") ? "iris" : "sodium";
+            var list = LoadingModList.get();
+            var file = list == null ? null : list.getModFileById(id);
+            return file != null && doorHooks.applies(id, mixinClassName, path -> file.getFile().findResource(path));
         }
         // These hooks target renderer internals, not a stable public RGB-light API.
         // Unknown versions retain normal block light instead of risking a startup failure.

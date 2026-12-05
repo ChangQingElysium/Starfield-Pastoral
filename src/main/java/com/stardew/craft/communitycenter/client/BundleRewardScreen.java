@@ -26,6 +26,18 @@ public class BundleRewardScreen extends SdvItemGrabScreen<BundleRewardMenu> {
         return SdvItemGrabLayout.grid(12, Math.max(3, (rewards + 11) / 12));
     }
 
+    @Override
+    public void onClose() {
+        // Let the server replace the reward grid directly. A second vanilla close packet
+        // could otherwise close the newly opened scroll as well.
+        if (menu.getAreaId() >= 0 && minecraft != null && minecraft.gameMode != null
+                && minecraft.player != null && minecraft.player.containerMenu == menu) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, BundleRewardMenu.EXIT_REWARDS);
+        } else {
+            super.onClose();
+        }
+    }
+
     @Override protected int containerSlots() { return menu.slots.size() - 36; }
     @Override protected SdvItemGrabArt.Source receiveSource() { return SdvItemGrabArt.Source.NONE; }
 }

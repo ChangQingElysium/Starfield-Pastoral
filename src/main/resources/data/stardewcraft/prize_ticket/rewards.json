@@ -118,6 +118,11 @@
     "reward": { "type": "stardewcraft:item", "data": { "item": "stardewcraft:stardrop_tea" } }
   },
   {
+    "id": "level_16",
+    "level": 16,
+    "reward": { "type": "stardewcraft:item", "data": { "item": "stardewcraft:cow_decal" } }
+  },
+  {
     "id": "level_17",
     "level": 17,
     "reward": { "type": "stardewcraft:item", "data": { "item": "stardewcraft:omni_geode", "count": 8 } }
@@ -159,6 +164,23 @@
     "level": 24,
     "repeat_every": 9,
     "reward": { "type": "stardewcraft:item", "data": { "item": "stardewcraft:iridium_sprinkler" } }
+  },
+  {
+    "id": "loop_framed_pig_or_plants",
+    "level": 25,
+    "repeat_every": 9,
+    "reward": {
+      "type": "stardewcraft:one_of",
+      "data": {
+        "items": [
+          "stardewcraft:bonsai_1",
+          "stardewcraft:bonsai_bush",
+          "stardewcraft:bonsai_3",
+          "stardewcraft:pig_painting"
+        ],
+        "count": 1
+      }
+    }
   },
   {
     "id": "loop_bombs",

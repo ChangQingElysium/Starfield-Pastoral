@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "surface": "stardewcraft:block/facade/joja_facade_vent/surface",
+    "particle": "stardewcraft:block/facade/joja_facade_vent/particle"
+  },
+  "elements": []
+}

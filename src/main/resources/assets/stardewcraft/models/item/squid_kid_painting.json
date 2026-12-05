@@ -1,6 +1,26 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/squid_kid_painting_held"
+  },
   "textures": {
-    "layer0": "stardewcraft:item/squid_kid_painting"
-  }
+    "particle": "stardewcraft:block/decor/squid_kid_painting_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/squid_kid_painting"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/squid_kid_painting_dyed"
+    }
+  ]
 }

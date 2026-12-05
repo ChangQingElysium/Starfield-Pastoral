@@ -1,0 +1,1025 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "hardware": "stardewcraft:block/decor/decorative_joja_door",
+    "haft": "stardewcraft:block/decor/decorative_joja_door",
+    "particle": "stardewcraft:block/joja/joja_metal_particle"
+  },
+  "elements": [
+    {
+      "name": "steel_north_12_3_9",
+      "from": [
+        12.0,
+        0.0,
+        12.0
+      ],
+      "to": [
+        13.0,
+        16.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.625,
+            1.25,
+            1.6875,
+            2.25
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "steel_north_12_4_14",
+      "from": [
+        9.0,
+        0.0,
+        12.0
+      ],
+      "to": [
+        12.0,
+        16.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.875,
+            0.9375,
+            2.0625,
+            1.9375
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "steel_north_14_7_15",
+      "from": [
+        8.0,
+        0.0,
+        14.0
+      ],
+      "to": [
+        9.0,
+        16.0,
+        15.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.625,
+            0.875,
+            3.6875,
+            1.875
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "paint_vent_north_14_10_35",
+      "from": [
+        0.0,
+        9.0,
+        14.0
+      ],
+      "to": [
+        6.0,
+        10.0,
+        15.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.875,
+            0.0,
+            4.25,
+            0.0625
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_vent_north_14_10_36",
+      "from": [
+        4.0,
+        4.0,
+        14.0
+      ],
+      "to": [
+        6.0,
+        9.0,
+        15.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.6875,
+            0.0,
+            4.8125,
+            0.3125
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_vent_north_14_13_36",
+      "from": [
+        2.0,
+        4.0,
+        14.0
+      ],
+      "to": [
+        3.0,
+        9.0,
+        15.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.875,
+            0.0,
+            4.9375,
+            0.3125
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_vent_north_14_15_36",
+      "from": [
+        0.0,
+        4.0,
+        14.0
+      ],
+      "to": [
+        1.0,
+        9.0,
+        15.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.0,
+            0.0,
+            5.0625,
+            0.3125
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_vent_north_14_12_40",
+      "from": [
+        3.0,
+        4.0,
+        14.0
+      ],
+      "to": [
+        4.0,
+        5.0,
+        15.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.5,
+            0.0,
+            5.5625,
+            0.0625
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_vent_north_14_14_40",
+      "from": [
+        1.0,
+        4.0,
+        14.0
+      ],
+      "to": [
+        2.0,
+        5.0,
+        15.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.625,
+            0.0,
+            5.6875,
+            0.0625
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_field_north_14_11_19",
+      "from": [
+        3.0,
+        15.0,
+        14.0
+      ],
+      "to": [
+        5.0,
+        16.0,
+        15.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.75,
+            0.625,
+            6.875,
+            0.6875
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_field_north_14_13_28",
+      "from": [
+        2.0,
+        15.0,
+        14.0
+      ],
+      "to": [
+        3.0,
+        16.0,
+        15.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.6875,
+            0.0625,
+            7.75,
+            0.125
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_field_north_14_14_29",
+      "from": [
+        0.0,
+        15.0,
+        14.0
+      ],
+      "to": [
+        2.0,
+        16.0,
+        15.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.9375,
+            0.0,
+            8.0625,
+            0.0625
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_13_8_18",
+      "from": [
+        5.0,
+        10.0,
+        13.0
+      ],
+      "to": [
+        8.0,
+        16.0,
+        14.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.375,
+            0.6875,
+            9.5625,
+            1.0625
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_13_11_30",
+      "from": [
+        0.0,
+        10.0,
+        13.0
+      ],
+      "to": [
+        5.0,
+        15.0,
+        14.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.0,
+            0.0,
+            10.3125,
+            0.3125
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_13_8_35",
+      "from": [
+        6.0,
+        0.0,
+        13.0
+      ],
+      "to": [
+        8.0,
+        10.0,
+        14.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.9375,
+            0.0,
+            11.0625,
+            0.625
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_13_10_41",
+      "from": [
+        0.0,
+        0.0,
+        13.0
+      ],
+      "to": [
+        6.0,
+        4.0,
+        14.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.125,
+            0.0,
+            11.5,
+            0.25
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_rib_north_13_12_36",
+      "from": [
+        3.0,
+        5.0,
+        13.0
+      ],
+      "to": [
+        4.0,
+        9.0,
+        14.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.9375,
+            0.0,
+            12.0,
+            0.25
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_rib_north_13_14_36",
+      "from": [
+        1.0,
+        5.0,
+        13.0
+      ],
+      "to": [
+        2.0,
+        9.0,
+        14.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.0625,
+            0.0,
+            12.125,
+            0.25
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "back_south_15_4_8",
+      "from": [
+        0.0,
+        0.0,
+        15.0
+      ],
+      "to": [
+        12.0,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            14.6875,
+            1.3125,
+            15.4375,
+            2.3125
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "back_south_15_3_9",
+      "from": [
+        12.0,
+        0.0,
+        15.0
+      ],
+      "to": [
+        13.0,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            15.5,
+            1.25,
+            15.5625,
+            2.25
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "steel_east_3_12_9",
+      "from": [
+        12.0,
+        0.0,
+        12.0
+      ],
+      "to": [
+        13.0,
+        16.0,
+        15.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            15.75,
+            1.25,
+            15.9375,
+            2.25
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "back_east_3_15_9",
+      "from": [
+        12.0,
+        0.0,
+        15.0
+      ],
+      "to": [
+        13.0,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0.0,
+            3.625,
+            0.0625,
+            4.625
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_east_8_13_15",
+      "from": [
+        7.0,
+        0.0,
+        13.0
+      ],
+      "to": [
+        8.0,
+        16.0,
+        14.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            0.6875,
+            3.25,
+            0.75,
+            4.25
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_rib_east_12_13_36",
+      "from": [
+        3.0,
+        5.0,
+        13.0
+      ],
+      "to": [
+        4.0,
+        9.0,
+        14.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            1.0625,
+            2.375,
+            1.125,
+            2.625
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_rib_east_14_13_36",
+      "from": [
+        1.0,
+        5.0,
+        13.0
+      ],
+      "to": [
+        2.0,
+        9.0,
+        14.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            1.1875,
+            2.375,
+            1.25,
+            2.625
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "steel_west_6_12_14",
+      "from": [
+        9.0,
+        0.0,
+        12.0
+      ],
+      "to": [
+        10.0,
+        16.0,
+        14.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            2.25,
+            3.3125,
+            2.375,
+            4.3125
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_west_9_13_35",
+      "from": [
+        6.0,
+        4.0,
+        13.0
+      ],
+      "to": [
+        7.0,
+        10.0,
+        14.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            3.1875,
+            2.375,
+            3.25,
+            2.75
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_west_10_13_18",
+      "from": [
+        5.0,
+        15.0,
+        13.0
+      ],
+      "to": [
+        6.0,
+        16.0,
+        14.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            3.3125,
+            3.0625,
+            3.375,
+            3.125
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_rib_west_12_13_36",
+      "from": [
+        3.0,
+        5.0,
+        13.0
+      ],
+      "to": [
+        4.0,
+        9.0,
+        14.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            3.9375,
+            2.375,
+            4.0,
+            2.625
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_rib_west_14_13_36",
+      "from": [
+        1.0,
+        5.0,
+        13.0
+      ],
+      "to": [
+        2.0,
+        9.0,
+        14.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            4.0625,
+            2.375,
+            4.125,
+            2.625
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_up_41_10_13",
+      "from": [
+        0.0,
+        3.0,
+        13.0
+      ],
+      "to": [
+        6.0,
+        4.0,
+        14.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            10.0625,
+            2.375,
+            10.4375,
+            2.4375
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_up_30_11_13",
+      "from": [
+        0.0,
+        14.0,
+        13.0
+      ],
+      "to": [
+        5.0,
+        15.0,
+        14.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            10.875,
+            2.375,
+            11.1875,
+            2.4375
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_rib_up_36_12_13",
+      "from": [
+        3.0,
+        8.0,
+        13.0
+      ],
+      "to": [
+        4.0,
+        9.0,
+        14.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            11.25,
+            2.375,
+            11.3125,
+            2.4375
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_rib_up_36_14_13",
+      "from": [
+        1.0,
+        8.0,
+        13.0
+      ],
+      "to": [
+        2.0,
+        9.0,
+        14.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            11.375,
+            2.375,
+            11.4375,
+            2.4375
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "steel_down_44_3_12",
+      "from": [
+        9.0,
+        0.0,
+        12.0
+      ],
+      "to": [
+        13.0,
+        1.0,
+        15.0
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            12.75,
+            2.375,
+            13.0,
+            2.5625
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "steel_down_44_7_14",
+      "from": [
+        8.0,
+        0.0,
+        14.0
+      ],
+      "to": [
+        9.0,
+        1.0,
+        15.0
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            13.375,
+            2.375,
+            13.4375,
+            2.4375
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "back_down_44_3_15",
+      "from": [
+        0.0,
+        0.0,
+        15.0
+      ],
+      "to": [
+        13.0,
+        1.0,
+        16.0
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            14.5,
+            2.375,
+            15.3125,
+            2.4375
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_down_44_8_13",
+      "from": [
+        0.0,
+        0.0,
+        13.0
+      ],
+      "to": [
+        8.0,
+        1.0,
+        15.0
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            1.8125,
+            4.6875,
+            2.3125,
+            4.8125
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_down_34_10_13",
+      "from": [
+        0.0,
+        10.0,
+        13.0
+      ],
+      "to": [
+        6.0,
+        11.0,
+        14.0
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            2.75,
+            4.6875,
+            3.125,
+            4.75
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_rib_down_39_12_13",
+      "from": [
+        3.0,
+        5.0,
+        13.0
+      ],
+      "to": [
+        4.0,
+        6.0,
+        14.0
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            3.9375,
+            4.6875,
+            4.0,
+            4.75
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_rib_down_39_14_13",
+      "from": [
+        1.0,
+        5.0,
+        13.0
+      ],
+      "to": [
+        2.0,
+        6.0,
+        14.0
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            4.0625,
+            4.6875,
+            4.125,
+            4.75
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,324 @@
+{
+  "variants": {
+    "facing=south,piece=a00": {
+      "model": "stardewcraft:block/violet_paving_a00",
+      "y": 0
+    },
+    "facing=west,piece=a00": {
+      "model": "stardewcraft:block/violet_paving_a00",
+      "y": 90
+    },
+    "facing=north,piece=a00": {
+      "model": "stardewcraft:block/violet_paving_a00",
+      "y": 180
+    },
+    "facing=east,piece=a00": {
+      "model": "stardewcraft:block/violet_paving_a00",
+      "y": 270
+    },
+    "facing=south,piece=a10": {
+      "model": "stardewcraft:block/violet_paving_a10",
+      "y": 0
+    },
+    "facing=west,piece=a10": {
+      "model": "stardewcraft:block/violet_paving_a10",
+      "y": 90
+    },
+    "facing=north,piece=a10": {
+      "model": "stardewcraft:block/violet_paving_a10",
+      "y": 180
+    },
+    "facing=east,piece=a10": {
+      "model": "stardewcraft:block/violet_paving_a10",
+      "y": 270
+    },
+    "facing=south,piece=a20": {
+      "model": "stardewcraft:block/violet_paving_a20",
+      "y": 0
+    },
+    "facing=west,piece=a20": {
+      "model": "stardewcraft:block/violet_paving_a20",
+      "y": 90
+    },
+    "facing=north,piece=a20": {
+      "model": "stardewcraft:block/violet_paving_a20",
+      "y": 180
+    },
+    "facing=east,piece=a20": {
+      "model": "stardewcraft:block/violet_paving_a20",
+      "y": 270
+    },
+    "facing=south,piece=b00": {
+      "model": "stardewcraft:block/violet_paving_b00",
+      "y": 0
+    },
+    "facing=west,piece=b00": {
+      "model": "stardewcraft:block/violet_paving_b00",
+      "y": 90
+    },
+    "facing=north,piece=b00": {
+      "model": "stardewcraft:block/violet_paving_b00",
+      "y": 180
+    },
+    "facing=east,piece=b00": {
+      "model": "stardewcraft:block/violet_paving_b00",
+      "y": 270
+    },
+    "facing=south,piece=b10": {
+      "model": "stardewcraft:block/violet_paving_b10",
+      "y": 0
+    },
+    "facing=west,piece=b10": {
+      "model": "stardewcraft:block/violet_paving_b10",
+      "y": 90
+    },
+    "facing=north,piece=b10": {
+      "model": "stardewcraft:block/violet_paving_b10",
+      "y": 180
+    },
+    "facing=east,piece=b10": {
+      "model": "stardewcraft:block/violet_paving_b10",
+      "y": 270
+    },
+    "facing=south,piece=c00": {
+      "model": "stardewcraft:block/violet_paving_c00",
+      "y": 0
+    },
+    "facing=west,piece=c00": {
+      "model": "stardewcraft:block/violet_paving_c00",
+      "y": 90
+    },
+    "facing=north,piece=c00": {
+      "model": "stardewcraft:block/violet_paving_c00",
+      "y": 180
+    },
+    "facing=east,piece=c00": {
+      "model": "stardewcraft:block/violet_paving_c00",
+      "y": 270
+    },
+    "facing=south,piece=c10": {
+      "model": "stardewcraft:block/violet_paving_c10",
+      "y": 0
+    },
+    "facing=west,piece=c10": {
+      "model": "stardewcraft:block/violet_paving_c10",
+      "y": 90
+    },
+    "facing=north,piece=c10": {
+      "model": "stardewcraft:block/violet_paving_c10",
+      "y": 180
+    },
+    "facing=east,piece=c10": {
+      "model": "stardewcraft:block/violet_paving_c10",
+      "y": 270
+    },
+    "facing=south,piece=c01": {
+      "model": "stardewcraft:block/violet_paving_c01",
+      "y": 0
+    },
+    "facing=west,piece=c01": {
+      "model": "stardewcraft:block/violet_paving_c01",
+      "y": 90
+    },
+    "facing=north,piece=c01": {
+      "model": "stardewcraft:block/violet_paving_c01",
+      "y": 180
+    },
+    "facing=east,piece=c01": {
+      "model": "stardewcraft:block/violet_paving_c01",
+      "y": 270
+    },
+    "facing=south,piece=c11": {
+      "model": "stardewcraft:block/violet_paving_c11",
+      "y": 0
+    },
+    "facing=west,piece=c11": {
+      "model": "stardewcraft:block/violet_paving_c11",
+      "y": 90
+    },
+    "facing=north,piece=c11": {
+      "model": "stardewcraft:block/violet_paving_c11",
+      "y": 180
+    },
+    "facing=east,piece=c11": {
+      "model": "stardewcraft:block/violet_paving_c11",
+      "y": 270
+    },
+    "facing=south,piece=d00": {
+      "model": "stardewcraft:block/violet_paving_d00",
+      "y": 0
+    },
+    "facing=west,piece=d00": {
+      "model": "stardewcraft:block/violet_paving_d00",
+      "y": 90
+    },
+    "facing=north,piece=d00": {
+      "model": "stardewcraft:block/violet_paving_d00",
+      "y": 180
+    },
+    "facing=east,piece=d00": {
+      "model": "stardewcraft:block/violet_paving_d00",
+      "y": 270
+    },
+    "facing=south,piece=d10": {
+      "model": "stardewcraft:block/violet_paving_d10",
+      "y": 0
+    },
+    "facing=west,piece=d10": {
+      "model": "stardewcraft:block/violet_paving_d10",
+      "y": 90
+    },
+    "facing=north,piece=d10": {
+      "model": "stardewcraft:block/violet_paving_d10",
+      "y": 180
+    },
+    "facing=east,piece=d10": {
+      "model": "stardewcraft:block/violet_paving_d10",
+      "y": 270
+    },
+    "facing=south,piece=d20": {
+      "model": "stardewcraft:block/violet_paving_d20",
+      "y": 0
+    },
+    "facing=west,piece=d20": {
+      "model": "stardewcraft:block/violet_paving_d20",
+      "y": 90
+    },
+    "facing=north,piece=d20": {
+      "model": "stardewcraft:block/violet_paving_d20",
+      "y": 180
+    },
+    "facing=east,piece=d20": {
+      "model": "stardewcraft:block/violet_paving_d20",
+      "y": 270
+    },
+    "facing=south,piece=d01": {
+      "model": "stardewcraft:block/violet_paving_d01",
+      "y": 0
+    },
+    "facing=west,piece=d01": {
+      "model": "stardewcraft:block/violet_paving_d01",
+      "y": 90
+    },
+    "facing=north,piece=d01": {
+      "model": "stardewcraft:block/violet_paving_d01",
+      "y": 180
+    },
+    "facing=east,piece=d01": {
+      "model": "stardewcraft:block/violet_paving_d01",
+      "y": 270
+    },
+    "facing=south,piece=d11": {
+      "model": "stardewcraft:block/violet_paving_d11",
+      "y": 0
+    },
+    "facing=west,piece=d11": {
+      "model": "stardewcraft:block/violet_paving_d11",
+      "y": 90
+    },
+    "facing=north,piece=d11": {
+      "model": "stardewcraft:block/violet_paving_d11",
+      "y": 180
+    },
+    "facing=east,piece=d11": {
+      "model": "stardewcraft:block/violet_paving_d11",
+      "y": 270
+    },
+    "facing=south,piece=d21": {
+      "model": "stardewcraft:block/violet_paving_d21",
+      "y": 0
+    },
+    "facing=west,piece=d21": {
+      "model": "stardewcraft:block/violet_paving_d21",
+      "y": 90
+    },
+    "facing=north,piece=d21": {
+      "model": "stardewcraft:block/violet_paving_d21",
+      "y": 180
+    },
+    "facing=east,piece=d21": {
+      "model": "stardewcraft:block/violet_paving_d21",
+      "y": 270
+    },
+    "facing=south,piece=e00": {
+      "model": "stardewcraft:block/violet_paving_e00",
+      "y": 0
+    },
+    "facing=west,piece=e00": {
+      "model": "stardewcraft:block/violet_paving_e00",
+      "y": 90
+    },
+    "facing=north,piece=e00": {
+      "model": "stardewcraft:block/violet_paving_e00",
+      "y": 180
+    },
+    "facing=east,piece=e00": {
+      "model": "stardewcraft:block/violet_paving_e00",
+      "y": 270
+    },
+    "facing=south,piece=f00": {
+      "model": "stardewcraft:block/violet_paving_f00",
+      "y": 0
+    },
+    "facing=west,piece=f00": {
+      "model": "stardewcraft:block/violet_paving_f00",
+      "y": 90
+    },
+    "facing=north,piece=f00": {
+      "model": "stardewcraft:block/violet_paving_f00",
+      "y": 180
+    },
+    "facing=east,piece=f00": {
+      "model": "stardewcraft:block/violet_paving_f00",
+      "y": 270
+    },
+    "facing=south,piece=f10": {
+      "model": "stardewcraft:block/violet_paving_f10",
+      "y": 0
+    },
+    "facing=west,piece=f10": {
+      "model": "stardewcraft:block/violet_paving_f10",
+      "y": 90
+    },
+    "facing=north,piece=f10": {
+      "model": "stardewcraft:block/violet_paving_f10",
+      "y": 180
+    },
+    "facing=east,piece=f10": {
+      "model": "stardewcraft:block/violet_paving_f10",
+      "y": 270
+    },
+    "facing=south,piece=f01": {
+      "model": "stardewcraft:block/violet_paving_f01",
+      "y": 0
+    },
+    "facing=west,piece=f01": {
+      "model": "stardewcraft:block/violet_paving_f01",
+      "y": 90
+    },
+    "facing=north,piece=f01": {
+      "model": "stardewcraft:block/violet_paving_f01",
+      "y": 180
+    },
+    "facing=east,piece=f01": {
+      "model": "stardewcraft:block/violet_paving_f01",
+      "y": 270
+    },
+    "facing=south,piece=f11": {
+      "model": "stardewcraft:block/violet_paving_f11",
+      "y": 0
+    },
+    "facing=west,piece=f11": {
+      "model": "stardewcraft:block/violet_paving_f11",
+      "y": 90
+    },
+    "facing=north,piece=f11": {
+      "model": "stardewcraft:block/violet_paving_f11",
+      "y": 180
+    },
+    "facing=east,piece=f11": {
+      "model": "stardewcraft:block/violet_paving_f11",
+      "y": 270
+    }
+  }
+}

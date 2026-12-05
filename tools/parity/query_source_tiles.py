@@ -188,6 +188,10 @@ def main():
                              and any(wanted[1] in part["tiles"] for part in p["parts"])))]
             if patterns:
                 selected[key] = {**obj, "patterns": patterns}
+            elif args.target and obj.get("sprite_regions"):
+                regions = [r for r in obj["sprite_regions"] if not args.maps or r["map"] in args.maps]
+                if regions:
+                    selected[key] = {**obj, "patterns": [], "sprite_regions": regions}
         print(json.dumps({"objects": selected}, ensure_ascii=False, indent=2))
         return
     for key, obj in objects.items():

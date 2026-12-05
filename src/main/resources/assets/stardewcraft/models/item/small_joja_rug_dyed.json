@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/furniture/small_joja_rug_dyed",
+    "layer1": "stardewcraft:item/furniture/small_joja_rug_motif"
+  }
+}

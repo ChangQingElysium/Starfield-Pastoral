@@ -1,7 +1,6 @@
 {
-  "parent": "minecraft:block/block",
   "textures": {
-    "particle": "minecraft:block/oak_log"
+    "particle": "stardewcraft:block/decor/night_market/stump_torch_particle"
   },
   "elements": []
 }

@@ -1,5 +1,9 @@
 package com.stardew.craft.client.gui.menu;
 
+import com.stardew.craft.inventory.FarmBackpack;
+
+import com.stardew.craft.client.gui.common.BackpackSlotArt;
+
 import com.stardew.craft.npc.runtime.ChildSocialOverview;
 import com.stardew.craft.npc.runtime.FarmerSocialOverview;
 import com.stardew.craft.npc.runtime.SocialRelationship;
@@ -80,6 +84,11 @@ import com.stardew.craft.client.gui.common.sdv.SdvMenuParts;
 import com.stardew.craft.client.gui.common.sdv.SdvUi;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ScreenEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.lwjgl.glfw.GLFW;
 
@@ -272,6 +281,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
     private int menuWidth;
     private int menuHeight;
     private int currentTab;
+    private boolean tabClickHeld;
 
     private int currentCraftingPage;
     private int currentCollectionTab = COLLECTION_SHIPPED;
@@ -435,7 +445,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
     private void positionInventorySlot(int menuSlotIndex, int screenX, int screenY,
                                        int itemOffset, boolean visible) {
         Slot slot = menu.slots.get(menuSlotIndex);
-        if (!visible) {
+        if (!visible || !slot.isActive()) {
             slot.x = -10_000;
             slot.y = -10_000;
             return;
@@ -454,8 +464,8 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         return menuX + ui(TAB_START_X_SDV + index * TAB_STEP_SDV);
     }
 
-    private int tabY() {
-        return menuY + ui(TAB_Y_OFFSET_SDV);
+    private int tabY(int index) {
+        return menuY + ui(TAB_Y_OFFSET_SDV) + (currentTab == index ? ui(8) : 0);
     }
 
     private int tabSize() {
@@ -464,7 +474,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
 
     private boolean tabContains(int index, double mouseX, double mouseY) {
         int x = tabX(index);
-        int y = tabY();
+        int y = tabY(index);
         int s = tabSize();
         return mouseX >= x && mouseX < x + s && mouseY >= y && mouseY < y + s;
     }
@@ -502,6 +512,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
 
     @Override
     public void render(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
+        if (menu.consumeSkillsReturn()) currentTab = 1;
         recalcLayout();
         menuPageTooltip = null;
         this.hoveredSlot = activeMenuSlotAt(mouseX, mouseY);
@@ -831,7 +842,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         socialTuneOffsetY[target] = 0;
     }
 
-    private int hoveredTab(int mouseX, int mouseY) {
+    private int hoveredTab(double mouseX, double mouseY) {
         for (int i = 0; i < TAB_COUNT; i++) {
             if (tabContains(i, mouseX, mouseY)) {
                 return i;
@@ -841,13 +852,11 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
     }
 
     private void drawTabs(GuiGraphics graphics) {
-        int yBase = tabY();
-        int selectedOffsetY = ui(8);
         float scale = mapping.s4();
 
         for (int i = 0; i < TAB_COUNT; i++) {
             int x = tabX(i);
-            int y = yBase + (currentTab == i ? selectedOffsetY : 0);
+            int y = tabY(i);
 
             CommonGuiTextures.drawGameMenuTab(graphics, x, y, i, scale);
             if (i == 1) {
@@ -1945,6 +1954,11 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
                 skillsHoveredProfessionId, s4);
         }
 
+        int room = skillsRoomAt(mouseX, mouseY);
+        if (room >= 0) {
+            String key = BundleClientData.INSTANCE.catalog().areaDisplayNameKeys().get(room);
+            skillsHoverText = roomVisible(room) && key != null ? Component.translatable(key).getString() : "???";
+        }
         drawSkillsLowerSection(graphics);
         drawSkillsMasteryProgress(graphics);
 
@@ -1956,30 +1970,20 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
 
     private void drawSkillsLowerSection(GuiGraphics graphics) {
         float s4 = mapping.s4();
-        BundleClientData bundleData = BundleClientData.INSTANCE;
-
         graphics.enableScissor(menuX, menuY, menuX + skillsPageWidth(), menuY + menuHeight);
         try {
             int x = menuX + ui(32 * 2);
             int y = skillsLowerPartitionY();
-            boolean isJoja = ClientPlayerDataCache.hasMailFlag("JojaMember");
-            boolean canReadJunimoText = bundleData.canReadJunimoText()
-                || ClientPlayerDataCache.hasMailFlag(CCStoryFlags.CAN_READ_JUNIMO)
-                || ClientPlayerDataCache.hasMailFlag("canReadJunimoText");
-
+            boolean isJoja = ClientPlayerDataCache.hasMailFlag(CCStoryFlags.JOJA_MEMBER);
             x += ui(80);
             y += ui(16);
-            if (isJoja || canReadJunimoText) {
-                if (isJoja) {
-                    CommonGuiTextures.drawSkillsJojaLogo16(graphics, x - ui(80), y - ui(16), s4, 0.7f);
-                } else {
-                    CommonGuiTextures.drawSkillsCcRoom16(graphics, x, y, areaComplete(bundleData, 5, "ccBulletin"), false, s4, 0.7f);
+            if (isJoja || canTrackRooms()) {
+                if (isJoja) CommonGuiTextures.drawSkillsJojaLogo16(graphics, x - ui(80), y - ui(16), s4, 0.7f);
+                for (int area = 0; area < (isJoja ? 5 : 6); area++) {
+                    CommonGuiTextures.drawSkillsCcRoom16(graphics, x + ui(ROOM_X[area]), y + ui(ROOM_Y[area]),
+                            roomLit(area), isJoja, s4, 0.7f);
                 }
-                CommonGuiTextures.drawSkillsCcRoom16(graphics, x + ui(60), y + ui(28), areaComplete(bundleData, 3, "ccBoilerRoom"), isJoja, s4, 0.7f);
-                CommonGuiTextures.drawSkillsCcRoom16(graphics, x + ui(60), y + ui(88), areaComplete(bundleData, 4, "ccVault"), isJoja, s4, 0.7f);
-                CommonGuiTextures.drawSkillsCcRoom16(graphics, x - ui(60), y + ui(28), areaComplete(bundleData, 1, "ccCraftsRoom"), isJoja, s4, 0.7f);
-                CommonGuiTextures.drawSkillsCcRoom16(graphics, x - ui(60), y + ui(88), areaComplete(bundleData, 2, "ccFishTank"), isJoja, s4, 0.7f);
-                CommonGuiTextures.drawSkillsCcRoom16(graphics, x, y + ui(120), areaComplete(bundleData, 0, "ccPantry"), isJoja, s4, 0.7f);
+                if (!isJoja && centerFinished()) drawJungleJunimo(graphics, x, y);
             } else {
                 CommonGuiTextures.drawSkillsCcUnknown16(graphics, x - ui(80), y - ui(16), s4, 0.7f);
             }
@@ -2050,8 +2054,73 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
             147, 412, 10, 11, 704, 2256);
     }
 
-    private boolean areaComplete(BundleClientData bundleData, int areaId, String vanillaMailFlag) {
-        return bundleData.isAreaComplete(areaId) || ClientPlayerDataCache.hasMailFlag(vanillaMailFlag);
+    // SkillsPage uses the same six positions for drawing and mouse input, indexed by area.
+    private static final int[] ROOM_X = {0, -60, -60, 60, 60, 0};
+    private static final int[] ROOM_Y = {120, 28, 88, 28, 88, 0};
+    private int junimoClicks;
+
+    private boolean canTrackRooms() {
+        return BundleClientData.INSTANCE.canReadJunimoText()
+                || ClientPlayerDataCache.hasMailFlag(CCStoryFlags.CAN_READ_JUNIMO);
+    }
+
+    private boolean roomLit(int area) {
+        return menu.orderedRoom(area) || BundleClientData.INSTANCE.isAreaComplete(area)
+                || ClientPlayerDataCache.hasMailFlag(CCStoryFlags.areaFlag(area));
+    }
+
+    private boolean centerFinished() {
+        for (int area = 0; area < 6; area++)
+            if (!ClientPlayerDataCache.hasMailFlag(CCStoryFlags.areaFlag(area))) return false;
+        return true;
+    }
+
+    private boolean roomVisible(int area) {
+        return com.stardew.craft.communitycenter.data.BundleAreaVisibility.unlocked(
+                area, BundleClientData.INSTANCE.completedMainBundles());
+    }
+
+    private int skillsRoomAt(double mx, double my) {
+        if (!canTrackRooms() || ClientPlayerDataCache.hasMailFlag(CCStoryFlags.JOJA_MEMBER)) return -1;
+        int x = menuX + ui(64) + ui(80), y = skillsLowerPartitionY() + ui(16);
+        for (int area = 0; area < 6; area++)
+            if (!roomLit(area) && contains(mx, my, x + ui(ROOM_X[area]), y + ui(ROOM_Y[area]), ui(44), ui(44)))
+                return area;
+        return -1;
+    }
+
+    private void drawJungleJunimo(GuiGraphics g, int x, int y) {
+        float zoom = mapping.s4() * (1 + junimoClicks * .05f);
+        int origin = Math.round(7.5f * zoom);
+        RenderSystem.enableBlend();
+        g.setColor(1, 1, 1, .7f);
+        g.blit(StardewGuiUtil.CURSORS_1_6, x + ui(26) - origin, y + ui(82) - origin,
+                Math.round(13 * zoom), Math.round(15 * zoom), 386, 299, 13, 15, 512, 512);
+        if (ClientPlayerDataCache.hasMailFlag(StardewGameMenu.JUNGLE_FLAG))
+            g.blit(StardewGuiUtil.CURSORS_1_6, x - ui(80), y - ui(16), ui(204), ui(192),
+                    311, 251, 51, 48, 512, 512);
+        g.setColor(1, 1, 1, 1);
+        RenderSystem.disableBlend();
+    }
+
+    private boolean clickSkillsTracker(double mx, double my) {
+        if (minecraft == null || minecraft.gameMode == null) return false;
+        int room = skillsRoomAt(mx, my);
+        if (room >= 0 && roomVisible(room)) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, StardewGameMenu.VIEW_ROOM + room);
+            return true;
+        }
+        int top = skillsLowerPartitionY();
+        if (!contains(mx, my, menuX + ui(64), top, ui(200), menuY + menuHeight - top)
+                || ClientPlayerDataCache.hasMailFlag(CCStoryFlags.JOJA_MEMBER)
+                || ClientPlayerDataCache.hasMailFlag(StardewGameMenu.JUNGLE_FLAG)
+                || !centerFinished() || junimoClicks >= 7) return false;
+        if (++junimoClicks == 7) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, StardewGameMenu.JUNGLE_JUNIMO);
+            playUiSound(ModSounds.DISCOVER_MINERAL.get(), 1, 1);
+            playUiSound(ModSounds.LEAFRUSTLE.get(), 1, 1);
+        } else playUiSound(ModSounds.HAMMER.get(), 1, 1);
+        return true;
     }
 
     private void drawSkillsMasteryProgress(GuiGraphics graphics) {
@@ -2897,26 +2966,16 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
 
     // ------------- Junimo Note icon (SDV parity) -------------
 
-    /**
-     * SDV InventoryPage.ShouldShowJunimoNoteIcon():
-     *   canReadJunimoText && !JojaMember && !MasterPlayer.hasCompletedCommunityCenter()
-     * Client approximation: use BundleClientData for canReadJunimoText and per-area
-     * completion (which mirrors the server's SavedData via BundleSyncPayload), and
-     * ClientPlayerDataCache.hasMailFlag for JojaMember.
-     */
+    private boolean ruinsNoteVisible() {
+        return ClientPlayerDataCache.hasMailFlag(CCStoryFlags.SEEN_ABANDONED_NOTE)
+                && !BundleClientData.INSTANCE.isAreaComplete(6)
+                && !ClientPlayerDataCache.hasMailFlag(CCStoryFlags.CC_MOVIE_THEATER);
+    }
+
     private boolean shouldShowJunimoNoteIcon() {
-        com.stardew.craft.communitycenter.network.BundleClientData cd =
-                com.stardew.craft.communitycenter.network.BundleClientData.INSTANCE;
-        if (!cd.canReadJunimoText()) return false;
-        if (ClientPlayerDataCache.hasMailFlag("JojaMember")) return false;
-        if (ClientPlayerDataCache.hasMailFlag("abandonedJojaMartAccessible") && !cd.isAreaComplete(6)
-                && !ClientPlayerDataCache.hasMailFlag("ccMovieTheater")) return true;
-        // Consider CC complete only if every area (0..5) is marked complete on the client cache.
-        boolean allComplete = true;
-        for (int area = 0; area < 6; area++) {
-            if (!cd.isAreaComplete(area)) { allComplete = false; break; }
-        }
-        return !allComplete;
+        var data = BundleClientData.INSTANCE;
+        return data.canReadJunimoText() && !ClientPlayerDataCache.hasMailFlag(CCStoryFlags.JOJA_MEMBER)
+                && (!data.areAllMainAreasComplete() || ruinsNoteVisible());
     }
 
     private int junimoIconX() {
@@ -2940,12 +2999,13 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
     }
 
     private void drawJunimoNoteIcon(GuiGraphics graphics, int mouseX, int mouseY) {
-        // SDV pulse animation: when hovered, pulser accumulates ms → scale = base + sin(pulser/100)/4
-        boolean hovered = junimoIconContains(mouseX, mouseY);
+        int slot = invPageHoveredSlot(mouseX, mouseY);
+        boolean needed = slot >= 0 && minecraft != null && minecraft.player != null
+                && BundleClientData.INSTANCE.needsItem(minecraft.player.getInventory().getItem(slot), ruinsNoteVisible());
         long now = System.currentTimeMillis();
         long dt = (junimoIconLastTickMs == 0L) ? 0L : (now - junimoIconLastTickMs);
         junimoIconLastTickMs = now;
-        if (hovered) {
+        if (needed) {
             junimoNotePulser += (int) dt;
         } else {
             junimoNotePulser = 0;
@@ -2954,7 +3014,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         // SDV base sprite is 15×14 at ×4 = 60×56 screen px, centered inside 64 hover slot.
         int baseW = ui(JUNIMO_ICON_SRC_W * 4);
         int baseH = ui(JUNIMO_ICON_SRC_H * 4);
-        float scale = hovered ? (1.0f + (float) Math.sin(junimoNotePulser / 100.0f) / 4.0f) : 1.0f;
+        float scale = needed ? (1.0f + (float) Math.sin(junimoNotePulser / 100.0f) / 16.0f) : 1.0f;
 
         int hoverSize = junimoIconHoverSize();
         float cx = junimoIconX() + hoverSize / 2.0f;
@@ -4435,6 +4495,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
     private void drawInventorySlot(GuiGraphics graphics, int x, int y, ItemStack stack,
                                    boolean hovered, int inventoryIndex) {
         CommonGuiTextures.drawMenuTile(graphics, x, y, ui(INVENTORY_SLOT_SDV), ui(INVENTORY_SLOT_SDV), 10);
+        if (BackpackSlotArt.draw(graphics, inventoryIndex, x, y, ui(INVENTORY_SLOT_SDV))) return;
         if (hovered) {
             graphics.pose().pushPose();
             graphics.fill(x, y, x + ui(INVENTORY_SLOT_SDV), y + ui(INVENTORY_SLOT_SDV),
@@ -4643,7 +4704,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         List<Rect2i> areas = new ArrayList<>(6);
         int firstTabX = tabX(0);
         int tabsRight = tabX(TAB_COUNT - 1) + tabSize();
-        areas.add(new Rect2i(firstTabX, tabY(), tabsRight - firstTabX, tabSize()));
+        areas.add(new Rect2i(firstTabX, menuY + ui(TAB_Y_OFFSET_SDV), tabsRight - firstTabX, tabSize() + ui(8)));
 
         int closeX = menuX + closeButtonAnchorWidth() - ui(CLOSE_X_OFFSET_SDV);
         int closeY = menuY - ui(CLOSE_Y_OFFSET_SDV);
@@ -4749,7 +4810,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
     private Slot activeMenuSlotAt(double mouseX, double mouseY) {
         int inventoryIndex = activeInventoryIndexAt(mouseX, mouseY);
         int menuSlotIndex = StardewGameMenu.menuSlotForInventoryIndex(inventoryIndex);
-        if (menuSlotIndex < 0 || menuSlotIndex >= menu.slots.size()) {
+        if (menuSlotIndex < 0 || menuSlotIndex >= menu.slots.size() || !menu.slots.get(menuSlotIndex).isActive()) {
             return null;
         }
         return menu.slots.get(menuSlotIndex);
@@ -4856,7 +4917,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
             return 0;
         }
         int total = 0;
-        for (ItemStack stack : this.minecraft.player.getInventory().items) {
+        for (ItemStack stack : FarmBackpack.availableItems(this.minecraft.player.getInventory())) {
             if (!stack.isEmpty() && ingredient.test(stack)) {
                 total += stack.getCount();
             }
@@ -4869,7 +4930,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
             return 0;
         }
 
-        List<ItemStack> stacks = this.minecraft.player.getInventory().items;
+        List<ItemStack> stacks = FarmBackpack.availableItems(this.minecraft.player.getInventory());
         int[] remain = new int[stacks.size()];
         for (int i = 0; i < stacks.size(); i++) {
             remain[i] = stacks.get(i).getCount();
@@ -5119,9 +5180,72 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         super.mouseMoved(mouseX, mouseY);
     }
 
+    private boolean clickTab(double mouseX, double mouseY) {
+        int tab = hoveredTab(mouseX, mouseY);
+        if (tab < 0) return false;
+        if (hasCarriedItem() && tab != 0 && tab != 4) {
+            playUiSound(ModSounds.CANCEL.get(), 1.0f, 1.0f);
+            return true;
+        }
+        if (currentTab != tab) {
+            currentTab = tab;
+            positionInventorySlots();
+            if (currentTab == TAB_SOCIAL) {
+                socialScroll = 0;
+                PacketDistributor.sendToServer(new RequestNpcFriendshipOverviewPayload());
+            }
+            if (currentTab == TAB_ANIMALS) {
+                animalScroll = 0;
+                PacketDistributor.sendToServer(new RequestAnimalOverviewPayload());
+            }
+            if (currentTab == 3) {
+                farmManagement.reset();
+                PacketDistributor.sendToServer(new com.stardew.craft.network.payload.RequestFarmPermPayload());
+            }
+            if (currentTab == TAB_OPTIONS) {
+                currentOptionsPage = OPTIONS_PAGE_SETTINGS;
+            }
+            playUiSound(ModSounds.SMALL_SELECT.get(), 1.0f, 1.0f);
+        }
+        return true;
+    }
+
+    /** JEI claims recipe clicks on press and executes them on release, before Screen input. */
+    @EventBusSubscriber(modid = StardewCraft.MODID, value = Dist.CLIENT)
+    public static final class TabInput {
+        @SubscribeEvent(priority = EventPriority.HIGH)
+        public static void press(ScreenEvent.MouseButtonPressed.Pre event) {
+            if (event.getButton() != GLFW.GLFW_MOUSE_BUTTON_LEFT
+                    || !(event.getScreen() instanceof StardewGameMenuScreen screen)) return;
+            double x = event.getMouseX(), y = event.getMouseY();
+            screen.tabClickHeld = !screen.closeContains(x, y)
+                    && !(screen.currentTab == TAB_SOCIAL && screen.socialTuneMode && screen.socialTuneTargetAt(x, y) >= 0)
+                    && screen.clickTab(x, y);
+            if (screen.tabClickHeld) event.setCanceled(true);
+        }
+
+        @SubscribeEvent(priority = EventPriority.HIGH)
+        public static void drag(ScreenEvent.MouseDragged.Pre event) {
+            if (event.getMouseButton() == GLFW.GLFW_MOUSE_BUTTON_LEFT
+                    && event.getScreen() instanceof StardewGameMenuScreen screen && screen.tabClickHeld) {
+                event.setCanceled(true);
+            }
+        }
+
+        @SubscribeEvent(priority = EventPriority.HIGH)
+        public static void release(ScreenEvent.MouseButtonReleased.Pre event) {
+            if (event.getButton() == GLFW.GLFW_MOUSE_BUTTON_LEFT
+                    && event.getScreen() instanceof StardewGameMenuScreen screen && screen.tabClickHeld) {
+                screen.tabClickHeld = false;
+                event.setCanceled(true);
+            }
+        }
+    }
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
         if (button == 0) {
+            if (currentTab == 1 && clickSkillsTracker(mouseX, mouseY)) return true;
             if (currentTab == TAB_SOCIAL && socialTuneMode) {
                 int picked = socialTuneTargetAt(mouseX, mouseY);
                 if (picked >= 0) {
@@ -5136,35 +5260,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
                 closeWithSound();
                 return true;
             }
-            for (int i = 0; i < TAB_COUNT; i++) {
-                if (tabContains(i, mouseX, mouseY)) {
-                    if (hasCarriedItem() && i != 0 && i != 4) {
-                        playUiSound(ModSounds.CANCEL.get(), 1.0f, 1.0f);
-                        return true;
-                    }
-                    if (currentTab != i) {
-                        currentTab = i;
-                        positionInventorySlots();
-                        if (currentTab == TAB_SOCIAL) {
-                            socialScroll = 0;
-                            PacketDistributor.sendToServer(new RequestNpcFriendshipOverviewPayload());
-                        }
-                        if (currentTab == TAB_ANIMALS) {
-                            animalScroll = 0;
-                            PacketDistributor.sendToServer(new RequestAnimalOverviewPayload());
-                        }
-                        if (currentTab == 3) {
-                            farmManagement.reset();
-                            PacketDistributor.sendToServer(new com.stardew.craft.network.payload.RequestFarmPermPayload());
-                        }
-                        if (currentTab == TAB_OPTIONS) {
-                            currentOptionsPage = OPTIONS_PAGE_SETTINGS;
-                        }
-                        playUiSound(ModSounds.SMALL_SELECT.get(), 1.0f, 1.0f);
-                    }
-                    return true;
-                }
-            }
+            if (clickTab(mouseX, mouseY)) return true;
 
             if (currentTab == TAB_SOCIAL) {
                 List<NpcFriendshipClientCache.Entry> socialEntries = visibleSocialEntries();

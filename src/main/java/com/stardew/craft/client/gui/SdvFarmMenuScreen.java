@@ -35,6 +35,7 @@ public abstract class SdvFarmMenuScreen extends Screen implements StardewGuiCont
     protected int x, y, w, h;
     protected int mouseX, mouseY;
     private Component hover;
+    private Button keyboardHint;
     private ItemStack hoverItem = ItemStack.EMPTY;
     private final Map<Button, Component> disabledReasons = new IdentityHashMap<>();
 
@@ -126,6 +127,7 @@ public abstract class SdvFarmMenuScreen extends Screen implements StardewGuiCont
         mouseX = mx;
         mouseY = my;
         hover = null;
+        keyboardHint = null;
         hoverItem = ItemStack.EMPTY;
         g.fill(0, 0, width, height, 0xBF000000);
         paint(g);
@@ -134,6 +136,10 @@ public abstract class SdvFarmMenuScreen extends Screen implements StardewGuiCont
         overlay(g);
         if (!hoverItem.isEmpty()) g.renderTooltip(minecraft.font, hoverItem, mx, my);
         else if (hover != null) hoverText(g, hover, mx, my);
+        else if (keyboardHint != null && getChildAt(mx, my).isEmpty()) {
+            hoverText(g, tooltipOf(keyboardHint, keyboardHint.getMessage()),
+                    keyboardHint.getX(), keyboardHint.getY() + keyboardHint.getHeight());
+        }
     }
 
     /** IClickableMenu.drawHoverText: menu texture box, text at scale 1, kept on the canvas. */
@@ -225,6 +231,11 @@ public abstract class SdvFarmMenuScreen extends Screen implements StardewGuiCont
         else disabledReasons.put(button, reason);
     }
 
+    private void buttonHint(Button button) {
+        if (button.isHovered()) hover = tooltipOf(button, button.getMessage());
+        else if (button.isFocused() && minecraft.getLastInputType().isKeyboard()) keyboardHint = button;
+    }
+
     private Component tooltipOf(Button button, Component fallback) {
         return !button.active ? disabledReasons.getOrDefault(button, fallback) : fallback;
     }
@@ -237,7 +248,7 @@ public abstract class SdvFarmMenuScreen extends Screen implements StardewGuiCont
                 if (active) sprite.draw(g, getX(), getY());
                 else sprite.draw(g, getX(), getY(), 0.5F, 0.5F, 0.5F, 0.8F);
                 if (isFocused() && !isHovered()) SdvFarmArt.highlight(g, getX() - 2, getY() - 2, getWidth() + 4, getHeight() + 4);
-                if (isHoveredOrFocused()) hover = tooltipOf(this, getMessage());
+                buttonHint(this);
             }
         });
     }
@@ -253,7 +264,7 @@ public abstract class SdvFarmMenuScreen extends Screen implements StardewGuiCont
                 int tw = font.width(shown);
                 int ty = getY() + (getHeight() - lineHeight()) / 2 + 1;
                 g.drawString(font, shown, getX() + (getWidth() - tw) / 2, ty, active ? TEXT : MUTED, false);
-                if (isHoveredOrFocused() && (!active || shown != getMessage())) hover = tooltipOf(this, getMessage());
+                if (!active || shown != getMessage()) buttonHint(this);
             }
         });
     }
@@ -273,7 +284,7 @@ public abstract class SdvFarmMenuScreen extends Screen implements StardewGuiCont
                 (checked ? SdvFarmArt.CHECKBOX_ON : SdvFarmArt.CHECKBOX_OFF).draw(g, getX(), getY());
                 SdvFarmArt.text(g, shown, getX() + 13, getY() + 1, active ? TEXT : MUTED);
                 if (isFocused()) SdvFarmArt.highlight(g, getX() - 2, getY() - 2, getWidth() + 4, getHeight() + 4);
-                if (isHoveredOrFocused() && (!active || shown != getMessage())) hover = tooltipOf(this, getMessage());
+                if (!active || shown != getMessage()) buttonHint(this);
             }
         });
     }
@@ -307,6 +318,35 @@ public abstract class SdvFarmMenuScreen extends Screen implements StardewGuiCont
     /** TextBox drawn with LooseSprites/textBox (12 units high); the EditBox keeps input and focus. */
     protected final EditBox field(Component label, String value, int px, int py, int pw, int maxLength) {
         EditBox field = new EditBox(font, px + 5, py + 2, pw - 10, 9, label) {
+            private boolean selecting;
+
+            @Override
+            protected void onDrag(double mx, double my, double dx, double dy) {
+                // Reuse EditBox's scrolled glyph hit test, keeping the original selection anchor.
+                selecting = true;
+                try {
+                    super.onClick(mx, my);
+                } finally {
+                    selecting = false;
+                }
+            }
+
+            @Override
+            public void moveCursorTo(int position, boolean select) {
+                super.moveCursorTo(position, selecting || select);
+            }
+
+            @Override
+            protected boolean clicked(double mx, double my) {
+                return isMouseOver(mx, my);
+            }
+
+            @Override
+            public boolean isMouseOver(double mx, double my) {
+                return active && visible && mx >= getX() - 5 && mx < getX() + getWidth() + 5
+                        && my >= getY() - 2 && my < getY() + 10;
+            }
+
             @Override
             public void renderWidget(GuiGraphics g, int mx, int my, float tick) {
                 SdvFarmArt.textBox(g, getX() - 5, getY() - 2, getWidth() + 10);

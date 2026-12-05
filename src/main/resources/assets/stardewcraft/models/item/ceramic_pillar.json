@@ -1,0 +1,24 @@
+{
+ "parent": "stardewcraft:block/pillars/ceramic_pillar/original_held",
+ "loader": "neoforge:separate_transforms",
+ "base": {
+  "parent": "stardewcraft:block/pillars/ceramic_pillar/original_held"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "minecraft:item/generated",
+   "loader": "neoforge:item_layers",
+   "textures": {
+    "layer0": "stardewcraft:item/pillars/ceramic_pillar"
+   }
+  }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "stardewcraft:upholstery": 1
+   },
+   "model": "stardewcraft:block/pillars/ceramic_pillar/painted_held"
+  }
+ ]
+}

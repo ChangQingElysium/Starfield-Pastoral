@@ -1,0 +1,15 @@
+{
+  "parent": "stardewcraft:block/wizard_book/12",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/wizard_book/12"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/wizard_book_12"
+      }
+    }
+  }
+}

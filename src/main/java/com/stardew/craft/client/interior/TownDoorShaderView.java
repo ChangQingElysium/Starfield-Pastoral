@@ -87,6 +87,7 @@ final class TownDoorShaderView implements AutoCloseable {
             close();
             ownerPipeline = parent;
         }
+        resolveShaderResources();
         ViewKey key = new ViewKey(doorId, entering);
         View view = views.get(key);
         if (view != null) {
@@ -143,14 +144,28 @@ final class TownDoorShaderView implements AutoCloseable {
         }
         Class<?> pipelineType = Class.forName("net.irisshaders.iris.pipeline.IrisRenderingPipeline", false, loader);
         Class<?> managerType = Class.forName("net.irisshaders.iris.pipeline.PipelineManager", false, loader);
-        Class<?> dimensionType = Class.forName("net.irisshaders.iris.shaderpack.materialmap.NamespacedId", false, loader);
-        Class<?> packType = Class.forName("net.irisshaders.iris.shaderpack.ShaderPack", false, loader);
-        Class<?> programsType = Class.forName("net.irisshaders.iris.shaderpack.programs.ProgramSet", false, loader);
-        Class<?> settingsType = Class.forName("net.irisshaders.iris.shaderpack.materialmap.WorldRenderingSettings", false, loader);
         manager = iris.getMethod("getPipelineManager");
         currentPipeline = managerType.getMethod("getPipelineNullable");
         currentPack = iris.getMethod("getCurrentPack");
         isFallback = iris.getMethod("isFallback");
+        shaderPipeline = pipelineType;
+        resolved = true;
+    }
+
+    /** Only active packs need private render targets, material tables and a second pipeline. */
+    void resolveShaderResources() throws ReflectiveOperationException {
+        resolve();
+        if (shaderPipeline == null || settingFields != null) return;
+        if (!com.stardew.craft.compat.render.TownDoorRendererCompatibility.ShaderPipeline.class.isAssignableFrom(shaderPipeline)) {
+            throw new IllegalStateException("Iris shader-pack doorway hooks unavailable for " + shaderPipeline.getName());
+        }
+        Class<?> pipelineType = shaderPipeline;
+        ClassLoader loader = pipelineType.getClassLoader();
+        Class<?> iris = manager.getDeclaringClass();
+        Class<?> dimensionType = Class.forName("net.irisshaders.iris.shaderpack.materialmap.NamespacedId", false, loader);
+        Class<?> packType = Class.forName("net.irisshaders.iris.shaderpack.ShaderPack", false, loader);
+        Class<?> programsType = Class.forName("net.irisshaders.iris.shaderpack.programs.ProgramSet", false, loader);
+        Class<?> settingsType = Class.forName("net.irisshaders.iris.shaderpack.materialmap.WorldRenderingSettings", false, loader);
         currentDimension = iris.getMethod("getCurrentDimension");
         programSet = packType.getMethod("getProgramSet", dimensionType);
         constructor = pipelineType.getConstructor(programsType);
@@ -165,11 +180,9 @@ final class TownDoorShaderView implements AutoCloseable {
         depthTextureId = opaqueDepth.getReturnType().getMethod("getTextureId");
         bindStorageBuffers = storageBuffers.getType().getMethod("setupBuffers");
         settings = settingsType.getField("INSTANCE").get(null);
-        settingFields = TownDoorRenderSnapshot.fields(settingsType, "reloadRequired", "blockStateIds", "blockTypeIds",
+        settingFields = TownDoorRenderSnapshot.withOptional(TownDoorRenderSnapshot.fields(settingsType, "reloadRequired", "blockStateIds", "blockTypeIds",
                 "entityIds", "itemIds", "ambientOcclusionLevel", "disableDirectionalShading", "hasVillagerConversionId",
-                "useSeparateAo", "separateEntityDraws", "voxelizeLightBlocks", "chunkVertexFormat");
-        shaderPipeline = pipelineType;
-        resolved = true;
+                "useSeparateAo", "separateEntityDraws", "voxelizeLightBlocks"), settingsType, "chunkVertexFormat", "useExtendedVertexFormat");
     }
 
     private void dispose(View view) throws ReflectiveOperationException {

@@ -5,25 +5,20 @@ import com.stardew.craft.entity.minecart.MinecartStationEntity;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
 import com.stardew.craft.gingerisland.LeoMainlandArrival;
 import com.stardew.craft.network.payload.FestivalMusicStatePayload;
-import com.stardew.craft.network.payload.DesertBusFadePayload;
 import com.stardew.craft.network.payload.OpenDesertFestivalQuestionPayload;
 import com.stardew.craft.network.payload.OpenFestivalConfirmPayload;
-import com.stardew.craft.sound.ModSounds;
 import com.stardew.craft.time.StardewTimeManager;
 import com.stardew.craft.warp.ModTeleport;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
@@ -33,7 +28,6 @@ import java.util.Set;
 import java.util.UUID;
 
 import static com.stardew.craft.festival.FestivalNpcActorRuntime.canonical;
-import static com.stardew.craft.festival.FestivalNpcActorRuntime.yaw;
 
 public final class SpiritEveFestivalService {
     public static final String FESTIVAL_ID = "fall27";
@@ -45,8 +39,6 @@ public final class SpiritEveFestivalService {
     private static final String TAG_PARTICIPATING = "stardewcraft_spirit_eve_participating";
     private static final String TAG_MUSIC_SYNCED = "stardewcraft_spirit_eve_music_synced";
     private static final String QUESTION_CONTEXT_SHORTCUT = "spirit_eve_shortcut";
-    private static final String SHORTCUT_MINECART_ID = "spirit_eve_shortcut";
-    private static final String RETURN_MINECART_ID = "spirit_eve_return_display";
     private static final int SPAWN_RETRY_TICKS = 40;
     private static final int STATIC_VERIFY_TICKS = 20;
     private static final AABB VENUE_BOUNDS = inclusiveBox(new BlockPos(-36, 63, -77), new BlockPos(74, 85, 22));
@@ -61,10 +53,6 @@ public final class SpiritEveFestivalService {
                 && Math.abs(player.getY() - 64) < 1.5;
     }
 
-    private static BlockPos shortcutPosition() {
-        return currentYear() % 2 == 0 ? new BlockPos(33, 66, -59) : new BlockPos(68, 66, -60);
-    }
-    private static final Vec3 SHORTCUT_RETURN_TARGET = new Vec3(3.5D, 64.0D, -11.5D);
     private static int leoLayout;
     private static boolean evenYear;
     private static FestivalNpcActorRuntime actors = createRuntime(0);
@@ -77,8 +65,6 @@ public final class SpiritEveFestivalService {
         ));
     }
 
-    private record CartRide(long start, Vec3 origin) {}
-    private static final Map<UUID, CartRide> CART_RIDES = new LinkedHashMap<>();
     private static final Map<UUID, Vec3> LAST_OUTSIDE_ENTRY = new LinkedHashMap<>();
     private static final Map<UUID, Vec3> LAST_INSIDE_ENTRY = new LinkedHashMap<>();
     private static final ActiveFestivalConfirmState CONFIRM_STATE = new ActiveFestivalConfirmState(SpiritEveFestivalService::onPlayerConfirmed);
@@ -100,6 +86,7 @@ public final class SpiritEveFestivalService {
         syncParticipantMusic(level);
         ensureFestivalMonsters(level);
         ensureRewardProps(level);
+        SpiritEveMinecartShortcut.tick(level);
         for (ServerPlayer player : level.players()) {
             tickPlayer(level, player);
         }
@@ -218,7 +205,7 @@ public final class SpiritEveFestivalService {
         if (player == null) {
             return;
         }
-        CART_RIDES.remove(player.getUUID());
+        SpiritEveMinecartShortcut.onLogout(player);
         CONFIRM_STATE.clearPlayer(player.getUUID());
         LAST_OUTSIDE_ENTRY.remove(player.getUUID());
         LAST_INSIDE_ENTRY.remove(player.getUUID());
@@ -286,11 +273,9 @@ public final class SpiritEveFestivalService {
         if (!canUseShortcutMinecart(player, minecart)) {
             return false;
         }
-        String stationId = minecart.getStationId();
-        if (RETURN_MINECART_ID.equals(stationId) || !isParticipant(player)) {
-            return true;
+        if (SpiritEveMinecartShortcut.offersRide(player, minecart)) {
+            sendShortcutQuestion(player);
         }
-        sendShortcutQuestion(player);
         return true;
     }
 
@@ -299,44 +284,14 @@ public final class SpiritEveFestivalService {
             return false;
         }
         String stationId = minecart.getStationId();
-        return RETURN_MINECART_ID.equals(stationId)
-            || SHORTCUT_MINECART_ID.equals(stationId);
+        return SpiritEveMinecartShortcut.EXIT_ID.equals(stationId)
+            || SpiritEveMinecartShortcut.BOARDING_ID.equals(stationId);
     }
 
     public static void handleQuestionResponse(ServerPlayer player, String context, String choiceId) {
-        if (!QUESTION_CONTEXT_SHORTCUT.equals(context) || player == null || !isParticipant(player)) {
-            return;
+        if (player != null && QUESTION_CONTEXT_SHORTCUT.equals(context) && "yes".equals(choiceId)) {
+            SpiritEveMinecartShortcut.start(player);
         }
-        if (!"yes".equals(choiceId) || !player.blockPosition().closerThan(shortcutPosition(), 6.0D)) {
-            return;
-        }
-        player.closeContainer();
-        player.stopUsingItem();
-        CART_RIDES.putIfAbsent(player.getUUID(), new CartRide(player.serverLevel().getGameTime(), player.position()));
-    }
-
-    private static void tickCartRide(ServerPlayer player, CartRide ride) {
-        long elapsed = player.serverLevel().getGameTime() - ride.start();
-        if (!isParticipant(player) || !player.isAlive()) {
-            CART_RIDES.remove(player.getUUID());
-            PacketDistributor.sendToPlayer(player, new DesertBusFadePayload((byte)1, 1));
-            return;
-        }
-        if (elapsed < 40) {
-            player.setDeltaMovement(Vec3.ZERO);
-            if (player.position().distanceToSqr(ride.origin()) > .015) {
-                player.connection.teleport(ride.origin().x,ride.origin().y,ride.origin().z,player.getYRot(),player.getXRot());
-            }
-            if (elapsed == 30) PacketDistributor.sendToPlayer(player, new DesertBusFadePayload((byte)0, 10));
-            return;
-        }
-        CART_RIDES.remove(player.getUUID());
-        player.playNotifySound(ModSounds.STAIRS_DOWN.get(), SoundSource.PLAYERS, 1.0F, 1.0F);
-        ModTeleport.to(player, player.serverLevel(), SHORTCUT_RETURN_TARGET.x, SHORTCUT_RETURN_TARGET.y,
-                SHORTCUT_RETURN_TARGET.z, yaw('S'), 0);
-        player.setDeltaMovement(Vec3.ZERO);
-        player.fallDistance = 0;
-        PacketDistributor.sendToPlayer(player, new DesertBusFadePayload((byte)1, 10));
     }
 
     public static boolean isMainEventActive() {
@@ -548,38 +503,11 @@ public final class SpiritEveFestivalService {
             removeShortcutMinecarts(level);
             return;
         }
-        ensureShortcutMinecart(level, shortcutPosition(), SHORTCUT_MINECART_ID);
-    }
-
-    private static void ensureShortcutMinecart(ServerLevel level, BlockPos pos, String stationId) {
-        if (findShortcutMinecart(level, pos, stationId) != null) {
-            return;
-        }
-        level.getChunkAt(pos);
-        MinecartStationEntity minecart = new MinecartStationEntity(level, pos, stationId);
-        minecart.addTag(ACTOR_TAG);
-        minecart.addTag(stationId);
-        if (!level.addFreshEntity(minecart)) {
-            minecart.discard();
-        }
-    }
-
-    private static MinecartStationEntity findShortcutMinecart(ServerLevel level, BlockPos pos, String stationId) {
-        AABB box = new AABB(pos).inflate(0.75D, 1.5D, 0.75D);
-        return level.getEntitiesOfClass(MinecartStationEntity.class, box, minecart ->
-                minecart.isAlive() && stationId.equals(minecart.getStationId()))
-            .stream()
-            .min(Comparator.comparingInt(Entity::getId))
-            .orElse(null);
+        SpiritEveMinecartShortcut.ensure(level, currentYear(), ACTOR_TAG);
     }
 
     private static void removeShortcutMinecarts(ServerLevel level) {
-        if (level == null || level.dimension() != ModDimensions.STARDEW_VALLEY) {
-            return;
-        }
-        level.getEntitiesOfClass(MinecartStationEntity.class, VENUE_BOUNDS.inflate(8.0D), minecart ->
-                SHORTCUT_MINECART_ID.equals(minecart.getStationId()) || RETURN_MINECART_ID.equals(minecart.getStationId()))
-            .forEach(MinecartStationEntity::discard);
+        SpiritEveMinecartShortcut.remove(level, VENUE_BOUNDS.inflate(8.0D));
     }
 
     static int currentYear() {
@@ -638,9 +566,7 @@ public final class SpiritEveFestivalService {
         if (player == null || player.isSpectator() || player.level().dimension() != ModDimensions.STARDEW_VALLEY) {
             return;
         }
-        var ride = CART_RIDES.get(player.getUUID());
-        if (ride != null) {
-            tickCartRide(player, ride);
+        if (SpiritEveMinecartShortcut.isRiding(player)) {
             return;
         }
         boolean inside = isInsideVenue(player.position(), currentYear());
@@ -703,7 +629,7 @@ public final class SpiritEveFestivalService {
         return FestivalBoundaryReturn.pushOutside(ENTRY_EXIT_BOUNDS, current);
     }
 
-    private static Vec3 safeInsideEntryTarget(ServerPlayer player, Vec3 preferred) {
+    static Vec3 safeInsideEntryTarget(ServerPlayer player, Vec3 preferred) {
         int year = currentYear();
         Vec3 target = FestivalBoundaryReturn.findSafeInside(player, ENTRY_EXIT_BOUNDS,
             isInsideVenue(preferred, year) ? preferred : SAFE_ENTRY_RETURN, SAFE_ENTRY_RETURN);
@@ -842,7 +768,6 @@ public final class SpiritEveFestivalService {
     }
 
     private static void clearFestivalState() {
-        CART_RIDES.clear();
         LAST_OUTSIDE_ENTRY.clear();
         LAST_INSIDE_ENTRY.clear();
         CONFIRM_STATE.clearAll();

@@ -277,6 +277,7 @@ def export(source_dir, output_dir, config, report_path):
             'size': list(source.size), 'anchor': anchor,
             'bounds_from_anchor': bounds,
             'manager': entry['manager'], 'entry': entry['entry'],
+            **({'animal_room': entry['animal_room']} if 'animal_room' in entry else {}),
             'animal_spawn': spawn,
             'construction_worker': {'animation': 'animation.robin.construction_low',
                                     'horizontal_offset_from_anchor': [0, -2],

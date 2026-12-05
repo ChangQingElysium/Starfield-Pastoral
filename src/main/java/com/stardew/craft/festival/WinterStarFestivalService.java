@@ -1,5 +1,7 @@
 package com.stardew.craft.festival;
 
+import com.stardew.craft.inventory.FarmBackpack;
+
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.network.payload.FestivalMusicStatePayload;
 import com.stardew.craft.network.payload.OpenFestivalConfirmPayload;
@@ -275,7 +277,7 @@ public final class WinterStarFestivalService {
     }
 
     public static void handleSelectedSecretGift(ServerPlayer player, String npcId, int slot) {
-        if (player == null || npcId == null || slot < 0 || slot >= player.getInventory().items.size()
+        if (player == null || npcId == null || slot < 0 || slot >= FarmBackpack.capacity(player)
             || !canPromptSecretGift(player, npcId)) {
             return;
         }

@@ -1,0 +1,786 @@
+{
+ "parent": "minecraft:block/block",
+ "loader": "neoforge:composite",
+ "textures": {
+  "art": "stardewcraft:block/decor/box_lamp/on",
+  "particle": "stardewcraft:block/decor/penny/birch_end_table_particle"
+ },
+ "children": {
+  "frame": {
+   "render_type": "minecraft:solid",
+   "textures": {
+    "art": "stardewcraft:block/decor/box_lamp/on",
+    "particle": "stardewcraft:block/decor/penny/birch_end_table_particle"
+   },
+   "elements": [
+    {
+     "name": "bulb",
+     "from": [
+      6,
+      0,
+      6
+     ],
+     "to": [
+      10,
+      7,
+      10
+     ],
+     "faces": {
+      "north": {
+       "texture": "#art",
+       "uv": [
+        10.375,
+        1.375,
+        10.875,
+        2.25
+       ],
+       "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 0,
+        "ambient_occlusion": false
+       }
+      },
+      "east": {
+       "texture": "#art",
+       "uv": [
+        11.0,
+        1.375,
+        11.5,
+        2.25
+       ],
+       "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 0,
+        "ambient_occlusion": false
+       }
+      },
+      "south": {
+       "texture": "#art",
+       "uv": [
+        11.625,
+        1.375,
+        12.125,
+        2.25
+       ],
+       "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 0,
+        "ambient_occlusion": false
+       }
+      },
+      "west": {
+       "texture": "#art",
+       "uv": [
+        12.25,
+        1.375,
+        12.75,
+        2.25
+       ],
+       "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 0,
+        "ambient_occlusion": false
+       }
+      },
+      "up": {
+       "texture": "#art",
+       "uv": [
+        12.875,
+        1.375,
+        13.375,
+        1.875
+       ],
+       "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 0,
+        "ambient_occlusion": false
+       }
+      }
+     }
+    },
+    {
+     "name": "tip",
+     "from": [
+      7,
+      7,
+      7
+     ],
+     "to": [
+      9,
+      9,
+      9
+     ],
+     "faces": {
+      "north": {
+       "texture": "#art",
+       "uv": [
+        13.5,
+        1.375,
+        13.75,
+        1.625
+       ],
+       "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 0,
+        "ambient_occlusion": false
+       }
+      },
+      "east": {
+       "texture": "#art",
+       "uv": [
+        13.875,
+        1.375,
+        14.125,
+        1.625
+       ],
+       "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 0,
+        "ambient_occlusion": false
+       }
+      },
+      "south": {
+       "texture": "#art",
+       "uv": [
+        14.25,
+        1.375,
+        14.5,
+        1.625
+       ],
+       "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 0,
+        "ambient_occlusion": false
+       }
+      },
+      "west": {
+       "texture": "#art",
+       "uv": [
+        14.625,
+        1.375,
+        14.875,
+        1.625
+       ],
+       "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 0,
+        "ambient_occlusion": false
+       }
+      },
+      "up": {
+       "texture": "#art",
+       "uv": [
+        15.0,
+        1.375,
+        15.25,
+        1.625
+       ],
+       "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 0,
+        "ambient_occlusion": false
+       }
+      }
+     }
+    },
+    {
+     "name": "wire0high",
+     "from": [
+      3.25,
+      0,
+      3.25
+     ],
+     "to": [
+      4.0,
+      13,
+      4.0
+     ],
+     "faces": {
+      "north": {
+       "texture": "#art",
+       "uv": [
+        0.25,
+        3.125,
+        0.375,
+        4.75
+       ]
+      },
+      "east": {
+       "texture": "#art",
+       "uv": [
+        0.5,
+        3.125,
+        0.625,
+        4.75
+       ]
+      },
+      "south": {
+       "texture": "#art",
+       "uv": [
+        0.75,
+        3.125,
+        0.875,
+        4.75
+       ]
+      },
+      "west": {
+       "texture": "#art",
+       "uv": [
+        1.0,
+        3.125,
+        1.125,
+        4.75
+       ]
+      },
+      "up": {
+       "texture": "#art",
+       "uv": [
+        1.25,
+        3.125,
+        1.375,
+        3.25
+       ]
+      }
+     }
+    },
+    {
+     "name": "wire1high",
+     "from": [
+      12,
+      0,
+      3.25
+     ],
+     "to": [
+      12.75,
+      13,
+      4.0
+     ],
+     "faces": {
+      "north": {
+       "texture": "#art",
+       "uv": [
+        2.5,
+        3.125,
+        2.625,
+        4.75
+       ]
+      },
+      "east": {
+       "texture": "#art",
+       "uv": [
+        2.75,
+        3.125,
+        2.875,
+        4.75
+       ]
+      },
+      "south": {
+       "texture": "#art",
+       "uv": [
+        3.0,
+        3.125,
+        3.125,
+        4.75
+       ]
+      },
+      "west": {
+       "texture": "#art",
+       "uv": [
+        3.25,
+        3.125,
+        3.375,
+        4.75
+       ]
+      },
+      "up": {
+       "texture": "#art",
+       "uv": [
+        3.5,
+        3.125,
+        3.625,
+        3.25
+       ]
+      }
+     }
+    },
+    {
+     "name": "wire2high",
+     "from": [
+      12,
+      0,
+      12
+     ],
+     "to": [
+      12.75,
+      13,
+      12.75
+     ],
+     "faces": {
+      "north": {
+       "texture": "#art",
+       "uv": [
+        4.75,
+        3.125,
+        4.875,
+        4.75
+       ]
+      },
+      "east": {
+       "texture": "#art",
+       "uv": [
+        5.0,
+        3.125,
+        5.125,
+        4.75
+       ]
+      },
+      "south": {
+       "texture": "#art",
+       "uv": [
+        5.25,
+        3.125,
+        5.375,
+        4.75
+       ]
+      },
+      "west": {
+       "texture": "#art",
+       "uv": [
+        5.5,
+        3.125,
+        5.625,
+        4.75
+       ]
+      },
+      "up": {
+       "texture": "#art",
+       "uv": [
+        5.75,
+        3.125,
+        5.875,
+        3.25
+       ]
+      }
+     }
+    },
+    {
+     "name": "wire3high",
+     "from": [
+      3.25,
+      0,
+      12
+     ],
+     "to": [
+      4.0,
+      13,
+      12.75
+     ],
+     "faces": {
+      "north": {
+       "texture": "#art",
+       "uv": [
+        7.0,
+        3.125,
+        7.125,
+        4.75
+       ]
+      },
+      "east": {
+       "texture": "#art",
+       "uv": [
+        7.25,
+        3.125,
+        7.375,
+        4.75
+       ]
+      },
+      "south": {
+       "texture": "#art",
+       "uv": [
+        7.5,
+        3.125,
+        7.625,
+        4.75
+       ]
+      },
+      "west": {
+       "texture": "#art",
+       "uv": [
+        7.75,
+        3.125,
+        7.875,
+        4.75
+       ]
+      },
+      "up": {
+       "texture": "#art",
+       "uv": [
+        8.0,
+        3.125,
+        8.125,
+        3.25
+       ]
+      }
+     }
+    },
+    {
+     "name": "crownshade_roll_north",
+     "from": [
+      2.5,
+      12.5,
+      2.5
+     ],
+     "to": [
+      13.5,
+      13,
+      3.0
+     ],
+     "faces": {
+      "south": {
+       "texture": "#art",
+       "uv": [
+        11.75,
+        7.625,
+        13.125,
+        7.75
+       ]
+      },
+      "up": {
+       "texture": "#art",
+       "uv": [
+        13.25,
+        7.625,
+        14.625,
+        7.75
+       ]
+      },
+      "down": {
+       "texture": "#art",
+       "uv": [
+        0.0,
+        9.25,
+        1.375,
+        9.375
+       ]
+      }
+     }
+    },
+    {
+     "name": "crownshade_roll_east",
+     "from": [
+      13.0,
+      12.5,
+      3.0
+     ],
+     "to": [
+      13.5,
+      13,
+      13.0
+     ],
+     "faces": {
+      "west": {
+       "texture": "#art",
+       "uv": [
+        4.5,
+        9.25,
+        5.75,
+        9.375
+       ]
+      },
+      "up": {
+       "texture": "#art",
+       "uv": [
+        5.875,
+        9.25,
+        6.0,
+        10.5
+       ]
+      },
+      "down": {
+       "texture": "#art",
+       "uv": [
+        6.125,
+        9.25,
+        6.25,
+        10.5
+       ]
+      }
+     }
+    },
+    {
+     "name": "crownshade_roll_south",
+     "from": [
+      2.5,
+      12.5,
+      13.0
+     ],
+     "to": [
+      13.5,
+      13,
+      13.5
+     ],
+     "faces": {
+      "north": {
+       "texture": "#art",
+       "uv": [
+        9.375,
+        9.25,
+        10.75,
+        9.375
+       ]
+      },
+      "up": {
+       "texture": "#art",
+       "uv": [
+        10.875,
+        9.25,
+        12.25,
+        9.375
+       ]
+      },
+      "down": {
+       "texture": "#art",
+       "uv": [
+        12.375,
+        9.25,
+        13.75,
+        9.375
+       ]
+      }
+     }
+    },
+    {
+     "name": "crownshade_roll_west",
+     "from": [
+      2.5,
+      12.5,
+      3.0
+     ],
+     "to": [
+      3.0,
+      13,
+      13.0
+     ],
+     "faces": {
+      "east": {
+       "texture": "#art",
+       "uv": [
+        1.5,
+        10.875,
+        2.75,
+        11.0
+       ]
+      },
+      "up": {
+       "texture": "#art",
+       "uv": [
+        2.875,
+        10.875,
+        3.0,
+        12.125
+       ]
+      },
+      "down": {
+       "texture": "#art",
+       "uv": [
+        3.125,
+        10.875,
+        3.25,
+        12.125
+       ]
+      }
+     }
+    }
+   ]
+  },
+  "paper": {
+   "render_type": "minecraft:translucent",
+   "textures": {
+    "art": "stardewcraft:block/decor/box_lamp/on",
+    "particle": "stardewcraft:block/decor/penny/birch_end_table_particle"
+   },
+   "elements": [
+    {
+     "name": "crownshade_sheet_north",
+     "from": [
+      2.5,
+      1,
+      2.5
+     ],
+     "to": [
+      13.5,
+      13,
+      2.5
+     ],
+     "faces": {
+      "north": {
+       "texture": "#art",
+       "uv": [
+        8.75,
+        7.625,
+        10.125,
+        9.125
+       ],
+       "tintindex": 1,
+       "neoforge_data": {
+        "block_light": 11,
+        "sky_light": 0,
+        "ambient_occlusion": false
+       }
+      },
+      "south": {
+       "texture": "#art",
+       "uv": [
+        10.25,
+        7.625,
+        11.625,
+        9.125
+       ],
+       "tintindex": 1,
+       "neoforge_data": {
+        "block_light": 11,
+        "sky_light": 0,
+        "ambient_occlusion": false
+       }
+      }
+     }
+    },
+    {
+     "name": "crownshade_sheet_east",
+     "from": [
+      13.5,
+      1,
+      2.5
+     ],
+     "to": [
+      13.5,
+      13,
+      13.5
+     ],
+     "faces": {
+      "east": {
+       "texture": "#art",
+       "uv": [
+        1.5,
+        9.25,
+        2.875,
+        10.75
+       ],
+       "tintindex": 1,
+       "neoforge_data": {
+        "block_light": 11,
+        "sky_light": 0,
+        "ambient_occlusion": false
+       }
+      },
+      "west": {
+       "texture": "#art",
+       "uv": [
+        3.0,
+        9.25,
+        4.375,
+        10.75
+       ],
+       "tintindex": 1,
+       "neoforge_data": {
+        "block_light": 11,
+        "sky_light": 0,
+        "ambient_occlusion": false
+       }
+      }
+     }
+    },
+    {
+     "name": "crownshade_sheet_south",
+     "from": [
+      2.5,
+      1,
+      13.5
+     ],
+     "to": [
+      13.5,
+      13,
+      13.5
+     ],
+     "faces": {
+      "north": {
+       "texture": "#art",
+       "uv": [
+        6.375,
+        9.25,
+        7.75,
+        10.75
+       ],
+       "tintindex": 1,
+       "neoforge_data": {
+        "block_light": 11,
+        "sky_light": 0,
+        "ambient_occlusion": false
+       }
+      },
+      "south": {
+       "texture": "#art",
+       "uv": [
+        7.875,
+        9.25,
+        9.25,
+        10.75
+       ],
+       "tintindex": 1,
+       "neoforge_data": {
+        "block_light": 11,
+        "sky_light": 0,
+        "ambient_occlusion": false
+       }
+      }
+     }
+    },
+    {
+     "name": "crownshade_sheet_west",
+     "from": [
+      2.5,
+      1,
+      2.5
+     ],
+     "to": [
+      2.5,
+      13,
+      13.5
+     ],
+     "faces": {
+      "east": {
+       "texture": "#art",
+       "uv": [
+        13.875,
+        9.25,
+        15.25,
+        10.75
+       ],
+       "tintindex": 1,
+       "neoforge_data": {
+        "block_light": 11,
+        "sky_light": 0,
+        "ambient_occlusion": false
+       }
+      },
+      "west": {
+       "texture": "#art",
+       "uv": [
+        0.0,
+        10.875,
+        1.375,
+        12.375
+       ],
+       "tintindex": 1,
+       "neoforge_data": {
+        "block_light": 11,
+        "sky_light": 0,
+        "ambient_occlusion": false
+       }
+      }
+     }
+    }
+   ]
+  }
+ }
+}

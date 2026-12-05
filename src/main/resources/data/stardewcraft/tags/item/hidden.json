@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "stardewcraft:backpack_upgrade",
     "stardewcraft:mine_barrier",
     "stardewcraft:mine_exit",
     "stardewcraft:mine_ladder",

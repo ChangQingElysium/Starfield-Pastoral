@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/museum/bobo_statue/painted_held",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/museum/bobo_statue/painted_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/museum/bobo_statue_fixed",
+        "layer1": "stardewcraft:item/museum/bobo_statue_mask"
+      }
+    }
+  }
+}

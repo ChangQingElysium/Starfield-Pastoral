@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/junimo_community_center/0",
+  "textures": {
+    "haft": "stardewcraft:block/decor/junimo_community_center_paint"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "2": "stardewcraft:block/building/slime_incubator_loaded_glass",
+    "particle": "stardewcraft:block/building/slime_incubator_particle"
+  },
+  "elements": [
+    {
+      "name": "glass",
+      "from": [
+        2,
+        13,
+        2
+      ],
+      "to": [
+        14,
+        16,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#2",
+          "uv": [
+            0.625,
+            8.25,
+            2.125,
+            8.625
+          ]
+        },
+        "east": {
+          "texture": "#2",
+          "uv": [
+            2.25,
+            8.25,
+            3.75,
+            8.625
+          ]
+        },
+        "south": {
+          "texture": "#2",
+          "uv": [
+            3.875,
+            8.25,
+            5.375,
+            8.625
+          ]
+        },
+        "west": {
+          "texture": "#2",
+          "uv": [
+            5.5,
+            8.25,
+            7.0,
+            8.625
+          ]
+        }
+      }
+    }
+  ]
+}

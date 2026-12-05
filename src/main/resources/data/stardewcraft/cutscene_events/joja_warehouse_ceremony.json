@@ -28,7 +28,7 @@
     },
     {
       "type": "weather",
-      "weather": "sunny"
+      "weather": "not_raining"
     },
     {
       "type": "finished_joja_route"

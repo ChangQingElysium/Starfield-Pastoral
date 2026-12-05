@@ -1,0 +1,31 @@
+// The default login tests cover partial replay servers without a mining dimension.
+// The real overnight reconnect requires the normal persistent mining-data owner.
+def namespaces = providers.gradleProperty('gameTestNamespaces').getOrElse('').split(',') as Set
+def selected = providers.environmentVariable('STARDEWCRAFT_GAMETEST_CASES').getOrElse('').split(',') as Set
+def includeMining = namespaces.contains('stardewcraft_farmhouse_exterior') ||
+        (namespaces.contains('stardewcraft_selected_tests') &&
+                selected.contains('com.stardew.craft.npc.runtime.FamilySettlementGameTest#familyBeforeShippingFromBed'))
+def pack = file('compatibility/gametest-world')
+def presetPath = 'data/minecraft/worldgen/world_preset/flat.json'
+def preset = new File(pack, presetPath)
+def mining = file('src/main/resources/data/stardewcraft/dimension/stardew_mining.json')
+def runDirectory = file(providers.gradleProperty('gameTestRunDir').getOrElse('run-game-test'))
+def prepareGameTestFarm = tasks.register('prepareGameTestFarm', Copy) {
+    from(pack) { exclude presetPath }
+    into new File(runDirectory, 'world/datapacks/stardewcraft_gametest_farm')
+    inputs.files(preset, mining)
+    inputs.property('includeMining', includeMining)
+    doLast {
+        def output = new File(destinationDir, presetPath)
+        output.parentFile.mkdirs()
+        if (includeMining) {
+            def json = new groovy.json.JsonSlurper()
+            def world = json.parse(preset)
+            world.dimensions['stardewcraft:stardew_mining'] = json.parse(mining)
+            output.setText(groovy.json.JsonOutput.toJson(world) + '\n', 'UTF-8')
+        } else {
+            java.nio.file.Files.copy(preset.toPath(), output.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        }
+    }
+}
+tasks.matching { it.name == 'runGameTestServer' }.configureEach { dependsOn prepareGameTestFarm }

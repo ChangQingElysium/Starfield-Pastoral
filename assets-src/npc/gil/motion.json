@@ -9,6 +9,7 @@
   "blinkMode": "closed",
   "requiredClips": [
     "animation.gil.idle",
-    "animation.gil.desert_festival_rock"
+    "animation.gil.desert_festival_rock",
+    "animation.gil.cinema_doze"
   ]
 }

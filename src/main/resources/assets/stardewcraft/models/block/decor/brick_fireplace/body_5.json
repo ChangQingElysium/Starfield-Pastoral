@@ -1,0 +1,159 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  256,
+  256
+ ],
+ "textures": {
+  "0": "stardewcraft:block/decor/brick_fireplace/body",
+  "particle": "stardewcraft:block/communitycenter/cc_fireplace_particle"
+ },
+ "elements": [
+  {
+   "name": "前伸炉台·1.2",
+   "from": [
+    0,
+    0,
+    1
+   ],
+   "to": [
+    13,
+    1,
+    14
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      11.625,
+      2.5625,
+      12.4375,
+      2.625
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      12.5,
+      2.5625,
+      13.3125,
+      2.625
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      13.375,
+      2.5625,
+      14.1875,
+      2.625
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      14.25,
+      2.5625,
+      15.0625,
+      3.375
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "收肩下缘·1.2",
+   "from": [
+    0,
+    1,
+    2
+   ],
+   "to": [
+    12,
+    3,
+    14
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2.4375,
+      3.4375,
+      3.1875,
+      3.5625
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      3.25,
+      3.4375,
+      4.0,
+      3.5625
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      4.0625,
+      3.4375,
+      4.8125,
+      3.5625
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      4.875,
+      3.4375,
+      5.625,
+      4.1875
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "砌筑烟囱·1.2",
+   "from": [
+    0,
+    3,
+    5
+   ],
+   "to": [
+    8,
+    16,
+    13
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      9.0625,
+      3.4375,
+      9.5625,
+      4.25
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      9.625,
+      3.4375,
+      10.125,
+      4.25
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      10.1875,
+      3.4375,
+      10.6875,
+      4.25
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ],
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false
+}

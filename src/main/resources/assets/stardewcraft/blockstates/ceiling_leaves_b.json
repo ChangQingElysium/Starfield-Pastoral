@@ -1,34 +1,132 @@
 {
-  "variants": {
-    "part=main,facing=north": {
-      "model": "stardewcraft:decor/festival/ceiling_leaves_b"
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/festival/ceiling_leaves_b_extension",
+        "y": 0
+      }
     },
-    "part=main,facing=east": {
-      "model": "stardewcraft:decor/festival/ceiling_leaves_b",
-      "y": 90
+    {
+      "when": {
+        "facing": "north",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/festival/ceiling_leaves_b",
+        "y": 0
+      }
     },
-    "part=main,facing=south": {
-      "model": "stardewcraft:decor/festival/ceiling_leaves_b",
-      "y": 180
+    {
+      "when": {
+        "facing": "north",
+        "part": "main",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/festival/ceiling_leaves_b_dyed",
+        "y": 0
+      }
     },
-    "part=main,facing=west": {
-      "model": "stardewcraft:decor/festival/ceiling_leaves_b",
-      "y": 270
+    {
+      "when": {
+        "facing": "east",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/festival/ceiling_leaves_b_extension",
+        "y": 90
+      }
     },
-    "part=extension,facing=north": {
-      "model": "stardewcraft:block/decor/extensions/ceiling_leaves_b_extension_empty"
+    {
+      "when": {
+        "facing": "east",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/festival/ceiling_leaves_b",
+        "y": 90
+      }
     },
-    "part=extension,facing=east": {
-      "model": "stardewcraft:block/decor/extensions/ceiling_leaves_b_extension_empty",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "part": "main",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/festival/ceiling_leaves_b_dyed",
+        "y": 90
+      }
     },
-    "part=extension,facing=south": {
-      "model": "stardewcraft:block/decor/extensions/ceiling_leaves_b_extension_empty",
-      "y": 180
+    {
+      "when": {
+        "facing": "south",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/festival/ceiling_leaves_b_extension",
+        "y": 180
+      }
     },
-    "part=extension,facing=west": {
-      "model": "stardewcraft:block/decor/extensions/ceiling_leaves_b_extension_empty",
-      "y": 270
+    {
+      "when": {
+        "facing": "south",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/festival/ceiling_leaves_b",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "main",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/festival/ceiling_leaves_b_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/festival/ceiling_leaves_b_extension",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/festival/ceiling_leaves_b",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "main",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/festival/ceiling_leaves_b_dyed",
+        "y": 270
+      }
     }
-  }
+  ]
 }

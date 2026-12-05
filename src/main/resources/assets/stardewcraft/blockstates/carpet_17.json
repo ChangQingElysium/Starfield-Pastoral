@@ -1,13 +1,100 @@
 {
-  "variants": {
-    "part=main,facing=north": { "model": "stardewcraft:decor/carpet/carpet_17" },
-    "part=main,facing=east": { "model": "stardewcraft:decor/carpet/carpet_17", "y": 90 },
-    "part=main,facing=south": { "model": "stardewcraft:decor/carpet/carpet_17", "y": 180 },
-    "part=main,facing=west": { "model": "stardewcraft:decor/carpet/carpet_17", "y": 270 },
-    "part=extension,facing=north": { "model": "stardewcraft:block/decor/extensions/furniture_extension_empty" },
-    "part=extension,facing=east": { "model": "stardewcraft:block/decor/extensions/furniture_extension_empty" },
-    "part=extension,facing=south": { "model": "stardewcraft:block/decor/extensions/furniture_extension_empty" },
-    "part=extension,facing=west": { "model": "stardewcraft:block/decor/extensions/furniture_extension_empty" }
-  }
+  "multipart": [
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/carpet/carpet_17",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/carpet/carpet_17_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/carpet/carpet_17",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/carpet/carpet_17_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/carpet/carpet_17",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/carpet/carpet_17_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/carpet/carpet_17",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/carpet/carpet_17_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:decor/carpet/carpet_17_empty"
+      }
+    }
+  ]
 }
-

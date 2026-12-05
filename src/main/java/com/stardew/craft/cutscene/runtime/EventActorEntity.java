@@ -40,12 +40,22 @@ public class EventActorEntity extends Mob implements AnimatedModel, StoryHop.Act
             SynchedEntityData.defineId(EventActorEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Long> CINEMA_BITE =
             SynchedEntityData.defineId(EventActorEntity.class, EntityDataSerializers.LONG);
+    private static final int CINEMA_SEAT_TICKS = 24;
+    private static final EntityDataAccessor<Long> CINEMA_SEAT_START =
+            SynchedEntityData.defineId(EventActorEntity.class, EntityDataSerializers.LONG);
     private static final EntityDataAccessor<Boolean> CINEMA_SEATED =
             SynchedEntityData.defineId(EventActorEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<net.minecraft.world.item.ItemStack> CINEMA_SNACK =
             SynchedEntityData.defineId(EventActorEntity.class, EntityDataSerializers.ITEM_STACK);
     private static final EntityDataAccessor<CompoundTag> DATA_GUITAR =
             SynchedEntityData.defineId(EventActorEntity.class, EntityDataSerializers.COMPOUND_TAG);
+
+    private static final EntityDataAccessor<Boolean> SCRIPTED_BODY_YAW =
+            SynchedEntityData.defineId(EventActorEntity.class, EntityDataSerializers.BOOLEAN);
+
+    protected void useScriptedBodyYaw() {
+        entityData.set(SCRIPTED_BODY_YAW, true);
+    }
 
     public int presentationStart = -1;
     public double presentationCycleSeconds;
@@ -73,18 +83,31 @@ public class EventActorEntity extends Mob implements AnimatedModel, StoryHop.Act
         builder.define(DATA_NPC_ID, "");
         builder.define(DATA_IS_WALKING, false);
         builder.define(CINEMA_SEATED, false);
+        builder.define(CINEMA_SEAT_START, -100L);
         builder.define(CINEMA_BITE,-100L);
         builder.define(CINEMA_SNACK, net.minecraft.world.item.ItemStack.EMPTY);
         builder.define(DATA_GUITAR, new CompoundTag());
+        builder.define(SCRIPTED_BODY_YAW, false);
     }
 
     public void beginCinemaBite() { entityData.set(CINEMA_BITE,level().getGameTime()); }
     public float cinemaBiteAge(float partialTick) {
-        return (level().getGameTime()-entityData.get(CINEMA_BITE))+partialTick;
+        long start = entityData.get(CINEMA_BITE);
+        return start < 0 ? -1 : (level().getGameTime() - start) + partialTick;
     }
 
     public boolean cinemaSeated() { return entityData.get(CINEMA_SEATED); }
-    protected void setCinemaSeated(boolean seated) { entityData.set(CINEMA_SEATED,seated); }
+    public float cinemaSeatProgress(float partialTick) {
+        float time = Math.clamp((level().getGameTime() - entityData.get(CINEMA_SEAT_START) + partialTick) / CINEMA_SEAT_TICKS, 0, 1);
+        return cinemaSeated() ? time : 1 - time;
+    }
+
+    protected void setCinemaSeated(boolean seated) {
+        if (seated == cinemaSeated()) return;
+        float progress = cinemaSeatProgress(0);
+        entityData.set(CINEMA_SEAT_START, level().getGameTime() - Math.round((seated ? progress : 1-progress) * CINEMA_SEAT_TICKS));
+        entityData.set(CINEMA_SEATED, seated);
+    }
 
     public net.minecraft.world.item.ItemStack cinemaSnack() {
         return entityData.get(CINEMA_SNACK);
@@ -193,6 +216,8 @@ public class EventActorEntity extends Mob implements AnimatedModel, StoryHop.Act
     @Override
     public void tick() {
         super.tick();
+        // Stationary mobs can keep a separate body yaw even after their tracked rotation arrives.
+        if (level().isClientSide && entityData.get(SCRIPTED_BODY_YAW)) setYBodyRot(getYRot());
         if (!this.level().isClientSide && this.scriptedWalkTarget != null) {
             tickScriptedWalk();
         }

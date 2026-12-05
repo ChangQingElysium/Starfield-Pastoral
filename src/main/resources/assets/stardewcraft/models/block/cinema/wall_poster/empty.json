@@ -1,0 +1,10 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "case": "stardewcraft:block/cinema/poster_case/case",
+    "paper": "stardewcraft:block/cinema/poster_case/print_0",
+    "particle": "stardewcraft:block/cinema/poster_case/enamel"
+  },
+  "elements": []
+}

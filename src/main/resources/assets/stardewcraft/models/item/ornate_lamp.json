@@ -11,5 +11,13 @@
     "layer0": "stardewcraft:item/ornate_lamp"
    }
   }
- }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "stardewcraft:upholstery": 1
+   },
+   "model": "stardewcraft:item/ornate_lamp_dyed"
+  }
+ ]
 }

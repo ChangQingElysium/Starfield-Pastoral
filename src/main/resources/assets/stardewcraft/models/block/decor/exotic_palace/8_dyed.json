@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/exotic_palace/8",
+  "textures": {
+    "glaze": "stardewcraft:block/decor/exotic_palace_paint"
+  }
+}

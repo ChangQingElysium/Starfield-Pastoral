@@ -32,6 +32,9 @@ public final class EventCameraController {
     private static int lerpTotal = 0;
 
     // Follow mode
+    // Commands run before the controller takes its previous-frame snapshot.
+    // Queue tracking samples so they interpolate like the actor instead of cutting every tick.
+    private static Vec3 trackingSample;
     private static Entity followTarget = null;
     private static Vec3 followOffset = new Vec3(0, 3, -5);
 
@@ -47,11 +50,17 @@ public final class EventCameraController {
         prevPitch = pitch = startPitch = targetPitch = newPitch;
         lerpTicks = 0;
         lerpTotal = 0;
+        trackingSample = null;
         followTarget = null;
         active = true;
     }
 
+    public static void trackPosition(double x, double y, double z) {
+        trackingSample = new Vec3(x, y, z);
+    }
+
     public static void moveTo(double x, double y, double z, float newYaw, float newPitch, int ticks) {
+        trackingSample = null;
         // Capture current position as lerp start
         startX = posX;
         startY = posY;
@@ -79,6 +88,7 @@ public final class EventCameraController {
     }
 
     public static void release() {
+        trackingSample = null;
         active = false;
         followTarget = null;
         lerpTicks = 0;
@@ -101,7 +111,12 @@ public final class EventCameraController {
         prevYaw = yaw;
         prevPitch = pitch;
 
-        if (followTarget != null) {
+        if (trackingSample != null) {
+            posX = trackingSample.x;
+            posY = trackingSample.y;
+            posZ = trackingSample.z;
+            trackingSample = null;
+        } else if (followTarget != null) {
             Vec3 targetPos = followTarget.position().add(followOffset);
             posX = targetPos.x;
             posY = targetPos.y;

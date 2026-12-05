@@ -39,8 +39,8 @@ public final class AnimalQueryScreen extends SdvFarmMenuScreen implements MenuAc
     private SdvAnimalQueryPanel.Content content() {
         var row = portrait.copy();
         if (!row.contains("Baby")) row.putBoolean("Baby", menu.isBaby());
-        Component status = ui(menu.wasFedToday() ? "fed" : "hungry").copy().append(" · ")
-                .append(ui(menu.wasPetToday() ? "petted" : "unpetted"));
+        Component status = SdvAnimalQueryPanel.careStatus(menu.wasFedToday(),
+                ui(menu.wasPetToday() ? "petted" : "unpetted"));
         return new SdvAnimalQueryPanel.Content(row, menu.getFriendship(),
                 Component.translatable("stardewcraft.animal.query.age", menu.getAgeDays()), status,
                 Component.translatable(menu.getMoodTranslationKey(), savedName));

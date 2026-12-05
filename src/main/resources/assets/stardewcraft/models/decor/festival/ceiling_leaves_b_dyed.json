@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:decor/festival/ceiling_leaves_b",
+  "textures": {
+    "haft": "stardewcraft:block/decor/festival/ceiling_leaves_b_paint"
+  }
+}

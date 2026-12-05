@@ -28,6 +28,28 @@ import java.util.UUID;
 @PrefixGameTestTemplate(false)
 public final class BuildingDocumentGameTests {
     @GameTest(templateNamespace = "stardewcraft_buildings", template = "empty")
+    public static void buildingDeliveryRespectsBackpackUnlocks(GameTestHelper h) {
+        var level = h.getLevel().getServer().getLevel(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY);
+        var player = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "PaperCapacity"));
+        var inventory = player.getInventory();
+        for (int i = 0; i < 9; i++) inventory.setItem(i, new ItemStack(Items.APPLE));
+        inventory.setItem(10, new ItemStack(Items.OAK_LOG));
+        var materials = List.of(new BuildingPurchasePlan.Material(Items.OAK_LOG, 1));
+        var paper = new ItemStack(ModItems.COOP_BLUEPRINT.get());
+        h.assertTrue(!BuildingPurchasePlan.hasMaterials(inventory, materials)
+                && BuildingPurchasePlan.prepare(inventory, paper, materials) == null
+                && BuildingPurchasePlan.prepare(inventory, paper, List.of()) == null,
+                "Sealed slots must not supply materials or receive documents");
+        com.stardew.craft.player.PlayerDataManager.getPlayerData(player).upgradeBackpack();
+        var plan = BuildingPurchasePlan.prepare(inventory, paper, materials);
+        h.assertTrue(plan != null, "Unlocked row was not available");
+        plan.apply(inventory);
+        h.assertTrue(inventory.getItem(9).is(paper.getItem()) && inventory.getItem(10).isEmpty(),
+                "Delivery did not use the unlocked row");
+        h.succeed();
+    }
+
+    @GameTest(templateNamespace = "stardewcraft_buildings", template = "empty")
     public static void paidDocumentDeliveryIsPlannedBeforeInventoryChanges(GameTestHelper h) {
         var player = FakePlayerFactory.get(h.getLevel(), new GameProfile(UUID.randomUUID(), "PaperInventory"));
         var inventory = player.getInventory(); inventory.clearContent();
@@ -152,9 +174,9 @@ public final class BuildingDocumentGameTests {
             var bounds=PrefabDefinitions.transform(PrefabDefinitions.get(family).reservation(),anchor,PrefabDefinitions.rotation(front));
             h.assertTrue(bounds.contains(ground),"Clicked ground lies outside the preview and cannot select it again");
             var grip=anchor.offset(BuildingBlueprintItem.gripOffset(family,front));
-            h.assertTrue(grip.getY()==ground.getY() && grip.distManhattan(ground)<=2,"Cursor detached from front corner");
+            h.assertTrue(grip.equals(ground),"Cursor detached from front corner");
             var rotated=front.getClockWise();var rotatedAnchor=anchor.offset(BuildingBlueprintItem.gripOffset(family,front)).subtract(BuildingBlueprintItem.gripOffset(family,rotated));
-            h.assertTrue(rotatedAnchor.offset(BuildingBlueprintItem.gripOffset(family,rotated)).equals(grip),"Pinned rotation moved its grip point");
+            h.assertTrue(rotatedAnchor.equals(BuildingBlueprintItem.targetAnchor(item, ground, rotated)),"Pinned rotation moved its grip point");
         }h.succeed();
     }
     @GameTest(templateNamespace="stardewcraft_buildings",template="empty")
@@ -198,7 +220,7 @@ public final class BuildingDocumentGameTests {
     }
 
     @GameTest(templateNamespace="stardewcraft_buildings",template="empty")
-    public static void liftedMoveSnapshotHidesAndExactlyRestoresTheBuilding(GameTestHelper h) {
+    public static void legacyLiftSnapshotHidesAndExactlyRestoresTheBuilding(GameTestHelper h) {
         var level=h.getLevel();var anchor=h.absolutePos(new BlockPos(4,3,4));
         var claim=new BuildingBounds(anchor.offset(-1,0,-1),anchor.offset(2,3,2));
         var record=new BuildingRecord(UUID.randomUUID(),UUID.randomUUID(),0,UtilityBuildings.SILO,
@@ -214,37 +236,49 @@ public final class BuildingDocumentGameTests {
         h.assertTrue(level.getBlockState(anchor).isAir() && level.getBlockState(barrel).isAir(),
                 "Move preview left the original building visible");
         var originalAir=anchor.above().west();level.setBlock(originalAir,Blocks.STONE.defaultBlockState(),3);
-        restored.snapshot().restoreLift(level);
+        level.setBlock(anchor, Blocks.CHEST.defaultBlockState(), 3);
+        h.assertTrue(anchor.equals(restored.snapshot().restoreLift(level)) && level.getBlockState(anchor).is(Blocks.CHEST)
+                && level.isEmptyBlock(barrel), "Conflicting legacy restore overwrote a newer block or partly replayed");
+        level.setBlock(anchor, Blocks.AIR.defaultBlockState(), 3);
+        h.assertTrue(restored.snapshot().restoreLift(level) == null, "Unblocked legacy restore did not resume");
         h.assertTrue(level.getBlockState(anchor).is(ModBlocks.SILO_MANAGER.get())
                         && level.getBlockState(barrel).is(Blocks.BARREL),
                 "Cancelling a move did not restore the original blocks");
         h.assertTrue(((net.minecraft.world.Container)level.getBlockEntity(barrel)).getItem(0).is(Items.DIAMOND)
                         && ((net.minecraft.world.Container)level.getBlockEntity(barrel)).getItem(0).getCount()==3,
                 "Cancelling a move lost block entity contents");
-        h.assertTrue(level.getBlockState(originalAir).isAir(),
-                "Cancelling a move did not restore the original air volume");
+        h.assertTrue(level.getBlockState(originalAir).is(Blocks.STONE),
+                "Legacy recovery erased a later addition in a previously empty cell");
         h.succeed();
     }
 
     @GameTest(templateNamespace="stardewcraft_buildings",template="empty")
     public static void cancellingAnUnusableMoveDoesNotTouchTheOriginalBuilding(GameTestHelper h) {
         var player=FakePlayerFactory.get(h.getLevel(),new GameProfile(UUID.randomUUID(),"CancelMove"));
-        var family=PrefabDefinitions.get(PrefabDefinitions.COOP);var anchor=h.absolutePos(BlockPos.ZERO);
-        var record=BuildingRecord.waiting(UUID.randomUUID(),0,PrefabDefinitions.COOP,BuildingRecord.Mode.PREFAB,
-                h.getLevel().dimension().location(),anchor,anchor.above(),Direction.SOUTH,PrefabDefinitions.transform(family.reservation(),anchor,Rotation.NONE));
-        var data=BuildingWorldData.get(h.getLevel().getServer());data.register(record);
-        var stack=new ItemStack(ModItems.COOP_BLUEPRINT.get());BuildingBlueprintItem.bindMove(stack,record);
-        player.setItemInHand(InteractionHand.MAIN_HAND,stack);
-        var tag=BuildingBlueprintItem.draft(stack);tag.putLong("DraftAnchor",new BlockPos(500,90,500).asLong());tag.putString("DraftDimension","minecraft:the_nether");
-        stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,net.minecraft.world.item.component.CustomData.of(tag));
-        BuildingDrafts.get(player.server).write(stack);
-        BuildingBlueprintItem.cancel(player,InteractionHand.MAIN_HAND,false);
-        h.assertTrue(!BuildingBlueprintItem.draft(stack).contains("DraftAnchor") && stack.getCount()==1,"Unreachable cross-dimension pin cannot be reset");
-        BuildingBlueprintItem.cancel(player,InteractionHand.MAIN_HAND,true);
-        h.assertTrue(stack.isEmpty() && data.find(record.id()).equals(record),"Ending movement changed or removed the original building");
-        var paid=new ItemStack(ModItems.COOP_BLUEPRINT.get());BuildingBlueprintItem.bind(paid,UUID.randomUUID());player.setItemInHand(InteractionHand.MAIN_HAND,paid);
-        BuildingBlueprintItem.cancel(player,InteractionHand.MAIN_HAND,true);
-        h.assertTrue(paid.getCount()==1,"Cancellation consumed a purchased building blueprint");h.succeed();
+        // BuildingWorldData reconciles deleted farms on access. Exercise cancellation with a live owner.
+        var registry = com.stardew.craft.farm.FarmInstanceRegistry.get(player.server);
+        var farm = registry.createFarm(player.getUUID(), "CancelMove", "Cancel", com.stardew.craft.farm.FarmType.STANDARD);
+        try {
+            var family=PrefabDefinitions.get(PrefabDefinitions.COOP);var anchor=h.absolutePos(BlockPos.ZERO).above(120);
+            var record=BuildingRecord.waiting(farm.getInstanceId(),farm.getSlotIndex(),PrefabDefinitions.COOP,BuildingRecord.Mode.PREFAB,
+                    h.getLevel().dimension().location(),anchor,anchor.above(),Direction.SOUTH,PrefabDefinitions.transform(family.reservation(),anchor,Rotation.NONE));
+            var data=BuildingWorldData.get(h.getLevel().getServer());h.assertTrue(data.register(record) == BuildingWorldData.Result.SUCCESS, "Cancel fixture overlaps another claim");
+            var stack=new ItemStack(ModItems.COOP_BLUEPRINT.get());BuildingBlueprintItem.bindMove(stack,record);
+            player.setItemInHand(InteractionHand.MAIN_HAND,stack);
+            var tag=BuildingBlueprintItem.draft(stack);tag.putLong("DraftAnchor",new BlockPos(500,90,500).asLong());tag.putString("DraftDimension","minecraft:the_nether");
+            stack.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,net.minecraft.world.item.component.CustomData.of(tag));
+            BuildingDrafts.get(player.server).write(stack);
+            BuildingBlueprintItem.cancel(player,InteractionHand.MAIN_HAND,false);
+            h.assertTrue(!BuildingBlueprintItem.draft(stack).contains("DraftAnchor") && stack.getCount()==1,"Unreachable cross-dimension pin cannot be reset");
+            BuildingBlueprintItem.cancel(player,InteractionHand.MAIN_HAND,true);
+            h.assertTrue(stack.isEmpty() && record.equals(data.find(record.id())),"Ending movement changed or removed the original building");
+            var paid=new ItemStack(ModItems.COOP_BLUEPRINT.get());BuildingBlueprintItem.bind(paid,UUID.randomUUID());player.setItemInHand(InteractionHand.MAIN_HAND,paid);
+            BuildingBlueprintItem.cancel(player,InteractionHand.MAIN_HAND,true);
+            h.assertTrue(paid.getCount()==1,"Cancellation consumed a purchased building blueprint");
+        } finally {
+            registry.deleteFarm(player.getUUID());
+        }
+        h.succeed();
     }
 
     @GameTest(templateNamespace="stardewcraft_buildings",template="empty")

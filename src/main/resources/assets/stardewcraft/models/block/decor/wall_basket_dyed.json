@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/wall_basket",
+  "textures": {
+    "haft": "stardewcraft:block/decor/wall_basket_paint"
+  }
+}

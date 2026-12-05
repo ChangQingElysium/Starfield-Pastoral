@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:decor/carpet/woodcut_rug",
+  "textures": {
+    "cloth": "stardewcraft:block/decor/carpet/woodcut_rug_dyed",
+    "particle": "stardewcraft:block/decor/carpet/woodcut_rug_dyed_particle"
+  }
+}

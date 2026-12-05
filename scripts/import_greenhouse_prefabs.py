@@ -5,6 +5,7 @@ import argparse
 import collections
 import importlib.util
 import json
+import shutil
 from pathlib import Path
 
 
@@ -113,7 +114,7 @@ def load_intake(script_dir):
     return module
 
 
-def native_structure(intake, source, destination, manager=None):
+def native_structure(intake, source, destination, manager=None, glass_door=False):
     schematic = intake.Schematic(source)
     state_names = [schematic.palette[index] for index in sorted(schematic.palette)]
     manager_state = 'stardewcraft:greenhouse_manager[facing=south]'
@@ -135,6 +136,8 @@ def native_structure(intake, source, destination, manager=None):
             clean['id'] = (8, intake.value(entity, 'Id'))
             block['nbt'] = (10, clean)
         blocks.append(block)
+    if glass_door:
+        state_names = [state.replace('minecraft:oak_door[', 'stardewcraft:brown_glass_door[') for state in state_names]
     root = {
         'DataVersion': (3, intake.value(schematic.root, 'DataVersion')),
         'size': intake.int_list(schematic.size),
@@ -193,7 +196,7 @@ def main():
     structure_dir = args.resource_dir / 'structure' / 'farm_buildings'
     built, built_removed = native_structure(
         intake, args.source_dir / 'green_house.schem',
-        structure_dir / 'greenhouse.nbt', manager)
+        structure_dir / 'greenhouse.nbt', manager, glass_door=True)
     ruins, ruins_removed = native_structure(
         intake, args.source_dir / 'green_house_ruins.schem',
         structure_dir / 'greenhouse_ruins.nbt', manager)
@@ -234,10 +237,13 @@ def main():
         intake, args.source_dir / 'green_house_ruins.schem',
         packaged_schematics / 'green_house_ruins.schem',
         {'minecraft:purple_wool': 'stardewcraft:greenhouse_manager[facing=south]'})
-    replace_schematic_palette(
-        intake, args.source_dir / 'green_house_interior.schem',
-        packaged_schematics / 'green_house_interior.schem',
-        {})
+    # The glazed interior is authored independently of the WorldEdit exteriors.
+    # Staging a separate resource tree must include that same maintained room.
+    interior = Path('structures/greenhouse/green_house_interior.schem')
+    authored = script_dir.parent / 'src/main/resources/data/stardewcraft' / interior
+    destination = args.resource_dir / interior
+    if authored.resolve() != destination.resolve():
+        shutil.copyfile(authored, destination)
     normalize_packaged_soil(intake, args.resource_dir)
     moved_lights = repair_packaged_crop_space(intake, args.resource_dir)
 

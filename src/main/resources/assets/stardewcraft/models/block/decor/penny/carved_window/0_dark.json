@@ -1,6 +1,6 @@
 {
   "parent": "stardewcraft:block/decor/penny/carved_window/0",
   "textures": {
-    "face": "stardewcraft:block/decor/penny/carved_window_night"
+    "glass": "stardewcraft:block/decor/penny/carved_window_night"
   }
 }

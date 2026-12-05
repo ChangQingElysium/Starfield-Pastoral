@@ -130,8 +130,11 @@ public final class ModelVoxelShapeCache {
 
     @SuppressWarnings("null")
     public static VoxelShape[] horizontalShapes(String modelId, Direction baseFacing) {
+        return horizontalShapes(shapeFromModelId(modelId), baseFacing);
+    }
+
+    public static VoxelShape[] horizontalShapes(VoxelShape base, Direction baseFacing) {
         VoxelShape[] out = new VoxelShape[4];
-        VoxelShape base = shapeFromModelId(modelId);
 
         int baseIndex = horizontalIndex(baseFacing);
         out[baseIndex] = base;

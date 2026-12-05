@@ -75,10 +75,13 @@ public final class HorseFluteItem extends SimpleStardewItem {
             return "InvalidLocation";
         // Two adjacent source-map tiles from the caller's feet, with enough height for the mount.
         var dest = destination(player);
-        var box = new AABB(dest.x-.70,dest.y,dest.z-.70,dest.x+.70,dest.y+1.61,dest.z+.70);
+        var body = horse == null ? net.minecraft.world.entity.EntityType.HORSE.getDimensions() : horse.getDimensions(horse.getPose());
+        var box = body.makeBoundingBox(dest);
         if (!level.getWorldBorder().isWithinBounds(box) || level.getBlockCollisions(null, box).iterator().hasNext()
                 || !floorAt(level,pos,dest.y) || !floorAt(level,pos.east(),dest.y)) return "NoClearance";
         if (horse != null && horse.isVehicle()) return "InUse";
+        if (!level.getEntitiesOfClass(LivingEntity.class, box,
+                other -> other != player && other != horse && other.isAlive() && !other.isSpectator()).isEmpty()) return "NoClearance";
         return null;
     }
 
@@ -110,7 +113,7 @@ public final class HorseFluteItem extends SimpleStardewItem {
         var source=(ServerLevel)horse.level();
         var from=horse.position();
         var to=destination(player);
-        if (StableHorses.warp(horse,player.serverLevel(),to)==null) return;
+        if (StableHorses.warp(horse,player.serverLevel(),to)==null) { fail(player,"NoHorse"); return; }
         warpEffects(source,from);
         warpEffects(player.serverLevel(),to);
         for (int x=3;x>=-3;x--) player.serverLevel().sendParticles(ParticleTypes.POOF,to.x+x,to.y+.18,to.z,1,.1,.05,.1,.01);

@@ -24,6 +24,8 @@ public final class LostAndFoundData extends SavedData {
 
     private final Map<UUID, TeamReturns> returnsByFarm = new LinkedHashMap<>();
 
+    final Map<net.minecraft.core.BlockPos, MartReturns.Placement> mart = new LinkedHashMap<>();
+
     private record GrangeKey(UUID farm, boolean debug) {}
     private final Map<GrangeKey, FairGrange> granges = new LinkedHashMap<>();
 
@@ -76,6 +78,17 @@ public final class LostAndFoundData extends SavedData {
         ServerLevel overworld = level.getServer().getLevel(Level.OVERWORLD);
         ServerLevel storageLevel = overworld == null ? level : overworld;
         return storageLevel.getDataStorage().computeIfAbsent(factory(), DATA_NAME);
+    }
+
+    /** Unclaimed team property stays with the farm when the registry key changes. */
+    public void transferReturns(UUID from, UUID to) {
+        if (from.equals(to)) return;
+        var old = returnsByFarm.remove(from);
+        if (old == null) return;
+        var next = returns(to);
+        next.items.addAll(old.items);
+        next.revision = Math.max(next.revision, old.revision) + 1;
+        setDirty();
     }
 
     TeamReturns returns(UUID farmId) {
@@ -142,6 +155,7 @@ public final class LostAndFoundData extends SavedData {
             farms.put(farmEntry.getKey().toString(), returnsTag);
         }
         tag.put("Farms", farms);
+        tag.put("MartPlacements", MartReturns.save(mart));
         var displays = new ListTag();
         granges.values().forEach(display -> displays.add(display.save(registries)));
         tag.put("Granges", displays);
@@ -150,6 +164,7 @@ public final class LostAndFoundData extends SavedData {
 
     private static LostAndFoundData load(CompoundTag tag, HolderLookup.Provider registries) {
         LostAndFoundData data = new LostAndFoundData();
+        MartReturns.load(data.mart, tag.getList("MartPlacements", Tag.TAG_COMPOUND));
         for (var raw : tag.getList("Granges", Tag.TAG_COMPOUND)) {
             var row = (CompoundTag) raw;
             if (!row.hasUUID("Farm")) continue;

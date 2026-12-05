@@ -32,7 +32,7 @@ public class HayHopperBlockEntity extends net.minecraft.world.level.block.entity
         int alreadyHay = 0;
         for (var pos : BlockPos.betweenClosed(LivestockHomes.bounds(home).min(), LivestockHomes.bounds(home).maxInclusive()))
             if (LivestockService.hasHay(server, pos, false)) alreadyHay++;
-        int requested = Math.max(0, Math.min(Math.max(1, LivestockWorldData.get(server.getServer()).occupancy(home.id())), home.tier() * 4 - alreadyHay));
+        int requested = Math.max(0, Math.min(Math.max(1, LivestockWorldData.get(server.getServer()).occupancy(home)), home.tier() * 4 - alreadyHay));
         requested = Math.min(requested, FarmFeed.amount(server.getServer(), home.farmId()));
         if (requested == 0) return 0;
         int space = 0; int max = new ItemStack(ModItems.HAY.get()).getMaxStackSize();

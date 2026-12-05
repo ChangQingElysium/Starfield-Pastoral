@@ -1,0 +1,12 @@
+{
+  "parent": "minecraft:block/cube",
+  "textures": {
+    "north": "stardewcraft:block/cinema/foyer_wainscot/joja_field",
+    "east": "stardewcraft:block/cinema/foyer_wainscot/joja_field",
+    "south": "stardewcraft:block/cinema/foyer_wainscot/joja_field",
+    "west": "stardewcraft:block/cinema/foyer_wainscot/joja_field",
+    "up": "stardewcraft:block/cinema/foyer_wainscot/joja_field",
+    "down": "stardewcraft:block/cinema/foyer_wainscot/joja_field",
+    "particle": "stardewcraft:block/cinema/foyer_wainscot/joja_field"
+  }
+}

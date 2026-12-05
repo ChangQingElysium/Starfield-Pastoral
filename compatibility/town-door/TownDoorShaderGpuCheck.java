@@ -139,7 +139,7 @@ public final class TownDoorShaderGpuCheck {
                 "#version 150\nout vec4 color; void main() { color = vec4(0,1,0,1); }"));
         var camera = new net.minecraft.world.phys.Vec3(12, 60, -4);
         var normal = new net.minecraft.world.phys.Vec3(1, 0, 0);
-        var point = camera;
+        var point = camera.add(.025, 0, 0);
         var projection = new org.joml.Matrix4f().perspective((float) Math.toRadians(75), 1.3f, .05f, 100f);
         int[] locations = {GL33.glGetUniformLocation(program, TownDoorClipping.SCREEN_UNIFORM),
                 GL33.glGetUniformLocation(program, TownDoorClipping.VIEWPORT_UNIFORM)};
@@ -159,7 +159,7 @@ public final class TownDoorShaderGpuCheck {
                 for (int y = 10; y < 43; y += 8) for (int x = 8; x < 51; x += 8) {
                     var relative = inverse.transform(new org.joml.Vector4f(
                             ((x + .5f - 3) / 51) * 2 - 1, ((y + .5f - 5) / 43) * 2 - 1, 0, 1));
-                    double distance = relative.x / relative.w - .01;
+                    double distance = camera.x + relative.x / relative.w - point.x;
                     if (Math.abs(distance) > 1e-5) pixel(x, y, distance < 0);
                 }
                 TownDoorRenderContext.shadowPass(true);

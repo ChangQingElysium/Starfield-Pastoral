@@ -1,5 +1,9 @@
 package com.stardew.craft.client.gui.festival;
 
+import com.stardew.craft.inventory.FarmBackpack;
+
+import com.stardew.craft.client.gui.common.BackpackSlotArt;
+
 import com.stardew.craft.client.gui.common.SdvItemGrabArt;
 import com.stardew.craft.client.gui.common.StardewGuiContentSize;
 import com.stardew.craft.client.gui.overnight.StardewGuiUtil;
@@ -55,6 +59,7 @@ public abstract class FestivalInventorySelectionScreen extends Screen implements
         for (int i = 0; i < 36; i++) {
             int x = leftPos + LAYOUT.playerSlotX(i), y = topPos + LAYOUT.playerSlotY(i);
             SdvItemGrabArt.drawTile(graphics, x, y);
+            if (BackpackSlotArt.draw(graphics, slotIndex(i), x, y, 16)) continue;
             ItemStack stack = inventoryStack(slotIndex(i));
             if (stack.isEmpty()) continue;
             graphics.renderItem(stack, x, y);
@@ -119,7 +124,7 @@ public abstract class FestivalInventorySelectionScreen extends Screen implements
     }
 
     private ItemStack inventoryStack(int slot) {
-        if (minecraft.player == null || slot < 0 || slot >= minecraft.player.getInventory().getContainerSize()) {
+        if (minecraft.player == null || slot < 0 || slot >= FarmBackpack.capacity(minecraft.player)) {
             return ItemStack.EMPTY;
         }
         return minecraft.player.getInventory().getItem(slot);

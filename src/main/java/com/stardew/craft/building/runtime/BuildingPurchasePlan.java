@@ -1,5 +1,6 @@
 package com.stardew.craft.building.runtime;
 
+import com.stardew.craft.inventory.FarmBackpack;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -16,6 +17,7 @@ public record BuildingPurchasePlan(Map<Integer, ItemStack> slots) {
         Map<Item, Integer> needed = new LinkedHashMap<>();
         materials.forEach(material -> needed.merge(material.item(), material.count(), Integer::sum));
         for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            if (FarmBackpack.locked(inventory.player, slot)) continue;
             var stack = inventory.getItem(slot);
             needed.computeIfPresent(stack.getItem(), (item, count) -> count - stack.getCount());
         }
@@ -24,7 +26,11 @@ public record BuildingPurchasePlan(Map<Integer, ItemStack> slots) {
 
     public static BuildingPurchasePlan prepare(Inventory inventory, ItemStack delivery, List<Material> materials) {
         Map<Integer, ItemStack> after = new LinkedHashMap<>();
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) after.put(slot, inventory.getItem(slot).copy());
+        int capacity = FarmBackpack.capacity(inventory.player);
+        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+            if (slot < inventory.items.size() && slot >= capacity) continue;
+            after.put(slot, inventory.getItem(slot).copy());
+        }
         for (Material material : materials) {
             int remaining = material.count();
             for (var stack : after.values()) {
@@ -37,7 +43,7 @@ public record BuildingPurchasePlan(Map<Integer, ItemStack> slots) {
         }
         // Fill existing stacks before empty main-inventory slots; never deliver into armor/offhand.
         int remaining=delivery.getCount();
-        for(int pass=0;pass<2;pass++)for(int slot=0;slot<inventory.items.size();slot++) {
+        for(int pass=0;pass<2;pass++)for(int slot=0;slot<capacity;slot++) {
             var current=after.get(slot);
             if(pass==0 && (current.isEmpty() || !ItemStack.isSameItemSameComponents(current,delivery)))continue;
             if(pass==1 && !current.isEmpty())continue;

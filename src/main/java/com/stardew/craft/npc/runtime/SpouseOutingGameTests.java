@@ -26,7 +26,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("stardewcraft_farmhouse_exterior")
 @PrefixGameTestTemplate(false)
 public final class SpouseOutingGameTests {
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=900)
+    @GameTest(batch = "married_outings_keep_conversation_parts", templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=900)
     public static void marriedOutingsKeepConversationParts(GameTestHelper h) {
         var level=h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var farms=FarmInstanceRegistry.get(level.getServer());
@@ -45,6 +45,20 @@ public final class SpouseOutingGameTests {
         var friends=NpcFriendshipDataManager.get(level);
         var clock=StardewTimeManager.get();
         int date=clock.getAbsoluteDay(),time=clock.getCurrentTime();
+        String originalWeather = WeatherManager.getCurrentWeather(level);
+        // The clock and weather are separate world state. Fall 15 in this scenario is clear.
+        WeatherManager.setWeather(level,"Sun");
+        Runnable restore = () -> {
+            NpcInteractionService.onPlayerLogout(spouse); NpcInteractionService.onPlayerLogout(visitor);
+            level.removePlayerImmediately(spouse,net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            level.removePlayerImmediately(visitor,net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            friends.clearPlayer(spouse.getUUID()); friends.clearPlayer(visitor.getUUID());
+            PlayerDataManager.getPlayerData(spouse).removeMailFlag("ccVault");
+            BuildingWorldData.get(level.getServer()).demolish(cabin); farms.deleteFarm(farm.getOwnerUUID());
+            FamilySettlementGameTest.date(date);clock.setCurrentTime(time);NpcScheduleRuntimeService.invalidateCache();
+            WeatherManager.setWeather(level,originalWeather);
+        };
+        MarriageHouseholdGameTests.restoreAfterFailure(h,restore);
         friends.getOrCreate(spouse.getUUID(),"emily").addPoints(3000,3749);
         h.assertTrue(friends.engage(spouse.getUUID(),"emily",1,farm.getInstanceId()) && friends.finishWedding(spouse.getUUID(),1),"Emily household");
         FamilySettlementGameTest.date(71);
@@ -84,17 +98,12 @@ public final class SpouseOutingGameTests {
             }
         }
         sequence.thenExecute(()->{
-            NpcInteractionService.onPlayerLogout(spouse); NpcInteractionService.onPlayerLogout(visitor);
-            level.removePlayerImmediately(spouse,net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
-            level.removePlayerImmediately(visitor,net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
-            friends.clearPlayer(spouse.getUUID()); friends.clearPlayer(visitor.getUUID());
-            BuildingWorldData.get(level.getServer()).demolish(cabin); farms.deleteFarm(farm.getOwnerUUID());
-            FamilySettlementGameTest.date(date);clock.setCurrentTime(time);NpcScheduleRuntimeService.invalidateCache();
+            restore.run();
             StardewCraft.LOGGER.info("[SPOUSE-CONVERSATION] Passed seven clicks at three birthday stops, separate readers, new first line at the second hangout");
         }).thenSucceed();
     }
 
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=300)
+    @GameTest(batch = "spouses_in_rain_and_at_the_resort", templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=300)
     public static void spousesInRainAndAtTheResort(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var farms = FarmInstanceRegistry.get(level.getServer());
@@ -197,6 +206,7 @@ public final class SpouseOutingGameTests {
             h.assertTrue(state.activeScheduleKey().equalsIgnoreCase("GreenRain") && state.locationName().equals("saloon"),"First-year green-rain shelter");
             StardewCraft.LOGGER.info("[SPOUSE-OUTING] Twelve Monday routes, rain and storms, three Tuesday jobs, Sandy birthday with and without bus repair, resort day {} from kitchen to island to home, old and fresh rosters during tour, six absent days, return and green-rain shelter passed",visit);
         } finally {
+            PlayerDataManager.getPlayerData(owner).removeMailFlag("ccVault");
             friends.clearPlayer(owner.getUUID());
             if (savedActor==null) runtime.states().remove("elliott"); else runtime.states().put("elliott",NpcRuntimeState.fromNbt(savedActor));
             runtime.setDirty();

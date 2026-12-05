@@ -96,6 +96,7 @@ public final class NightMarketCoffeeService {
                 var state = level.getBlockState(pos);
                 boolean edge = pos.getX() == 36 || pos.getX() == 39 || pos.getZ() == 157 || pos.getZ() == 160;
                 if (edge ? state.is(Blocks.RED_CARPET) : state.is(ModBlocks.CUSHION.get())
+                        && state.getValue(CushionBlock.STYLE) == com.stardew.craft.block.utility.CushionStyle.PLAIN
                         && state.getValue(CushionBlock.COLOR) == 10) {
                     level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
                 }

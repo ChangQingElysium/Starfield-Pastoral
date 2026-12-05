@@ -5,7 +5,6 @@ import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.farm.FarmInstanceRegistry;
 import com.stardew.craft.farm.FarmType;
 import com.stardew.craft.farm.FarmhouseExteriorGameTests;
-import com.stardew.craft.farm.FarmhouseRenovation;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.network.payload.OpenObjectDialoguePayload;
 import com.stardew.craft.player.PlayerDataManager;
@@ -15,7 +14,6 @@ import com.stardew.craft.weather.WeatherManager;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Set;
 import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -42,7 +40,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("stardewcraft_farmhouse_exterior")
 @PrefixGameTestTemplate(false)
 public final class MarinerPendantGameTests {
-    @GameTest(templateNamespace = "stardewcraft_farmhouse_exterior", template = "empty", timeoutTicks = 2400)
+    @GameTest(batch = "mariner_rain", templateNamespace = "stardewcraft_farmhouse_exterior", template = "empty", timeoutTicks = 2400)
     public static void lostPendantAtTheMariner(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var server = level.getServer();
@@ -59,6 +57,8 @@ public final class MarinerPendantGameTests {
         var stand = OldMariner.STAND;
         var mariners = new AABB(stand).inflate(2);
         var chunk = new ChunkPos(stand);
+        // The recording buyer is outside the player list and cannot hold a beach ticket.
+        boolean forced = level.setChunkForced(chunk.x, chunk.z, true);
         var friends = NpcFriendshipDataManager.get(level);
         var pendant = ModItems.MERMAIDS_PENDANT.get();
         var original = new ItemStack[1];
@@ -67,7 +67,6 @@ public final class MarinerPendantGameTests {
         buyer.setPos(stand.south().getBottomCenter());
         var sequence = h.startSequence();
         sequence.thenWaitUntil(() -> {
-            FarmhouseRenovation.prepareSite(level, Set.of(chunk));
             h.assertTrue(!level.getEntitiesOfClass(OldMariner.class, mariners).isEmpty(), "Wait for the rainy beach visitor");
         }).thenExecute(() -> {
             FarmhouseExteriorGameTests.furnishedLegacyCabin(h, level, farm, buyer.getUUID());
@@ -77,7 +76,10 @@ public final class MarinerPendantGameTests {
         });
         Runnable talk = () -> {
             messages.clear();
-            level.getEntitiesOfClass(OldMariner.class, mariners).getFirst().mobInteract(buyer, InteractionHand.MAIN_HAND);
+            var visitors = level.getEntitiesOfClass(OldMariner.class, mariners);
+            h.assertTrue(!visitors.isEmpty(), "The rainy beach visitor remains available throughout the purchase (time=" + clock.getCurrentTime()
+                    + ", raining=" + WeatherManager.isRaining(level, stand) + ", ticking=" + level.isPositionEntityTicking(stand) + ")");
+            visitors.getFirst().mobInteract(buyer, InteractionHand.MAIN_HAND);
         };
         sequence.thenExecute(talk).thenExecute(() -> {
             accept(h, buyer, messages);
@@ -95,7 +97,13 @@ public final class MarinerPendantGameTests {
                 Files.createDirectories(profileFile.getParent());
                 NbtIo.writeCompressed(other.saveWithoutId(new CompoundTag()), profileFile);
             } catch (java.io.IOException e) { throw new java.io.UncheckedIOException(e); }
-        }).thenExecute(talk).thenWaitUntil(() -> dialogue(h, messages, "PlayerHasItem"))
+        }).thenExecute(talk).thenExecute(() -> {
+            // The headless server can consume thousands of simulated ticks while the actual offline
+            // profile and region scan is reading disk. Pump its result on the server executor.
+            var scan = com.stardew.craft.farm.WorldRewardSearch.prepare(server).toCompletableFuture();
+            server.managedBlock(scan::isDone);
+            h.assertTrue(!scan.isCompletedExceptionally(), "The saved world inventory index loaded");
+        }).thenWaitUntil(() -> dialogue(h, messages, "PlayerHasItem"))
         .thenExecute(() -> {
             other.getEnderChestInventory().clearContent();
             NeoForge.EVENT_BUS.post(new PlayerEvent.PlayerLoggedOutEvent(other));
@@ -126,12 +134,15 @@ public final class MarinerPendantGameTests {
             for (var p : List.of(buyer, other)) PlayerDataManager.get().removePlayerData(p.getUUID());
             clock.setCurrentTime(before);
             WeatherManager.setWeather(level, weather);
+            if (forced) level.setChunkForced(chunk.x, chunk.z, false);
             StardewCraft.LOGGER.info("[MARINER] Actual rainy shore offer: 15000 -> 10000 -> 5000. Transferred pendant in cold offline nested ender storage, chest in another dimension, and an unmarked loose copy each blocked repurchase. Last copy removed, one replacement granted; married player couple refused.");
         }).thenSucceed();
     }
 
     private static void accept(GameTestHelper h, net.minecraft.server.level.ServerPlayer player, List<CustomPacketPayload> packets) {
-        var question = packets.stream().filter(BeachOffer.Question.class::isInstance).map(BeachOffer.Question.class::cast).findFirst().orElseThrow();
+        var questions = packets.stream().filter(BeachOffer.Question.class::isInstance).map(BeachOffer.Question.class::cast).toList();
+        h.assertTrue(questions.size() == 1, "The mariner sends exactly one sale offer");
+        var question = questions.getFirst();
         h.assertTrue(question.pendant(), "The actual mariner sale question");
         BeachOffer.accept(player, question.token());
         BeachOffer.accept(player, question.token());

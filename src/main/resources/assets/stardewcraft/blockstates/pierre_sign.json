@@ -1,36 +1,132 @@
 {
-  "variants": {
-    "facing=north,part=main": {
-      "model": "stardewcraft:block/decor/house/pierre_sign",
-      "y": 0
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/house/pierre_sign_empty",
+        "y": 0
+      }
     },
-    "facing=north,part=extension": {
-      "model": "stardewcraft:block/decor/house/pierre_sign_empty",
-      "y": 0
+    {
+      "when": {
+        "facing": "north",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/house/pierre_sign",
+        "y": 0
+      }
     },
-    "facing=east,part=main": {
-      "model": "stardewcraft:block/decor/house/pierre_sign",
-      "y": 90
+    {
+      "when": {
+        "facing": "north",
+        "part": "main",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/house/pierre_sign_dyed",
+        "y": 0
+      }
     },
-    "facing=east,part=extension": {
-      "model": "stardewcraft:block/decor/house/pierre_sign_empty",
-      "y": 90
+    {
+      "when": {
+        "facing": "east",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/house/pierre_sign_empty",
+        "y": 90
+      }
     },
-    "facing=south,part=main": {
-      "model": "stardewcraft:block/decor/house/pierre_sign",
-      "y": 180
+    {
+      "when": {
+        "facing": "east",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/house/pierre_sign",
+        "y": 90
+      }
     },
-    "facing=south,part=extension": {
-      "model": "stardewcraft:block/decor/house/pierre_sign_empty",
-      "y": 180
+    {
+      "when": {
+        "facing": "east",
+        "part": "main",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/house/pierre_sign_dyed",
+        "y": 90
+      }
     },
-    "facing=west,part=main": {
-      "model": "stardewcraft:block/decor/house/pierre_sign",
-      "y": 270
+    {
+      "when": {
+        "facing": "south",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/house/pierre_sign_empty",
+        "y": 180
+      }
     },
-    "facing=west,part=extension": {
-      "model": "stardewcraft:block/decor/house/pierre_sign_empty",
-      "y": 270
+    {
+      "when": {
+        "facing": "south",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/house/pierre_sign",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "main",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/house/pierre_sign_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/house/pierre_sign_empty",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/house/pierre_sign",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "main",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/house/pierre_sign_dyed",
+        "y": 270
+      }
     }
-  }
+  ]
 }

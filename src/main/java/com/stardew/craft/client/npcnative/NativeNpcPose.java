@@ -1,6 +1,7 @@
 package com.stardew.craft.client.npcnative;
 
 import org.joml.Matrix4f;
+import org.joml.Vector3f;
 
 /** Reusable per-render scratch pose. Independent clips own disjoint bone channels. */
 public final class NativeNpcPose {
@@ -161,6 +162,12 @@ public final class NativeNpcPose {
     public boolean hasBone(String name) { return boneIndices.containsKey(name); }
     /** Current hierarchy transform for contact-constrained secondary joints. */
     public Matrix4f boneMatrix(String name) { return matrices()[boneIndices.get(name)]; }
+
+    Vector3f pointOnBone(String name, float dx, float dy, float dz) {
+        int i = boneIndices.get(name);
+        var origin = model.bones().get(i).origin();
+        return matrices()[i].transformPosition(new Vector3f(origin[0] + dx, origin[1] + dy, origin[2] + dz));
+    }
     public void blendRotation(String name,double x,double y,double z,double weight) {
         var v=rotations[boneIndices.get(name)];
         v[0]+=(float)((x-v[0])*weight);v[1]+=(float)((y-v[1])*weight);v[2]+=(float)((z-v[2])*weight);

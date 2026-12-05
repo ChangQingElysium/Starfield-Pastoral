@@ -1,7 +1,7 @@
 package com.stardew.craft.mixin;
 
 import com.stardew.craft.core.ModDimensions;
-import com.stardew.craft.weather.WeatherManager;
+import com.stardew.craft.event.FarmlandMoistureHandler;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -56,10 +56,7 @@ public class FarmBlockMixin {
     @Inject(method = "randomTick", at = @At("HEAD"), cancellable = true)
     public void randomTick(BlockState state, net.minecraft.server.level.ServerLevel level, BlockPos pos, net.minecraft.util.RandomSource random, CallbackInfo ci) {
         if (level.dimension().location().equals(ModDimensions.STARDEW_VALLEY.location())) {
-            if (state.getValue(FarmBlock.MOISTURE) < 7 && WeatherManager.isRaining(level, pos)
-                    && !com.stardew.craft.gingerisland.IslandFarmhouse.roomBounds(pos)) {
-                level.setBlock(pos, state.setValue(FarmBlock.MOISTURE, 7), 2);
-            }
+            FarmlandMoistureHandler.waterFromRain(level, pos, state);
             ci.cancel();
         }
     }

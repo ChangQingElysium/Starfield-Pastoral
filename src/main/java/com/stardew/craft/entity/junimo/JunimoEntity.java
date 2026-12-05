@@ -60,10 +60,34 @@ public class JunimoEntity extends PathfinderMob implements AnimatedModel {
     /** 脚本目标位置 (到达后执行 onArrival 动作) */
     @Nullable
     private BlockPos targetPos;
+    private double targetSpeed = .5;
     /** 到达目标后的动作 */
     private Runnable onArrival;
     /** fadeOut 计时 (tick)，-1 表示不淡出 */
     private int fadeOutTicks = -1;
+    private int fadeDuration = JunimoEntity.FADE_DURATION;
+    // Room actors remain available after retreat. Farm workers and farewell actors keep their own fades.
+    private static final byte RETREAT = 1, DELIVERY = 2, REPAIR = 3;
+    private static final EntityDataAccessor<Byte> ROOM_ROLE =
+            SynchedEntityData.defineId(JunimoEntity.class, EntityDataSerializers.BYTE);
+    private static final byte GOODBYE_JUMP = 86;
+    private static final byte GOODBYE_BOUNCE = 87;
+    private static final byte GOODBYE_WAVE = 88;
+    private int goodbyeJumpAt = -100;
+    private int goodbyeDanceAt = -1;
+    private boolean waving;
+
+    public void beginGoodbyeDance(boolean wave) {
+        level().broadcastEntityEvent(this, wave ? GOODBYE_WAVE : GOODBYE_BOUNCE);
+    }
+
+    public boolean wavesGoodbye() { return waving; }
+
+    public float goodbyeAge(float partialTick) {
+        return goodbyeDanceAt < 0 ? -1 : tickCount - goodbyeDanceAt + partialTick;
+    }
+    private static final byte FADE = 84;
+    private static final byte GOODBYE_FADE = 85;
     /** fadeIn 计时 (tick) */
     private int fadeInTicks = 0;
     private static final int FADE_DURATION = 20; // 1秒
@@ -129,6 +153,7 @@ public class JunimoEntity extends PathfinderMob implements AnimatedModel {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_COLOR, DEFAULT_COLOR);
+        builder.define(ROOM_ROLE, (byte) 0);
         builder.define(DATA_HOLDING_TYPE, HOLDING_NONE);
         builder.define(DATA_BUNDLE_COLOR, 0x00FF00); // default Lime
         builder.define(DATA_HELD_ITEM, ItemStack.EMPTY);
@@ -306,21 +331,54 @@ public class JunimoEntity extends PathfinderMob implements AnimatedModel {
 
     // ── Scripted Movement ───────────────────────────────────────
 
-    /**
-     * 设置脚本目标：Junimo 将寻路到目标位置，到达后执行回调。
-     */
+    @Override
+    public boolean shouldBeSaved() {
+        // Arrival callbacks are transient. Farm progress recreates unfinished deliveries on entry.
+        return !getTags().contains("cc_temporary") && super.shouldBeSaved();
+    }
+
     public void setTarget(@Nullable BlockPos pos, @Nullable Runnable arrival) {
+        setTarget(pos, .5, arrival);
+    }
+
+    public void setTarget(@Nullable BlockPos pos, double speed, @Nullable Runnable arrival) {
+        targetSpeed = speed;
         this.targetPos = pos;
         this.onArrival = arrival;
         if (pos != null) {
             resetProgressTracking();
-            this.getNavigation().moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, 0.5);
+            this.getNavigation().moveTo(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, targetSpeed);
         }
     }
 
     /** 开始 fadeOut 动画，完成后自动移除实体 */
     public void startFadeOut() {
-        this.fadeOutTicks = FADE_DURATION;
+        if (fadeOutTicks >= 0) return;
+        fadeOutTicks = fadeDuration = FADE_DURATION;
+        if (!level().isClientSide) level().broadcastEntityEvent(this, FADE);
+    }
+
+    // A stationary Junimo loses .005 alpha per original 60 Hz update.
+    public void fadeAfterGoodbye() {
+        fadeOutTicks = fadeDuration = 67;
+        if (!level().isClientSide) level().broadcastEntityEvent(this, GOODBYE_FADE);
+    }
+
+    public void jumpWithAnimation() {
+        setDeltaMovement(0, .31, 0);
+        hasImpulse = true;
+        level().broadcastEntityEvent(this, GOODBYE_JUMP);
+    }
+
+    @Override
+    public void handleEntityEvent(byte event) {
+        if (event == FADE) startFadeOut();
+        else if (event == GOODBYE_FADE) fadeAfterGoodbye();
+        else if (event == GOODBYE_JUMP) goodbyeJumpAt = tickCount;
+        else if (event == GOODBYE_BOUNCE || event == GOODBYE_WAVE) {
+            goodbyeDanceAt = tickCount;
+            waving = event == GOODBYE_WAVE;
+        } else super.handleEntityEvent(event);
     }
 
     /** 设置为不超时 (idle Junimos at note positions — SDV resetSharedState parity) */
@@ -414,6 +472,46 @@ public class JunimoEntity extends PathfinderMob implements AnimatedModel {
         progressCheckZ = getZ();
     }
 
+    public void retreat() {
+        entityData.set(ROOM_ROLE, RETREAT);
+    }
+
+    public boolean retreating() {
+        return entityData.get(ROOM_ROLE) == RETREAT;
+    }
+
+    @Override
+    public boolean isPickable() {
+        return !retreating() && entityData.get(ROOM_ROLE) != REPAIR && super.isPickable();
+    }
+
+    @Override
+    public boolean isPushable() {
+        return !retreating() && entityData.get(ROOM_ROLE) != REPAIR && super.isPushable();
+    }
+
+    public void appearForDelivery() {
+        setInvisible(false);
+        entityData.set(ROOM_ROLE, DELIVERY);
+    }
+
+    public void finishDelivery() {
+        if (entityData.get(ROOM_ROLE) == DELIVERY) entityData.set(ROOM_ROLE, (byte) 0);
+    }
+
+    public void appearForRepair() {
+        entityData.set(ROOM_ROLE, REPAIR);
+    }
+
+    @Override
+    public void onSyncedDataUpdated(EntityDataAccessor<?> key) {
+        super.onSyncedDataUpdated(key);
+        if (ROOM_ROLE.equals(key)) {
+            fadeInTicks = FADE_DURATION;
+            if (!retreating()) alpha = entityData.get(ROOM_ROLE) == DELIVERY ? 0f : 1f;
+        }
+    }
+
     public float getAlpha() {
         return alpha;
     }
@@ -422,8 +520,16 @@ public class JunimoEntity extends PathfinderMob implements AnimatedModel {
     public void tick() {
         super.tick();
 
-        // fadeIn
-        if (fadeInTicks < FADE_DURATION) {
+        // Original alpha changes by -.015 or +.02 per 60 Hz update.
+        if (retreating()) {
+            alpha = Math.max(0, alpha - .045f);
+            if (alpha == 0 && !level().isClientSide && !isInvisible()) {
+                getNavigation().stop();
+                setInvisible(true);
+            }
+        } else if (entityData.get(ROOM_ROLE) == DELIVERY) {
+            alpha = Math.min(1, alpha + .06f);
+        } else if (fadeInTicks < FADE_DURATION) {
             fadeInTicks++;
             alpha = (float) fadeInTicks / FADE_DURATION;
         }
@@ -431,7 +537,7 @@ public class JunimoEntity extends PathfinderMob implements AnimatedModel {
         // fadeOut
         if (fadeOutTicks >= 0) {
             fadeOutTicks--;
-            alpha = Math.max(0, (float) fadeOutTicks / FADE_DURATION);
+            alpha = Math.max(0, (float) fadeOutTicks / fadeDuration);
             if (fadeOutTicks <= 0) {
                 this.discard();
                 return;
@@ -439,7 +545,7 @@ public class JunimoEntity extends PathfinderMob implements AnimatedModel {
         }
 
         // 超时自动移除 (idle Junimos exempt via noTimeout)
-        if (!noTimeout) {
+        if (!level().isClientSide && !noTimeout) {
             maxLifeTicks--;
             if (maxLifeTicks <= 0) {
                 this.discard();
@@ -507,7 +613,7 @@ public class JunimoEntity extends PathfinderMob implements AnimatedModel {
                     if (getNavigation().isDone() || stuckChecks >= STUCK_REPATH_CHECKS) {
                         getNavigation().stop();
                         getNavigation().moveTo(targetPos.getX() + 0.5,
-                                targetPos.getY(), targetPos.getZ() + 0.5, 0.5);
+                                targetPos.getY(), targetPos.getZ() + 0.5, targetSpeed);
                         stuckChecks = 0;
                     }
                 }
@@ -519,6 +625,8 @@ public class JunimoEntity extends PathfinderMob implements AnimatedModel {
 
     @Override
     public ModelAnimation modelAnimation(boolean moving, float partialTick) {
+        float jumpTime = (tickCount - goodbyeJumpAt + partialTick) / 20f;
+        if (jumpTime < .5833f) return ModelAnimation.at("jump", jumpTime);
         return ModelAnimation.loop(isHolding() ? "hold_walk" : getDeltaMovement().horizontalDistanceSqr() > 1.0E-6 ? "walk" : "idle");
     }
 

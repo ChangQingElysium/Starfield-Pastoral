@@ -1,0 +1,100 @@
+{
+  "variants": {
+    "facing=south,cell=0": {
+      "model": "stardewcraft:block/hutch_plaque_large_0",
+      "y": 0
+    },
+    "facing=west,cell=0": {
+      "model": "stardewcraft:block/hutch_plaque_large_0",
+      "y": 90
+    },
+    "facing=north,cell=0": {
+      "model": "stardewcraft:block/hutch_plaque_large_0",
+      "y": 180
+    },
+    "facing=east,cell=0": {
+      "model": "stardewcraft:block/hutch_plaque_large_0",
+      "y": 270
+    },
+    "facing=south,cell=1": {
+      "model": "stardewcraft:block/hutch_plaque_large_1",
+      "y": 0
+    },
+    "facing=west,cell=1": {
+      "model": "stardewcraft:block/hutch_plaque_large_1",
+      "y": 90
+    },
+    "facing=north,cell=1": {
+      "model": "stardewcraft:block/hutch_plaque_large_1",
+      "y": 180
+    },
+    "facing=east,cell=1": {
+      "model": "stardewcraft:block/hutch_plaque_large_1",
+      "y": 270
+    },
+    "facing=south,cell=2": {
+      "model": "stardewcraft:block/hutch_plaque_large_2",
+      "y": 0
+    },
+    "facing=west,cell=2": {
+      "model": "stardewcraft:block/hutch_plaque_large_2",
+      "y": 90
+    },
+    "facing=north,cell=2": {
+      "model": "stardewcraft:block/hutch_plaque_large_2",
+      "y": 180
+    },
+    "facing=east,cell=2": {
+      "model": "stardewcraft:block/hutch_plaque_large_2",
+      "y": 270
+    },
+    "facing=south,cell=3": {
+      "model": "stardewcraft:block/hutch_plaque_large_3",
+      "y": 0
+    },
+    "facing=west,cell=3": {
+      "model": "stardewcraft:block/hutch_plaque_large_3",
+      "y": 90
+    },
+    "facing=north,cell=3": {
+      "model": "stardewcraft:block/hutch_plaque_large_3",
+      "y": 180
+    },
+    "facing=east,cell=3": {
+      "model": "stardewcraft:block/hutch_plaque_large_3",
+      "y": 270
+    },
+    "facing=south,cell=4": {
+      "model": "stardewcraft:block/hutch_plaque_large_4",
+      "y": 0
+    },
+    "facing=west,cell=4": {
+      "model": "stardewcraft:block/hutch_plaque_large_4",
+      "y": 90
+    },
+    "facing=north,cell=4": {
+      "model": "stardewcraft:block/hutch_plaque_large_4",
+      "y": 180
+    },
+    "facing=east,cell=4": {
+      "model": "stardewcraft:block/hutch_plaque_large_4",
+      "y": 270
+    },
+    "facing=south,cell=5": {
+      "model": "stardewcraft:block/hutch_plaque_large_5",
+      "y": 0
+    },
+    "facing=west,cell=5": {
+      "model": "stardewcraft:block/hutch_plaque_large_5",
+      "y": 90
+    },
+    "facing=north,cell=5": {
+      "model": "stardewcraft:block/hutch_plaque_large_5",
+      "y": 180
+    },
+    "facing=east,cell=5": {
+      "model": "stardewcraft:block/hutch_plaque_large_5",
+      "y": 270
+    }
+  }
+}

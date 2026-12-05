@@ -123,7 +123,7 @@ public final class FlowerDanceNpcService {
             seat("kent", -235, 60, 129, 'N'),
             seat("emily", -225, 60, 128, 'W'),
             seat("pierre", -221, 60, 129, 'S'),
-            seat("sam", -250, 60, 131, 'E'),
+            seat("sam", -248, 60, 131, 'E'),
             seat("gus", -248, 60, 134, 'S'),
             seat("pam", -247, 60, 134, 'S'),
             seat("willy", -243, 60, 134, 'S'),

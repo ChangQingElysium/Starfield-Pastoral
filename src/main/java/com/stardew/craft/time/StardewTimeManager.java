@@ -253,7 +253,9 @@ public class StardewTimeManager extends SavedData {
                 com.stardew.craft.auction.AuctionService.onTimeChanged(server);
                 com.stardew.craft.farm.FarmFences.passTime(server.getLevel(ModDimensions.STARDEW_VALLEY),10);
                 com.stardew.craft.shop.SaloonService.performTenMinuteUpdate(server);
+                com.stardew.craft.npc.runtime.SlimeGreetings.tenMinutes(server, currentTime);
                 com.stardew.craft.mining.OrdinaryMineEncounters.performTenMinuteUpdate(server);
+                com.stardew.craft.mining.QuarryPopulation.tenMinutes(server.getLevel(ModDimensions.STARDEW_VALLEY));
                 com.stardew.craft.farm.WildernessFarmMonsterService.performTenMinuteUpdate(server);
             }
         }
@@ -411,7 +413,6 @@ public class StardewTimeManager extends SavedData {
                     runWorldDailyStep("artifact_spots", () -> com.stardew.craft.manager.ArtifactSpotSpawnService.onNewDay(stardewLevel, currentSeason));
                     runWorldDailyStep("quarry", () -> com.stardew.craft.manager.QuarrySpawnService.onNewDay(stardewLevel, getCurrentYear()));
                     runWorldDailyStep("coal_forest", () -> com.stardew.craft.manager.CoalForestClumpSpawnService.onNewDay(stardewLevel));
-                    runWorldDailyStep("raccoon_stump", () -> com.stardew.craft.forest.RaccoonStump.onNewDay(stardewLevel, absDay));
                     runWorldDailyStep("secret_woods", () -> com.stardew.craft.manager.SecretWoodsAccessManager.ensureEntranceReady(stardewLevel));
                     runWorldDailyStep("farm_cave", () -> com.stardew.craft.manager.FarmCaveDailyService.onNewDay(stardewLevel));
                     runWorldDailyStep("addon_farm_tasks", () ->
@@ -468,7 +469,9 @@ public class StardewTimeManager extends SavedData {
                         com.stardew.craft.communitycenter.quarry.QuarryBridge.nightScene(player, absDay),
                         com.stardew.craft.minecart.MinecartRepair.nightScene(player, absDay),
                         com.stardew.craft.desert.DesertBusRepair.nightScene(player, absDay),
-                        com.stardew.craft.greenhouse.GreenhouseRepair.nightScene(player, absDay), strikeViewers.contains(player.getUUID()));
+                        com.stardew.craft.greenhouse.GreenhouseRepair.nightScene(player, absDay), strikeViewers.contains(player.getUUID()),
+                        com.stardew.craft.communitycenter.state.FarmCinema.buildScene(
+                                com.stardew.craft.communitycenter.state.CommunityCenterSavedData.get(), player.getUUID(), absDay));
                 if (player.level().dimension() != ModDimensions.STARDEW_VALLEY
                     && player.level().dimension() != ModMiningDimensions.STARDEW_MINING) {
                     // The authored fish shop can be in the overworld. Send the film without charging sleep
@@ -556,12 +559,42 @@ public class StardewTimeManager extends SavedData {
 
             if (stardewLevel != null) {
                 com.stardew.craft.greenhouse.GreenhouseRepair.finishUnwatched(stardewLevel, absDay);
+                var reservedNight = new java.util.HashSet<java.util.UUID>();
+                if (!weddingMorning) {
+                    var farms = com.stardew.craft.farm.FarmInstanceRegistry.get(server);
+                    var visits = com.stardew.craft.farm.WitchNight.get(stardewLevel);
+                    for (var farm : farms.getAllFarms()) {
+                        if (pendingSettlements.stream().anyMatch(entry -> farms.getFarmForPlayer(entry.player().getUUID()) == farm
+                                && entry.payload().context().hasNightScene())) continue;
+                        var members = pendingSettlements.stream().map(entry -> entry.player().getUUID())
+                                .filter(id -> farms.getFarmForPlayer(id) == farm).toList();
+                        var online = server.getPlayerList().getPlayers().stream().map(p -> p.getUUID())
+                                .filter(id -> farms.getFarmForPlayer(id) == farm).toList();
+                        var choice = visits.schedule(stardewLevel, farm, absDay, online);
+                        if (choice == com.stardew.craft.farm.WitchNight.Night.RESERVED) reservedNight.addAll(members);
+                        if (choice != com.stardew.craft.farm.WitchNight.Night.WITCH) continue;
+                        updateNight(pendingSettlements, members, context -> context.withWitch(farm.getInstanceId()));
+                    }
+                }
                 var nightSceneViewers = pendingSettlements.stream().filter(p -> p.payload().context().hasNightScene())
                         .map(p -> p.player().getUUID()).collect(java.util.stream.Collectors.toSet());
+                nightSceneViewers.addAll(reservedNight);
                 com.stardew.craft.npc.runtime.FamilyNight.overnight(stardewLevel,absDay,weddingMorning,nightSceneViewers);
+                var farms = com.stardew.craft.farm.FarmInstanceRegistry.get(server);
+                for (var farm : farms.getAllFarms()) {
+                    var members = pendingSettlements.stream().map(entry -> entry.player().getUUID())
+                            .filter(id -> farms.getFarmForPlayer(id) == farm).toList();
+                    boolean available = !weddingMorning && !members.isEmpty() && members.stream().noneMatch(id ->
+                            nightSceneViewers.contains(id) || com.stardew.craft.npc.runtime.FamilyNight.occupiesNight(server, id, absDay));
+                    runWorldDailyStep("animal_night", () -> {
+                        String lost = com.stardew.craft.animal.runtime.LivestockNights.settle(stardewLevel, farm, absDay, available);
+                        if (lost != null) updateNight(pendingSettlements, members, context -> context.withAnimalLoss(lost));
+                    });
+                }
                 java.util.List<net.minecraft.server.level.ServerPlayer> stardewPlayers = server.getPlayerList().getPlayers().stream()
                     .filter(player -> player.level().dimension() == ModDimensions.STARDEW_VALLEY)
                     .toList();
+                com.stardew.craft.lostandfound.MartReturns.onNewDay(stardewLevel);
                 com.stardew.craft.specialorder.SpecialOrderManager.onNewDay(stardewLevel, stardewPlayers);
                 com.stardew.craft.lostandfound.LostAndFoundService.onNewDay(stardewLevel);
                 com.stardew.craft.book.BooksellerSchedule.onNewDay(stardewLevel, stardewPlayers);
@@ -611,6 +644,21 @@ public class StardewTimeManager extends SavedData {
                 // 原版即使没有出货或升级，也会显示 SaveGameMenu。
                 com.stardew.craft.npc.runtime.FamilyNightWindow.sendSettlement(connectedPlayer,pending.payload());
             }
+        }
+    }
+
+    private static void updateNight(java.util.List<PendingOvernightSettlement> settlements,
+                                    java.util.List<java.util.UUID> members,
+                                    java.util.function.UnaryOperator<OvernightSettlementPayload.OvernightContext> update) {
+        var viewers = settlements.listIterator();
+        while (viewers.hasNext()) {
+            var entry = viewers.next();
+            if (!members.contains(entry.player().getUUID())) continue;
+            var old = entry.payload();
+            var film = new OvernightSettlementPayload(old.shippedItems(), old.levelUps(),
+                    old.passOutType(), old.passOutMoneyLost(), old.passOutLostItems(), update.apply(old.context()));
+            OvernightSettlementTracker.storePendingSettlement(entry.player(), film);
+            viewers.set(new PendingOvernightSettlement(entry.player(), film));
         }
     }
 

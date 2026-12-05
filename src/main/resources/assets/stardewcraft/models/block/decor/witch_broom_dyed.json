@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/witch_broom",
+  "textures": {
+    "haft": "stardewcraft:block/decor/witch_broom_paint"
+  }
+}

@@ -17,6 +17,8 @@ public record MineGroundMaterial(String id, Supplier<Block> soilSource, Supplier
             ModBlocks.MINE_DANGER_SHALE_SOIL::get, ModBlocks.MINE_DANGER_SHALE_LOOSE_SOIL::get, ModBlocks.MINE_DANGER_SHALE_WALL::get, true);
     public static final MineGroundMaterial PREHISTORIC = new MineGroundMaterial("prehistoric",
             ModBlocks.MINE_PREHISTORIC_SOIL::get, ModBlocks.MINE_PREHISTORIC_LOOSE_SOIL::get, ModBlocks.MINE_PREHISTORIC_WALL::get, true);
+    public static final MineGroundMaterial QUARRY = new MineGroundMaterial("quarry",
+            ModBlocks.MINE_QUARRY_FLOOR::get, ModBlocks.MINE_QUARRY_LOOSE_SOIL::get, ModBlocks.MINE_QUARRY_WALL::get, true);
     private static final List<MineGroundMaterial> ALL = create();
     public static List<MineGroundMaterial> values() { return ALL; }
     public Block soil() { return soilSource.get(); }
@@ -34,6 +36,7 @@ public record MineGroundMaterial(String id, Supplier<Block> soilSource, Supplier
         result.add(DANGEROUS_COAST);
         result.add(DANGEROUS_SHALE);
         result.add(PREHISTORIC);
+        result.add(QUARRY);
         return List.copyOf(result);
     }
 }

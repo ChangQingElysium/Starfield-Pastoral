@@ -22,8 +22,9 @@ public final class FramedMoviePosterBlock extends DesertPrizeFurniture {
     public static final IntegerProperty FILM = IntegerProperty.create("film", 0, FILMS - 1);
 
     public FramedMoviePosterBlock() {
-        super("stardewcraft:block/cinema/framed_movie_poster/frame_0", 1, 2, 1,
-                Mount.WALL, SoundType.WOOD, 0, 4, 13, 16, 26, 16);
+        super(Properties.of().noOcclusion().strength(.6F).sound(SoundType.WOOD),
+                "stardewcraft:block/cinema/framed_movie_poster/frame_0", 1, 2, 1,
+                Mount.WALL, 0, 4, 13, 16, 26, 16);
         registerDefaultState(defaultBlockState().setValue(FILM, 0));
     }
 

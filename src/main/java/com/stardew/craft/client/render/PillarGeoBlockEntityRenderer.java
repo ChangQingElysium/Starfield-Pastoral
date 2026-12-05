@@ -20,6 +20,7 @@ public class PillarGeoBlockEntityRenderer extends StardewGeoBlockRenderer<Pillar
     @Override
     public void render(PillarGeoBlockEntity animatable, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         BlockState state = animatable.getBlockState();
+        if (state.getBlock() instanceof com.stardew.craft.block.decor.FurniturePillarBlock) return;
         if (state.hasProperty(MapDecorStaticBlock.PART)
             && state.getValue(MapDecorStaticBlock.PART) != MapDecorStaticBlock.Part.MAIN) {
             return;

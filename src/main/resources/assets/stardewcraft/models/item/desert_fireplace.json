@@ -1,6 +1,16 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
-    "layer0": "stardewcraft:item/desert_festival/desert_fireplace"
+  "parent": "stardewcraft:block/festival/desert_fireplace/held",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/festival/desert_fireplace/held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/desert_festival/desert_fireplace",
+        "particle": "stardewcraft:block/festival/desert_fireplace/particle"
+      }
+    }
   }
 }

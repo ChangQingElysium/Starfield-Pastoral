@@ -38,6 +38,15 @@ public class SmallBushBlock extends Block implements EntityBlock {
     }
 
     @Override
+    protected boolean triggerEvent(BlockState state, net.minecraft.world.level.Level level, BlockPos pos, int id, int value) {
+        if (id == BushBlockEntity.RUSTLE && level.getBlockEntity(pos) instanceof BushBlockEntity bush) {
+            bush.startPresentationShake(level.getGameTime());
+            return true;
+        }
+        return super.triggerEvent(state, level, pos, id, value);
+    }
+
+    @Override
     @Nullable
     public BlockEntity newBlockEntity(@Nonnull BlockPos pos, @Nonnull BlockState state) {
         return new BushBlockEntity(pos, state);

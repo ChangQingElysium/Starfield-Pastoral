@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/little_photos",
+  "textures": {
+    "haft": "stardewcraft:block/decor/little_photos_paint"
+  }
+}

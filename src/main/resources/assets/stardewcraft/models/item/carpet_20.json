@@ -1,23 +1,26 @@
 {
-  "parent": "stardewcraft:decor/carpet/carpet_20",
   "loader": "neoforge:separate_transforms",
   "base": {
-    "parent": "stardewcraft:decor/carpet/carpet_20",
-    "textures": {
-      "particle": "stardewcraft:block/decor/carpet/carpet_20"
-    }
+    "parent": "stardewcraft:decor/carpet/carpet_20"
   },
   "perspectives": {
     "gui": {
       "parent": "minecraft:item/generated",
       "loader": "neoforge:item_layers",
       "textures": {
-        "layer0": "stardewcraft:item/festival_icons/carpet_20"
+        "layer0": "stardewcraft:item/furniture/carpet_20"
       }
     }
   },
   "textures": {
-    "particle": "stardewcraft:block/decor/carpet/carpet_20"
+    "particle": "stardewcraft:block/decor/carpet/carpet_20_particle"
   },
-  "gui_light": "front"
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/carpet_20_dyed"
+    }
+  ]
 }

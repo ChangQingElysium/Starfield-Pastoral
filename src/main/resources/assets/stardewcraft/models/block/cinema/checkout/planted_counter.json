@@ -1,0 +1,63 @@
+{
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "stardewcraft:block/cinema/concession_cabinet/community/particle"
+  },
+  "children": {
+    "counter": {
+      "parent": "stardewcraft:block/cinema/concession_cabinet/community/return_stand"
+    },
+    "plant": {
+      "parent": "stardewcraft:block/decor/penny/red_bowl_house_plant",
+      "render_type": "minecraft:cutout",
+      "transform": {
+        "translation": [
+          0,
+          0.5,
+          0
+        ]
+      }
+    }
+  },
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "boxes": [
+      {
+        "from": [
+          0,
+          0,
+          0
+        ],
+        "to": [
+          16,
+          8,
+          16
+        ]
+      },
+      {
+        "from": [
+          4,
+          8,
+          4
+        ],
+        "to": [
+          12,
+          13,
+          12
+        ]
+      },
+      {
+        "from": [
+          6,
+          13,
+          6
+        ],
+        "to": [
+          10,
+          24,
+          10
+        ]
+      }
+    ]
+  }
+}

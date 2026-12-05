@@ -1,0 +1,24 @@
+{
+ "parent": "stardewcraft:block/bookcases/retro_cabinet/original_held",
+ "loader": "neoforge:separate_transforms",
+ "base": {
+  "parent": "stardewcraft:block/bookcases/retro_cabinet/original_held"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "minecraft:item/generated",
+   "loader": "neoforge:item_layers",
+   "textures": {
+    "layer0": "stardewcraft:item/bookcases/retro_cabinet"
+   }
+  }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "stardewcraft:upholstery": 1
+   },
+   "model": "stardewcraft:item/retro_cabinet_painted"
+  }
+ ]
+}

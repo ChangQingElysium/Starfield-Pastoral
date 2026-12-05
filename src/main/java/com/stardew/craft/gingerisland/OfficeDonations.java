@@ -1,5 +1,7 @@
 package com.stardew.craft.gingerisland;
 
+import com.stardew.craft.inventory.FarmBackpack;
+
 import com.stardew.craft.network.GlobalHudMessagePayload;
 
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
@@ -211,7 +213,7 @@ public final class OfficeDonations {
             if (a.action!=DONATE && (a.action!=COLLECT || prizes(state).isEmpty())) return;
             v.page=a.action;
         } else if (v.page==DONATE && a.action==DONATE) {
-            if (a.index<0 || a.index>=11 || a.slot<0 || a.slot>=36 || (pieces & (1<<a.index))!=0) return;
+            if (a.index<0 || a.index>=11 || a.slot<0 || a.slot>=FarmBackpack.capacity(p) || (pieces & (1<<a.index))!=0) return;
             var stack=p.getInventory().getItem(a.slot);
             if (!stack.is(bone(a.index))) return;
             Component itemName = stack.getItem().getDescription();

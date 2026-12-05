@@ -1,0 +1,28 @@
+{
+  "variants": {
+    "joja=false,course=0": {
+      "model": "stardewcraft:block/cinema/foyer_wainscot/community"
+    },
+    "joja=false,course=1": {
+      "model": "stardewcraft:block/cinema/foyer_wainscot/community_field"
+    },
+    "joja=false,course=2": {
+      "model": "stardewcraft:block/cinema/foyer_wainscot/community_skirt"
+    },
+    "joja=false,course=3": {
+      "model": "stardewcraft:block/cinema/foyer_wainscot/community_crown"
+    },
+    "joja=true,course=0": {
+      "model": "stardewcraft:block/cinema/foyer_wainscot/joja"
+    },
+    "joja=true,course=1": {
+      "model": "stardewcraft:block/cinema/foyer_wainscot/joja_field"
+    },
+    "joja=true,course=2": {
+      "model": "stardewcraft:block/cinema/foyer_wainscot/joja_skirt"
+    },
+    "joja=true,course=3": {
+      "model": "stardewcraft:block/cinema/foyer_wainscot/joja_crown"
+    }
+  }
+}

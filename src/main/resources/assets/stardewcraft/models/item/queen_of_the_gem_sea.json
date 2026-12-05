@@ -1,6 +1,140 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
   "textures": {
-    "layer0": "stardewcraft:item/queen_of_the_gem_sea"
-  }
+    "particle": "stardewcraft:event/leah/painting/wood"
+  },
+  "base": {
+    "parent": "stardewcraft:decor/wall_decor/penny/queen_of_the_gem_sea",
+    "display": {
+      "firstperson_righthand": {
+        "rotation": [
+          0,
+          155,
+          0
+        ],
+        "translation": [
+          -3,
+          3.8,
+          0
+        ],
+        "scale": [
+          0.155,
+          0.155,
+          0.155
+        ]
+      },
+      "firstperson_lefthand": {
+        "rotation": [
+          0,
+          155,
+          0
+        ],
+        "translation": [
+          -3,
+          3.8,
+          0
+        ],
+        "scale": [
+          0.155,
+          0.155,
+          0.155
+        ]
+      },
+      "thirdperson_righthand": {
+        "rotation": [
+          0,
+          165,
+          0
+        ],
+        "translation": [
+          0,
+          3,
+          2
+        ],
+        "scale": [
+          0.24,
+          0.24,
+          0.24
+        ]
+      },
+      "thirdperson_lefthand": {
+        "rotation": [
+          0,
+          165,
+          0
+        ],
+        "translation": [
+          0,
+          3,
+          2
+        ],
+        "scale": [
+          0.24,
+          0.24,
+          0.24
+        ]
+      },
+      "fixed": {
+        "rotation": [
+          0,
+          180,
+          0
+        ],
+        "translation": [
+          0,
+          -2,
+          2
+        ],
+        "scale": [
+          0.31,
+          0.31,
+          0.31
+        ]
+      },
+      "ground": {
+        "rotation": [
+          0,
+          150,
+          0
+        ],
+        "translation": [
+          0,
+          2,
+          0
+        ],
+        "scale": [
+          0.18,
+          0.18,
+          0.18
+        ]
+      },
+      "head": {
+        "rotation": [
+          0,
+          180,
+          0
+        ],
+        "translation": [
+          0,
+          9,
+          3
+        ],
+        "scale": [
+          0.3,
+          0.3,
+          0.3
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/queen_of_the_gem_sea"
+      }
+    }
+  },
+  "gui_light": "front"
 }

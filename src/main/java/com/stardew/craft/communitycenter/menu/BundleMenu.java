@@ -4,9 +4,11 @@ import com.stardew.craft.communitycenter.data.BundleDefinition;
 import com.stardew.craft.api.v1.internal.communitycenter.StardewCommunityCenterVariantRegistry;
 import com.stardew.craft.communitycenter.data.BundleIngredient;
 import com.stardew.craft.communitycenter.data.BundleItemResolver;
+import com.stardew.craft.item.ModItems;
+import com.stardew.craft.item.artisan.FlavoredArtisanDrinkItem;
+import com.stardew.craft.item.artisan.PreserveType;
 import com.stardew.craft.communitycenter.junimo.JunimoSpawner;
 import com.stardew.craft.communitycenter.network.BundleSyncPayload;
-import com.stardew.craft.communitycenter.restore.CCAreaRegistry;
 import com.stardew.craft.communitycenter.state.CCStoryFlags;
 import com.stardew.craft.communitycenter.state.CommunityCenterOwnership;
 import com.stardew.craft.communitycenter.state.CommunityCenterSavedData;
@@ -71,10 +73,27 @@ public class BundleMenu extends AbstractContainerMenu {
     }
 
     // ── Server-side constructor (supports read-only viewer from GameMenu) ──
+    public static final int RETURN_TO_MENU = 1;
+    private final boolean fromSkills;
+
+    @Override
+    public boolean clickMenuButton(Player player, int button) {
+        if (!readOnly || button != RETURN_TO_MENU || !(player instanceof ServerPlayer sp)) return false;
+        com.stardew.craft.network.payload.OpenStardewGameMenuPayload.open(sp);
+        if (fromSkills && sp.containerMenu instanceof com.stardew.craft.menu.StardewGameMenu game)
+            game.returnToSkills();
+        return true;
+    }
+
     public BundleMenu(int containerId, Inventory playerInventory, int areaId, boolean readOnly) {
+        this(containerId, playerInventory, areaId, readOnly, false);
+    }
+
+    public BundleMenu(int containerId, Inventory playerInventory, int areaId, boolean readOnly, boolean fromSkills) {
         super(ModMenuTypes.BUNDLE.get(), containerId);
         this.areaId = areaId;
         this.readOnly = readOnly;
+        this.fromSkills = fromSkills;
         this.openedFarm = playerInventory.player instanceof ServerPlayer sp ? CommunityCenterOwnership.progressKey(sp.getUUID()) : null;
 
         // Sync areaId to client via DataSlot (automatic S↔C each tick)
@@ -127,6 +146,13 @@ public class BundleMenu extends AbstractContainerMenu {
                 || com.stardew.craft.communitycenter.AbandonedJojaMart.atNote(sp);
     }
 
+    /** A scrambled scroll remains open for reading, but cannot accept materials, money or claims. */
+    public boolean canContribute(Player player) {
+        return !readOnly && player instanceof ServerPlayer sp && stillValid(sp)
+                && CCStoryFlags.canReadJunimoText(sp)
+                && !CCStoryFlags.isJojaMember(sp) && !CCStoryFlags.farmHasFlag(sp, CCStoryFlags.JOJA_MEMBER);
+    }
+
     @Override
     public @Nonnull ItemStack quickMoveStack(@Nonnull Player player, int index) {
         // Shift-click: move between top half (0-17) and bottom half (18-35) of the 6×6 grid
@@ -170,7 +196,7 @@ public class BundleMenu extends AbstractContainerMenu {
      */
     public boolean tryDeposit(Player player, int bundleId, int slotIndex, ItemStack stack) {
         if (player.level().isClientSide()) return false;
-        if (!stillValid(player) || readOnly || hasPartialDonation()) return false;
+        if (!canContribute(player) || hasPartialDonation()) return false;
 
         BundleDefinition def = StardewCommunityCenterVariantRegistry.bundle(
                 player.getUUID(), bundleId);
@@ -195,7 +221,7 @@ public class BundleMenu extends AbstractContainerMenu {
 
         // SDV parity: multiplayer chat message — "BundleDonate" with player name + item name
         if (player instanceof ServerPlayer sp) {
-            ItemStack displayItem = BundleItemResolver.resolveItemStack(ingredient.itemId());
+            ItemStack displayItem = BundleItemResolver.displayStack(ingredient);
             Component itemName = displayItem.isEmpty() ? Component.literal("???") : displayItem.getHoverName();
             broadcastBundleDonateMessage(sp, itemName);
         }
@@ -210,9 +236,7 @@ public class BundleMenu extends AbstractContainerMenu {
      * Try to purchase a Vault bundle (money only).
      */
     public boolean tryPurchaseVault(Player player, int bundleId) {
-        if (!stillValid(player)) return false;
-        if (player.level().isClientSide()) return false;
-        if (readOnly) return false;
+        if (!canContribute(player)) return false;
         if (this.areaId != 4) return false;
 
         BundleDefinition def = StardewCommunityCenterVariantRegistry.bundle(
@@ -241,7 +265,7 @@ public class BundleMenu extends AbstractContainerMenu {
 
         if (player.level() instanceof net.minecraft.server.level.ServerLevel sl) {
             net.minecraft.core.BlockPos ccOrigin = com.stardew.craft.interior.PlayerInteriorAllocator.get(sl).getCCOrigin(uuid);
-            com.stardew.craft.communitycenter.JunimoNotePlacer.ensureJunimoNotes(sl, uuid, ccOrigin);
+            com.stardew.craft.communitycenter.JunimoNotePlacer.afterDonation(sl, uuid, ccOrigin);
         }
 
         boolean allDone = true;
@@ -254,7 +278,7 @@ public class BundleMenu extends AbstractContainerMenu {
         }
         if (allDone) {
             data.markAreaComplete(uuid, 4);
-            onAreaComplete(player, 4);
+            onAreaComplete(player, 4, def.color());
         } else {
             spawnBundleCarrierJunimo(player, 4, def.color());
         }
@@ -263,9 +287,9 @@ public class BundleMenu extends AbstractContainerMenu {
     }
 
     /** 区域完成后的处理，见 {@link com.stardew.craft.communitycenter.reward.AreaCompletionService#completeByBundles}。 */
-    private void onAreaComplete(Player player, int areaId) {
+    private void onAreaComplete(Player player, int areaId, int color) {
         if (player instanceof ServerPlayer sp) {
-            com.stardew.craft.communitycenter.reward.AreaCompletionService.completeByBundles(sp, areaId);
+            com.stardew.craft.communitycenter.reward.AreaCompletionService.completeByBundles(sp, areaId, color);
         }
     }
 
@@ -294,10 +318,20 @@ public class BundleMenu extends AbstractContainerMenu {
         int itemQuality = QualityHelper.getQuality(stack);
         if (itemQuality < ingredient.quality()) return false;
 
-        // Category match (negative IDs like -4=fish, -5=egg, etc.)
-        if (ingredient.category() < -1) {
-            return false;
+        // Bundle.IsValidItemForThisIngredientDescription explicitly accepts the
+        // dinosaur egg (O)107 here even though its regular category is Artifact.
+        if (ingredient.category() == -5) {
+            return stack.is(ModItems.EGG_WHITE.get()) || stack.is(ModItems.EGG_BROWN.get())
+                    || stack.is(ModItems.LARGE_EGG_WHITE.get()) || stack.is(ModItems.LARGE_EGG_BROWN.get())
+                    || stack.is(ModItems.DUCK_EGG.get()) || stack.is(ModItems.VOID_EGG.get())
+                    || stack.is(ModItems.OSTRICH_EGG.get()) || stack.is(ModItems.GOLDEN_EGG.get())
+                    || stack.is(ModItems.DINOSAUR_EGG.get());
         }
+        if (ingredient.category() == -6) {
+            return stack.is(ModItems.MILK.get()) || stack.is(ModItems.LARGE_MILK.get())
+                    || stack.is(ModItems.GOAT_MILK.get()) || stack.is(ModItems.LARGE_GOAT_MILK.get());
+        }
+        if (ingredient.category() < -1) return false;
 
         // Exact item match
         if (ingredient.itemId() == null) return false;
@@ -305,22 +339,20 @@ public class BundleMenu extends AbstractContainerMenu {
         ItemStack required = BundleItemResolver.resolveItemStack(ingredient.itemId());
         if (required.isEmpty()) return false;
 
-        if (required.is(com.stardew.craft.item.ModItems.WINE.get())
-                && stack.getItem() instanceof com.stardew.craft.item.artisan.FlavoredArtisanDrinkItem drink)
-            return drink.getFlavorType() == com.stardew.craft.item.artisan.PreserveType.WINE;
+        if (stack.getItem() instanceof FlavoredArtisanDrinkItem drink) {
+            if (required.is(ModItems.WINE.get())) return drink.getFlavorType() == PreserveType.WINE;
+            if (required.is(ModItems.JUICE.get())) return drink.getFlavorType() == PreserveType.JUICE;
+        }
         return ItemStack.isSameItem(stack, required);
     }
 
     /**
-     * 在 bundle 完成后，从 CCAreaRegistry 查找 JunimoNote 位置并生成搬运 Junimo。
+     * 搬运者从提交者身边抱走收集包。
      */
     private void spawnBundleCarrierJunimo(Player player, int areaId, int bundleColorIndex) {
         if (!(player.level() instanceof ServerLevel serverLevel)) return;
-        CCAreaRegistry.AreaBounds bounds = CCAreaRegistry.getArea(areaId);
-        if (bounds == null) return;
-        net.minecraft.core.BlockPos ccOrigin = com.stardew.craft.interior.PlayerInteriorAllocator.get(serverLevel).getCCOrigin(player.getUUID());
-        BlockPos notePos = bounds.noteWorldPos(ccOrigin);
-        JunimoSpawner.spawnBundleCarrier(serverLevel, notePos, areaId, bundleColorIndex, ccOrigin);
+        BlockPos ccOrigin = com.stardew.craft.interior.PlayerInteriorAllocator.get(serverLevel).getCCOrigin(player.getUUID());
+        JunimoSpawner.spawnBundleCarrier(serverLevel, player.blockPosition(), areaId, bundleColorIndex, ccOrigin);
     }
 
     // ═══════════════════════════════════════════════════════════════════
@@ -333,7 +365,7 @@ public class BundleMenu extends AbstractContainerMenu {
      * accumulates until full count is reached, then completes the deposit.
      */
     public boolean handlePartialDeposit(ServerPlayer player, int bundleId, int ingredientIndex, int amount, ItemStack carried) {
-        if (!stillValid(player) || readOnly) return false;
+        if (!canContribute(player)) return false;
         BundleDefinition def = StardewCommunityCenterVariantRegistry.bundle(
                 player.getUUID(), bundleId);
         if (def == null || def.areaId() != this.areaId || def.isVaultBundle()) return false;
@@ -409,7 +441,7 @@ public class BundleMenu extends AbstractContainerMenu {
             data.markSlotComplete(uuid, bundleId, ingredientIndex);
 
             // SDV parity: multiplayer chat
-            ItemStack displayItem = BundleItemResolver.resolveItemStack(ingredient.itemId());
+            ItemStack displayItem = BundleItemResolver.displayStack(ingredient);
             Component itemName = displayItem.isEmpty() ? Component.literal("???") : displayItem.getHoverName();
             broadcastBundleDonateMessage(player, itemName);
 
@@ -551,7 +583,7 @@ public class BundleMenu extends AbstractContainerMenu {
 
             if (player.level() instanceof ServerLevel sl) {
                 net.minecraft.core.BlockPos ccOrigin = com.stardew.craft.interior.PlayerInteriorAllocator.get(sl).getCCOrigin(uuid);
-                com.stardew.craft.communitycenter.JunimoNotePlacer.ensureJunimoNotes(sl, uuid, ccOrigin);
+                com.stardew.craft.communitycenter.JunimoNotePlacer.afterDonation(sl, uuid, ccOrigin);
             }
 
             // SDV: multiplayer "Bundle" complete message
@@ -569,7 +601,7 @@ public class BundleMenu extends AbstractContainerMenu {
             }
             if (allDone) {
                 data.markAreaComplete(uuid, def.areaId());
-                onAreaComplete(player, def.areaId());
+                onAreaComplete(player, def.areaId(), def.color());
             } else {
                 spawnBundleCarrierJunimo(player, def.areaId(), def.color());
             }

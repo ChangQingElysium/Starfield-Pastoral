@@ -15,7 +15,7 @@ import sys
 
 from import_block_model import import_bbmodel, output_path, write_json, rotate
 from ginger_island_catalog import FAMILIES, MODEL_ONLY, AUTHORING_PARTS, ASSEMBLIES, STATE_VALUES, STATE_ROLES, LEGACY_ALIASES, PASSABLE_PLANTS, RETIRED_SCENERY, item_type
-from ginger_island_item_icons import write_item_model
+from ginger_island_item_icons import picture_frame_primer, write_item_model
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / 'assets-src/ginger_island'
@@ -276,7 +276,7 @@ def simplified_collision(path, project, model):
         return [box((3.2574, 0, 3.2574), (28.7426, 63, 29.5))], 'aabb'
     if name == 'tropical_bed':
         return [box((0, 4, 2), (32, 13, 45)), box((0, 0, 0), (32, 16, 3)),
-                box((5, 16, 0.5), (27, 19, 2.5)), box((0, 0, 45), (32, 24, 48)),
+                box((5, 16, 1), (27, 19, 3)), box((0, 0, 45), (32, 24, 48)),
                 box((9, 13, 38), (23, 15, 45))], 'compound_bed'
     if name in ('stove_fireplace', 'stove_fireplace_lit'):
         return [box((2, 0, 2), (30, 28, 15)), box((1, 4, 0), (31, 7, 16)),
@@ -576,6 +576,15 @@ def export_static(path, project, identifier):
         if 'coordinates must be between' not in str(error):
             raise
         model, files = native_composite(project, identifier, metadata)
+    if path.parent.name == 'basic_window' and path.stem in ('basic_window', 'basic_window_night'):
+        # Keep the wood finish from the source. Glass, valance and brass retain their own material.
+        for cube, source in zip(model['elements'], project['elements']):
+            if cube['from'] != source['from'] or cube['to'] != source['to']:
+                raise ValueError('Basic window geometry differs from its authoring order')
+            for direction, face in cube['faces'].items():
+                tint = source['faces'][direction].get('tint', -1)
+                if tint >= 0:
+                    face['tintindex'] = tint
     if path.stem == 'farm_return_obelisk':
         # These faces span four cells. Root-cell AO extrapolates past the face corners.
         model['ambientocclusion'] = False
@@ -769,6 +778,66 @@ def write_tropical_chair_upholstery(identifier, model):
         'parent': identifier, 'textures': {'cushion': atlas_id + '_cushion'}})
 
 
+def write_island_picture_frame(identifier, source):
+    model = copy.deepcopy(source)
+    # The rails and inner lip stand proud of the back and have real depth.
+    rails = [e for e in model['elements'] if e['from'][2] < 14 and e['to'][2] > e['from'][2]]
+    foliage = identifier.endswith('/foliage_print')
+    assert len(rails) == (8 if foliage else 4)
+    colors = {'71501f':'655b66', 'a87828':'92858b', 'c89c35':'b8acac',
+              'd6b353':'cec4bf', 'ead077':'e3dcd3', 'f2df95':'f5efe1'}
+    if foliage:
+        colors = {'472b29': '594c58', '664139': '766b76', '875547': '978992',
+                  '955f4c': 'aca0a4', 'a36d55': 'bdaeb0', 'bd8a6b': 'd9cdca',
+                  'c59a7c': 'e8ded8', '4c2d32': '625362', '60363a': '736270',
+                  '713e3c': '867582', '854a42': '998892', '995d4c': 'b0a0a4',
+                  'ad7359': 'c4b6b7', 'c18c6d': 'ddd0cc'}
+    elif identifier.endswith('/physics_101'):
+        colors = {'714431': '655863', '815039': '786c76', '925b3c': '93858d',
+                  'a56943': 'a99da0', 'b8794d': 'bdb1b2', 'c78b5b': 'd1c6c2',
+                  'd59c6b': 'e4dbd3'}
+    shift = (7.5, 7.5 if identifier.endswith('/physics_101') else 8, 6.5)
+    write_painted_wall_models(identifier, model, rails, 'frame', colors, shift)
+
+
+def write_lifesaver(identifier, source):
+    model = copy.deepcopy(source)
+    # Only the diagonal segments expose the coloured float. The four straight sections are linen.
+    tube = [e for e in model['elements'] if e.get('rotation', {}).get('angle', 0)]
+    assert len(tube) == 4
+    colors = {'8d4136':'766974', 'a94e39':'897c85', 'c46243':'a09199', 'd9784f':'b6aaad',
+              'e68c60':'cabfc0', 'f0a077':'ded1cd', 'f6b591':'eee3dc'}
+    write_painted_wall_models(identifier, model, tube, 'tube', colors, (0, 8, 6.375))
+
+
+def write_painted_wall_models(identifier, model, painted, slot, colors, shift):
+    from PIL import Image
+    atlas = model['textures']['0']
+    model['textures'][slot] = atlas
+    for part in painted:
+        for face in part['faces'].values():
+            face.update(texture='#' + slot, tintindex=1)
+    write_json(output_path(identifier, 'models'), model)
+    finish = atlas + '_primer'
+    with Image.open(output_path(atlas, 'textures', '.png')) as image:
+        picture_frame_primer(image, colors).save(output_path(finish, 'textures', '.png'))
+    write_json(output_path(identifier + '_dyed', 'models'),
+               {'parent': identifier, 'textures': {slot: finish}})
+    for part in model['elements']:
+        for bound in ('from', 'to'):
+            part[bound] = [v - delta for v, delta in zip(part[bound], shift)]
+        if 'rotation' in part:
+            rot = part['rotation']
+            rot['origin'] = [v - delta for v, delta in zip(rot['origin'], shift)]
+    model['display'] = {}
+    for hand in ('lefthand', 'righthand'):
+        for view, scale, pos in [('firstperson', .36, [-1.5, 3.6, 0]), ('thirdperson', .38, [0, 2, 1])]:
+            model['display'][view+'_'+hand] = {'rotation':[0,155,0], 'scale':[scale]*3, 'translation':pos}
+    model['display']['ground'] = {'scale':[.34]*3, 'translation':[0,3,0]}
+    model['display']['fixed'] = {'scale':[.47]*3, 'rotation':[0,180,0]}
+    write_json(output_path(identifier + '_held', 'models'), model)
+
+
 def write_registration(definition, exported_model, export):
     if not export: return
     name = definition['id'].removeprefix('ginger_')
@@ -803,8 +872,13 @@ def write_registration(definition, exported_model, export):
             suffix = ',' + prop + '=' + state if prop else ''
             variants[f'facing={direction},part=main{suffix}'] = {'model': model, 'y': i * 90}
             variants[f'facing={direction},part=extension{suffix}'] = {'model': empty}
-    if name == 'tropical_chair':
-        write_tropical_chair_upholstery(identifier, exported_model)
+    if name in ('tropical_chair', 'volcano_photo', 'foliage_print', 'physics_101', 'lifesaver'):
+        if name in ('volcano_photo', 'foliage_print', 'physics_101'):
+            write_island_picture_frame(identifier, exported_model)
+        elif name == 'lifesaver':
+            write_lifesaver(identifier, exported_model)
+        else:
+            write_tropical_chair_upholstery(identifier, exported_model)
         # The extension is invisible. Both halves still retain the upholstery in block state.
         parts = [{'when': {'part': 'extension'}, 'apply': {'model': empty}}]
         for i, direction in enumerate(('north', 'east', 'south', 'west')):
@@ -1466,7 +1540,7 @@ def main():
         definition['type'] = item_type(name, definition['kind'])
         if name in PASSABLE_PLANTS:
             definition['passable'] = True
-        if name == 'field_office_canvas_floor':
+        if name in ('field_office_canvas_floor', 'volcano_photo', 'foliage_print', 'physics_101', 'lifesaver', 'tropical_chair'):
             write_registration(definition, exported[name], args.export)
         prop, choices = state_models(name, assembled.get(name, {}))
         if prop:

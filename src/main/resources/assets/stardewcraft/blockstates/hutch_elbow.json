@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "stardewcraft:block/hutch_elbow",
+      "y": 0
+    },
+    "facing=south": {
+      "model": "stardewcraft:block/hutch_elbow",
+      "y": 90
+    },
+    "facing=west": {
+      "model": "stardewcraft:block/hutch_elbow",
+      "y": 180
+    },
+    "facing=north": {
+      "model": "stardewcraft:block/hutch_elbow",
+      "y": 270
+    }
+  }
+}

@@ -1,6 +1,26 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/penny/ceiling_flags_held"
+  },
   "textures": {
-    "layer0": "stardewcraft:item/ceiling_flags"
-  }
+    "particle": "minecraft:block/red_wool"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/ceiling_flags"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/ceiling_flags_dyed"
+    }
+  ]
 }

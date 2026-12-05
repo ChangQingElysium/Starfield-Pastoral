@@ -1,0 +1,69 @@
+{
+  "loader": "stardewcraft:geometry",
+  "parts": [
+    {
+      "from": [
+        0,
+        17,
+        1
+      ],
+      "to": [
+        16,
+        18,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#paint",
+          "uv": [
+            7.28125,
+            2.59375,
+            7.78125,
+            2.625
+          ]
+        },
+        "east": {
+          "texture": "#paint",
+          "uv": [
+            7.8125,
+            2.59375,
+            8.25,
+            2.625
+          ]
+        },
+        "south": {
+          "texture": "#paint",
+          "uv": [
+            8.28125,
+            2.59375,
+            8.78125,
+            2.625
+          ]
+        },
+        "west": {
+          "texture": "#paint",
+          "uv": [
+            8.8125,
+            2.59375,
+            9.25,
+            2.625
+          ]
+        },
+        "up": {
+          "texture": "#paint",
+          "uv": [
+            9.28125,
+            2.59375,
+            9.78125,
+            3.03125
+          ]
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "paint": "stardewcraft:block/pierre/cabinet",
+    "particle": "stardewcraft:block/fish_shop/enamel_particle"
+  }
+}

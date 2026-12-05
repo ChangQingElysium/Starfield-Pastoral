@@ -1,0 +1,84 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/decorative_trash_can",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/decorative_trash_can",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/decorative_trash_can",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/decorative_trash_can",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/decorative_trash_can_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/decorative_trash_can_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/decorative_trash_can_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/decorative_trash_can_dyed",
+        "y": 270
+      }
+    }
+  ]
+}

@@ -3,7 +3,7 @@ package com.stardew.craft.communitycenter;
 /** Coordinates in the cabinet's authored pixel space. Both simulation and rendering use this clock. */
 public record CraneMotion(int stage, long start, float lockedX, float lockedZ, int target, CraneBoard bed) {
     public static final int IDLE=0, ACROSS=1, DEPTH=2, LOWER=3, CYCLE=112;
-    public static final float HOME_X=4.5f, HOME_Z=9.5f, CHUTE_X=15.5f, CHUTE_Z=4.8f;
+    public static final float HOME_X=8, HOME_Z=8, CHUTE_X=.5f, CHUTE_Z=4;
     public static final CraneMotion REST=new CraneMotion(IDLE,0,HOME_X,HOME_Z,-1,CraneBoard.legacy(7));
     public static final int LARGE_BEAR = 0; // The original cabinet already used the blue bear for prize zero.
     // Prize IDs are persisted in slot arrays and in uncollected PrizeN records.
@@ -17,14 +17,16 @@ public record CraneMotion(int stage, long start, float lockedX, float lockedZ, i
             return new Grip(((left + right) / 2 - centerX) * scale, 4, depth, (float)Math.toDegrees(angle), 0, 4);
         }
 
-        Grip atScale(float scale, float slotX, float slotZ) {
-            // Jaw pins are 5 units apart. Each pad is 3 below and 1.5 inward from its pin.
-            double old = Math.toRadians(angle);
-            double span = 5 + 2 * (3 * Math.sin(old) - 1.5 * Math.cos(old));
-            double height = 11 - depth - 3 * Math.cos(old) - 1.5 * Math.sin(old);
-            double closed = Math.asin((span * scale - 5) / (2 * Math.hypot(3, 1.5))) + Math.atan(.5);
-            float travel = (float)(11 - height * scale - 3 * Math.cos(closed) - 1.5 * Math.sin(closed));
-            return new Grip(slotX + (x-bedX)*scale, slotZ + (z-bedZ)*scale, travel, (float)Math.toDegrees(closed), slotX, slotZ);
+        Grip atScale(float scale,float slotX,float slotZ,boolean blueBear) {
+            // Recover the measured cross section from the original prize-specific grip table.
+            double old=Math.toRadians(angle);
+            double span=blueBear ? 4.08 : 5+2*(3*Math.sin(old)-1.5*Math.cos(old));
+            double height=blueBear ? 1.19157 : 11-depth-3*Math.cos(old)-1.5*Math.sin(old);
+            // New yoke pins are 7.08 apart; the supporting toe is 5 below and 1.5 inward.
+            double closed=Math.asin((span*scale-7.08)/(2*Math.hypot(5,1.5)))+Math.atan(.3);
+            float payout=(float)(22-height*scale-5*Math.cos(closed)-1.5*Math.sin(closed));
+            return new Grip(slotX+(x-bedX)*scale,slotZ+(blueBear ? 0 : z-bedZ)*scale,payout,
+                    (float)Math.toDegrees(closed),slotX,slotZ);
         }
     }
     private static final Grip[] GRIPS={
@@ -36,7 +38,7 @@ public record CraneMotion(int stage, long start, float lockedX, float lockedZ, i
             new Grip(1,13,5.89f,18.69f,1,13),
             new Grip(1,13,6.44f,8.68f,1,13)
     };
-    private static final Grip EMPTY=new Grip(HOME_X,HOME_Z,6,31,HOME_X,HOME_Z);
+    private static final Grip EMPTY=new Grip(HOME_X,HOME_Z,14,10,HOME_X,HOME_Z);
     // IDs 7 through 14 are persisted in paid boards and uncollected PrizeN records.
     public static final int FIRST_POSTER = 7;
     public static final int FUTAN_BEAR = 15;
@@ -54,7 +56,9 @@ public record CraneMotion(int stage, long start, float lockedX, float lockedZ, i
     public static final int JADE_PLANT = PURPLE_SERPENT + 1, OPAL_CACTUS = JADE_PLANT + 1, HOUSE_PLANT = OPAL_CACTUS + 1;
     public static final int DINO_EGG = HOUSE_PLANT + 1, OMNI_GEODES = DINO_EGG + 1, FARM_TOTEMS = OMNI_GEODES + 1;
     public static final int MEGA_BOMBS = FARM_TOTEMS + 1, BONUS_TICKET = MEGA_BOMBS + 1;
-    public static final int PRIZES = BONUS_TICKET + 1;
+    public static final int WUMBUS_STATUE = BONUS_TICKET + 1;
+    public static final int BOBO_STATUE = WUMBUS_STATUE + 1;
+    public static final int PRIZES = BOBO_STATUE + 1;
     public static boolean isBonus(int prize) { return prize >= DINO_EGG && prize <= BONUS_TICKET; }
     public static final float PARCEL_WIDTH_SCALE = .27f;
     private static final Grip BONUS_PARCEL = Grip.contact(PARCEL_WIDTH_SCALE, 8, .85714f, 15.14286f, 5);
@@ -68,6 +72,10 @@ public record CraneMotion(int stage, long start, float lockedX, float lockedZ, i
     public static final float HARVEST_PUMPKIN_SCALE = .23f;
     // Across the two outer lobes at y=15, ten units above the foot. Ignore the rear hanger.
     private static final Grip HARVEST_PUMPKIN_GRIP = Grip.contact(HARVEST_PUMPKIN_SCALE, 8, 0, 16, 10);
+    public static final float MOVIE_STATUE_SCALE = .32f;
+    // The held model is exported at 40% of the full furniture dimensions.
+    private static final Grip WUMBUS_STATUE_GRIP = Grip.contact(MOVIE_STATUE_SCALE * .4f, 16, 12.5f, 22.5f, 34);
+    private static final Grip BOBO_STATUE_GRIP = Grip.contact(MOVIE_STATUE_SCALE * .4f, 16, 12, 20, 35);
     public static final float GRAVE_STONE_SCALE = .28f;
     // The upright slab spans x=3..13 at y=12. The cap and plinth are outside this slice.
     private static final Grip GRAVE_STONE_GRIP = Grip.contact(GRAVE_STONE_SCALE, 8, 3, 13, 12);
@@ -132,6 +140,8 @@ public record CraneMotion(int stage, long start, float lockedX, float lockedZ, i
         if (index == FUTAN_RABBIT) return LOP;
         if (index == GREEN_SERPENT || index == PURPLE_SERPENT) return SERPENT_GRIP;
         if (index == HARVEST_PUMPKIN) return HARVEST_PUMPKIN_GRIP;
+        if (index == WUMBUS_STATUE) return WUMBUS_STATUE_GRIP;
+        if (index == BOBO_STATUE) return BOBO_STATUE_GRIP;
         if (index == GRAVE_STONE) return GRAVE_STONE_GRIP;
         if (index == DRIED_FLOWERS) return DRIED_FLOWERS_GRIP;
         if (index == LONG_PALM) return LONG_PALM_GRIP;
@@ -142,12 +152,36 @@ public record CraneMotion(int stage, long start, float lockedX, float lockedZ, i
         if (isSmallPlush(index)) return SMALL_PLUSH;
         return isPoster(index) ? POSTER : GRIPS[index];
     }
-    public int catchAt(float x,float z) {
+    public record Position(float x,float z) {}
+    // The rear belt has two straight runs and semicircular returns. The motor holds
+    // during lowering, so the booked slot stays under the claw until its load clears.
+    public Position beltPoint(float age,double phase) {
+        double length=24+3*Math.PI;
+        double fraction=(Math.floorMod(start,CYCLE)+(stage==LOWER ? Math.max(0,age-CYCLE) : age))/((double)CYCLE)+phase;
+        double d=(fraction-Math.floor(fraction))*length;
+        if (d<12) return new Position(2+(float)d,11.5f);
+        d-=12;
+        if (d<1.5*Math.PI) return new Position(14+(float)(1.5*Math.sin(d/1.5)),13-(float)(1.5*Math.cos(d/1.5)));
+        d-=1.5*Math.PI;
+        if (d<12) return new Position(14-(float)d,14.5f);
+        d-=12;
+        return new Position(2-(float)(1.5*Math.sin(d/1.5)),13+(float)(1.5*Math.cos(d/1.5)));
+    }
+    public Grip slotGrip(int slot,float age) {
+        var grip=bed.grip(slot);
+        if (!bed.onBelt(slot)) return grip;
+        double phase=bed.slots().size()==4 ? (slot==1 ? .76 : .38) : (slot-6)/5.0;
+        var pos=beltPoint(age,phase);
+        return new Grip(pos.x+grip.x-grip.bedX,pos.z+grip.z-grip.bedZ,grip.depth-1,grip.angle,pos.x,pos.z);
+    }
+    public static final float CATCH_RADIUS = 1.85f;
+
+    public int catchAt(float x,float z,float age) {
         int best=-1;
-        double radius=1.85*1.85;
+        double radius=(double) CATCH_RADIUS*CATCH_RADIUS;
         for (int i=0;i<bed.slots().size();i++) {
             if (bed.prize(i)<0) continue;
-            var grip=bed.grip(i);
+            var grip=slotGrip(i,age);
             double d=(x-grip.x)*(x-grip.x)+(z-grip.z)*(z-grip.z);
             if (d<=radius) { best=i; radius=d; }
         }
@@ -164,12 +198,12 @@ public record CraneMotion(int stage, long start, float lockedX, float lockedZ, i
     public record Pose(float x,float z,float down,float curl,float toyX,float toyY,float toyZ,float gate) {}
     public Pose pose(float age) {
         age=Math.max(0,age);
-        float x=stage==ACROSS ? sweep(age,HOME_X,-.5f,15.5f) : lockedX;
-        float z=stage==DEPTH ? sweep(age,HOME_Z,2,15.5f) : lockedZ;
+        float x=stage==ACROSS ? sweep(age,HOME_X,-.65f,16.25f) : lockedX;
+        float z=stage==DEPTH ? sweep(age,HOME_Z,1,14.8f) : lockedZ;
         if (stage!=LOWER) return new Pose(x,z,0,0,0,0,0,0);
-        var grip=bed.grip(target);
+        var grip=slotGrip(target,age);
         float lower=ramp(age,0,20), lift=ramp(age,31,51);
-        float open=ramp(age,78,85), fall=ramp(age,84,95), home=ramp(age,96,CYCLE);
+        float open=ramp(age,78,85), fall=Math.clamp((age-84)/12f,0f,1f), home=ramp(age,96,CYCLE);
         // The pads settle onto the toy before the winch takes its weight.
         if (target>=0) {
             x+=(grip.x-x)*lower;
@@ -179,7 +213,7 @@ public record CraneMotion(int stage, long start, float lockedX, float lockedZ, i
         float dz=(CHUTE_Z-(target<0 ? z : grip.bedZ))*ramp(age,51,63);
         float cx=x+dx,cz=z+dz;
         return new Pose(cx+(HOME_X-cx)*home,cz+(HOME_Z-cz)*home,grip.depth*(lower-lift),
-                (45-grip.angle)*(ramp(age,20,30)-open),dx,grip.depth*lift-(grip.depth+10)*fall,dz,
-                target<0 ? 0 : 105.5f*(ramp(age,88,98)-ramp(age,102,CYCLE)));
+                (22.5f-grip.angle)*(ramp(age,20,30)-open),dx,grip.depth*lift-(grip.depth+12+(bed.onBelt(target)?1:0))*fall*fall,dz,
+                target<0 ? 0 : 75*ramp(age,65,78));
     }
 }

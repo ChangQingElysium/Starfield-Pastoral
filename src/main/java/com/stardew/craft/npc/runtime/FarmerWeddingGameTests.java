@@ -32,7 +32,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class FarmerWeddingGameTests {
     private static final String EVENT = NpcMarriage.CEREMONY;
 
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior", template="empty")
+    @GameTest(batch = "two_farmer_weddings_share_one_morning", templateNamespace="stardewcraft_farmhouse_exterior", template="empty")
     @SuppressWarnings("unchecked")
     public static void twoFarmerWeddingsShareOneMorning(GameTestHelper h) throws ReflectiveOperationException {
         var server = h.getLevel().getServer();

@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/a_night_on_eco_hill",
+  "textures": {
+    "haft": "stardewcraft:block/decor/a_night_on_eco_hill_paint"
+  }
+}

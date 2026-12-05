@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stardewcraft:block/slime_hutch_manager"
+    },
+    "facing=east": {
+      "model": "stardewcraft:block/slime_hutch_manager",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "stardewcraft:block/slime_hutch_manager",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stardewcraft:block/slime_hutch_manager",
+      "y": 270
+    }
+  }
+}

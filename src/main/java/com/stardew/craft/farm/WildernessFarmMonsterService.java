@@ -115,7 +115,11 @@ public final class WildernessFarmMonsterService {
                     if (value instanceof com.stardew.craft.entity.monster.MineRockGolemEntity golem && golem.isFarmGolem())
                         golem.setFarmCombatLevel(combat);
                 });
-        if (mob != null) farmers.stream().min(java.util.Comparator.comparingDouble(mob::distanceToSqr))
+        if (mob == null) return null;
+        var farm = FarmhouseInterior.farmAt(level, position);
+        if (farm != null) farm.pulseWickedStatues(
+                com.stardew.craft.blockentity.TimedProductionBlockEntity.getCurrentAbsMinute() / 10);
+        farmers.stream().min(java.util.Comparator.comparingDouble(mob::distanceToSqr))
                 .ifPresent(mob::setTarget);
         return mob;
     }

@@ -1,1 +1,26 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"stardewcraft:item/winter_star/ornate_window"}}
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/winter_star/ornate_window/whole"
+  },
+  "textures": {
+    "particle": "minecraft:block/oak_planks"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/winter_star/ornate_window"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/ornate_window_dyed"
+    }
+  ]
+}

@@ -111,7 +111,7 @@ public final class ParrotExpressView {
         var mc=Minecraft.getInstance();
         var level=mc.level;
         if (level==null || world.get()!=level || origin==null && level.getGameTime()>expires) return;
-        var bird=ParrotConstruction.parrot(3);
+        var bird=ParrotConstruction.parrot(0);
         if (bird==null) return;
         var camera=event.getCamera().getPosition();
         var stack=event.getPoseStack();
@@ -135,7 +135,7 @@ public final class ParrotExpressView {
                 double h=rise(age-10,43/16d);
                 if (h>0) tether(stack,buffers,light,x,y,z,spread,h);
                 ParrotConstruction.drawBird(bird,stack,buffers,light,x+spread,y+h,z+Math.abs(spread)*.3,
-                        i==0 ? 35 : -35,age>=10 ? "fly_fast":"perched_idle",time/20+i*.71,1);
+                        i==0 ? 145 : -145,age>=10 ? "fly_fast":"perched_idle",time/20+i*.71,1);
             }
             stack.popPose();
         }

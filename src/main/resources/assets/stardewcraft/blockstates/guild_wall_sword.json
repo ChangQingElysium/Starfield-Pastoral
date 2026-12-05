@@ -1,0 +1,90 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "cell": "0",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/farmhouse/abigail_wall_sword/0"
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/farmhouse/abigail_wall_sword/0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/farmhouse/abigail_wall_sword/0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/farmhouse/abigail_wall_sword/0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/farmhouse/abigail_wall_sword/1"
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/farmhouse/abigail_wall_sword/1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/farmhouse/abigail_wall_sword/1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/farmhouse/abigail_wall_sword/1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "2|3|4|5|6|7|8|9"
+      },
+      "apply": {
+        "model": "stardewcraft:block/farmhouse/abigail_wall_sword/empty"
+      }
+    }
+  ]
+}

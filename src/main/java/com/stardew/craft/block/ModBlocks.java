@@ -19,6 +19,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FenceBlock;
 import net.minecraft.world.level.block.FenceGateBlock;
 import net.minecraft.world.level.block.RotatedPillarBlock;
@@ -36,6 +37,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  */
 public class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(StardewCraft.MODID);
+
+    public static final DeferredBlock<com.stardew.craft.shop.PierreCheckout> PIERRE_CHECKOUT =
+            BLOCKS.register("pierre_checkout", com.stardew.craft.shop.PierreCheckout::new);
 
     public static final DeferredBlock<com.stardew.craft.block.decor.PierRopeBlock> BEACH_PIER_ROPE =
             BLOCKS.register("beach_pier_rope", () -> new com.stardew.craft.block.decor.PierRopeBlock(
@@ -266,6 +270,37 @@ public class ModBlocks {
                                                 .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
                                         "stardewcraft:block/decor/house/blue_flowerpot"));
 
+        public static final DeferredBlock<com.stardew.craft.block.decor.BirdHouseBlock> BIRD_HOUSE = BLOCKS.register("bird_house",
+                        () -> new com.stardew.craft.block.decor.BirdHouseBlock(Block.Properties.of().mapColor(MapColor.WOOD)
+                                .sound(SoundType.WOOD).strength(0.8F, 1.6F).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
+        private static DeferredBlock<com.stardew.craft.block.decor.PaintedCounterPropBlock> registerPetDish(String id, String contents) {
+                return BLOCKS.register(id, () -> new com.stardew.craft.block.decor.PaintedCounterPropBlock(
+                                Block.Properties.of().mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(0.5F).noOcclusion(),
+                                "stardewcraft:block/pet/pet_bowl_wood_spring_" + contents,
+                                net.minecraft.world.phys.shapes.Shapes.or(Block.box(4, 0, 4, 12, 1, 12),
+                                        Block.box(4, 1, 3, 12, 4, 4), Block.box(4, 1, 12, 12, 4, 13),
+                                        Block.box(3, 1, 4, 4, 4, 12), Block.box(12, 1, 4, 13, 4, 12),
+                                        Block.box(3, 3, 2, 13, 4, 3), Block.box(3, 3, 13, 13, 4, 14),
+                                        Block.box(2, 3, 3, 4, 4, 13), Block.box(12, 3, 3, 14, 4, 13))));
+        }
+
+        public static final DeferredBlock<com.stardew.craft.block.decor.PaintedCounterPropBlock> FOOD_PET_BOWL = registerPetDish("food_pet_bowl", "empty");
+        public static final DeferredBlock<com.stardew.craft.block.decor.PaintedCounterPropBlock> WATER_PET_BOWL = registerPetDish("water_pet_bowl", "full");
+        public static final DeferredBlock<com.stardew.craft.block.decor.PaintedBookcaseBlock.FourCells> CAT_TREE =
+                        BLOCKS.register("cat_tree", () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.FourCells(
+                                        Block.Properties.of().mapColor(MapColor.WOOD).sound(SoundType.WOOD).noOcclusion()
+                                                .strength(0.8F, 1.6F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "cat_tree/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                                Block.box(4, 0, 2, 31, 3, 14), Block.box(9, 3, 7, 13, 18, 11),
+                                                Block.box(7, 18, 5, 25, 20, 13), Block.box(9, 20, 7, 13, 27, 11),
+                                                Block.box(5, 27, 4, 17, 29, 14), Block.box(5, 29, 12, 17, 31, 14),
+                                                Block.box(5, 29, 7, 7, 30, 12), Block.box(16, 3, 4, 18, 15, 13),
+                                                Block.box(28, 3, 4, 30, 15, 13), Block.box(18, 3, 11, 28, 15, 13),
+                                                Block.box(15, 15, 3, 31, 17, 14), Block.box(20, 17, 8, 23, 18, 11),
+                                                Block.box(6, 22, 6, 7, 27, 7), Block.box(5, 20, 5, 8, 22, 8))));
+
         public static final DeferredBlock<com.stardew.craft.block.decor.DogHouseBlock> DOG_HOUSE =
                         BLOCKS.register("dog_house", () -> new com.stardew.craft.block.decor.DogHouseBlock(
                                         Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.OAK_PLANKS).noOcclusion()
@@ -335,6 +370,39 @@ public class ModBlocks {
                                         Block.Properties.of().mapColor(MapColor.METAL).strength(3.0F).sound(SoundType.METAL).noOcclusion()
                                                 .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
+        public static final DeferredBlock<com.stardew.craft.block.decor.FacadePlaqueBlock> CINEMA_TICKET_PLAQUE =
+                        BLOCKS.register("cinema_ticket_plaque", () -> new com.stardew.craft.block.decor.FacadePlaqueBlock(
+                                Block.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                "stardewcraft:block/facade/cinema_ticket_plaque/body", -8, 0, 9, 24, 16));
+
+        public static final DeferredBlock<com.stardew.craft.block.decor.FacadePlaqueBlock> JOJA_CLOSED_NOTICE =
+                        BLOCKS.register("joja_closed_notice", () -> new com.stardew.craft.block.decor.FacadePlaqueBlock(
+                                Block.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                "stardewcraft:block/facade/joja_closed_notice/body", 0, 1, 13, 32, 15));
+
+        public static final DeferredBlock<com.stardew.craft.block.decor.CinemaTrafficConeBlock> CINEMA_TRAFFIC_CONE =
+                        BLOCKS.register("cinema_traffic_cone", () -> new com.stardew.craft.block.decor.CinemaTrafficConeBlock());
+
+        public static final DeferredBlock<com.stardew.craft.block.decor.JojaFacadeVentBlock> JOJA_FACADE_VENT =
+                        BLOCKS.register("joja_facade_vent", () -> new com.stardew.craft.block.decor.JojaFacadeVentBlock());
+
+        public static final DeferredBlock<com.stardew.craft.block.decor.HangingFacadeSignBlock> JOJA_WAREHOUSE_PLAQUE =
+                        BLOCKS.register("joja_warehouse_plaque", () -> new com.stardew.craft.block.decor.HangingFacadeSignBlock(Block.Properties.of().mapColor(MapColor.COLOR_BLUE).strength(2.5F).sound(SoundType.METAL).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK), "stardewcraft:block/facade/joja_warehouse_plaque/body"));
+
+        public static final DeferredBlock<com.stardew.craft.block.decor.HangingFacadeSignBlock> COMMUNITY_TOWN_PLAQUE =
+                        BLOCKS.register("community_town_plaque", () -> new com.stardew.craft.block.decor.HangingFacadeSignBlock(Block.Properties.of().mapColor(MapColor.WOOD).strength(2.0F).sound(SoundType.WOOD).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK), "stardewcraft:block/facade/community_town_plaque/body"));
+
+        public static final DeferredBlock<com.stardew.craft.block.decor.FacadePlaqueBlock> JOJA_WAREHOUSE_LOUVER =
+                        BLOCKS.register("joja_warehouse_louver", () -> new com.stardew.craft.block.decor.FacadePlaqueBlock(
+                                Block.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL).noOcclusion()
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                "stardewcraft:block/facade/joja_warehouse_louver/body", -16, 0, 11, 32, 16));
+
+        public static final DeferredBlock<com.stardew.craft.block.decor.CinemaBillboardBlock> CINEMA_BILLBOARD =
+                        BLOCKS.register("cinema_billboard", com.stardew.craft.block.decor.CinemaBillboardBlock::new);
+
         public static final DeferredBlock<com.stardew.craft.block.decor.IceCreamStandBlock> ICE_CREAM_STAND =
                         BLOCKS.register("ice_cream_stand", () -> new com.stardew.craft.block.decor.IceCreamStandBlock(
                                         Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.OAK_PLANKS).noOcclusion()
@@ -359,6 +427,10 @@ public class ModBlocks {
                         BLOCKS.register("joja_truck", () -> new com.stardew.craft.block.decor.ParkedVehicleBlock(
                                         Block.Properties.of().mapColor(MapColor.METAL).strength(3.0F).sound(SoundType.METAL).noOcclusion()
                                                 .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK), "joja_truck"));
+        public static final DeferredBlock<com.stardew.craft.block.decor.ParkedVehicleBlock> CINEMA_SEDAN =
+                        BLOCKS.register("cinema_sedan", () -> new com.stardew.craft.block.decor.ParkedVehicleBlock(
+                                        Block.Properties.of().mapColor(MapColor.METAL).strength(3.0F).sound(SoundType.METAL).noOcclusion()
+                                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK), "cinema_sedan"));
 
         public static final DeferredBlock<com.stardew.craft.block.decor.DoubleSwingBlock> DOUBLE_SWING =
                         BLOCKS.register("double_swing", () -> new com.stardew.craft.block.decor.DoubleSwingBlock(
@@ -375,6 +447,24 @@ public class ModBlocks {
                 Block.Properties.of().mapColor(MapColor.TERRACOTTA_RED).strength(1.5F, 6F).sound(SoundType.STONE).noOcclusion()
                     .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
+        public static final DeferredBlock<com.stardew.craft.block.decor.PaintedFishTankBlock> MODERN_FISH_TANK =
+                        BLOCKS.register("modern_fish_tank", () -> new com.stardew.craft.block.decor.PaintedFishTankBlock(
+                                        Block.Properties.of().mapColor(MapColor.METAL).strength(1.5F).sound(SoundType.METAL).noOcclusion()
+                                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        com.stardew.craft.block.decor.LargeFishTankBlock.Design.MODERN));
+
+        public static final DeferredBlock<com.stardew.craft.block.decor.PaintedFishTankBlock> JUNGLE_FISH_TANK =
+                        BLOCKS.register("jungle_fish_tank", () -> new com.stardew.craft.block.decor.PaintedFishTankBlock(
+                                        Block.Properties.of().mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD).noOcclusion()
+                                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        com.stardew.craft.block.decor.LargeFishTankBlock.Design.JUNGLE));
+
+        public static final DeferredBlock<com.stardew.craft.block.decor.PaintedFishTankBlock> SMALL_FISH_TANK =
+                        BLOCKS.register("small_fish_tank", () -> new com.stardew.craft.block.decor.PaintedFishTankBlock(
+                                        Block.Properties.of().mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD).noOcclusion()
+                                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        com.stardew.craft.block.decor.LargeFishTankBlock.Design.SMALL));
+
         public static final DeferredBlock<com.stardew.craft.block.decor.LargeFishTankBlock> LARGE_FISH_TANK =
                         BLOCKS.register("large_fish_tank", () -> new com.stardew.craft.block.decor.LargeFishTankBlock(
                                         Block.Properties.of().mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD).noOcclusion()
@@ -385,6 +475,18 @@ public class ModBlocks {
                                 Block.Properties.of().mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD)
                                         .noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
                                 false));
+
+        public static final DeferredBlock<com.stardew.craft.block.decor.ThreeRowBedBlock> MIDNIGHT_BEACH_BED =
+                        BLOCKS.register("midnight_beach_bed", () -> new com.stardew.craft.block.decor.ThreeRowBedBlock(
+                                Block.Properties.of().mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD)
+                                        .noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                "stardewcraft:block/decor/midnight_beach_bed", false, 0, 10.25 / 16.0));
+
+        public static final DeferredBlock<com.stardew.craft.block.decor.ThreeRowBedBlock> MIDNIGHT_BEACH_DOUBLE_BED =
+                        BLOCKS.register("midnight_beach_double_bed", () -> new com.stardew.craft.block.decor.ThreeRowBedBlock(
+                                Block.Properties.of().mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD)
+                                        .noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                "stardewcraft:block/decor/midnight_beach_double_bed", true, 1, 10.25 / 16.0));
 
         public static final DeferredBlock<com.stardew.craft.block.decor.ThreeRowBedBlock> BLUE_PINSTRIPE_BED =
                         BLOCKS.register("blue_pinstripe_bed", () -> new com.stardew.craft.block.decor.ThreeRowBedBlock(
@@ -415,6 +517,29 @@ public class ModBlocks {
                                 Block.Properties.of().mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD)
                                         .noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
                                 "stardewcraft:block/decor/fisher_double_bed", true));
+
+        public static final DeferredBlock<com.stardew.craft.block.decor.ThreeRowBedBlock> WIZARD_BED =
+                        BLOCKS.register("wizard_bed", () -> new com.stardew.craft.block.decor.ThreeRowBedBlock(
+                                Block.Properties.of().mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD)
+                                        .noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                "stardewcraft:block/decor/wizard_bed", true, 1, 10.15 / 16.0));
+
+        public static final DeferredBlock<com.stardew.craft.block.decor.ThreeRowBedBlock> RETRO_BED =
+                        BLOCKS.register("retro_bed", () -> new com.stardew.craft.block.decor.RetroBedBlock(
+                                Block.Properties.of().mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD)
+                                        .noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
+        public static final DeferredBlock<com.stardew.craft.block.decor.ThreeRowBedBlock> JUNIMO_BED =
+                        BLOCKS.register("junimo_bed", () -> new com.stardew.craft.block.decor.ThreeRowBedBlock(
+                                Block.Properties.of().mapColor(MapColor.WOOD).strength(1.5F).sound(SoundType.WOOD)
+                                        .noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                "stardewcraft:block/decor/junimo_bed", true, 2, 10.15 / 16.0));
+
+        public static final DeferredBlock<com.stardew.craft.block.decor.ThreeRowBedBlock> JOJA_BED =
+                        BLOCKS.register("joja_bed", () -> new com.stardew.craft.block.decor.ThreeRowBedBlock(
+                                Block.Properties.of().mapColor(MapColor.METAL).strength(2.0F).sound(SoundType.METAL)
+                                        .noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                "stardewcraft:block/decor/joja_bed", true, 1, 10.4 / 16.0));
 
         public static final DeferredBlock<com.stardew.craft.block.decor.ThreeRowBedBlock> WILD_DOUBLE_BED =
                         BLOCKS.register("wild_double_bed", () -> new com.stardew.craft.block.decor.ThreeRowBedBlock(
@@ -1252,7 +1377,73 @@ public class ModBlocks {
 
         public static final DeferredBlock<Block> GRAY_METAL_SIDING = BLOCKS.register("gray_metal_siding",
                         () -> new Block(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.IRON_BLOCK).mapColor(MapColor.METAL)));
+        public static final DeferredBlock<Block> JOJA_WAREHOUSE_SIDING = BLOCKS.register("joja_warehouse_siding",
+                        () -> new Block(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.IRON_BLOCK).mapColor(MapColor.COLOR_BLUE)));
+        public static final DeferredBlock<Block> JOJA_MART_WALL = BLOCKS.register("joja_mart_wall",
+                        () -> new Block(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.TERRACOTTA).mapColor(MapColor.COLOR_BLUE)));
 
+        public static final DeferredBlock<Block> VIOLET_ASHLAR = BLOCKS.register("violet_ashlar",
+                        () -> new Block(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS).mapColor(MapColor.COLOR_PURPLE)));
+        public static final DeferredBlock<Block> VIOLET_COPING = BLOCKS.register("violet_coping",
+                        () -> new Block(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS).mapColor(MapColor.COLOR_PURPLE)));
+        public static final DeferredBlock<SlabBlock> VIOLET_COPING_SLAB = slab("violet_coping_slab",
+                        Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS).mapColor(MapColor.COLOR_PURPLE));
+        public static final DeferredBlock<Block> VIOLET_COURSE = BLOCKS.register("violet_course",
+                        () -> new com.stardew.craft.block.building.StoneCourseBlock(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS).mapColor(MapColor.COLOR_PURPLE)));
+        public static final DeferredBlock<Block> VIOLET_PAVING = BLOCKS.register("violet_paving",
+                        () -> new com.stardew.craft.block.building.RoofPavingBlock(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS).mapColor(MapColor.COLOR_PURPLE)));
+        public static final DeferredBlock<Block> VIOLET_PEDIMENT = BLOCKS.register("violet_pediment",
+                        () -> new com.stardew.craft.block.building.PedimentBlock(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS).mapColor(MapColor.COLOR_PURPLE).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+        public static final DeferredBlock<Block> HUTCH_GRILLE_LARGE = BLOCKS.register("hutch_grille_large",
+                        () -> new com.stardew.craft.block.building.BuildingDetailBlock.NineCells(
+                                        Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS).mapColor(MapColor.COLOR_PURPLE).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/hutch_grille_large_"));
+        public static final DeferredBlock<Block> HUTCH_TANK = BLOCKS.register("hutch_tank",
+                        () -> new com.stardew.craft.block.building.HutchTankBlock(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS).mapColor(MapColor.COLOR_PURPLE).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+        public static final DeferredBlock<Block> HUTCH_TANK_PIPE = BLOCKS.register("hutch_tank_pipe",
+                        () -> new com.stardew.craft.block.building.HutchPipeBlock(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.IRON_BLOCK).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+        public static final DeferredBlock<Block> HUTCH_HOOD = BLOCKS.register("hutch_hood",
+                        () -> new com.stardew.craft.block.building.HutchHoodBlock(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS).mapColor(MapColor.COLOR_PURPLE).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+        public static final DeferredBlock<Block> HUTCH_ENTRY_WOOD = BLOCKS.register("hutch_entry_wood",
+                        () -> new com.stardew.craft.block.building.HutchEntryBlock(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS).mapColor(MapColor.COLOR_PURPLE).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+        public static final DeferredBlock<Block> HUTCH_PLAQUE_LARGE = BLOCKS.register("hutch_plaque_large",
+                        () -> new com.stardew.craft.block.building.BuildingDetailBlock.SixCells(
+                                        Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.OAK_PLANKS).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/hutch_plaque_large_"));
+        public static final DeferredBlock<Block> HUTCH_FLUE = BLOCKS.register("hutch_flue",
+                        () -> new com.stardew.craft.block.building.BuildingDetailBlock.TwelveCells(
+                                        Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.IRON_BLOCK).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/hutch_flue_"));
+        public static final DeferredBlock<Block> HUTCH_ROOF_GRATE = BLOCKS.register("hutch_roof_grate",
+                        () -> new com.stardew.craft.block.building.BuildingDetailBlock.NineCells(
+                                        Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS).mapColor(MapColor.COLOR_PURPLE).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/hutch_roof_grate_"));
+        public static final DeferredBlock<Block> HUTCH_LID_NORTH = BLOCKS.register("hutch_lid_north",
+                        () -> new com.stardew.craft.block.building.BuildingDetailBlock.SixCells(
+                                        Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS).mapColor(MapColor.COLOR_PURPLE).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/hutch_lid_north_"));
+        public static final DeferredBlock<Block> HUTCH_LID_SOUTH = BLOCKS.register("hutch_lid_south",
+                        () -> new com.stardew.craft.block.building.BuildingDetailBlock.SixCells(
+                                        Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS).mapColor(MapColor.COLOR_PURPLE).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/hutch_lid_south_"));
+        public static final DeferredBlock<Block> HUTCH_DOOR_LARGE = BLOCKS.register("hutch_door_large",
+                        () -> new com.stardew.craft.block.building.HutchDoorBlock(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.OAK_DOOR).noLootTable()));
+        public static final DeferredBlock<Block> HUTCH_BASIN = BLOCKS.register("hutch_basin",
+                        () -> new com.stardew.craft.block.building.HutchBasinBlock(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS).mapColor(MapColor.COLOR_PURPLE).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+        public static final DeferredBlock<Block> HUTCH_ELBOW = BLOCKS.register("hutch_elbow",
+                        () -> new com.stardew.craft.block.building.BuildingDetailBlock(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.IRON_BLOCK).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK), "stardewcraft:hutch_elbow"));
+        public static final DeferredBlock<Block> HUTCH_INNER_WINDOW = BLOCKS.register("hutch_inner_window",
+                        () -> new com.stardew.craft.block.building.BuildingDetailBlock(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS).mapColor(MapColor.COLOR_PURPLE).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK), "stardewcraft:hutch_inner_window"));
+        public static final DeferredBlock<Block> HUTCH_SCONCE = BLOCKS.register("hutch_sconce",
+                        () -> new com.stardew.craft.block.building.BuildingDetailBlock(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS).mapColor(MapColor.COLOR_PURPLE).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).lightLevel(state -> 14), "stardewcraft:hutch_sconce"));
+        public static final DeferredBlock<Block> HUTCH_PLINTH = BLOCKS.register("hutch_plinth",
+                        () -> new com.stardew.craft.block.building.HutchWallBlock(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS).mapColor(MapColor.COLOR_PURPLE).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK), "stardewcraft:block/hutch_plinth"));
+        public static final DeferredBlock<Block> HUTCH_RIM = BLOCKS.register("hutch_rim",
+                        () -> new com.stardew.craft.block.building.HutchWallBlock(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS).mapColor(MapColor.COLOR_PURPLE).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK), "stardewcraft:block/hutch_rim"));
+        public static final DeferredBlock<Block> HUTCH_CAPITAL = BLOCKS.register("hutch_capital",
+                        () -> new Block(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS).mapColor(MapColor.COLOR_PURPLE).noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+        public static final DeferredBlock<Block> HUTCH_THRESHOLD = BLOCKS.register("hutch_threshold",
+                        () -> new Block(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.OAK_PLANKS).noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
         public static final DeferredBlock<Block> GRAY_BROWN_BRICKS = BLOCKS.register("gray_brown_bricks",
                         () -> new Block(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS).mapColor(MapColor.TERRACOTTA_BROWN)));
 
@@ -1313,7 +1504,7 @@ public class ModBlocks {
                         () -> new com.stardew.craft.block.decor.PaintedDoorBlock(Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.OAK_DOOR)));
 
         public static final DeferredBlock<com.stardew.craft.block.decor.MapDecorWallStaticBlock> PIERRE_SIGN = BLOCKS.register("pierre_sign",
-                        () -> new com.stardew.craft.block.decor.MapDecorWallStaticBlock(Block.Properties.of().strength(1.0F).sound(SoundType.WOOD).noOcclusion()
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of().strength(1.0F).sound(SoundType.WOOD).noOcclusion()
                                         .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK), "stardewcraft:block/decor/house/pierre_sign", true));
 
         public static final DeferredBlock<com.stardew.craft.block.decor.MapDecorWallStaticBlock> SALOON_SIGN = BLOCKS.register("saloon_sign",
@@ -1805,6 +1996,44 @@ public class ModBlocks {
                                         .strength(-1.0F, 3600000.0F) // 不可破坏
                                         .noOcclusion()));
 
+        public static final DeferredBlock<com.stardew.craft.block.mine.DiggableMineSoilBlock> MINE_QUARRY_LOOSE_SOIL =
+                        BLOCKS.register("mine_quarry_loose_soil", () -> new com.stardew.craft.block.mine.DiggableMineSoilBlock(
+                                        Block.Properties.of().mapColor(MapColor.DIRT).sound(SoundType.GRAVEL)
+                                                        .strength(-1.0F, 3600000.0F).noLootTable()
+                                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
+        public static final DeferredBlock<Block> MINE_QUARRY_FLOOR = BLOCKS.register("mine_quarry_floor",
+                        () -> new com.stardew.craft.block.mine.QuarryFloorBlock(Block.Properties.of()
+                                        .mapColor(MapColor.STONE).sound(SoundType.STONE)
+                                        .strength(-1.0F, 3600000.0F).noLootTable()
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
+        public static final DeferredBlock<Block> MINE_QUARRY_WALL = BLOCKS.register("mine_quarry_wall",
+                        () -> new Block(Block.Properties.of().mapColor(MapColor.DEEPSLATE).sound(SoundType.STONE)
+                                        .strength(-1.0F, 3600000.0F).noLootTable()
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
+        public static final DeferredBlock<Block> MINE_QUARRY_RELIEF = BLOCKS.register("mine_quarry_relief",
+                        () -> new com.stardew.craft.block.mine.QuarryReliefBlock(Block.Properties.of()
+                                        .mapColor(MapColor.DEEPSLATE).sound(SoundType.STONE)
+                                        .strength(-1.0F, 3600000.0F).noLootTable()
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
+        public static final DeferredBlock<Block> QUARRY_WARNING = BLOCKS.register("quarry_warning",
+                        () -> new com.stardew.craft.block.decor.MapDecorStaticBlock(Block.Properties.of()
+                                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
+                                        .sound(net.minecraft.world.level.block.SoundType.WOOD)
+                                        .strength(-1.0F, 3600000.0F).noLootTable().noOcclusion()
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/mine/quarry_warning"));
+
+        public static final DeferredBlock<com.stardew.craft.block.mine.QuarryReaperBlock> QUARRY_REAPER =
+                        BLOCKS.register("quarry_reaper", () -> new com.stardew.craft.block.mine.QuarryReaperBlock(
+                                        Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.COLOR_PURPLE)
+                                                        .sound(net.minecraft.world.level.block.SoundType.STONE)
+                                                        .strength(-1.0F, 3600000.0F).noLootTable().noOcclusion()
+                                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
         // 矿井：四格高出口木梯，保留离矿确认交互
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> MINE_EXIT = BLOCKS.register("mine_exit",
@@ -1825,13 +2054,13 @@ public class ModBlocks {
         }
 
         public static final DeferredBlock<Block> QUARTZ = BLOCKS.register("quartz",
-                        () -> new com.stardew.craft.block.mine.MineralNodeBlock(mineralNodeProps(3.0F)));   // Earth段，tier 0
+                        () -> new com.stardew.craft.block.mine.MineralNodeBlock(mineralNodeProps(3.0F), Block.box(0, 0, 2, 16, 10.5, 14)));   // Earth段，tier 0
         public static final DeferredBlock<Block> EARTH_CRYSTAL = BLOCKS.register("earth_crystal",
-                        () -> new com.stardew.craft.block.mine.MineralNodeBlock(mineralNodeProps(3.0F)));   // Earth段，tier 0
+                        () -> new com.stardew.craft.block.mine.MineralNodeBlock(mineralNodeProps(3.0F), Block.box(1, 0, 2.5, 15, 9, 14)));   // Earth段，tier 0
         public static final DeferredBlock<Block> FROZEN_TEAR = BLOCKS.register("frozen_tear",
-                        () -> new com.stardew.craft.block.mine.MineralNodeBlock(mineralNodeProps(4.0F)));   // Frost段，tier 1
+                        () -> new com.stardew.craft.block.mine.MineralNodeBlock(mineralNodeProps(4.0F), Block.box(4, 0, 4, 12, 12, 12)));   // Frost段，tier 1
         public static final DeferredBlock<Block> FIRE_QUARTZ = BLOCKS.register("fire_quartz",
-                        () -> new com.stardew.craft.block.mine.MineralNodeBlock(mineralNodeProps(5.0F)));   // Lava段，tier 2
+                        () -> new com.stardew.craft.block.mine.MineralNodeBlock(mineralNodeProps(5.0F), Block.box(0, 0, 2, 16, 12, 14)));   // Lava段，tier 2
         public static final DeferredBlock<com.stardew.craft.gingerisland.GourmandStatueBlock> GOURMAND_STATUE =
                 BLOCKS.register("gourmand_statue", com.stardew.craft.gingerisland.GourmandStatueBlock::new);
 
@@ -2809,6 +3038,22 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                                                         .strength(1.5F, 3.0F)));
 
                 @SuppressWarnings("null")
+        public static final DeferredBlock<Block> HUTCH_SLIME_BALL = BLOCKS.register("hutch_slime_ball",
+                () -> new com.stardew.craft.block.building.HutchSlimeBallBlock(Block.Properties.of()
+                        .strength(-1F, 3600000F).sound(net.minecraft.world.level.block.SoundType.SLIME_BLOCK)
+                        .noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
+        public static final DeferredBlock<com.stardew.craft.block.decor.WickedStatueBlock> WICKED_STATUE =
+                BLOCKS.register("wicked_statue", com.stardew.craft.block.decor.WickedStatueBlock::new);
+        public static final DeferredBlock<Block> SLIME_EGG_PRESS = BLOCKS.register("slime_egg_press",
+                () -> new com.stardew.craft.block.utility.SlimeEggPressBlock(Block.Properties.of()
+                        .strength(2.5F, 6F).sound(net.minecraft.world.level.block.SoundType.METAL).noOcclusion()
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+        public static final DeferredBlock<Block> SLIME_INCUBATOR = BLOCKS.register("slime_incubator",
+                () -> new com.stardew.craft.block.utility.SlimeIncubatorBlock(Block.Properties.of()
+                        .strength(2.5F, 6F).sound(net.minecraft.world.level.block.SoundType.METAL).noOcclusion()
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
                 public static final DeferredBlock<Block> INCUBATOR = BLOCKS.register("incubator",
                                                 () -> new com.stardew.craft.block.utility.IncubatorBlock(Block.Properties.of()
                                                                         .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
@@ -2915,6 +3160,12 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                         .strength(1.5F, 3.0F), "stardewcraft:block/utility/fridge"));
 
         @SuppressWarnings("null")
+        public static final DeferredBlock<Block> TOWN_MAILBOX = BLOCKS.register("town_mailbox",
+                        () -> new com.stardew.craft.block.utility.TownMailboxBlock(Block.Properties.of()
+                                .sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion()
+                                .strength(-1F, 3600000F).noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
+        @SuppressWarnings("null")
         public static final DeferredBlock<Block> MAILBOX = BLOCKS.register("mailbox",
                         () -> new com.stardew.craft.block.utility.MailboxBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
@@ -3000,6 +3251,12 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                 Block.Properties.of().sound(net.minecraft.world.level.block.SoundType.WOOD).strength(1.5F, 3600000F)
                                         .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
                                 "stardewcraft:block/stable_manager"));
+        public static final DeferredBlock<Block> SLIME_HUTCH_MANAGER = BLOCKS.register("slime_hutch_manager",
+                        () -> new com.stardew.craft.block.utility.ResidenceManagerBlock(
+                                Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS)
+                                        .mapColor(MapColor.COLOR_PURPLE)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                "stardewcraft:block/slime_hutch_manager"));
         public static final DeferredBlock<Block> CABIN_MANAGER = BLOCKS.register("cabin_manager",
                         () -> new com.stardew.craft.block.utility.ResidenceManagerBlock(
                                 Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.STONE_BRICKS)
@@ -3011,6 +3268,12 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                         .sound(net.minecraft.world.level.block.SoundType.WOOD)
                                         .strength(1.5F, 3600000.0F)
                                         .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
+        public static final DeferredBlock<Block> GREENHOUSE_JOINERY = BLOCKS.register("greenhouse_joinery",
+                        () -> new com.stardew.craft.greenhouse.GreenhouseJoineryBlock(Block.Properties.of()
+                                        .mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(2.0F)
+                                        .noOcclusion().isViewBlocking((s, l, p) -> false)
+                                        .isSuffocating((s, l, p) -> false)));
 
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> GREENHOUSE_MANAGER = BLOCKS.register("greenhouse_manager",
@@ -3114,12 +3377,14 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                         .noOcclusion()
                                         .strength(1.5F, 3.0F)));
 
-        public static final DeferredBlock<Block> UPRIGHT_PIANO = BLOCKS.register("upright_piano",
-                        () -> new com.stardew.craft.block.decor.MapDecorStaticBlock(Block.Properties.of()
-                                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
-                                        .sound(net.minecraft.world.level.block.SoundType.WOOD)
-                                        .noOcclusion()
-                                        .strength(2.0F, 3.0F), "stardewcraft:decor/common/upright_piano"));
+        public static final DeferredBlock<com.stardew.craft.block.decor.UprightPianoBlock> UPRIGHT_PIANO = registerPiano("upright_piano");
+        public static final DeferredBlock<com.stardew.craft.block.decor.UprightPianoBlock> DARK_PIANO = registerPiano("dark_piano");
+
+        private static DeferredBlock<com.stardew.craft.block.decor.UprightPianoBlock> registerPiano(String id) {
+                return BLOCKS.register(id, () -> new com.stardew.craft.block.decor.UprightPianoBlock(Block.Properties.of()
+                                .mapColor(MapColor.WOOD).sound(SoundType.WOOD).noOcclusion().strength(2.0F, 3.0F)
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK), "stardewcraft:decor/common/" + id));
+        }
 
         public static final DeferredBlock<Block> JUNIMO_PLUSH = BLOCKS.register("junimo_plush",
                         () -> new com.stardew.craft.block.decor.MapDecorStaticBlock(Block.Properties.of()
@@ -3220,6 +3485,18 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> COUNTRY_LAMP = BLOCKS.register("country_lamp",
                         com.stardew.craft.block.decor.DaylightFurnitureBlock.CountryLamp::new);
+        public static final DeferredBlock<Block> BOX_LAMP = BLOCKS.register("box_lamp",
+                        com.stardew.craft.block.decor.BoxLampBlock::new);
+        public static final DeferredBlock<Block> JOJA_LAMP = BLOCKS.register("joja_lamp",
+                        com.stardew.craft.block.decor.DaylightFurnitureBlock.JojaLamp::new);
+        public static final DeferredBlock<Block> JUNIMO_LAMP = BLOCKS.register("junimo_lamp",
+                        com.stardew.craft.block.decor.DaylightFurnitureBlock.JunimoLamp::new);
+        public static final DeferredBlock<Block> WIZARD_LAMP = BLOCKS.register("wizard_lamp",
+                        com.stardew.craft.block.decor.DaylightFurnitureBlock.WizardLamp::new);
+        public static final DeferredBlock<Block> RETRO_LAMP = BLOCKS.register("retro_lamp",
+                        com.stardew.craft.block.decor.DaylightFurnitureBlock.RetroLamp::new);
+        public static final DeferredBlock<Block> MODERN_LAMP = BLOCKS.register("modern_lamp",
+                        com.stardew.craft.block.decor.ModernLampBlock::new);
 
         public static final DeferredBlock<Block> ORNATE_LAMP = BLOCKS.register("ornate_lamp",
                         com.stardew.craft.block.decor.DaylightFurnitureBlock.OrnateLamp::new);
@@ -3227,8 +3504,23 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
         public static final DeferredBlock<Block> CANDLE_LAMP = BLOCKS.register("candle_lamp",
                         com.stardew.craft.block.decor.DaylightFurnitureBlock.CandleLamp::new);
 
+        public static final DeferredBlock<Block> BRICK_FIREPLACE = BLOCKS.register("brick_fireplace",
+                        () -> new com.stardew.craft.block.decor.BrickFireplaceBlock("stardewcraft:block/decor/brick_fireplace/body_0"));
+        public static final DeferredBlock<Block> RETRO_FIREPLACE = BLOCKS.register("retro_fireplace",
+                        com.stardew.craft.block.decor.RetroFireplaceBlock::new);
+        public static final DeferredBlock<Block> JUNIMO_FIREPLACE = BLOCKS.register("junimo_fireplace",
+                        com.stardew.craft.block.decor.JunimoFireplaceBlock::new);
+        public static final DeferredBlock<Block> WIZARD_FIREPLACE = BLOCKS.register("wizard_fireplace",
+                        com.stardew.craft.block.decor.WizardFireplaceBlock::new);
+        public static final DeferredBlock<Block> JOJA_FIREPLACE = BLOCKS.register("joja_fireplace",
+                        com.stardew.craft.block.decor.JojaFireplaceBlock::new);
+        public static final DeferredBlock<Block> MONSTER_FIREPLACE = BLOCKS.register("monster_fireplace",
+                        com.stardew.craft.block.decor.MonsterFireplaceBlock::new);
+        public static final DeferredBlock<Block> STONE_FIREPLACE = BLOCKS.register("stone_fireplace",
+                        () -> new com.stardew.craft.block.decor.BrickFireplaceBlock("stardewcraft:block/decor/stone_fireplace/body_0"));
+
         public static final DeferredBlock<Block> ELEGANT_FIREPLACE = BLOCKS.register("elegant_fireplace",
-                () -> new DesertPrizeFurniture.Light("stardewcraft:block/decor/penny/elegant_fireplace/0", true, SoundType.STONE, 1.5F, 63));
+                com.stardew.craft.block.decor.ElegantFireplaceBlock::new);
         public static final DeferredBlock<Block> WOODSY_COUCH = BLOCKS.register("woodsy_couch", com.stardew.craft.block.decor.WoodsyCouchBlock::new);
         public static final DeferredBlock<Block> WIZARD_COUCH = BLOCKS.register("wizard_couch",
                         () -> new com.stardew.craft.block.decor.PaintedBenchBlock(Block.Properties.of().noOcclusion()
@@ -3359,6 +3651,11 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                         .noOcclusion()
                                         .strength(0.2F), "stardewcraft:decor/common/light_2"));
 
+        public static final DeferredBlock<Block> J_LIGHT = BLOCKS.register("j_light",
+                        () -> new com.stardew.craft.block.decor.PaintedWallLightBlock(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.METAL).sound(SoundType.LANTERN)
+                                .noOcclusion().strength(0.4F), "stardewcraft:block/decor/j_light/off"));
+
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> LIGHT_3 = BLOCKS.register("light_3",
                         () -> new com.stardew.craft.block.decor.ToggleableWallLightBlock(Block.Properties.of()
@@ -3377,7 +3674,7 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
 
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> LIGHT_5 = BLOCKS.register("light_5",
-                        () -> new com.stardew.craft.block.decor.ToggleableWallLightBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.PaintedWallLightBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.METAL)
                                         .sound(net.minecraft.world.level.block.SoundType.LANTERN)
                                         .noOcclusion()
@@ -3385,7 +3682,7 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
 
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> LIGHT_6 = BLOCKS.register("light_6",
-                        () -> new com.stardew.craft.block.decor.ToggleableWallLightBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.PaintedWallLightBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.METAL)
                                         .sound(net.minecraft.world.level.block.SoundType.LANTERN)
                                         .noOcclusion()
@@ -3465,7 +3762,7 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
 
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> FLOOR_LAMP = BLOCKS.register("floor_lamp",
-                        () -> new com.stardew.craft.block.utility.ToggleableDecorLightBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.PaintedFloorLampBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.METAL)
                                         .sound(net.minecraft.world.level.block.SoundType.LANTERN)
                                         .noOcclusion()
@@ -3564,15 +3861,21 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                 .sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion().strength(0.8F),
                                 "stardewcraft:decor/festival/colorful_set", 0, 1, 14, 16, 27, 16));
 
+        public static final DeferredBlock<Block> PLAIN_TORCH = BLOCKS.register("plain_torch",
+                        () -> new com.stardew.craft.block.decor.FurnitureTorchBlock(Block.Properties.of()
+                                .sound(SoundType.WOOD).noOcclusion().strength(0.6F, 1.0F),
+                                "stardewcraft:block/plain_torch/holder", false));
+
         public static final DeferredBlock<Block> STUMP_TORCH = BLOCKS.register("stump_torch",
-                        () -> new com.stardew.craft.block.decor.MapDecorStaticBlock(Block.Properties.of()
-                                .sound(SoundType.WOOD).lightLevel(state -> 15).noOcclusion().strength(0.8F),
-                                "stardewcraft:decor/festival/stump_torch", 1, 0, 3, 15, 23, 13));
+                        () -> new com.stardew.craft.block.decor.FurnitureTorchBlock(Block.Properties.of()
+                                .sound(SoundType.WOOD).noOcclusion().strength(0.8F),
+                                "stardewcraft:decor/festival/stump_torch", true));
 
         public static final DeferredBlock<Block> CLOUDS_BANNER = BLOCKS.register("clouds_banner",
-                        () -> new com.stardew.craft.block.decor.MapDecorWallStaticBlock(Block.Properties.of()
-                                .sound(SoundType.WOOL).noOcclusion().strength(0.8F),
-                                "stardewcraft:decor/festival/clouds_banner", 0, 0, 13, 16, 30, 16));
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                .sound(SoundType.WOOL).noOcclusion().strength(0.8F)
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                "stardewcraft:decor/festival/clouds_banner"));
 
         public static final DeferredBlock<Block> SEASONAL_PLANT_E = BLOCKS.register("seasonal_plant_e",
                         () -> new com.stardew.craft.block.decor.MapDecorStaticBlock(Block.Properties.of()
@@ -3606,24 +3909,24 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                 "stardewcraft:decor/festival/seasonal_plant_d/spring", 0, 0, 0, 16, 30, 16));
 
         public static final DeferredBlock<Block> WALL_FLOWER = BLOCKS.register("wall_flower",
-                        () -> new com.stardew.craft.block.decor.MapDecorWallStaticBlock(Block.Properties.of()
-                                .sound(net.minecraft.world.level.block.SoundType.GRASS).noOcclusion().noCollission().strength(0.4F),
-                                "stardewcraft:decor/festival/wall_flower", 0, -10, 9, 16, 30, 16));
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                .sound(net.minecraft.world.level.block.SoundType.GRASS).noOcclusion().noCollission().strength(0.4F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                "stardewcraft:decor/festival/wall_flower"));
 
         public static final DeferredBlock<Block> SMALL_WALL_FLOWER = BLOCKS.register("small_wall_flower",
-                        () -> new com.stardew.craft.block.decor.MapDecorWallStaticBlock(Block.Properties.of()
-                                .sound(net.minecraft.world.level.block.SoundType.GRASS).noOcclusion().noCollission().strength(0.4F),
-                                "stardewcraft:decor/festival/small_wall_flower", 0, 5, 9, 16, 30, 16));
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                .sound(net.minecraft.world.level.block.SoundType.GRASS).noOcclusion().noCollission().strength(0.4F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                "stardewcraft:decor/festival/small_wall_flower"));
 
         public static final DeferredBlock<Block> CEILING_LEAVES_A = BLOCKS.register("ceiling_leaves_a",
-                        () -> new com.stardew.craft.block.decor.MapDecorWallStaticBlock(Block.Properties.of()
-                                .sound(net.minecraft.world.level.block.SoundType.GRASS).noOcclusion().noCollission().strength(0.4F),
-                                "stardewcraft:decor/festival/ceiling_leaves_a", 0, 5, 11, 16, 16, 16));
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                .sound(net.minecraft.world.level.block.SoundType.GRASS).noOcclusion().noCollission().strength(0.4F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                "stardewcraft:decor/festival/ceiling_leaves_a"));
 
         public static final DeferredBlock<Block> CEILING_LEAVES_B = BLOCKS.register("ceiling_leaves_b",
-                        () -> new com.stardew.craft.block.decor.MapDecorWallStaticBlock(Block.Properties.of()
-                                .sound(net.minecraft.world.level.block.SoundType.GRASS).noOcclusion().noCollission().strength(0.4F),
-                                "stardewcraft:decor/festival/ceiling_leaves_b", 0, 6, 11, 16, 16, 16));
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                .sound(net.minecraft.world.level.block.SoundType.GRASS).noOcclusion().noCollission().strength(0.4F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                "stardewcraft:decor/festival/ceiling_leaves_b"));
 
         // Luau shop wall pieces: (F)2654 Wall Palm, (F)2627-2630 Jungle Decal, (F)1817-1819 Ceiling Leaves
         public static final DeferredBlock<Block> WALL_PALM = BLOCKS.register("wall_palm",
@@ -3632,39 +3935,39 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                 "stardewcraft:decor/festival/wall_palm", 0, -10, 6, 16, 24, 16));
 
         public static final DeferredBlock<Block> JUNGLE_DECAL_A = BLOCKS.register("jungle_decal_a",
-                        () -> new com.stardew.craft.block.decor.MapDecorWallStaticBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
                                 .sound(net.minecraft.world.level.block.SoundType.GRASS).noOcclusion().noCollission().strength(0.4F),
-                                "stardewcraft:decor/festival/jungle_decal_a", 0, -12, 13, 16, 29, 16));
+                                "stardewcraft:decor/festival/jungle_decal_a"));
 
         public static final DeferredBlock<Block> JUNGLE_DECAL_B = BLOCKS.register("jungle_decal_b",
-                        () -> new com.stardew.craft.block.decor.MapDecorWallStaticBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
                                 .sound(net.minecraft.world.level.block.SoundType.GRASS).noOcclusion().noCollission().strength(0.4F),
-                                "stardewcraft:decor/festival/jungle_decal_b", 2, -9, 14, 16, 32, 16));
+                                "stardewcraft:decor/festival/jungle_decal_b"));
 
         public static final DeferredBlock<Block> JUNGLE_DECAL_C = BLOCKS.register("jungle_decal_c",
-                        () -> new com.stardew.craft.block.decor.MapDecorWallStaticBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
                                 .sound(net.minecraft.world.level.block.SoundType.GRASS).noOcclusion().noCollission().strength(0.4F),
-                                "stardewcraft:decor/festival/jungle_decal_c", 0, -13, 13, 16, 22, 16));
+                                "stardewcraft:decor/festival/jungle_decal_c"));
 
         public static final DeferredBlock<Block> JUNGLE_DECAL_D = BLOCKS.register("jungle_decal_d",
-                        () -> new com.stardew.craft.block.decor.MapDecorWallStaticBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
                                 .sound(net.minecraft.world.level.block.SoundType.GRASS).noOcclusion().noCollission().strength(0.4F),
-                                "stardewcraft:decor/festival/jungle_decal_d", 0, -10, 14, 16, 31, 16));
+                                "stardewcraft:decor/festival/jungle_decal_d"));
 
         public static final DeferredBlock<Block> CEILING_LEAVES_C = BLOCKS.register("ceiling_leaves_c",
-                        () -> new com.stardew.craft.block.decor.MapDecorWallStaticBlock(Block.Properties.of()
-                                .sound(net.minecraft.world.level.block.SoundType.GRASS).noOcclusion().noCollission().strength(0.4F),
-                                "stardewcraft:decor/festival/ceiling_leaves_c", 0, 1, 13, 16, 16, 16));
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                .sound(net.minecraft.world.level.block.SoundType.GRASS).noOcclusion().noCollission().strength(0.4F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                "stardewcraft:decor/festival/ceiling_leaves_c"));
 
         public static final DeferredBlock<Block> CEILING_LEAVES_D = BLOCKS.register("ceiling_leaves_d",
-                        () -> new com.stardew.craft.block.decor.MapDecorWallStaticBlock(Block.Properties.of()
-                                .sound(net.minecraft.world.level.block.SoundType.GRASS).noOcclusion().noCollission().strength(0.4F),
-                                "stardewcraft:decor/festival/ceiling_leaves_d", 0, 2, 13, 16, 16, 16));
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                .sound(net.minecraft.world.level.block.SoundType.GRASS).noOcclusion().noCollission().strength(0.4F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                "stardewcraft:decor/festival/ceiling_leaves_d"));
 
         public static final DeferredBlock<Block> CEILING_LEAVES_E = BLOCKS.register("ceiling_leaves_e",
-                        () -> new com.stardew.craft.block.decor.MapDecorWallStaticBlock(Block.Properties.of()
-                                .sound(net.minecraft.world.level.block.SoundType.GRASS).noOcclusion().noCollission().strength(0.4F),
-                                "stardewcraft:decor/festival/ceiling_leaves_e", 0, 2, 13, 16, 16, 16));
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                .sound(net.minecraft.world.level.block.SoundType.GRASS).noOcclusion().noCollission().strength(0.4F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                "stardewcraft:decor/festival/ceiling_leaves_e"));
 
 
         public static final DeferredBlock<Block> DECORATIVE_PITCHFORK = BLOCKS.register("decorative_pitchfork",
@@ -3674,11 +3977,13 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
 
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> PASTEL_BANNER = BLOCKS.register("pastel_banner",
-                        () -> new com.stardew.craft.block.decor.MapDecorWallStaticBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.WOOL)
                                         .sound(net.minecraft.world.level.block.SoundType.WOOL)
                                         .noOcclusion()
-                                        .strength(0.8F), "stardewcraft:decor/festival/pastel_banner"));
+                                        .strength(0.8F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                "stardewcraft:decor/festival/pastel_banner"));
 
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> FLOWER_BASKET = BLOCKS.register("flower_basket",
@@ -4153,8 +4458,65 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
         public static final DeferredBlock<Block> CINEMA_CRANE = BLOCKS.register("cinema_crane",
                         com.stardew.craft.communitycenter.block.CinemaCraneBlock::new);
 
+        // Legacy foyer registry IDs for saved chunks. New layouts use FLOORING_BLOCK.
+        public static final DeferredBlock<Block> CINEMA_FOYER_TERRAZZO = BLOCKS.register("cinema_foyer_terrazzo",
+                        () -> new Block(Block.Properties.ofFullCopy(Blocks.POLISHED_ANDESITE).noLootTable().strength(-1, 3600000)
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+        public static final DeferredBlock<Block> CINEMA_FOYER_GLAZED_TILE = BLOCKS.register("cinema_foyer_glazed_tile",
+                        () -> new Block(Block.Properties.ofFullCopy(Blocks.LIGHT_BLUE_GLAZED_TERRACOTTA).noLootTable().strength(-1, 3600000)
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
         public static final DeferredBlock<Block> CINEMA_CONCESSION = BLOCKS.register("cinema_concession",
                         com.stardew.craft.communitycenter.block.CinemaConcessionBlock::new);
+
+        public static final DeferredBlock<com.stardew.craft.communitycenter.block.CinemaCounterMachineBlock> CINEMA_SODA_FOUNTAIN =
+                        BLOCKS.register("cinema_soda_fountain", () -> new com.stardew.craft.communitycenter.block.CinemaCounterMachineBlock("soda_fountain", 0));
+        public static final DeferredBlock<com.stardew.craft.communitycenter.block.CinemaCounterMachineBlock> CINEMA_POPCORN_MACHINE =
+                        BLOCKS.register("cinema_popcorn_machine", () -> new com.stardew.craft.communitycenter.block.CinemaCounterMachineBlock("popcorn_machine", 6));
+
+        public static final DeferredBlock<Block> CINEMA_CONCESSION_CABINET = BLOCKS.register("cinema_concession_cabinet",
+                        com.stardew.craft.communitycenter.block.CinemaConcessionCabinetBlock::new);
+
+        public static final DeferredBlock<com.stardew.craft.communitycenter.block.CinemaFoyerSignBlock> CINEMA_FOYER_SIGN =
+                        BLOCKS.register("cinema_foyer_sign", com.stardew.craft.communitycenter.block.CinemaFoyerSignBlock::new);
+
+        public static final DeferredBlock<Block> CINEMA_CHECKOUT_REGISTER = BLOCKS.register("cinema_checkout_register",
+                        () -> new com.stardew.craft.communitycenter.block.CinemaCheckoutBlock("register", SoundType.METAL));
+        public static final DeferredBlock<Block> CINEMA_CHECKOUT_SUPPLIES = BLOCKS.register("cinema_checkout_supplies",
+                        () -> new com.stardew.craft.communitycenter.block.CinemaCheckoutBlock("supplies", SoundType.WOOL));
+        public static final DeferredBlock<Block> CINEMA_LOUNGE_TABLE = BLOCKS.register("cinema_lounge_table",
+                        com.stardew.craft.communitycenter.block.CinemaLoungeTableBlock::new);
+        public static final DeferredBlock<Block> CINEMA_PLANTED_COUNTER = BLOCKS.register("cinema_planted_counter",
+                        () -> new com.stardew.craft.communitycenter.block.CinemaCheckoutBlock("planted_counter", SoundType.STONE));
+
+        public static final DeferredBlock<com.stardew.craft.communitycenter.block.CinemaCounterMachineBlock> CINEMA_SNACK_RACK =
+                        BLOCKS.register("cinema_snack_rack", () -> new com.stardew.craft.communitycenter.block.CinemaCounterMachineBlock("snack_rack", 0));
+
+        public static final DeferredBlock<MapDecorStaticBlock> CINEMA_DISPLAY_COOLER =
+                        BLOCKS.register("cinema_display_cooler", () -> new MapDecorStaticBlock(
+                                        Block.Properties.of().strength(-1, 3600000).sound(SoundType.METAL).noOcclusion()
+                                                        .noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/cinema/display_cooler_main"));
+
+        public static final DeferredBlock<MapDecorStaticBlock> CINEMA_MENU_BOARD =
+                        BLOCKS.register("cinema_menu_board", () -> new MapDecorStaticBlock(
+                                        Block.Properties.of().strength(-1, 3600000).sound(SoundType.METAL)
+                                                        .noOcclusion().noLootTable().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/cinema/menu_board", 0, 0, 13, 32, 16, 16));
+
+        public static final DeferredBlock<com.stardew.craft.communitycenter.block.CinemaWainscotBlock> CINEMA_FOYER_WAINSCOT =
+                        BLOCKS.register("cinema_foyer_wainscot", com.stardew.craft.communitycenter.block.CinemaWainscotBlock::new);
+
+        public static final DeferredBlock<com.stardew.craft.communitycenter.block.CinemaFoyerDoorBlock> CINEMA_FOYER_DOOR =
+                        BLOCKS.register("cinema_foyer_door", com.stardew.craft.communitycenter.block.CinemaFoyerDoorBlock::new);
+
+        public static final DeferredBlock<com.stardew.craft.communitycenter.block.CinemaScreenBlock> CINEMA_SCREEN =
+                        BLOCKS.register("cinema_screen", com.stardew.craft.communitycenter.block.CinemaScreenBlock::new);
+        public static final DeferredBlock<com.stardew.craft.communitycenter.block.CinemaLintelBlock> CINEMA_LINTEL =
+                        BLOCKS.register("cinema_lintel", com.stardew.craft.communitycenter.block.CinemaLintelBlock::new);
+
+        public static final DeferredBlock<com.stardew.craft.communitycenter.block.CinemaCurtainBlock> CINEMA_CURTAIN =
+                        BLOCKS.register("cinema_curtain", com.stardew.craft.communitycenter.block.CinemaCurtainBlock::new);
 
         public static final DeferredBlock<Block> CINEMA_MARQUEE = BLOCKS.register("cinema_marquee",
                         com.stardew.craft.communitycenter.block.CinemaMarqueeBlock::new);
@@ -4239,22 +4601,26 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                         () -> new com.stardew.craft.block.decor.CarpetDecorBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_1"));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> CARPET_2 = BLOCKS.register("carpet_2",
-                        () -> new com.stardew.craft.block.decor.CarpetDecorBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_2"));
+                        () -> new com.stardew.craft.block.decor.PaintedCarpetBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_2"));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> CARPET_3 = BLOCKS.register("carpet_3",
                         () -> new com.stardew.craft.block.decor.CarpetDecorBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_3"));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> CARPET_4 = BLOCKS.register("carpet_4",
-                        () -> new com.stardew.craft.block.decor.CarpetDecorBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_4"));
+                        () -> new com.stardew.craft.block.decor.PaintedCarpetBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_4"));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> CARPET_5 = BLOCKS.register("carpet_5",
-                        () -> new com.stardew.craft.block.decor.CarpetDecorBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_5"));
+                        () -> new com.stardew.craft.block.decor.PaintedCarpetBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_5"));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> CARPET_6 = BLOCKS.register("carpet_6",
                         () -> new com.stardew.craft.block.decor.CarpetDecorBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_6"));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> CARPET_7 = BLOCKS.register("carpet_7",
-                        () -> new com.stardew.craft.block.decor.CarpetDecorBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_7"));
+                        () -> new com.stardew.craft.block.decor.PaintedCarpetBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_7"));
+        public static final DeferredBlock<Block> WIZARD_STONE_FLOORING = BLOCKS.register("wizard_stone_flooring",
+                        () -> new com.stardew.craft.block.decor.PaintedCarpetBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.TERRACOTTA_BROWN).sound(net.minecraft.world.level.block.SoundType.STONE).noOcclusion().instabreak(), "stardewcraft:decor/carpet/wizard_stone_flooring"));
+        public static final DeferredBlock<Block> WOODCUT_RUG = BLOCKS.register("woodcut_rug",
+                        () -> new com.stardew.craft.block.decor.PaintedCarpetBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/woodcut_rug"));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> CARPET_8 = BLOCKS.register("carpet_8",
                         () -> new com.stardew.craft.block.decor.CarpetDecorBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_8"));
@@ -4275,25 +4641,25 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                         () -> new com.stardew.craft.block.decor.CarpetDecorBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_13"));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> CARPET_14 = BLOCKS.register("carpet_14",
-                        () -> new com.stardew.craft.block.decor.CarpetDecorBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_14"));
+                        () -> new com.stardew.craft.block.decor.PaintedCarpetBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_14"));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> CARPET_15 = BLOCKS.register("carpet_15",
-                        () -> new com.stardew.craft.block.decor.CarpetDecorBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_15"));
+                        () -> new com.stardew.craft.block.decor.PaintedCarpetBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_15"));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> CARPET_16 = BLOCKS.register("carpet_16",
-                        () -> new com.stardew.craft.block.decor.CarpetDecorBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_16"));
+                        () -> new com.stardew.craft.block.decor.PaintedCarpetBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_16"));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> CARPET_17 = BLOCKS.register("carpet_17",
-                        () -> new com.stardew.craft.block.decor.CarpetDecorBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_17"));
+                        () -> new com.stardew.craft.block.decor.PaintedCarpetBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_17"));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> CARPET_18 = BLOCKS.register("carpet_18",
-                        () -> new com.stardew.craft.block.decor.CarpetDecorBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_18"));
+                        () -> new com.stardew.craft.block.decor.PaintedCarpetBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_18"));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> CARPET_19 = BLOCKS.register("carpet_19",
-                        () -> new com.stardew.craft.block.decor.CarpetDecorBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_19"));
+                        () -> new com.stardew.craft.block.decor.PaintedCarpetBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_19"));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> CARPET_20 = BLOCKS.register("carpet_20",
-                        () -> new com.stardew.craft.block.decor.CarpetDecorBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_20"));
+                        () -> new com.stardew.craft.block.decor.PaintedCarpetBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_20"));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> CARPET_21 = BLOCKS.register("carpet_21",
                         () -> new com.stardew.craft.block.decor.CarpetDecorBlock(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOL).sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().instabreak(), "stardewcraft:decor/carpet/carpet_21"));
@@ -4454,24 +4820,26 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
         public static final DeferredBlock<com.stardew.craft.block.decor.MarniePortraitBlock> MARNIE_PORTRAIT =
                         BLOCKS.register("marnie_portrait", com.stardew.craft.block.decor.MarniePortraitBlock::new);
         public static final DeferredBlock<Block> FIRST_PAINTING = BLOCKS.register("first_painting",
-                        () -> new com.stardew.craft.block.decor.WallDecalBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
                                         .mapColor(MapColor.WOOD).sound(SoundType.WOOD).strength(0.6F, 1.0F)
                                         .noCollission().noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
                                         "stardewcraft:event/leah/painting/first_painting", -12, 4, 13, 13, 26));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> SQUID_KID_PAINTING = BLOCKS.register("squid_kid_painting",
-                        () -> new com.stardew.craft.block.decor.MapDecorWallStaticBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.COLOR_BLUE)
                                         .sound(net.minecraft.world.level.block.SoundType.WOOD)
                                         .noOcclusion()
-                                        .strength(0.6F, 1.0F), "stardewcraft:decor/wall_decor/common/squid_kid_painting"));
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                                        .strength(0.6F, 1.0F), "stardewcraft:block/decor/squid_kid_painting"));
 
         public static final DeferredBlock<Block> MOUNTED_TROUT = BLOCKS.register("mounted_trout",
-                        () -> new com.stardew.craft.block.decor.MapDecorWallStaticBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
                                         .sound(net.minecraft.world.level.block.SoundType.WOOD)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
                                         .noOcclusion().strength(0.6F, 1.0F),
-                                        "stardewcraft:decor/wall_decor/common/mounted_trout"));
+                                        "stardewcraft:block/decor/mounted_trout"));
 
         public static final DeferredBlock<com.stardew.craft.festival.nightmarket.NightMarketEaselBlock> NIGHT_MARKET_PAINTING_EASEL =
                         BLOCKS.register("night_market_painting_easel", () -> new com.stardew.craft.festival.nightmarket.NightMarketEaselBlock(
@@ -4479,8 +4847,8 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                                         .sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion()
                                                         .strength(0.6F, 1.0F).noLootTable()));
         public static final DeferredBlock<Block> CEILING_FLAGS = BLOCKS.register("ceiling_flags",
-                () -> new com.stardew.craft.block.decor.WallDecalBlock(Block.Properties.of().noOcclusion()
-                        .noCollission().strength(.2F).sound(SoundType.WOOL), "stardewcraft:block/decor/penny/ceiling_flags",0,8,14.12,16,16));
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of().noOcclusion()
+                        .noCollission().strength(.2F).sound(SoundType.WOOL), "stardewcraft:block/decor/penny/ceiling_flags",0,9,14,16,16));
         public static final DeferredBlock<Block> QUEEN_OF_THE_GEM_SEA = bedroomPainting("queen_of_the_gem_sea", -15.5, 3, 31.5, 29);
         public static final DeferredBlock<Block> DECORATIVE_LANTERN = BLOCKS.register("decorative_lantern",
                         () -> new DesertPrizeFurniture(Block.Properties.of().noOcclusion().strength(.4F).sound(SoundType.COPPER),
@@ -4490,6 +4858,171 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                         () -> new DesertPrizeFurniture(Block.Properties.of().noOcclusion().strength(.4F).sound(SoundType.AMETHYST),
                                 "stardewcraft:block/decor/penny/small_crystal", 1, 1, 1, DesertPrizeFurniture.Mount.FLOOR,
                                 3.5, 0, 3.5, 12.5, 12, 12.5));
+        public static final DeferredBlock<Block> MINERS_CREST = BLOCKS.register("miners_crest",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.METAL).noOcclusion().strength(.8F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/miners_crest", 0, 4, 9.5, 32, 23));
+        public static final DeferredBlock<Block> HANGING_SHIELD = BLOCKS.register("hanging_shield",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.6F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/hanging_shield", 2, 2, 11, 14, 15));
+        public static final DeferredBlock<Block> NEEDLEPOINT_FLOWER = BLOCKS.register("needlepoint_flower",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/needlepoint_flower", 0, 2, 12, 16, 30));
+        public static final DeferredBlock<Block> LITTLE_PHOTOS = BLOCKS.register("little_photos",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOL).noOcclusion().strength(.2F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/little_photos", 0, 11, 14, 13, 28));
+        public static final DeferredBlock<Block> A_NIGHT_ON_ECO_HILL = BLOCKS.register("a_night_on_eco_hill",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/a_night_on_eco_hill", 1, 3, 12, 31, 29));
+        public static final DeferredBlock<Block> PIG_PAINTING = BLOCKS.register("pig_painting",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/pig_painting", false));
+        public static final DeferredBlock<Block> WITCH_BROOM = BLOCKS.register("witch_broom",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/witch_broom", false));
+        public static final DeferredBlock<Block> HANGING_FISH = BLOCKS.register("hanging_fish",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/hanging_fish", false));
+        public static final DeferredBlock<Block> JADE_HILLS = BLOCKS.register("jade_hills",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/jade_hills", -16, 4, 12, 31, 30));
+        public static final DeferredBlock<Block> BURNT_OFFERING = BLOCKS.register("burnt_offering",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/burnt_offering", 5, 3, 12, 29, 29));
+        public static final DeferredBlock<Block> PRIMAL_MOTION = BLOCKS.register("primal_motion",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/primal_motion", 0, 3, 12, 32, 30));
+        public static final DeferredBlock<Block> HIGHWAY_89 = BLOCKS.register("highway_89",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/highway_89", 1, 5, 12, 31, 31));
+        public static final DeferredBlock<Block> SPIRES = BLOCKS.register("spires",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/spires", 1, 5, 12, 31, 31));
+        public static final DeferredBlock<Block> SUN_44 = BLOCKS.register("sun_44",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/sun_44", 0, 3, 12, 31, 31));
+        public static final DeferredBlock<Block> SUN_45 = BLOCKS.register("sun_45",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/sun_45", 2, 1, 12, 14, 15));
+        public static final DeferredBlock<Block> LITTLE_TREE = BLOCKS.register("little_tree",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/little_tree", 1, 1, 12, 14, 15));
+        public static final DeferredBlock<Block> THE_MUZZAMAROO = BLOCKS.register("the_muzzamaroo",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/the_muzzamaroo", 0, 3, 12, 32, 29));
+        public static final DeferredBlock<Block> PATHWAYS = BLOCKS.register("pathways",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/pathways", 0, 2, 12, 32, 29));
+        public static final DeferredBlock<Block> VANILLA_VILLA = BLOCKS.register("vanilla_villa",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/vanilla_villa", 0, 2, 12, 31, 30));
+        public static final DeferredBlock<Block> KITEMASTER_95 = BLOCKS.register("kitemaster_95",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/kitemaster_95", 0, 2, 12, 32, 29));
+        public static final DeferredBlock<Block> DANCING_GRASS = BLOCKS.register("dancing_grass",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/dancing_grass", 0, 3, 12, 16, 29));
+        public static final DeferredBlock<Block> VGA_PARADISE = BLOCKS.register("vga_paradise",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/vga_paradise", 0, 4, 13, 32, 31));
+        public static final DeferredBlock<Block> WALLFLOWER_PAL = BLOCKS.register("wallflower_pal",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/wallflower_pal", 1, 5, 13, 29, 28));
+        public static final DeferredBlock<Block> CALICO_FALLS = BLOCKS.register("calico_falls",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/calico_falls", 0, 4, 14, 32, 29));
+        public static final DeferredBlock<Block> SKULL_POSTER = BLOCKS.register("skull_poster",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/skull_poster", 1, 8, 14, 14, 26));
+        public static final DeferredBlock<Block> JOJA_COLA_LIGHT = BLOCKS.register("joja_cola_light",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.METAL).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/joja_cola_light", -16, 8, 11, 32, 29));
+        public static final DeferredBlock<Block> BOAT_PAINTING = BLOCKS.register("boat_painting",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/boat_painting", 0, 2, 12, 32, 29));
+        public static final DeferredBlock<Block> VISTA_PAINTING = BLOCKS.register("vista_painting",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/vista_painting", 2, 5, 12, 30, 26));
+        public static final DeferredBlock<Block> WALL_BASKET = BLOCKS.register("wall_basket",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/wall_basket", 2, 6, 3, 30, 30));
+        public static final DeferredBlock<Block> PYRAMID_DECAL = BLOCKS.register("pyramid_decal",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/pyramid_decal", 1, 2, 15.75, 30, 32));
+        public static final DeferredBlock<Block> BLUEBERRIES_PAINTING = BLOCKS.register("blueberries_painting",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/blueberries_painting", 1, 6, 13, 14, 20));
+        public static final DeferredBlock<Block> MONSTER_DANGLERS = BLOCKS.register("monster_danglers",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/monster_danglers", 0, 2, 11, 32, 16));
+        public static final DeferredBlock<Block> WORLD_MAP = BLOCKS.register("world_map",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                        .sound(net.minecraft.world.level.block.SoundType.WOOL).noOcclusion().strength(0.2F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                        "stardewcraft:block/decor/world_map", 0, 0, 14.25, 30, 20));
         public static final DeferredBlock<Block> BLUE_CITY = bedroomPainting("blue_city", 1.5, 1, 14.5, 15);
 
         private static DeferredBlock<Block> bedroomPainting(String name, double x1, double y1, double x2, double y2) {
@@ -4509,9 +5042,14 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
         public static final DeferredBlock<Block> TROPICAL_FISH_173 = nightMarketPainting("tropical_fish_173");
         public static final DeferredBlock<Block> LAND_OF_CLAY = nightMarketPainting("land_of_clay");
 
+        // Source IDs 1838 through 1854 in Lupini's three-year rotation.
+        public static final java.util.List<DeferredBlock<Block>> NIGHT_MARKET_PAINTINGS = java.util.List.of(
+                RED_EAGLE, PORTRAIT_OF_A_MERMAID, SOLAR_KINGDOM, CLOUDS, THOUSAND_YEARS_FROM_NOW,
+                THREE_TREES, THE_SERPENT, TROPICAL_FISH_173, LAND_OF_CLAY);
+
         private static DeferredBlock<Block> nightMarketPainting(String name) {
                 return BLOCKS.register(name,
-                                () -> new com.stardew.craft.block.decor.MapDecorWallStaticBlock(Block.Properties.of()
+                                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
                                                 .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
                                                 .sound(net.minecraft.world.level.block.SoundType.WOOD)
                                                 .noOcclusion()
@@ -4995,12 +5533,738 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                         .strength(2.0F, 3.0F)
                                         .noLootTable()));
         @SuppressWarnings("null")
-        public static final DeferredBlock<Block> PILLAR = BLOCKS.register("pillar",
-                        () -> new com.stardew.craft.block.decor.PillarGeoDecorBlock(Block.Properties.of()
+        public static final DeferredBlock<Block> INDUSTRIAL_PIPE = BLOCKS.register("industrial_pipe",
+                        () -> new com.stardew.craft.block.decor.IndustrialPipeBlock(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.COLOR_RED)
+                                .sound(SoundType.METAL).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(1.5F, 6.0F)));
+        public static final DeferredBlock<Block> OBSIDIAN_VASE = BLOCKS.register("obsidian_vase",
+                        () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.TwoHigh(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.COLOR_BLACK)
+                                .sound(SoundType.STONE).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(1.5F, 6.0F),
+                                "museum/obsidian_vase/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(6, 0, 6, 10, 1, 10), Block.box(5, 1, 5, 11, 6, 11),
+                                        Block.box(4, 6, 4, 12, 16, 12), Block.box(5, 16, 5, 11, 18, 11),
+                                        Block.box(4, 18, 4, 12, 20, 12), Block.box(3, 20, 3, 13, 22, 13),
+                                        Block.box(0.125, 12, 7, 2, 15, 9), Block.box(1, 15, 7, 4, 16, 9),
+                                        Block.box(1, 10, 7, 3, 12, 9), Block.box(2, 9, 7, 4, 11, 9),
+                                        Block.box(14, 12, 7, 15.875, 15, 9), Block.box(12, 15, 7, 15, 16, 9),
+                                        Block.box(13, 10, 7, 15, 12, 9), Block.box(12, 9, 7, 14, 11, 9))));
+        public static final DeferredBlock<Block> SINGING_STONE = BLOCKS.register("singing_stone",
+                        () -> new com.stardew.craft.block.decor.SingingStoneBlock(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.EMERALD)
+                                .sound(SoundType.AMETHYST).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(1.5F, 6.0F)));
+        public static final DeferredBlock<Block> SLOTH_SKELETON_LEFT = BLOCKS.register("sloth_skeleton_left",
+                        () -> new com.stardew.craft.block.decor.SlothSkeletonBlock(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
+                                .sound(SoundType.WOOD).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(1.5F, 3.0F),
+                                com.stardew.craft.block.decor.SlothSkeletonBlock.Section.LEFT));
+        public static final DeferredBlock<Block> SLOTH_SKELETON_MIDDLE = BLOCKS.register("sloth_skeleton_middle",
+                        () -> new com.stardew.craft.block.decor.SlothSkeletonBlock(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
+                                .sound(SoundType.WOOD).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(1.5F, 3.0F),
+                                com.stardew.craft.block.decor.SlothSkeletonBlock.Section.MIDDLE));
+        public static final DeferredBlock<Block> SLOTH_SKELETON_RIGHT = BLOCKS.register("sloth_skeleton_right",
+                        () -> new com.stardew.craft.block.decor.SlothSkeletonBlock(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
+                                .sound(SoundType.WOOD).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(1.5F, 3.0F),
+                                com.stardew.craft.block.decor.SlothSkeletonBlock.Section.RIGHT));
+        public static final DeferredBlock<Block> SKELETON_DISPLAY = BLOCKS.register("skeleton_display",
+                        () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.TwoHigh(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
+                                .sound(SoundType.WOOD).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(1.5F, 3.0F),
+                                "museum/skeleton_display/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(.5, 0, 4.5, 15.5, 3, 11.5), Block.box(3.5, 0, 1.5, 12.5, 3, 14.5),
+                                        Block.box(4.5, 3, 5.5, 7.5, 12, 9.5), Block.box(8.5, 3, 5.5, 11.5, 12, 9.5),
+                                        Block.box(4.5, 12, 5.5, 11.5, 20, 9.5),
+                                        Block.box(1.5, 11, 5.5, 3.5, 18, 8.5), Block.box(12.5, 11, 5.5, 14.5, 18, 8.5),
+                                        Block.box(1.5, 18, 6.5, 14.5, 21, 9.5),
+                                        Block.box(4.5, 21, 4.5, 11.5, 24, 9.5), Block.box(3.5, 24, 4.5, 12.5, 31, 11.5))));
+        public static final DeferredBlock<Block> JOJA_CRATE = BLOCKS.register("joja_crate",
+                        () -> new com.stardew.craft.block.decor.PaintedFloorClutterBlock(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.COLOR_BLUE)
+                                .sound(SoundType.WOOD).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(0.8F),
+                                "stardewcraft:block/joja_crates/joja_crate/original_0_0", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(.5, 0, .5, 15.5, 10, 15.5),
+                                        Block.box(0, 10, 0, 16, 12, 16)), true));
+        public static final DeferredBlock<Block> STACKED_JOJA_CRATES = BLOCKS.register("stacked_joja_crates",
+                        () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.TwoHigh(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.COLOR_BLUE)
+                                .sound(SoundType.WOOD).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(0.8F),
+                                "joja_crates/stacked_joja_crates/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(.5, 0, .5, 15.5, 8, 15.5),
+                                        Block.box(0, 8, 0, 16, 10, 16),
+                                        Block.box(.5, 10, .5, 15.5, 18, 15.5),
+                                        Block.box(0, 18, 0, 16, 20, 16))));
+        public static final DeferredBlock<Block> LARGE_JOJA_CRATE = BLOCKS.register("large_joja_crate",
+                        () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.TwoHigh(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.COLOR_BLUE)
+                                .sound(SoundType.WOOD).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(0.8F),
+                                "joja_crates/large_joja_crate/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(1, 0, .5, 31, 9, 15.5),
+                                        Block.box(0, 9, 0, 32, 11, 16))));
+        public static final DeferredBlock<Block> JOJA_VAULT = BLOCKS.register("joja_vault",
+                        () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.FourCells(Block.Properties.of()
+                                .mapColor(MapColor.COLOR_PURPLE).sound(SoundType.METAL).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(2.5F, 6.0F),
+                                "joja_vault/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(4, 0, 3, 28, 16, 16), Block.box(4, 16, 2, 28, 18, 16),
+                                        Block.box(6, 18, 3, 26, 19, 15), Block.box(6, 2, 2, 26, 15, 3),
+                                        Block.box(8, 5, 0, 14, 11, 2))));
+        public static final DeferredBlock<Block> JOJA_COLA_TEA_TABLE = BLOCKS.register("joja_cola_tea_table",
+                        () -> new com.stardew.craft.block.decor.CatalogueTeaTableBlock(Block.Properties.of()
+                                .mapColor(MapColor.COLOR_BLUE).sound(SoundType.METAL).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(1.2F, 2.0F),
+                                "joja_cola_tea_table/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(1, 3, 1, 31, 5, 31),
+                                        Block.box(3, 0, 3, 6, 3, 6), Block.box(26, 0, 3, 29, 3, 6),
+                                        Block.box(3, 0, 26, 6, 3, 29), Block.box(26, 0, 26, 29, 3, 29),
+                                        Block.box(22, 5, 21, 28, 15, 27), Block.box(22, 5, 4, 28, 15, 10),
+                                        Block.box(3, 5, 6, 9, 15, 12), Block.box(11, 5, 12, 20, 10, 22),
+                                        Block.box(9, 10, 11, 22, 15, 23))));
+        public static final DeferredBlock<Block> JOJA_SHOPPING_CART = BLOCKS.register("joja_shopping_cart",
+                        () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.TwoHigh(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.COLOR_BLUE)
+                                .sound(SoundType.METAL).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(1.5F),
+                                "joja_shopping_cart/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(2, 5, 1, 29, 13, 15),
+                                        Block.box(29, 11, 1, 31, 13, 15),
+                                        Block.box(3, 4, 1, 28, 5, 3),
+                                        Block.box(3, 4, 13, 28, 5, 15),
+                                        Block.box(4, 0, 2, 7, 4, 4),
+                                        Block.box(4, 0, 13, 7, 4, 15),
+                                        Block.box(24, 0, 2, 27, 4, 4),
+                                        Block.box(24, 0, 13, 27, 4, 15))));
+        public static final DeferredBlock<Block> JOJA_COLA_CANS = BLOCKS.register("joja_cola_cans",
+                        () -> new com.stardew.craft.block.decor.PaintedCounterPropBlock(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.COLOR_BLUE)
+                                .sound(SoundType.METAL).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(0.4F),
+                                "stardewcraft:block/joja_cola_cans/original_0_0", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(11.5, 0, 0.5, 14.5, 5, 3.5),
+                                        Block.box(8.0, 0, 0.5, 11.0, 5, 3.5),
+                                        Block.box(4.5, 0, 0.5, 7.5, 5, 3.5),
+                                        Block.box(11.5, 0, 4.0, 14.5, 5, 7.0),
+                                        Block.box(8.0, 0, 4.0, 11.0, 5, 7.0),
+                                        Block.box(4.5, 0, 4.0, 7.5, 5, 7.0),
+                                        Block.box(0.5, 0, 8.5, 3.5, 5, 11.5),
+                                        Block.box(0.5, 0, 12.5, 3.5, 5, 15.5),
+                                        Block.box(4.0, 0, 12.5, 7.0, 5, 15.5))));
+        public static final DeferredBlock<Block> JOJA_COLA_FRIDGE = BLOCKS.register("joja_cola_fridge",
+                        () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.FourCells(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.COLOR_BLUE)
+                                .sound(SoundType.METAL).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(1.5F),
+                                "joja_cola_fridge/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(5, 0, 2, 27, 31, 16),
+                                        Block.box(8, 10, 0, 10, 17, 2),
+                                        Block.box(6, 16, 1, 8, 17, 2),
+                                        Block.box(6, 10, 1, 8, 11, 2),
+                                        Block.box(25, 4, 1, 26, 7, 2),
+                                        Block.box(25, 16, 1, 26, 19, 2))));
+        public static final DeferredBlock<Block> CASH_REGISTER = BLOCKS.register("cash_register",
+                        () -> new com.stardew.craft.block.decor.CashRegisterBlock(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.METAL)
+                                .sound(SoundType.METAL).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(1.5F)));
+        public static final DeferredBlock<Block> CATALOGUE_CAULDRON = BLOCKS.register("catalogue_cauldron",
+                        () -> new com.stardew.craft.block.decor.CatalogueCauldronBlock(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.METAL)
+                                .sound(SoundType.METAL).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(1.0F, 2.0F)));
+        public static final DeferredBlock<Block> SMALL_BOOK_STACK = BLOCKS.register("small_book_stack",
+                () -> new com.stardew.craft.block.decor.PaintedCounterPropBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD)
+                        .noOcclusion().strength(.5F, 1F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/small_book_stack/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(2, 0, 4, 12, 3, 14),
+                                        Block.box(4, 3, 2, 14, 7, 12))));
+        public static final DeferredBlock<Block> BOOK_STACK = BLOCKS.register("book_stack",
+                () -> new com.stardew.craft.block.decor.PaintedCounterPropBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD)
+                        .noOcclusion().strength(.5F, 1F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/book_stack/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(2, 0, 3, 12, 3, 13),
+                                        Block.box(4, 3, 4, 14, 6, 14),
+                                        Block.box(2, 6, 2, 12, 10, 12))));
+        public static final DeferredBlock<Block> LARGE_BOOK_STACK = BLOCKS.register("large_book_stack",
+                () -> new com.stardew.craft.block.decor.PaintedCounterPropBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD)
+                        .noOcclusion().strength(.5F, 1F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/large_book_stack/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(4, 0, 3, 14, 3, 13),
+                                        Block.box(3, 3, 4, 13, 6, 14),
+                                        Block.box(4, 6, 2, 14, 9, 12),
+                                        Block.box(2, 9, 3, 12, 13, 13),
+                                        Block.box(1, 13, 3, 13, 16, 13))));
+        public static final DeferredBlock<Block> SMALL_BOOK_PILE = BLOCKS.register("small_book_pile",
+                () -> new com.stardew.craft.block.decor.BookPileBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD)
+                        .noOcclusion().strength(.5F, 1F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "small_book_pile/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(17, 0, 4, 27, 4, 14),
+                                        Block.box(5, 0, 2, 15, 4, 12),
+                                        Block.box(11, 4, 5, 21, 7, 15))));
+        public static final DeferredBlock<Block> BOOK_PILE = BLOCKS.register("book_pile",
+                () -> new com.stardew.craft.block.decor.BookPileBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD)
+                        .noOcclusion().strength(.5F, 1F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "book_pile/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(22, 0, 2, 32, 3, 12),
+                                        Block.box(11, 0, 4, 21, 3, 14),
+                                        Block.box(0, 0, 1, 10, 3, 11),
+                                        Block.box(15, 3, 3, 18, 6, 13),
+                                        Block.box(18, 5, 3, 20, 8, 13),
+                                        Block.box(20, 7, 3, 23, 10.78, 13),
+                                        Block.box(23, 5, 3, 25, 8, 13),
+                                        Block.box(25, 3, 3, 28, 6, 13))));
+        public static final DeferredBlock<Block> LARGE_BOOK_PILE = BLOCKS.register("large_book_pile",
+                () -> new com.stardew.craft.block.decor.BookPileBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD)
+                        .noOcclusion().strength(.5F, 1F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "large_book_pile/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(22, 0, 3, 32, 4, 13),
+                                        Block.box(11, 0, 2, 21, 4, 12),
+                                        Block.box(0, 0, 3, 10, 4, 13),
+                                        Block.box(16, 4, 5, 26, 7, 15),
+                                        Block.box(5, 4, 3, 15, 7, 13))));
+        public static final DeferredBlock<Block> COUPLE_ELIXIRS = BLOCKS.register("couple_elixirs",
+                () -> new com.stardew.craft.block.decor.PaintedCounterPropBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.COLOR_PURPLE).sound(SoundType.GLASS)
+                        .noOcclusion().strength(.3F, .3F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/couple_elixirs/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(10, 0, 8, 14, 1, 11),
+                                        Block.box(9, 1, 7, 15, 5, 12),
+                                        Block.box(10, 5, 8, 14, 6, 11),
+                                        Block.box(11.0, 6, 8.5, 13.0, 7, 10.5),
+                                        Block.box(10.5, 7, 8.0, 13.5, 8, 11.0),
+                                        Block.box(11.0, 8, 8.5, 13.0, 9, 10.5),
+                                        Block.box(2, 0, 5, 7, 1, 8),
+                                        Block.box(1, 1, 4, 8, 6, 9),
+                                        Block.box(2, 6, 5, 7, 7, 8),
+                                        Block.box(3.5, 7, 5.5, 5.5, 8, 7.5),
+                                        Block.box(3.0, 8, 5.0, 6.0, 9, 8.0),
+                                        Block.box(3.5, 9, 5.5, 5.5, 10, 7.5))));
+        public static final DeferredBlock<Block> ELIXIR_BUNDLE = BLOCKS.register("elixir_bundle",
+                () -> new com.stardew.craft.block.decor.PaintedCounterPropBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.COLOR_PURPLE).sound(SoundType.GLASS)
+                        .noOcclusion().strength(.3F, .3F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/elixir_bundle/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(6, 0, 10.5, 9, 1, 14.5),
+                                        Block.box(5, 1, 10.5, 10, 6, 14.5),
+                                        Block.box(6, 6, 11.5, 9, 7, 13.5),
+                                        Block.box(6.5, 7, 11.5, 8.5, 8, 13.5),
+                                        Block.box(6.0, 8, 11.0, 9.0, 9, 14.0),
+                                        Block.box(6.5, 9, 11.5, 8.5, 10, 13.5),
+                                        Block.box(2, 0, 5.5, 5, 1, 9.5),
+                                        Block.box(1, 1, 5.5, 6, 4, 9.5),
+                                        Block.box(2, 4, 6.5, 5, 5, 8.5),
+                                        Block.box(2.5, 5, 6.5, 4.5, 6, 8.5),
+                                        Block.box(2.0, 6, 6.0, 5.0, 7, 9.0),
+                                        Block.box(2.5, 7, 6.5, 4.5, 8, 8.5),
+                                        Block.box(7, 0, 1, 10, 1, 5),
+                                        Block.box(6, 1, 1, 11, 3, 5),
+                                        Block.box(7, 3, 2, 10, 4, 4),
+                                        Block.box(7.5, 4, 2.0, 9.5, 5, 4.0),
+                                        Block.box(7.0, 5, 1.5, 10.0, 6, 4.5),
+                                        Block.box(7.5, 6, 2.0, 9.5, 7, 4.0),
+                                        Block.box(10, 0, 6.25, 14, 1, 9.25),
+                                        Block.box(9, 1, 5.25, 15, 4, 10.25),
+                                        Block.box(10, 4, 6.25, 14, 5, 9.25),
+                                        Block.box(11.0, 5, 6.75, 13.0, 6, 8.75),
+                                        Block.box(10.5, 6, 6.25, 13.5, 7, 9.25),
+                                        Block.box(11.0, 7, 6.75, 13.0, 8, 8.75))));
+        public static final DeferredBlock<Block> ELIXIR_TABLE = BLOCKS.register("elixir_table",
+                () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.TwoHigh(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD)
+                        .noOcclusion().strength(.6F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "elixir_table/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(2, 0, 2, 6, 4, 6),
+                                        Block.box(26, 0, 2, 30, 4, 6),
+                                        Block.box(26, 0, 10, 30, 4, 14),
+                                        Block.box(2, 0, 10, 6, 4, 14),
+                                        Block.box(26, 8, 10, 29, 11, 13),
+                                        Block.box(26.5, 11, 10.5, 28.5, 14, 12.5),
+                                        Block.box(27, 8, 3, 30, 11, 6),
+                                        Block.box(27.5, 11, 3.5, 29.5, 14, 5.5),
+                                        Block.box(19, 8, 2, 25, 13, 7),
+                                        Block.box(20.5, 13, 3.0, 23.5, 16, 6.0),
+                                        Block.box(13, 8, 6, 18, 12, 11),
+                                        Block.box(14.0, 12, 7.0, 17.0, 15, 10.0),
+                                        Block.box(8, 8, 10, 13, 13, 14),
+                                        Block.box(9.0, 13, 10.5, 12.0, 16, 13.5),
+                                        Block.box(7, 8, 3, 12, 12, 7),
+                                        Block.box(8.0, 12, 3.5, 11.0, 15, 6.5),
+                                        Block.box(2, 8, 8, 7, 13, 12),
+                                        Block.box(3.0, 13, 8.5, 6.0, 16, 11.5),
+                                        Block.box(1, 4, 1, 31, 8, 15))));
+        public static final DeferredBlock<Block> LONG_ELIXIR_TABLE = BLOCKS.register("long_elixir_table",
+                () -> new com.stardew.craft.block.decor.CatalogueTeaTableBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD)
+                        .noOcclusion().strength(.6F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "long_elixir_table/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(2, 0, 2, 6, 4, 6),
+                                        Block.box(26, 0, 2, 30, 4, 6),
+                                        Block.box(26, 0, 26, 30, 4, 30),
+                                        Block.box(2, 0, 26, 6, 4, 30),
+                                        Block.box(19, 8, 20, 25, 13, 25),
+                                        Block.box(20.5, 13, 21.0, 23.5, 16, 24.0),
+                                        Block.box(8, 8, 24, 13, 13, 28),
+                                        Block.box(9.0, 13, 24.5, 12.0, 16, 27.5),
+                                        Block.box(23, 8, 12, 29, 13, 17),
+                                        Block.box(24.5, 13, 13.0, 27.5, 16, 16.0),
+                                        Block.box(12, 8, 14, 17, 12, 18),
+                                        Block.box(13.0, 12, 14.5, 16.0, 15, 17.5),
+                                        Block.box(4, 8, 12, 9, 12, 17),
+                                        Block.box(5.0, 12, 13.0, 8.0, 15, 16.0),
+                                        Block.box(18, 8, 6, 22, 13, 10),
+                                        Block.box(18.5, 13, 6.5, 21.5, 16, 9.5),
+                                        Block.box(8, 8, 4, 13, 13, 8),
+                                        Block.box(9.0, 13, 4.5, 12.0, 16, 7.5),
+                                        Block.box(1, 4, 1, 31, 8, 31))));
+        public static final DeferredBlock<Block> CRYSTAL_BALL = BLOCKS.register("crystal_ball",
+                () -> new com.stardew.craft.block.decor.PaintedCounterPropBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.COLOR_PURPLE).sound(SoundType.GLASS)
+                        .noOcclusion().strength(.3F, .3F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/crystal_ball/crystalball", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(2, 0, 4, 5, 2, 6),
+                                        Block.box(2, 0, 10, 5, 2, 12),
+                                        Block.box(2, 2, 4, 5, 3, 12),
+                                        Block.box(11, 0, 4, 14, 2, 6),
+                                        Block.box(11, 0, 10, 14, 2, 12),
+                                        Block.box(11, 2, 4, 14, 3, 12),
+                                        Block.box(5, 1, 6, 11, 2, 10),
+                                        Block.box(4, 1, 6, 5, 2, 10),
+                                        Block.box(11, 1, 6, 12, 2, 10),
+                                        Block.box(6, 2, 5, 10, 3, 6),
+                                        Block.box(5, 2, 6, 11, 3, 10),
+                                        Block.box(6, 2, 10, 10, 3, 11),
+                                        Block.box(6, 3, 3, 10, 4, 4),
+                                        Block.box(4, 3, 4, 12, 4, 6),
+                                        Block.box(3, 3, 6, 13, 4, 10),
+                                        Block.box(4, 3, 10, 12, 4, 12),
+                                        Block.box(6, 3, 12, 10, 4, 13),
+                                        Block.box(5, 4, 2, 11, 6, 3),
+                                        Block.box(4, 4, 3, 12, 6, 4),
+                                        Block.box(3, 4, 4, 13, 6, 5),
+                                        Block.box(2, 4, 5, 14, 6, 11),
+                                        Block.box(3, 4, 11, 13, 6, 12),
+                                        Block.box(4, 4, 12, 12, 6, 13),
+                                        Block.box(5, 4, 13, 11, 6, 14),
+                                        Block.box(5, 6, 1, 11, 12, 2),
+                                        Block.box(3, 6, 2, 13, 12, 3),
+                                        Block.box(2, 6, 3, 14, 12, 5),
+                                        Block.box(1, 6, 5, 15, 12, 11),
+                                        Block.box(2, 6, 11, 14, 12, 13),
+                                        Block.box(3, 6, 13, 13, 12, 14),
+                                        Block.box(5, 6, 14, 11, 12, 15),
+                                        Block.box(5, 12, 2, 11, 14, 3),
+                                        Block.box(4, 12, 3, 12, 14, 4),
+                                        Block.box(3, 12, 4, 13, 14, 5),
+                                        Block.box(2, 12, 5, 14, 14, 11),
+                                        Block.box(3, 12, 11, 13, 14, 12),
+                                        Block.box(4, 12, 12, 12, 14, 13),
+                                        Block.box(5, 12, 13, 11, 14, 14),
+                                        Block.box(6, 14, 3, 10, 15, 4),
+                                        Block.box(4, 14, 4, 12, 15, 6),
+                                        Block.box(3, 14, 6, 13, 15, 10),
+                                        Block.box(4, 14, 10, 12, 15, 12),
+                                        Block.box(6, 14, 12, 10, 15, 13),
+                                        Block.box(6, 15, 5, 10, 16, 6),
+                                        Block.box(5, 15, 6, 11, 16, 10),
+                                        Block.box(6, 15, 10, 10, 16, 11))));
+        public static final DeferredBlock<Block> WIZARD_BOOK = BLOCKS.register("wizard_book",
+                () -> new com.stardew.craft.block.decor.PaintedCounterPropBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD)
+                        .noOcclusion().strength(.5F, 1F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/wizard_book/0", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(3, 0, 3, 13, 1, 13),
+                                        Block.box(3, 3, 3, 13, 4, 13),
+                                        Block.box(12, 1, 3, 13, 3, 13),
+                                        Block.box(4, 1, 4, 12, 3, 12))));
+        public static final DeferredBlock<Block> FALLEN_WIZARD_BOOK = BLOCKS.register("fallen_wizard_book",
+                () -> new com.stardew.craft.block.decor.PaintedCounterPropBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD)
+                        .noOcclusion().strength(.5F, 1F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/fallen_wizard_book/0", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(1.5, 0, 3, 3.5, 3, 13),
+                                        Block.box(3.5, 1.5, 3, 5.5, 5, 13),
+                                        Block.box(5.5, 3.5, 3, 7, 7, 13),
+                                        Block.box(12.5, 0, 3, 14.5, 3, 13),
+                                        Block.box(10.5, 1.5, 3, 12.5, 5, 13),
+                                        Block.box(9, 3.5, 3, 10.5, 7, 13),
+                                        Block.box(7, 5, 3, 9, 7.8, 13))));
+        public static final DeferredBlock<Block> SLEEPING_JUNIMO = BLOCKS.register("sleeping_junimo",
+                () -> new com.stardew.craft.block.decor.PaintedCounterPropBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.COLOR_LIGHT_GREEN).sound(SoundType.WOOL)
+                        .noOcclusion().strength(.5F, 1F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/sleeping_junimo/0", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(3, 1, 3, 13, 9, 13),
+                                        Block.box(4, 0, 4, 12, 1, 12),
+                                        Block.box(4, 9, 4, 12, 10, 12),
+                                        Block.box(7, 10, 7, 8, 12, 8),
+                                        Block.box(6, 12, 7, 8, 13, 8),
+                                        Block.box(2, 2, 4, 3, 7, 12),
+                                        Block.box(13, 2, 4, 14, 7, 12))));
+        public static final DeferredBlock<Block> LARGE_JUNIMO_HUT = BLOCKS.register("large_junimo_hut",
+                () -> new com.stardew.craft.block.decor.LargeJunimoHutBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.PLANT).sound(SoundType.STONE)
+                        .strength(1.0F, 1.5F).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+        public static final DeferredBlock<Block> SMALL_JUNIMO_HUT = BLOCKS.register("small_junimo_hut",
+                () -> new com.stardew.craft.block.decor.SmallJunimoHutBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.PLANT).sound(SoundType.STONE)
+                        .strength(1.0F, 1.5F).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+        public static final DeferredBlock<Block> JUNIMO_POT = BLOCKS.register("junimo_pot",
+                () -> new com.stardew.craft.block.decor.PaintedCounterPropBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.TERRACOTTA_BROWN).sound(SoundType.DECORATED_POT)
+                        .noOcclusion().strength(.5F, 1F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/junimo_pot/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(5, 0, 4, 11, 1, 5),
+                                        Block.box(5, 0, 11, 11, 1, 12),
+                                        Block.box(4, 0, 5, 12, 1, 11),
+                                        Block.box(4, 1, 2, 12, 3, 3),
+                                        Block.box(4, 1, 13, 12, 3, 14),
+                                        Block.box(3, 1, 3, 13, 3, 4),
+                                        Block.box(3, 1, 12, 13, 3, 13),
+                                        Block.box(2, 1, 4, 14, 3, 12),
+                                        Block.box(4, 3, 1, 12, 9, 2),
+                                        Block.box(4, 3, 14, 12, 9, 15),
+                                        Block.box(3, 3, 2, 13, 9, 3),
+                                        Block.box(3, 3, 13, 13, 9, 14),
+                                        Block.box(2, 3, 3, 14, 9, 4),
+                                        Block.box(2, 3, 12, 14, 9, 13),
+                                        Block.box(1, 3, 4, 15, 9, 12),
+                                        Block.box(4, 9, 2, 12, 10, 3),
+                                        Block.box(4, 9, 13, 12, 10, 14),
+                                        Block.box(3, 9, 3, 13, 10, 4),
+                                        Block.box(3, 9, 12, 13, 10, 13),
+                                        Block.box(2, 9, 4, 14, 10, 5),
+                                        Block.box(2, 9, 11, 14, 10, 12),
+                                        Block.box(2, 9, 5, 5, 10, 11),
+                                        Block.box(11, 9, 5, 14, 10, 11),
+                                        Block.box(5, 10, 4, 11, 12, 5),
+                                        Block.box(5, 10, 11, 11, 12, 12),
+                                        Block.box(4, 10, 5, 5, 12, 11),
+                                        Block.box(11, 10, 5, 12, 12, 11),
+                                        Block.box(5, 12, 3, 11, 14, 4),
+                                        Block.box(5, 12, 12, 11, 14, 13),
+                                        Block.box(4, 12, 4, 12, 14, 5),
+                                        Block.box(4, 12, 11, 12, 14, 12),
+                                        Block.box(3, 12, 5, 5, 14, 11),
+                                        Block.box(11, 12, 5, 13, 14, 11))));
+        public static final DeferredBlock<Block> SMALL_JUNIMO_POT = BLOCKS.register("small_junimo_pot",
+                () -> new com.stardew.craft.block.decor.PaintedCounterPropBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.TERRACOTTA_BROWN).sound(SoundType.DECORATED_POT)
+                        .noOcclusion().strength(.5F, 1F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/small_junimo_pot/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(6, 0, 5, 10, 1, 6),
+                                        Block.box(6, 0, 10, 10, 1, 11),
+                                        Block.box(5, 0, 6, 11, 1, 10),
+                                        Block.box(5, 1, 3, 11, 2, 4),
+                                        Block.box(5, 1, 12, 11, 2, 13),
+                                        Block.box(4, 1, 4, 12, 2, 5),
+                                        Block.box(4, 1, 11, 12, 2, 12),
+                                        Block.box(3, 1, 5, 13, 2, 11),
+                                        Block.box(5, 2, 2, 11, 7, 3),
+                                        Block.box(5, 2, 13, 11, 7, 14),
+                                        Block.box(4, 2, 3, 12, 7, 4),
+                                        Block.box(4, 2, 12, 12, 7, 13),
+                                        Block.box(3, 2, 4, 13, 7, 5),
+                                        Block.box(3, 2, 11, 13, 7, 12),
+                                        Block.box(2, 2, 5, 14, 7, 11),
+                                        Block.box(5, 7, 3, 11, 8, 4),
+                                        Block.box(5, 7, 12, 11, 8, 13),
+                                        Block.box(4, 7, 4, 12, 8, 5),
+                                        Block.box(4, 7, 11, 12, 8, 12),
+                                        Block.box(3, 7, 5, 13, 8, 6),
+                                        Block.box(3, 7, 10, 13, 8, 11),
+                                        Block.box(3, 7, 6, 6, 8, 10),
+                                        Block.box(10, 7, 6, 13, 8, 10),
+                                        Block.box(6, 8, 5, 10, 9, 6),
+                                        Block.box(6, 8, 10, 10, 9, 11),
+                                        Block.box(5, 8, 6, 6, 9, 10),
+                                        Block.box(10, 8, 6, 11, 9, 10),
+                                        Block.box(6, 9, 4, 10, 11, 5),
+                                        Block.box(6, 9, 11, 10, 11, 12),
+                                        Block.box(5, 9, 5, 11, 11, 6),
+                                        Block.box(5, 9, 10, 11, 11, 11),
+                                        Block.box(4, 9, 6, 6, 11, 10),
+                                        Block.box(10, 9, 6, 12, 11, 10))));
+        public static final DeferredBlock<Block> JUNIMO_BAG = BLOCKS.register("junimo_bag",
+                () -> new com.stardew.craft.block.decor.PaintedCounterPropBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.TERRACOTTA_BROWN).sound(SoundType.WOOL)
+                        .noOcclusion().strength(.5F, 1F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/junimo_bag/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(4, 0, 5, 12, 1, 11),
+                                        Block.box(4, 1, 4, 12, 8, 12),
+                                        Block.box(5, 8, 5, 11, 9, 11),
+                                        Block.box(5, 9, 5, 11, 10, 11),
+                                        Block.box(9, 8, 3, 11, 10, 5),
+                                        Block.box(5, 10, 6, 11, 12, 7),
+                                        Block.box(5, 10, 9, 11, 12, 10),
+                                        Block.box(9, 10, 7, 11, 12, 9),
+                                        Block.box(5, 10, 7, 6, 12, 9),
+                                        Block.box(2, 1, 5, 14, 4, 11),
+                                        Block.box(3, 4, 5, 13, 7, 11),
+                                        Block.box(8, 3, 3, 10, 8, 4),
+                                        Block.box(11, 5, 3, 14, 8, 5))));
+        public static final DeferredBlock<Block> JUNIMO_BUNDLE_DECOR = BLOCKS.register("junimo_bundle_decor",
+                () -> new com.stardew.craft.block.decor.PaintedCounterPropBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.TERRACOTTA_BROWN).sound(SoundType.WOOL)
+                        .noOcclusion().strength(.5F, 1F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/junimo_bundle_decor/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(5, 0, 3, 11, 1, 11),
+                                        Block.box(4, 1, 2, 12, 8, 7),
+                                        Block.box(4, 1, 7, 12, 8, 13),
+                                        Block.box(5, 8, 3, 11, 9, 7),
+                                        Block.box(5, 8, 7, 11, 9, 12),
+                                        Block.box(6, 11, 6, 10, 12, 10),
+                                        Block.box(1, 2, 4, 15, 6, 12),
+                                        Block.box(2, 6, 4, 14, 8, 12),
+                                        Block.box(3, 8, 4, 13, 9, 12),
+                                        Block.box(5, 9, 6, 7, 11, 10),
+                                        Block.box(9, 9, 6, 11, 11, 10))));
+        public static final DeferredBlock<Block> JUNIMO_PLAQUE = BLOCKS.register("junimo_plaque",
+                () -> new com.stardew.craft.block.decor.PaintedCounterPropBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.COLOR_PURPLE).sound(SoundType.WOOD)
+                        .noOcclusion().strength(.5F, 1F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/junimo_plaque/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(1.5, 0, 5.5, 14.5, 1, 10.5),
+                                        Block.box(1.5, 1, 5.5, 14.5, 2, 9.5),
+                                        Block.box(1.5, 2, 6.5, 14.5, 14, 8.5),
+                                        Block.box(14.5, 1, 6.5, 15.5, 13, 8.5),
+                                        Block.box(0.5, 1, 6.5, 1.5, 13, 8.5),
+                                        Block.box(1.5, 12, 5.5, 14.5, 13, 6.5),
+                                        Block.box(1.5, 2, 5.5, 14.5, 3, 6.5),
+                                        Block.box(13.5, 3, 5.5, 14.5, 12, 6.5),
+                                        Block.box(1.5, 3, 5.5, 2.5, 12, 6.5),
+                                        Block.box(2.5, 3, 5.5, 13.5, 12, 6.5))));
+        public static final DeferredBlock<Block> DECORATIVE_HATCH = BLOCKS.register("decorative_hatch",
+                () -> new com.stardew.craft.block.decor.PaintedFloorClutterBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.WARPED_STEM).sound(SoundType.METAL)
+                        .noOcclusion().strength(.8F, 1.6F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decorative_hatch/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(1, 0, 3, 15, 3, 14), Block.box(2, 3, 13, 5, 4, 14),
+                                        Block.box(11, 3, 13, 14, 4, 14)), true));
+        public static final DeferredBlock<Block> IRIDIUM_KROBUS = BLOCKS.register("iridium_krobus",
+                        () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.TwoHigh(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.COLOR_PURPLE)
+                                .sound(SoundType.METAL).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(2.0F, 3.0F),
+                                "museum/iridium_krobus/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(0, 0, 1, 16, 3, 15),
+                                        Block.box(9, 3, 4, 13, 4, 9), Block.box(3, 3, 6, 7, 4, 11),
+                                        Block.box(9, 4, 6, 11, 9, 9), Block.box(5, 4, 7, 7, 9, 10),
+                                        Block.box(4, 9, 5, 12, 13, 11), Block.box(3, 13, 4, 13, 16, 12),
+                                        Block.box(2, 16, 4, 14, 23, 12), Block.box(3, 23, 5, 13, 24, 11),
+                                        Block.box(5, 24, 6, 11, 25, 10), Block.box(7, 25, 7, 8, 31, 9),
+                                        Block.box(8, 30, 7, 14, 32, 9), Block.box(13, 27, 7, 14, 30, 9),
+                                        Block.box(10, 26, 7, 13, 28, 9), Block.box(10, 28, 7, 11, 29, 9))));
+        public static final DeferredBlock<Block> WUMBUS_STATUE = BLOCKS.register("wumbus_statue",
+                        () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.STONE)
+                                .sound(SoundType.STONE).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(2.0F, 3.0F),
+                                "museum/wumbus_statue/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(1, 0, 0.5, 31, 3, 15.5),
+                                        Block.box(9, 3, 1, 15, 17, 11),
+                                        Block.box(18, 5, 5, 25, 17, 15),
+                                        Block.box(9, 16, 3, 23, 29, 14),
+                                        Block.box(6, 18, 1, 26, 28, 11),
+                                        Block.box(12.5, 29, 3, 22.5, 39, 12))));
+        public static final DeferredBlock<Block> BOBO_STATUE = BLOCKS.register("bobo_statue",
+                        () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.STONE)
+                                .sound(SoundType.STONE).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(2.0F, 3.0F),
+                                "museum/bobo_statue/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(1, 0, 0.5, 31, 3, 15.5),
+                                        Block.box(7, 3, 1, 15, 12, 11),
+                                        Block.box(17, 3, 3, 25, 12, 13),
+                                        Block.box(7, 11, 4, 25, 18, 13),
+                                        Block.box(8, 17, 4, 24, 29, 14),
+                                        Block.box(5, 19, 1, 27, 29, 13),
+                                        Block.box(12, 29, 3, 20, 40, 13))));
+        public static final DeferredBlock<Block> BEAR_STATUE = BLOCKS.register("bear_statue",
+                        () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
+                                .sound(SoundType.WOOD).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(2.0F, 3.0F),
+                                "museum/bear_statue/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(6, 0, 1, 26, 6, 16),
+                                        Block.box(26, 0, 3, 28, 6, 14),
+                                        Block.box(4, 0, 3, 6, 6, 14),
+                                        Block.box(18, 6, 5, 25, 17, 15),
+                                        Block.box(18, 6, 2, 25, 10, 5),
+                                        Block.box(7, 6, 5, 14, 17, 15),
+                                        Block.box(7, 6, 2, 14, 10, 5),
+                                        Block.box(7, 15, 4, 25, 22, 16),
+                                        Block.box(8, 16, 2, 24, 25, 4),
+                                        Block.box(9, 22, 4, 23, 32, 15),
+                                        Block.box(10, 32, 6, 22, 34, 14),
+                                        Block.box(9, 33, 4, 23, 43, 15),
+                                        Block.box(8, 34, 4, 24, 39, 14),
+                                        Block.box(12, 35, 1, 20, 40, 4),
+                                        Block.box(14, 38, 0, 18, 40, 1),
+                                        Block.box(20, 41, 7, 24, 46, 11),
+                                        Block.box(8, 41, 7, 12, 46, 11),
+                                        Block.box(20, 26, 5, 25, 32, 13),
+                                        Block.box(20, 24, 2, 26, 29, 10),
+                                        Block.box(20, 23, 0, 26, 28, 3),
+                                        Block.box(6, 22, 5, 10, 32, 12),
+                                        Block.box(5, 19, 3, 9, 25, 10))));
+        public static final DeferredBlock<Block> CHICKEN_DISPLAY = BLOCKS.register("chicken_display",
+                        () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.TwoHigh(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.COLOR_ORANGE)
+                                .sound(SoundType.COPPER).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(1.5F, 3.0F),
+                                "museum/chicken_display/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(1, 0, 3, 15, 7, 13), Block.box(2, 0, 2, 14, 7, 14),
+                                        Block.box(6, 7, 5, 10, 10, 11), Block.box(3, 9, 4, 13, 15, 12),
+                                        Block.box(4, 11, 3, 11, 15, 13), Block.box(8, 14, 5, 14, 20, 11),
+                                        Block.box(13, 15, 7, 15.5, 18, 9), Block.box(9, 19, 7, 13, 21.5, 9),
+                                        Block.box(.35, 13, 6, 5, 18, 10))));
+        public static final DeferredBlock<Block> SMALL_PLANT = BLOCKS.register("small_plant",
+                        () -> new com.stardew.craft.block.decor.PaintedFloorClutterBlock(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.COLOR_RED)
+                                .sound(SoundType.DECORATED_POT).noOcclusion().strength(.5F),
+                                "stardewcraft:block/tabletop/small_plant/original",
+                                net.minecraft.world.phys.shapes.Shapes.or(Block.box(3, 0, 3, 13, 5, 13), Block.box(1, 5, 2, 15, 14, 14)), true));
+        public static final DeferredBlock<Block> DECORATIVE_BOWL = BLOCKS.register("decorative_bowl",
+                        () -> new com.stardew.craft.block.decor.PaintedFloorClutterBlock(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.TERRACOTTA_WHITE)
+                                .sound(SoundType.DECORATED_POT).noOcclusion().strength(.5F),
+                                "stardewcraft:block/tabletop/decorative_bowl/original",
+                                net.minecraft.world.phys.shapes.Shapes.or(Block.box(3.5, 0, 2, 15.5, 5, 14), Block.box(.65, 0, 1, 2.81, .72, 14)), true));
+        public static final DeferredBlock<Block> AMBER_LEAF_PLANT = BLOCKS.register("amber_leaf_plant",
+                        () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.TwoHigh(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.PLANT)
+                                .sound(SoundType.DECORATED_POT).noOcclusion().strength(.5F),
+                                "house_plants/amber_leaf_plant/original",
+                                net.minecraft.world.phys.shapes.Shapes.or(Block.box(1, 0, 1, 15, 9, 15), Block.box(3, 9, 4, 13, 21, 12), Block.box(2, 19, 6, 14, 26, 10), Block.box(9, 26, 7, 15, 30, 9))));
+        public static final DeferredBlock<Block> ORANGE_BUD_PLANT = BLOCKS.register("orange_bud_plant",
+                        () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.TwoHigh(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.PLANT)
+                                .sound(SoundType.DECORATED_POT).noOcclusion().strength(.5F),
+                                "house_plants/orange_bud_plant/original",
+                                net.minecraft.world.phys.shapes.Shapes.or(Block.box(2, 0, 2, 14, 9, 14), Block.box(5, 9, 5, 11, 14, 10), Block.box(2, 14, 4, 15, 17, 11), Block.box(3, 17, 6, 13, 20, 11), Block.box(4, 20, 8, 12, 24, 11))));
+        public static final DeferredBlock<Block> WALL_CATALOGUE = BLOCKS.register("wall_catalogue",
+                        () -> new com.stardew.craft.block.decor.WallCatalogueBlock(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
+                                .sound(SoundType.WOOD).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(1.5F, 3.0F)));
+        public static final DeferredBlock<Block> CLOTHESLINE = BLOCKS.register("clothesline",
+                        () -> new com.stardew.craft.block.decor.ClotheslineBlock(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
+                                .sound(SoundType.WOOD).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(0.8F, 1.5F)));
+        public static final DeferredBlock<Block> WINE_TABLE = BLOCKS.register("wine_table",
+                        () -> com.stardew.craft.block.decor.BottleDisplayTableBlock.wine(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD)
+                                .noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                                .strength(1.0F, 1.5F)));
+        public static final DeferredBlock<Block> SPIRITS_TABLE = BLOCKS.register("spirits_table",
+                        () -> com.stardew.craft.block.decor.BottleDisplayTableBlock.spirits(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD)
+                                .noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                                .strength(1.0F, 1.5F)));
+        public static final DeferredBlock<Block> DECORATIVE_SWORD = BLOCKS.register("decorative_sword",
+                        () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD)
+                                .noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                                .strength(1.0F, 1.5F), "decorative_sword/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(4, 0, 2, 44, 3, 14), Block.box(5, 3, 3, 43, 11, 13),
+                                        Block.box(7, 4, 2, 41, 10, 3), Block.box(8, 5, 1, 40, 9, 2),
+                                        Block.box(4, 11, 2, 44, 12, 14), Block.box(3, 12, 1, 45, 14, 15),
+                                        Block.box(4, 14, 2, 44, 28, 14))));
+        public static final DeferredBlock<Block> PLASTIC_LAWN_END_TABLE = BLOCKS.register("plastic_lawn_end_table",
+                        () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.TwoHigh(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.COLOR_ORANGE).sound(SoundType.BAMBOO_WOOD)
+                                .noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                                .strength(0.5F, 1.0F), "plastic_lawn_end_table/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(1, 9, 1, 15, 11, 15), Block.box(2, 8, 2, 14, 9, 14),
+                                        Block.box(2, 0, 2, 4, 8, 4), Block.box(12, 0, 2, 14, 8, 4),
+                                        Block.box(2, 0, 12, 4, 8, 14), Block.box(12, 0, 12, 14, 8, 14),
+                                        Block.box(2, 0, 4, 4, 1, 12), Block.box(12, 0, 4, 14, 1, 12),
+                                        Block.box(6, 11, 6, 10, 12, 10), Block.box(5, 12, 5, 11, 18, 11),
+                                        Block.box(6, 18, 6, 10, 20, 10), Block.box(7, 20, 7, 9, 25, 9),
+                                        Block.box(6.5, 23, 6.5, 9.5, 24, 9.5))));
+        public static final DeferredBlock<Block> WALL_CACTUS = BLOCKS.register("wall_cactus",
+                        () -> new com.stardew.craft.block.decor.PaintedWallPrizeBlock(
+                                Block.Properties.of().noOcclusion().strength(.5F).sound(SoundType.WOOD)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                "stardewcraft:block/wall_cactus/original_0_0", 1, 3, 0, 6, 12, 16, 40, 16));
+        public static final DeferredBlock<Block> TREE_COLUMN = BLOCKS.register("tree_column",
+                        () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.Tall(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD)
+                                .noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                                .strength(1.0F, 1.5F), "tree_column/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(5, 0, 1, 12, 38, 15), Block.box(3, 0, 2, 14, 38, 14),
+                                        Block.box(2, 0, 4, 15, 38, 12), Block.box(2, 0, 6, 16, 38, 10),
+                                        Block.box(1, 0, 6, 2, 7, 10), Block.box(3, 38, 4, 13, 43, 12))));
+        public static final DeferredBlock<Block> ELEGANT_VASE = BLOCKS.register("elegant_vase",
+                        () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.TwoHigh(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.TERRACOTTA_ORANGE)
+                                .sound(SoundType.DECORATED_POT).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(0.6F, 1.2F),
+                                "elegant_vase/original", net.minecraft.world.phys.shapes.Shapes.join(
+                                        net.minecraft.world.phys.shapes.Shapes.or(Block.box(4, 0, 4, 12, 2, 12),
+                                                Block.box(3, 2, 3, 13, 4, 13), Block.box(2, 4, 4, 14, 16, 12),
+                                                Block.box(3, 4, 2, 13, 16, 14), Block.box(3, 16, 3, 13, 18, 13),
+                                                Block.box(4, 18, 4, 12, 21, 12), Block.box(3, 21, 3, 13, 23, 13)),
+                                        Block.box(5, 18, 5, 11, 23, 11), net.minecraft.world.phys.shapes.BooleanOp.ONLY_FIRST)));
+        public static final DeferredBlock<Block> COAT_STAND = BLOCKS.register("coat_stand",
+                        () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.Tall(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
+                                .sound(SoundType.WOOD).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(0.8F, 1.5F),
+                                "coat_stand/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(1, 0, 7, 15, 2, 9), Block.box(7, 0, 1, 9, 2, 15),
+                                        Block.box(6, 1, 6, 10, 6, 10), Block.box(7, 6, 7, 9, 37, 9),
+                                        Block.box(10, 12, 6, 14, 28, 10), Block.box(9, 25, 7, 15, 29, 9),
+                                        Block.box(7, 29, 9, 9, 33, 13), Block.box(3, 30, 7, 7, 35, 9),
+                                        Block.box(1, 33, 4, 10, 39, 11))));
+        public static final DeferredBlock<Block> STANDING_GEODE = BLOCKS.register("standing_geode",
+                        () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.TwoHigh(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.STONE)
+                                .sound(SoundType.STONE).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(1.5F, 6.0F),
+                                "museum/standing_geode/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(1, 0, 2, 15, 4, 14), Block.box(4, 4, 5, 12, 10, 11),
+                                        Block.box(11, 7, 3, 15, 10, 10), Block.box(1, 8, 3, 5, 10, 10),
+                                        Block.box(0, 10, 3, 16, 20, 14), Block.box(1, 20, 3, 14, 24, 13),
+                                        Block.box(1, 24, 3, 12, 30, 13), Block.box(2, 30, 3, 10, 32, 10))));
+        public static final DeferredBlock<Block> TOPIARY_TREE = BLOCKS.register("topiary_tree",
+                        () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.Tall(Block.Properties.of()
+                                .mapColor(net.minecraft.world.level.material.MapColor.PLANT)
+                                .sound(SoundType.DECORATED_POT).noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(0.6F, 1.2F),
+                                "topiary/topiary_tree/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(3, 0, 3, 13, 2, 13), Block.box(2, 2, 2, 14, 8, 14),
+                                        Block.box(1, 8, 1, 15, 11, 15), Block.box(7, 10, 7, 10, 33, 10),
+                                        Block.box(2, 32, 2, 14, 46, 14))));
+        public static final DeferredBlock<Block> CERAMIC_PILLAR = BLOCKS.register("ceramic_pillar",
+                        () -> new com.stardew.craft.block.decor.FurniturePillarBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.STONE)
                                         .sound(net.minecraft.world.level.block.SoundType.STONE)
-                                        .noOcclusion()
-                                        .strength(1.5F, 6.0F), "stardewcraft:geo/block/decor/pillar_1.geo.json"));
+                                        .noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                                        .strength(1.5F, 6.0F)));
+        public static final DeferredBlock<Block> PILLAR = BLOCKS.register("pillar",
+                        () -> new com.stardew.craft.block.decor.FurniturePillarBlock.Gold(Block.Properties.of()
+                                        .mapColor(net.minecraft.world.level.material.MapColor.STONE)
+                                        .sound(net.minecraft.world.level.block.SoundType.STONE)
+                                        .noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
+                                        .strength(1.5F, 6.0F)));
 
                 @SuppressWarnings("null")
                 public static final DeferredBlock<Block> GALAXY_PILLAR = BLOCKS.register("galaxy_pillar",
@@ -5013,7 +6277,7 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
 
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> RADIO = BLOCKS.register("radio",
-                        () -> new com.stardew.craft.block.decor.MapDecorStaticBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.PaintedMapPropBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.METAL)
                                         .sound(net.minecraft.world.level.block.SoundType.METAL)
                                         .noOcclusion()
@@ -5046,7 +6310,7 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                         .sound(net.minecraft.world.level.block.SoundType.WOOD)
                                         .noOcclusion()
                                         .strength(0.8F, 1.6F), "stardewcraft:decor/wall_decor/common/bookshelf_wall_3_1",
-                                        -0.5, 2.5, 8.5, 16.5, 13.5, 16.5));
+                                        0, 2.5, 8.5, 16, 13.5, 16));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> BOOKSHELF_TALL_1 = BLOCKS.register("bookshelf_tall_1",
                         () -> new com.stardew.craft.block.decor.BookshelfStaticDecorBlock(Block.Properties.of()
@@ -5062,7 +6326,7 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                         .sound(net.minecraft.world.level.block.SoundType.WOOD)
                                         .noOcclusion()
                                         .strength(1.0F, 2.0F), "stardewcraft:decor/common/bookshelf_3_3_display",
-                                        -15, 0, 5, 17, 48, 16));
+                                        -16, 0, 5, 16, 48, 16));
 
         @SuppressWarnings("null")
         public static final DeferredBlock<LegacyWallpaperBlock> WALLPAPER_BLOCK = BLOCKS.register("wallpaper_block",
@@ -5091,19 +6355,25 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                         .sound(net.minecraft.world.level.block.SoundType.WOOD)
                                         .strength(1.0F, 1.0F)));
 
+        public static final DeferredBlock<Block> BUDGET_TV = BLOCKS.register("budget_tv",
+                        () -> new com.stardew.craft.block.tv.BudgetTVBlock(Block.Properties.of()
+                                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
+                                        .sound(net.minecraft.world.level.block.SoundType.WOOD)
+                                        .noOcclusion().strength(0.8F, 1.6F)));
+
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> TV_1 = BLOCKS.register("tv_1",
-                        () -> new com.stardew.craft.block.tv.TVBlock(Block.Properties.of()
+                        () -> com.stardew.craft.block.tv.TVBlock.floor(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
                                         .sound(net.minecraft.world.level.block.SoundType.WOOD)
                                         .noOcclusion()
-                                        .strength(0.8F, 1.6F), "stardewcraft:decor/common/tv_1"));
+                                        .strength(0.8F, 1.6F)));
 
         public static final DeferredBlock<Block> ART_PHOTO = registerArtPhoto("art_photo", 15);
         public static final DeferredBlock<Block> ART_PHOTO_2 = registerArtPhoto("art_photo_2", 8);
 
         private static DeferredBlock<Block> registerArtPhoto(String id, int bottom) {
-                return BLOCKS.register(id, () -> new com.stardew.craft.block.decor.WallDecalBlock(
+                return BLOCKS.register(id, () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(
                                 Block.Properties.of().mapColor(MapColor.SNOW).sound(SoundType.WOOL)
                                                 .strength(0.15F, 0.1F).noCollission().noOcclusion()
                                                 .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
@@ -5126,11 +6396,11 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
 
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> TV_2 = BLOCKS.register("tv_2",
-                        () -> new com.stardew.craft.block.tv.TVBlock(Block.Properties.of()
+                        () -> com.stardew.craft.block.tv.TVBlock.plasma(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.METAL)
                                         .sound(net.minecraft.world.level.block.SoundType.METAL)
                                         .noOcclusion()
-                                        .strength(0.8F, 1.6F), "stardewcraft:decor/common/tv_2"));
+                                        .strength(0.8F, 1.6F)));
 
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> WALL_PHOTO_FRAME = BLOCKS.register("wall_photo_frame",
@@ -5309,8 +6579,11 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                         .noOcclusion()
                                         .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
                                         "stardewcraft:decor/wall_decor/common/strawberry_decal"));
-        public static final DeferredBlock<Block> MOONLIGHT_JELLIES_BANNER = registerJelliesHanging(
-                        "moonlight_jellies_banner", 0, -12, 13.5, 16, 30);
+        public static final DeferredBlock<Block> MOONLIGHT_JELLIES_BANNER = BLOCKS.register("moonlight_jellies_banner",
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                                .sound(SoundType.WOOL).strength(0.15F, 0.1F).noCollission().noOcclusion()
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                                "stardewcraft:decor/jellies/moonlight_jellies_banner", 0, -10, 12, 16, 31));
         public static final DeferredBlock<Block> CLOUD_DECAL_1687 = registerJelliesHanging(
                         "cloud_decal_1687", 0, 4, 15.5, 32, 28);
         public static final DeferredBlock<Block> CLOUD_DECAL_1692 = registerJelliesHanging(
@@ -5505,6 +6778,22 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                 () -> new com.stardew.craft.block.utility.PaintedDresserBlock(Block.Properties.of()
                         .mapColor(net.minecraft.world.level.material.MapColor.COLOR_BLUE).sound(SoundType.METAL)
                         .strength(1.5F, 3.0F).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+        public static final DeferredBlock<Block> WIZARD_STUDY = BLOCKS.register("wizard_study",
+                () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.Large(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD)
+                        .strength(1.0F, 1.5F).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "wizard_study/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                Block.box(7, 11, 1, 41, 14, 16),
+                                Block.box(9, 0, 2, 12, 11, 5), Block.box(36, 0, 2, 39, 11, 5),
+                                Block.box(9, 0, 12, 12, 11, 15), Block.box(36, 0, 12, 39, 11, 15),
+                                Block.box(9, 8, 5, 12, 11, 12), Block.box(36, 8, 5, 39, 11, 12),
+                                Block.box(12, 9, 2, 36, 11, 4), Block.box(12, 9, 13, 36, 11, 15),
+                                Block.box(9, 14, 10, 12, 24, 15), Block.box(36, 14, 10, 39, 24, 15),
+                                Block.box(18, 14, 2, 30, 17, 5), Block.box(18, 16, 4, 30, 20, 8),
+                                Block.box(18, 19, 7, 30, 22, 10), Block.box(19, 14, 8, 29, 19, 9),
+                                Block.box(32, 14, 6, 36, 20, 11), Block.box(13, 14, 5, 16, 17, 8),
+                                Block.box(7, 24, 7, 41, 41, 16), Block.box(7, 41, 6, 41, 45, 16),
+                                Block.box(10, 45, 7, 38, 46, 16), Block.box(17, 46, 7, 31, 47, 16))));
         public static final DeferredBlock<Block> LARGE_WIZARD_BOOKCASE = BLOCKS.register("large_wizard_bookcase",
                 () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.Large(Block.Properties.of()
                         .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD)
@@ -5563,6 +6852,39 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
         public static final DeferredBlock<Block> JOJA_END_TABLE = BLOCKS.register("joja_end_table",
                 () -> new com.stardew.craft.block.decor.PaintedTableBlock("stardewcraft:block/joja_tables/joja_end_table/0", 1, 1,
                         Block.Properties.of().noOcclusion().strength(.8F).sound(SoundType.METAL), 15));
+        public static final DeferredBlock<Block> WIZARD_TEA_TABLE = BLOCKS.register("wizard_tea_table",
+                () -> new com.stardew.craft.block.decor.CatalogueTeaTableBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD)
+                        .strength(.6F).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "wizard_tea_table/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                Block.box(1, 6, 1, 31, 8, 31),
+                                Block.box(2, 0, 2, 6, 6, 6), Block.box(26, 0, 2, 30, 6, 6),
+                                Block.box(2, 0, 26, 6, 6, 30), Block.box(26, 0, 26, 30, 6, 30),
+                                Block.box(6, 4, 3, 26, 6, 5), Block.box(6, 4, 27, 26, 6, 29),
+                                Block.box(3, 4, 6, 5, 6, 26), Block.box(27, 4, 6, 29, 6, 26),
+                                Block.box(5, 8, 10, 9, 13, 14), Block.box(23, 8, 15, 27, 13, 19))));
+        public static final DeferredBlock<Block> JUNIMO_TEA_TABLE = BLOCKS.register("junimo_tea_table",
+                () -> new com.stardew.craft.block.decor.CatalogueTeaTableBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD)
+                        .strength(.6F).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "junimo_tea_table/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                Block.box(3, 6, 1, 29, 8, 31), Block.box(2, 6, 2, 30, 8, 30), Block.box(1, 6, 3, 31, 8, 29),
+                                Block.box(2, 0, 2, 6, 6, 6), Block.box(26, 0, 2, 30, 6, 6),
+                                Block.box(2, 0, 26, 6, 6, 30), Block.box(26, 0, 26, 30, 6, 30),
+                                Block.box(6, 4, 3, 26, 6, 5), Block.box(6, 4, 27, 26, 6, 29),
+                                Block.box(3, 4, 6, 5, 6, 26), Block.box(27, 4, 6, 29, 6, 26),
+                                Block.box(6, 8, 10, 10, 13, 14), Block.box(21, 8, 20, 25, 13, 24))));
+        public static final DeferredBlock<Block> RETRO_TEA_TABLE = BLOCKS.register("retro_tea_table",
+                () -> new com.stardew.craft.block.decor.CatalogueTeaTableBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD)
+                        .strength(.6F).noOcclusion().pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "retro_tea_table/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                Block.box(1, 8, 1, 31, 10, 31), Block.box(2, 3, 2, 30, 8, 30),
+                                Block.box(3, 0, 3, 6, 3, 6), Block.box(26, 0, 3, 29, 3, 6),
+                                Block.box(3, 0, 26, 6, 3, 29), Block.box(26, 0, 26, 29, 3, 29),
+                                Block.box(5, 5, 1, 8, 6, 2), Block.box(14, 5, 1, 18, 6, 2),
+                                Block.box(24, 5, 1, 27, 6, 2), Block.box(7, 10, 8, 12, 16, 13),
+                                Block.box(21, 10, 19, 26, 16, 24))));
         public static final DeferredBlock<Block> WIZARD_TABLE = BLOCKS.register("wizard_table",
                 () -> new com.stardew.craft.block.decor.PaintedTableBlock("stardewcraft:block/wizard_tables/wizard_table/0", 2, 2,
                         Block.Properties.of().noOcclusion().strength(.6F).sound(SoundType.WOOD), 16));
@@ -5596,24 +6918,38 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
         public static final DeferredBlock<Block> DECORATIVE_BARREL = BLOCKS.register("decorative_barrel",
                 () -> new DesertPrizeFurniture("mounted_goods/decorative_barrel_0_0", 1, 2, 1, DesertPrizeFurniture.Mount.FLOOR, SoundType.WOOD, 2, 0, 2, 14, 21, 14));
         public static final DeferredBlock<Block> WINTER_BANNER = BLOCKS.register("winter_banner",
-                () -> new DesertPrizeFurniture("stardewcraft:block/winter_star/winter_banner/0", 1, 3, 1, DesertPrizeFurniture.Mount.WALL, SoundType.WOOL, 0, 0, 12, 16, 40, 16));
+                () -> new com.stardew.craft.block.decor.PaintedWallPrizeBlock(
+                        Block.Properties.of().noOcclusion().strength(.6F).sound(SoundType.WOOL)
+                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/winter_star/winter_banner/0", 1, 3, 0, 0, 12, 16, 40, 16));
         public static final DeferredBlock<Block> LARGE_LIGHT_STRING = BLOCKS.register("large_light_string",
-                () -> new DesertPrizeFurniture("stardewcraft:block/winter_star/large_light_string/0", 2, 1, 1, DesertPrizeFurniture.Mount.WALL, SoundType.WOOD, 0, 3, 9, 32, 16, 16));
+                com.stardew.craft.block.decor.PaintedLightStringBlock::new);
         public static final DeferredBlock<Block> SMALL_PINE = BLOCKS.register("small_pine",
                 () -> new DesertPrizeFurniture("stardewcraft:block/winter_star/small_pine/0", 1, 2, 1, DesertPrizeFurniture.Mount.FLOOR, SoundType.WOOD, 2, 0, 2, 14, 31, 14));
         public static final DeferredBlock<Block> PORTHOLE = BLOCKS.register("porthole",
-                () -> new com.stardew.craft.block.decor.DaylightWindowBlock("stardewcraft:block/decor/penny/porthole/0",1,.47,0,12.6,15.53,16));
+                () -> new com.stardew.craft.block.decor.PaintedDaylightWindowBlock("stardewcraft:block/decor/penny/porthole/0", 1, 0, 0, 12.75, 16, 16));
+        public static final DeferredBlock<Block> BOARDED_WINDOW = BLOCKS.register("boarded_window",
+                        () -> new com.stardew.craft.block.decor.BoardedWindowBlock(Block.Properties.of()
+                                        .sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion().strength(0.6F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
+        public static final DeferredBlock<Block> SMALL_WINDOW = BLOCKS.register("small_window", com.stardew.craft.block.decor.SmallWindowBlock::new);
+
+        public static final DeferredBlock<Block> TRIANGLE_WINDOW = BLOCKS.register("triangle_window",
+                () -> new com.stardew.craft.block.decor.PaintedDaylightWindowBlock("stardewcraft:block/decor/triangle_window/0",2, 0, 0, 10, 16, 26));
         public static final DeferredBlock<Block> CARVED_WINDOW = BLOCKS.register("carved_window",
-                () -> new com.stardew.craft.block.decor.DaylightWindowBlock("stardewcraft:block/decor/penny/carved_window/0",2,0,0,12,16,29));
+                () -> new com.stardew.craft.block.decor.PaintedDaylightWindowBlock("stardewcraft:block/decor/penny/carved_window/0",2,0,0,11,16,29));
+        public static final DeferredBlock<Block> METAL_WINDOW = BLOCKS.register("metal_window",
+                () -> new com.stardew.craft.block.decor.PaintedDaylightWindowBlock("stardewcraft:block/decor/metal_window/0",2, 1, 0, 12, 15, 26, SoundType.METAL));
         public static final DeferredBlock<Block> ORNATE_WINDOW = BLOCKS.register("ornate_window",
-                () -> new com.stardew.craft.block.decor.DaylightWindowBlock("stardewcraft:block/winter_star/ornate_window/0",2,0,0,9,16,26));
+                () -> new com.stardew.craft.block.decor.PaintedDaylightWindowBlock("stardewcraft:block/winter_star/ornate_window/0",2,0,0,10.7,16,26));
         public static final DeferredBlock<Block> WINTER_HOLLY_PLANTER = BLOCKS.register("winter_holly_planter",
                 () -> new DesertPrizeFurniture("stardewcraft:block/winter_star/winter_holly_planter/0", 1, 2, 1, DesertPrizeFurniture.Mount.FLOOR, SoundType.DECORATED_POT, 2, 0, 3, 14, 30, 13));
         public static final DeferredBlock<Block> FESTIVE_DINING_TABLE = BLOCKS.register("festive_dining_table",
                 () -> new com.stardew.craft.block.decor.PaintedTableBlock("stardewcraft:block/winter_star/festive_dining_table/0", 5, 2,
                         Block.Properties.of().noOcclusion().strength(.6F).sound(net.minecraft.world.level.block.SoundType.WOOD), 16));
         public static final DeferredBlock<Block> DECORATIVE_AXE = BLOCKS.register("decorative_axe",
-                () -> new DesertPrizeFurniture("stardewcraft:block/winter_star/decorative_axe/0", 1, 2, 1, DesertPrizeFurniture.Mount.WALL, SoundType.WOOD, 5, 0, 11, 16, 29, 16));
+                () -> new com.stardew.craft.block.decor.PaintedWallPrizeBlock("stardewcraft:block/winter_star/decorative_axe/0", 1, 2, 5, 0, 11, 16, 29, 16));
         public static final DeferredBlock<Block> MANICURED_PINE = BLOCKS.register("manicured_pine",
                 () -> new DesertPrizeFurniture("stardewcraft:block/winter_star/manicured_pine/0", 1, 3, 1, DesertPrizeFurniture.Mount.FLOOR, SoundType.WOOD, 2, 0, 2, 14, 43, 14));
         public static final DeferredBlock<Block> WINTER_DINING_TABLE = BLOCKS.register("winter_dining_table",
@@ -5688,6 +7024,10 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
         public static final DeferredBlock<Block> BLUE_GLAZE_CACTUS = BLOCKS.register("blue_glaze_cactus",
                         () -> new DesertPrizeFurniture("stardewcraft:block/decor/penny/blue_glaze_cactus/0", 1, 2, 1,
                                 DesertPrizeFurniture.Mount.FLOOR, SoundType.DECORATED_POT, 1, 0, 2, 15, 28, 14));
+        public static final DeferredBlock<Block> CINEMA_LOUNGE_TREE = BLOCKS.register("cinema_lounge_tree",
+                () -> new DesertPrizeFurniture(Block.Properties.of().noOcclusion().strength(-1, 3600000).noLootTable()
+                        .sound(SoundType.DECORATED_POT), "stardewcraft:block/cinema/lounge_tree/0", 1, 3, 1,
+                        DesertPrizeFurniture.Mount.FLOOR, 2, 0, 2, 14, 40, 14));
         public static final DeferredBlock<Block> OCHRE_POTTED_TREE = BLOCKS.register("ochre_potted_tree",
                         () -> new DesertPrizeFurniture("stardewcraft:block/decor/penny/ochre_potted_tree/0", 1, 2, 1,
                                 DesertPrizeFurniture.Mount.FLOOR, SoundType.DECORATED_POT, 2, 0, 2, 15, 31, 15));
@@ -5715,32 +7055,317 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                 () -> new com.stardew.craft.block.decor.PaintedTableBlock("stardewcraft:block/ice_festival/winter_end_table", 1, 1,
                         Block.Properties.of().noOcclusion().strength(.6F).sound(net.minecraft.world.level.block.SoundType.WOOD), 16));
         public static final DeferredBlock<Block> ICY_BANNER = BLOCKS.register("icy_banner",
-                () -> new DesertPrizeFurniture(Block.Properties.of().noOcclusion().noCollission()
+                () -> new com.stardew.craft.block.decor.PaintedWallPrizeBlock(Block.Properties.of().noOcclusion().noCollission()
                         .strength(.15F, .1F).sound(SoundType.WOOL)
                         .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
-                        "stardewcraft:block/ice_festival/icy_banner/0", 1, 3, 1,
-                        DesertPrizeFurniture.Mount.WALL, 0, 0, 12.6, 16, 40, 16));
+                        "stardewcraft:block/ice_festival/icy_banner/0", 1, 3, 0, 0, 12, 16, 40, 16));
         public static final DeferredBlock<Block> FROZEN_DREAMS = BLOCKS.register("frozen_dreams",
                 () -> new DesertPrizeFurniture("stardewcraft:block/ice_festival/frozen_dreams/0", 2, 2, 1,
                         DesertPrizeFurniture.Mount.WALL, SoundType.WOOD, 1, 4, 13, 31, 27, 16));
         public static final DeferredBlock<Block> SUN_DUNES = BLOCKS.register("sun_dunes",
-                () -> new DesertPrizeFurniture("mounted_goods/sun_dunes_0_0", 2, 2, 1, DesertPrizeFurniture.Mount.WALL, SoundType.WOOD, 0, 0, 13, 32, 29, 16));
+                () -> new com.stardew.craft.block.decor.PaintedWallPrizeBlock("stardewcraft:block/decor/sun_dunes/0", 2, 2, 0, 0, 13, 32, 29, 16));
         public static final DeferredBlock<Block> DESERT_FLAGS = BLOCKS.register("desert_flags",
-                () -> new DesertPrizeFurniture("desert_flags_0", 4, 1, 1, DesertPrizeFurniture.Mount.WALL, SoundType.WOOL, 0, 1, 12, 64, 16, 16));
+                () -> new com.stardew.craft.block.decor.PaintedWallPrizeBlock(
+                                Block.Properties.of().noOcclusion().strength(.6F).sound(SoundType.WOOL),
+                                "desert_flags_0", 4, 1, 0, 1, 12, 64, 16, 16));
         public static final DeferredBlock<Block> SAMS_SKATEBOARD = BLOCKS.register("sams_skateboard",
-                () -> new DesertPrizeFurniture("sams_skateboard_0", 1, 3, 1, DesertPrizeFurniture.Mount.WALL, SoundType.WOOD, 3, 0, 12, 13, 43, 16));
+                com.stardew.craft.block.decor.WallSkateboardBlock::new);
+        public static final DeferredBlock<Block> JOJA_COLA_PAINTING = BLOCKS.register("joja_cola_painting",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.METAL).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/joja_cola_painting", 3, 2, 13, 29, 30));
+        public static final DeferredBlock<Block> MORRIS_PORTRAIT = BLOCKS.register("morris_portrait",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.METAL).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/morris_portrait", 7, 6, 13, 26, 25));
+        public static final DeferredBlock<Block> JOJA_HQ_PAINTING = BLOCKS.register("joja_hq_painting",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.METAL).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/joja_hq_painting", 2, 2, 13, 31, 30));
+        public static final DeferredBlock<Block> SMALL_ELIXIR_SHELF = BLOCKS.register("small_elixir_shelf",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/small_elixir_shelf", 4, 2, 8, 28, 14));
+        public static final DeferredBlock<Block> ELIXIR_SHELF = BLOCKS.register("elixir_shelf",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/elixir_shelf", 1, 1, 8, 31, 14));
+        public static final DeferredBlock<Block> SMALL_STACKED_ELIXIR_SHELF = BLOCKS.register("small_stacked_elixir_shelf",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/small_stacked_elixir_shelf", 4, 2, 8, 28, 30));
+        public static final DeferredBlock<Block> STACKED_ELIXIR_SHELF = BLOCKS.register("stacked_elixir_shelf",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/stacked_elixir_shelf", 1, 1, 8, 31, 30));
+        public static final DeferredBlock<Block> RUNES_PAINTING = BLOCKS.register("runes_painting",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/runes_painting", 1, 1, 13, 15, 32));
+        public static final DeferredBlock<Block> WIZARD_TOWER_PAINTING = BLOCKS.register("wizard_tower_painting",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/wizard_tower_painting", 2, 2, 13, 30, 30));
+        public static final DeferredBlock<Block> VOID_SWIRLS = BLOCKS.register("void_swirls",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/void_swirls", 2, 6, 13, 30, 28));
+        public static final DeferredBlock<Block> WIZARD_WALL_BOOKSHELF = BLOCKS.register("wizard_wall_bookshelf",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/wizard_wall_bookshelf", .5, 9, 7, 31.5, 23));
+        public static final DeferredBlock<Block> WIZARD_GLYPH = BLOCKS.register("wizard_glyph",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/wizard_glyph", 1, 1, 13, 15, 15));
+        public static final DeferredBlock<Block> JUNIMO_HUT_PAINTING = BLOCKS.register("junimo_hut_painting",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/junimo_hut_painting", 0, 2, 13, 16, 27));
+        public static final DeferredBlock<Block> JUNIMO_STARDROP_PAINTING = BLOCKS.register("junimo_stardrop_painting",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/junimo_stardrop_painting", 1, 1, 13, 31, 31));
+        public static final DeferredBlock<Block> JUNIMO_LITTLE_BUDDIES = BLOCKS.register("junimo_little_buddies",
+                () -> new com.stardew.craft.block.decor.WideFramedPrintBlock("junimo_little_buddies", 3));
+        public static final DeferredBlock<Block> JADE_HILLS_EXTENDED = BLOCKS.register("jade_hills_extended",
+                () -> new com.stardew.craft.block.decor.WideFramedPrintBlock("jade_hills_extended", 4));
+        public static final DeferredBlock<Block> JUNIMO_COMMUNITY_CENTER = BLOCKS.register("junimo_community_center",
+                () -> new com.stardew.craft.block.decor.WideFramedPrintBlock("junimo_community_center", 4));
+        public static final DeferredBlock<Block> JUNIMO_WALL_PLAQUE = BLOCKS.register("junimo_wall_plaque",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/junimo_wall_plaque", false));
+        public static final DeferredBlock<Block> ABIGAIL_PORTRAIT = BLOCKS.register("abigail_portrait",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/spouse_portraits/frame", 4, 4, 13, 28, 28));
+        public static final DeferredBlock<Block> EMILY_PORTRAIT = BLOCKS.register("emily_portrait",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/spouse_portraits/frame", 4, 4, 13, 28, 28));
+        public static final DeferredBlock<Block> HALEY_PORTRAIT = BLOCKS.register("haley_portrait",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/spouse_portraits/frame", 4, 4, 13, 28, 28));
+        public static final DeferredBlock<Block> LEAH_PORTRAIT = BLOCKS.register("leah_portrait",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/spouse_portraits/frame", 4, 4, 13, 28, 28));
+        public static final DeferredBlock<Block> MARU_PORTRAIT = BLOCKS.register("maru_portrait",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/spouse_portraits/frame", 4, 4, 13, 28, 28));
+        public static final DeferredBlock<Block> PENNY_PORTRAIT = BLOCKS.register("penny_portrait",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/spouse_portraits/frame", 4, 4, 13, 28, 28));
+        public static final DeferredBlock<Block> ALEX_PORTRAIT = BLOCKS.register("alex_portrait",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/spouse_portraits/frame", 4, 4, 13, 28, 28));
+        public static final DeferredBlock<Block> ELLIOTT_PORTRAIT = BLOCKS.register("elliott_portrait",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/spouse_portraits/frame", 4, 4, 13, 28, 28));
+        public static final DeferredBlock<Block> HARVEY_PORTRAIT = BLOCKS.register("harvey_portrait",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/spouse_portraits/frame", 4, 4, 13, 28, 28));
+        public static final DeferredBlock<Block> SAM_PORTRAIT = BLOCKS.register("sam_portrait",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/spouse_portraits/frame", 4, 4, 13, 28, 28));
+        public static final DeferredBlock<Block> SEBASTIAN_PORTRAIT = BLOCKS.register("sebastian_portrait",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/spouse_portraits/frame", 4, 4, 13, 28, 28));
+        public static final DeferredBlock<Block> SHANE_PORTRAIT = BLOCKS.register("shane_portrait",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/spouse_portraits/frame", 4, 4, 13, 28, 28));
+        public static final DeferredBlock<Block> KROBUS_PORTRAIT = BLOCKS.register("krobus_portrait",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/spouse_portraits/frame", 4, 4, 13, 28, 28));
+        public static final DeferredBlock<Block> JUNIMO_WALL_STAR = BLOCKS.register("junimo_wall_star",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.METAL).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/junimo_wall_star", false));
+        public static final DeferredBlock<Block> JUNIMO_BULLETIN_BOARD = BLOCKS.register("junimo_bulletin_board",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/junimo_bulletin_board", -14, 0, 12, 30, 30));
+        public static final DeferredBlock<Block> LEAFY_WALL_PANEL = BLOCKS.register("leafy_wall_panel",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.AZALEA_LEAVES).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/leafy_wall_panel", 0, -14, 12.25, 16, 32));
+        public static final DeferredBlock<Block> LIGHT_LEAFY_WALL_PANEL = BLOCKS.register("light_leafy_wall_panel",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.AZALEA_LEAVES).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/light_leafy_wall_panel", 0, 8, 12.25, 16, 32));
+        public static final DeferredBlock<Block> DARK_LEAFY_WALL_PANEL = BLOCKS.register("dark_leafy_wall_panel",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.AZALEA_LEAVES).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/dark_leafy_wall_panel", 0, -4, 12.25, 16, 32));
+        public static final DeferredBlock<Block> RETRO_BANNER = BLOCKS.register("retro_banner",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOL).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/retro_banner", 0, -7, 12, 16, 32));
+        public static final DeferredBlock<Block> GROOVY_PAINTING = BLOCKS.register("groovy_painting",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/groovy_painting", -15, 1, 12, 31, 31));
+        public static final DeferredBlock<Block> ABSTRACT_PAINTING = BLOCKS.register("abstract_painting",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/abstract_painting", 1, 2, 12, 31, 27));
+        public static final DeferredBlock<Block> STARSHIP_PAINTING = BLOCKS.register("starship_painting",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/starship_painting", -15, 1, 12, 31, 31));
+        public static final DeferredBlock<Block> BINARY_PAINTING = BLOCKS.register("binary_painting",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/binary_painting", 0, 1, 12, 16, 30));
+        public static final DeferredBlock<Block> CHECKERS_PAINTING = BLOCKS.register("checkers_painting",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/checkers_painting", 1, 6, 12, 15, 26));
+        public static final DeferredBlock<Block> UFO_PAINTING = BLOCKS.register("ufo_painting",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/ufo_painting", 1, 2, 12, 31, 29));
+        public static final DeferredBlock<Block> JOJA_J_PAINTING = BLOCKS.register("joja_j_painting",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.METAL).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/joja_j_painting", 2, 8, 13, 15, 22));
+        public static final DeferredBlock<Block> JOJA_COLA_ORNAMENT = BLOCKS.register("joja_cola_ornament",
+                () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
+                        .sound(SoundType.METAL).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/joja_cola_ornament", 1, 2, 8, 15, 31));
+        public static final DeferredBlock<Block> DECORATIVE_WIZARD_DOOR = BLOCKS.register("decorative_wizard_door",
+                () -> new com.stardew.craft.block.decor.PaintedWallPrizeBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/decorative_wizard_door", 2, 3, 1, 0, 10, 31, 41, 16));
+        public static final DeferredBlock<Block> DECORATIVE_JUNIMO_DOOR = BLOCKS.register("decorative_junimo_door",
+                () -> new com.stardew.craft.block.decor.PaintedWallPrizeBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/decorative_junimo_door", 2, 3, 1, 0, 10, 29, 37, 16));
+        public static final DeferredBlock<Block> DECORATIVE_RETRO_DOOR = BLOCKS.register("decorative_retro_door",
+                () -> new com.stardew.craft.block.decor.PaintedWallPrizeBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/decorative_retro_door", 2, 3, 2, 0, 10, 28, 36, 16));
+        public static final DeferredBlock<Block> DECORATIVE_DOOR_1 = BLOCKS.register("decorative_door_1",
+                () -> new com.stardew.craft.block.decor.PaintedWallPrizeBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/decorative_door_1", 2, 2, 7, 0, 10, 25, 31, 16));
+        public static final DeferredBlock<Block> DECORATIVE_DOOR_2 = BLOCKS.register("decorative_door_2",
+                () -> new com.stardew.craft.block.decor.PaintedWallPrizeBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/decorative_door_2", 2, 2, 7, 0, 10, 25, 31, 16));
+        public static final DeferredBlock<Block> DECORATIVE_DOOR_3 = BLOCKS.register("decorative_door_3",
+                () -> new com.stardew.craft.block.decor.PaintedWallPrizeBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/decorative_door_3", 2, 2, 7, 0, 10, 25, 31, 16));
+        public static final DeferredBlock<Block> DECORATIVE_DOOR_4 = BLOCKS.register("decorative_door_4",
+                () -> new com.stardew.craft.block.decor.PaintedWallPrizeBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/decorative_door_4", 2, 2, 7, 0, 10, 25, 31, 16));
+        public static final DeferredBlock<Block> DECORATIVE_DOOR_5 = BLOCKS.register("decorative_door_5",
+                () -> new com.stardew.craft.block.decor.PaintedWallPrizeBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/decorative_door_5", 2, 2, 7, 0, 10, 25, 31, 16));
+        public static final DeferredBlock<Block> DECORATIVE_DOOR_6 = BLOCKS.register("decorative_door_6",
+                () -> new com.stardew.craft.block.decor.PaintedWallPrizeBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/decorative_door_6", 1, 2, 0, 0, 10, 16, 31, 16));
+        public static final DeferredBlock<Block> DECORATIVE_LADDER = BLOCKS.register("decorative_ladder", com.stardew.craft.block.decor.DecorativeLadderBlock::new);
+        public static final DeferredBlock<Block> WALL_CLOCK = BLOCKS.register("wall_clock",
+                () -> new com.stardew.craft.block.decor.PaintedWallPrizeBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/wall_clock", 1, 1, .5, .5, 13, 15.5, 15.5, 16));
+        public static final DeferredBlock<Block> DECORATIVE_SHOVEL = BLOCKS.register("decorative_shovel",
+                () -> new com.stardew.craft.block.decor.PaintedWallPrizeBlock(Block.Properties.of()
+                        .sound(SoundType.WOOD).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/decorative_shovel", 1, 2, 3.5, 0, 13, 12.5, 29, 16));
+        public static final DeferredBlock<Block> DECORATIVE_JOJA_DOOR = BLOCKS.register("decorative_joja_door",
+                () -> new com.stardew.craft.block.decor.PaintedWallPrizeBlock(Block.Properties.of()
+                        .sound(SoundType.METAL).noOcclusion().strength(.5F)
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "stardewcraft:block/decor/decorative_joja_door", 2, 3, 2, 0, 11, 29, 37, 16));
+        public static final DeferredBlock<Block> JOJA_WALL_J = BLOCKS.register("joja_wall_j",
+                () -> new com.stardew.craft.block.decor.PaintedWallPrizeBlock(
+                        Block.Properties.of().noOcclusion().strength(.6F).sound(SoundType.METAL),
+                        "stardewcraft:block/furniture/joja_wall_j/0_0", 2, 2, 12, 6, 14, 24, 28, 16));
+        public static final DeferredBlock<Block> COW_DECAL = BLOCKS.register("cow_decal",
+                () -> new DesertPrizeFurniture(Block.Properties.of().noOcclusion().noCollission().strength(.6F).sound(SoundType.WOOL),
+                        "stardewcraft:block/furniture/cow_decal/0_0", 3, 2, 1, DesertPrizeFurniture.Mount.WALL, 3, 2, 15.75, 47, 31, 16));
         public static final DeferredBlock<Block> CHICKEN_DECAL = BLOCKS.register("chicken_decal",
-                () -> new DesertPrizeFurniture(Block.Properties.of().noOcclusion().noCollission().strength(.6F).sound(SoundType.WOOL), "chicken_decal_0_0", 3, 2, 1, DesertPrizeFurniture.Mount.WALL, 0, 6, 15, 48, 32, 16));
+                () -> new DesertPrizeFurniture(Block.Properties.of().noOcclusion().noCollission().strength(.6F).sound(SoundType.WOOL), "chicken_decal_0_0", 3, 2, 1, DesertPrizeFurniture.Mount.WALL, 2, 10, 15.75, 43, 28, 16));
         public static final DeferredBlock<Block> EXOTIC_PALACE = BLOCKS.register("exotic_palace",
-                () -> new DesertPrizeFurniture("exotic_palace_0_0", 3, 3, 1, DesertPrizeFurniture.Mount.WALL, SoundType.WOOD, 0, 3, 12, 48, 48, 16));
+                com.stardew.craft.block.decor.ExoticPalaceBlock::new);
         public static final DeferredBlock<Block> CLASSIC_LAMP = BLOCKS.register("classic_lamp",
-                () -> new DesertPrizeFurniture.Light("classic_lamp_off_0", false));
+                com.stardew.craft.block.decor.ClassicLampBlock::new);
         public static final DeferredBlock<Block> CRYSTAL_CHAIR = BLOCKS.register("crystal_chair",
                 com.stardew.craft.block.utility.CrystalChairBlock::new);
         public static final DeferredBlock<Block> IRIDIUM_FIREPLACE = BLOCKS.register("iridium_fireplace",
-                () -> new DesertPrizeFurniture.Light("iridium_fireplace/body/0_0", true, SoundType.DEEPSLATE_BRICKS, 1.5F, 78));
+                com.stardew.craft.block.decor.IridiumFireplaceBlock::new);
         public static final DeferredBlock<Block> DESERT_FIREPLACE = BLOCKS.register("desert_fireplace",
-                () -> new DesertPrizeFurniture.Light("desert_fireplace/body/0_0", true));
+                com.stardew.craft.block.decor.DesertFireplaceBlock::new);
 
         public static final DeferredBlock<Block> SAM_GAME_COMPUTER = BLOCKS.register("sam_game_computer",
                 () -> new MapDecorStaticBlock(Block.Properties.of().noOcclusion().strength(.6F).sound(SoundType.WOOD),
@@ -5889,6 +7514,8 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
         public static final DeferredBlock<Block> SPRING_WALL_BASKET = BLOCKS.register("spring_wall_basket",
                 () -> new DesertPrizeFurniture("stardewcraft:block/cinema/spring_wall_basket/unused", 1, 2, 1,
                         DesertPrizeFurniture.Mount.WALL, SoundType.WOOD, 1, 2, 2, 15, 27, 16));
+        public static final DeferredBlock<com.stardew.craft.communitycenter.block.CinemaWallPosterBlock> CINEMA_WALL_POSTER =
+                BLOCKS.register("cinema_wall_poster", com.stardew.craft.communitycenter.block.CinemaWallPosterBlock::new);
         public static final DeferredBlock<com.stardew.craft.block.decor.FramedMoviePosterBlock> FRAMED_MOVIE_POSTER =
                         BLOCKS.register("framed_movie_poster", com.stardew.craft.block.decor.FramedMoviePosterBlock::new);
         public static final DeferredBlock<Block> WINTER_TREE_DECAL = BLOCKS.register("winter_tree_decal",
@@ -5934,11 +7561,18 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                         .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
                         "stardewcraft:block/farmhouse/abigail_guinea_pig_hutch/0", 2, 2, 1, DesertPrizeFurniture.Mount.FLOOR,
                         0, 0, 1, 32, 30, 16));
-        public static final DeferredBlock<Block> ABIGAIL_WALL_SWORD = BLOCKS.register("abigail_wall_sword",
-                () -> new DesertPrizeFurniture(Block.Properties.of().noOcclusion().strength(.6F).sound(SoundType.METAL)
-                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
-                        "stardewcraft:block/farmhouse/abigail_wall_sword/0", 1, 2, 1, DesertPrizeFurniture.Mount.WALL,
-                        2, 1, 11, 14, 30, 16));
+        public static final DeferredBlock<Block> ABIGAIL_WALL_SWORD =
+                BLOCKS.register("abigail_wall_sword", ModBlocks::createWallSword);
+        public static final DeferredBlock<Block> GUILD_WALL_SWORD =
+                BLOCKS.register("guild_wall_sword", ModBlocks::createWallSword);
+
+        private static Block createWallSword() {
+            return new DesertPrizeFurniture(Block.Properties.of().noOcclusion().strength(.6F).sound(SoundType.METAL)
+                    .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                    "stardewcraft:block/farmhouse/abigail_wall_sword/0", 1, 2, 1, DesertPrizeFurniture.Mount.WALL,
+                    2, 1, 11, 14, 30, 16);
+        }
+
         public static final DeferredBlock<Block> ELLIOTT_BOOKCASE = BLOCKS.register("elliott_bookcase",
                 () -> new DesertPrizeFurniture(Block.Properties.of().noOcclusion().strength(.6F).sound(SoundType.WOOD)
                         .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
@@ -5947,6 +7581,32 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
         public static final DeferredBlock<Block> FARMHOUSE_ELLIOTT_WALL = BLOCKS.register("farmhouse_elliott_wall",
                 () -> new Block(Block.Properties.of().mapColor(net.minecraft.world.level.material.MapColor.WOOD)
                         .sound(SoundType.WOOD).strength(1.0F)));
+        public static final DeferredBlock<Block> BUTTERFLY_HUTCH = BLOCKS.register("butterfly_hutch",
+                () -> new com.stardew.craft.block.decor.ButterflyHutchBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD).noOcclusion()
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(1.0F, 1.5F)));
+        public static final DeferredBlock<Block> BROCHURE_CABINET = BLOCKS.register("brochure_cabinet",
+                () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.Large(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD)
+                        .noOcclusion().strength(1.0F, 1.5F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "bookcases/brochure_cabinet/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(4, 0, 1, 44, 34, 15), Block.box(19, 34, 2, 29, 37, 7),
+                                        Block.box(18, 37, 3, 29, 42, 6))));
+        public static final DeferredBlock<Block> RETRO_CABINET = BLOCKS.register("retro_cabinet",
+                () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD)
+                        .noOcclusion().strength(1.0F, 1.5F).pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK),
+                        "bookcases/retro_cabinet/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                        Block.box(2, 3, 3, 30, 21, 15), Block.box(1, 21, 1, 31, 23, 16),
+                                        Block.box(3, 0, 3, 6, 3, 6), Block.box(26, 0, 3, 29, 3, 6),
+                                        Block.box(3, 0, 12, 6, 3, 15), Block.box(26, 0, 12, 29, 3, 15))));
+        public static final DeferredBlock<Block> CHINA_CABINET = BLOCKS.register("china_cabinet",
+                () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock.Large(Block.Properties.of()
+                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD).noOcclusion()
+                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(1.0F, 1.5F),
+                        "bookcases/china_cabinet/original", net.minecraft.world.phys.shapes.Shapes.or(
+                                Block.box(1, 0, 1, 47, 16, 16), Block.box(0, 16, 0, 48, 18, 16),
+                                Block.box(1, 18, 5, 47, 41, 15), Block.box(0, 41, 4, 48, 45, 16))));
         public static final DeferredBlock<Block> ARTIST_BOOKCASE = BLOCKS.register("artist_bookcase",
                 () -> new com.stardew.craft.block.decor.PaintedBookcaseBlock(Block.Properties.of()
                         .mapColor(net.minecraft.world.level.material.MapColor.WOOD).sound(SoundType.WOOD).noOcclusion()
@@ -5984,7 +7644,7 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                         .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).strength(1.0F, 1.5F)));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> PERIODIC_TABLE = BLOCKS.register("periodic_table",
-                        () -> new com.stardew.craft.block.decor.MapDecorWallStaticBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.SNOW)
                                         .sound(net.minecraft.world.level.block.SoundType.WOOD)
                                         .noOcclusion()
@@ -6279,6 +7939,130 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                         .sound(net.minecraft.world.level.block.SoundType.BAMBOO_WOOD).noOcclusion().strength(0.2F),
                                         "stardewcraft:block/lawn_seating/plastic_lawn_chair", 11.0 / 16.0));
 
+        public static final DeferredBlock<Block> SIX_PACK_RINGS = BLOCKS.register("six_pack_rings",
+                        () -> new com.stardew.craft.block.decor.FloorClutterBlock(Block.Properties.of()
+                                        .mapColor(net.minecraft.world.level.material.MapColor.SNOW)
+                                        .sound(SoundType.BAMBOO_WOOD).noOcclusion().strength(0.1F),
+                                        "stardewcraft:block/trash/six_pack_rings", 0.5, 1, 15.5, 15, 1));
+
+        public static final DeferredBlock<Block> DISCARDED_BOTTLE = BLOCKS.register("discarded_bottle",
+                        () -> new com.stardew.craft.block.decor.DiscardedBottleBlock(Block.Properties.of()
+                                        .mapColor(net.minecraft.world.level.material.MapColor.COLOR_GREEN)
+                                        .sound(SoundType.GLASS).noOcclusion().strength(0.2F)));
+
+        public static final DeferredBlock<Block> DECORATIVE_TRASH_CAN = BLOCKS.register("decorative_trash_can",
+                        () -> new com.stardew.craft.block.decor.PaintedFloorClutterBlock(Block.Properties.of()
+                                        .mapColor(net.minecraft.world.level.material.MapColor.METAL)
+                                        .sound(SoundType.METAL).noOcclusion().strength(1.0F),
+                                        "stardewcraft:block/trash/decorative_trash_can", net.minecraft.world.phys.shapes.Shapes.or(
+                                                Block.box(2.88, 0, 2.88, 13.12, 12.8, 13.12),
+                                                Block.box(2.24, 12.8, 2.24, 13.76, 14.08, 13.76),
+                                                Block.box(4.8, 14.08, 7.68, 11.2, 16, 8.32)), true));
+
+        public static final DeferredBlock<Block> ALUMINUM_CAN = BLOCKS.register("aluminum_can",
+                        () -> new com.stardew.craft.block.decor.FloorClutterBlock(Block.Properties.of()
+                                        .mapColor(net.minecraft.world.level.material.MapColor.METAL)
+                                        .sound(SoundType.METAL).noOcclusion().strength(0.2F),
+                                        "stardewcraft:block/trash/aluminum_can", 4.25, 4.25, 11.75, 11.75, 4));
+
+        public static final DeferredBlock<Block> SPILLED_BEVERAGE = BLOCKS.register("spilled_beverage",
+                        () -> new com.stardew.craft.block.decor.FloorClutterBlock(Block.Properties.of()
+                                        .mapColor(net.minecraft.world.level.material.MapColor.METAL)
+                                        .sound(SoundType.METAL).noOcclusion().strength(0.2F),
+                                        "stardewcraft:block/trash/spilled_beverage", net.minecraft.world.phys.shapes.Shapes.or(
+                                                Block.box(1, 0, 7, 11, 0.5, 15),
+                                                Block.box(7, 0, 4, 12, 4, 9),
+                                                Block.box(9, 0, 1.5, 14.5, 4, 7))));
+
+        public static final DeferredBlock<Block> DISCARDED_WRAPPER = BLOCKS.register("discarded_wrapper",
+                        () -> new com.stardew.craft.block.decor.PaintedFloorClutterBlock(Block.Properties.of()
+                                        .mapColor(net.minecraft.world.level.material.MapColor.COLOR_BLUE)
+                                        .sound(SoundType.WOOL).noOcclusion().strength(0.1F),
+                                        "stardewcraft:block/trash/discarded_wrapper", net.minecraft.world.phys.shapes.Shapes.or(
+                                                Block.box(4, 0, 8, 9, 0.5, 12.5),
+                                                Block.box(5, 0, 5, 11, 1, 11),
+                                                Block.box(8, 0, 3, 13, 1, 8))));
+
+        public static final DeferredBlock<Block> MESSY_SHIRT = BLOCKS.register("messy_shirt",
+                        () -> new com.stardew.craft.block.decor.PaintedFloorClutterBlock(Block.Properties.of()
+                                        .mapColor(net.minecraft.world.level.material.MapColor.COLOR_BLUE)
+                                        .sound(SoundType.WOOL).noOcclusion().strength(0.1F),
+                                        "stardewcraft:block/trash/messy_shirt", net.minecraft.world.phys.shapes.Shapes.or(
+                                                Block.box(7, 0, 0, 14, 1.05, 4),
+                                                Block.box(4, 0, 2, 11, 1.05, 7),
+                                                Block.box(1, 0, 6, 13, 1.05, 12),
+                                                Block.box(9, 0, 9, 14, 1.05, 11),
+                                                Block.box(4, 0, 12, 11, 1.05, 14))));
+
+        public static final DeferredBlock<Block> MESSY_SHORTS = BLOCKS.register("messy_shorts",
+                        () -> new com.stardew.craft.block.decor.PaintedFloorClutterBlock(Block.Properties.of()
+                                        .mapColor(net.minecraft.world.level.material.MapColor.COLOR_ORANGE)
+                                        .sound(SoundType.WOOL).noOcclusion().strength(0.1F),
+                                        "stardewcraft:block/trash/messy_shorts", net.minecraft.world.phys.shapes.Shapes.or(
+                                                Block.box(3, 0, 0, 11, 1.12, 4),
+                                                Block.box(1, 0, 3, 14, 1.12, 6),
+                                                Block.box(0.5, 0, 5, 15.5, 1.12, 10),
+                                                Block.box(3, 0, 9, 14, 1.12, 12),
+                                                Block.box(5, 0, 11, 13, 1.12, 15))));
+
+        public static final DeferredBlock<Block> PLASTIC_BAG = BLOCKS.register("plastic_bag",
+                        () -> new com.stardew.craft.block.decor.PaintedFloorClutterBlock(Block.Properties.of()
+                                        .mapColor(net.minecraft.world.level.material.MapColor.COLOR_CYAN)
+                                        .sound(SoundType.WOOL).noOcclusion().strength(0.1F),
+                                        "stardewcraft:block/trash/plastic_bag", net.minecraft.world.phys.shapes.Shapes.or(
+                                                Block.box(1.5, 0, 5, 13.5, 5, 11),
+                                                Block.box(2.5, 5, 5.75, 13.5, 7, 10.25),
+                                                Block.box(13.5, 7, 6.5, 15.5, 11, 8),
+                                                Block.box(11.5, 11, 6.5, 14.5, 12, 8),
+                                                Block.box(10.5, 10, 6.5, 13.5, 11, 8),
+                                                Block.box(8.5, 7, 6.5, 11.5, 10, 8),
+                                                Block.box(5.5, 7, 7.25, 9.5, 10, 8.75),
+                                                Block.box(4.5, 10, 7.25, 7.5, 12, 8.75),
+                                                Block.box(1.5, 12, 7.25, 4.5, 13, 8.75),
+                                                Block.box(0.5, 11, 7.25, 5.5, 12, 8.75),
+                                                Block.box(0.5, 7, 7.25, 2.5, 11, 8.75))));
+
+        public static final DeferredBlock<Block> TIRE = BLOCKS.register("tire",
+                        () -> new com.stardew.craft.block.decor.PaintedFloorClutterBlock(Block.Properties.of()
+                                        .mapColor(net.minecraft.world.level.material.MapColor.COLOR_BLACK)
+                                        .sound(SoundType.WOOL).noOcclusion().strength(0.8F),
+                                        "stardewcraft:block/trash/tire", net.minecraft.world.phys.shapes.Shapes.or(
+                                                Block.box(5, 0, 1, 11, 4, 5),
+                                                Block.box(5, 0, 11, 11, 4, 15),
+                                                Block.box(1, 0, 5, 5, 4, 11),
+                                                Block.box(11, 0, 5, 15, 4, 11),
+                                                Block.box(3, 0, 2, 5, 4, 5),
+                                                Block.box(2, 0, 3, 3, 4, 5),
+                                                Block.box(11, 0, 2, 13, 4, 5),
+                                                Block.box(13, 0, 3, 14, 4, 5),
+                                                Block.box(3, 0, 11, 5, 4, 14),
+                                                Block.box(2, 0, 11, 3, 4, 13),
+                                                Block.box(11, 0, 11, 13, 4, 14),
+                                                Block.box(13, 0, 11, 14, 4, 13),
+                                                Block.box(5, 0, 5, 6, 4, 6),
+                                                Block.box(10, 0, 5, 11, 4, 6),
+                                                Block.box(5, 0, 10, 6, 4, 11),
+                                                Block.box(10, 0, 10, 11, 4, 11)), true));
+
+        public static final DeferredBlock<Block> BURIED_TIRE = BLOCKS.register("buried_tire",
+                        () -> new com.stardew.craft.block.decor.PaintedFloorClutterBlock(Block.Properties.of()
+                                        .mapColor(net.minecraft.world.level.material.MapColor.COLOR_BLACK)
+                                        .sound(SoundType.WOOL).noOcclusion().strength(0.8F),
+                                        "stardewcraft:block/trash/buried_tire", net.minecraft.world.phys.shapes.Shapes.or(
+                                                Block.box(1, 0, 6, 5, 3, 10),
+                                                Block.box(11, 0, 6, 15, 3, 10),
+                                                Block.box(5, 2, 6, 6, 3, 10),
+                                                Block.box(10, 2, 6, 11, 3, 10),
+                                                Block.box(2, 3, 6, 14, 5, 10),
+                                                Block.box(3, 5, 6, 13, 6, 10),
+                                                Block.box(5, 6, 6, 11, 7, 10)), true));
+
+        public static final DeferredBlock<Block> BROKEN_TELEVISION = BLOCKS.register("broken_television",
+                        () -> new com.stardew.craft.block.decor.BrokenTelevisionBlock(Block.Properties.of()
+                                        .mapColor(net.minecraft.world.level.material.MapColor.COLOR_GRAY)
+                                        .sound(SoundType.METAL).noOcclusion().strength(0.8F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
+
         public static final DeferredBlock<Block> TRASH_CATALOGUE = BLOCKS.register("trash_catalogue",
                         () -> new com.stardew.craft.block.decor.FurnitureCatalogueBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.METAL)
@@ -6334,10 +8118,9 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                         "stardewcraft:block/witch_hut/potion_table/stool", 9.0 / 16.0));
 
         public static final DeferredBlock<Block> WIZARD_CATALOGUE = BLOCKS.register("wizard_catalogue",
-                        () -> new com.stardew.craft.block.decor.FurnitureCatalogueBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.WizardCatalogueBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
-                                        .sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion().strength(0.4F),
-                                        "stardewcraft:block/farmhouse/maru_repair_manual", com.stardew.craft.core.ModTags.Items.WIZARD_CATALOGUE));
+                                        .sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion().strength(0.4F)));
 
         public static final DeferredBlock<Block> JOJA_CATALOGUE = BLOCKS.register("joja_catalogue",
                         () -> new com.stardew.craft.block.decor.FurnitureCatalogueBlock(Block.Properties.of()
@@ -6353,6 +8136,12 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                         .sound(net.minecraft.world.level.block.SoundType.WOOD)
                                         .noOcclusion()
                                         .strength(1.0F, 2.0F)));
+
+        public static final DeferredBlock<Block> WALL_CALENDAR = BLOCKS.register("wall_calendar",
+                        () -> new com.stardew.craft.block.decor.WallCalendarBlock(Block.Properties.of()
+                                        .sound(net.minecraft.world.level.block.SoundType.WOOD)
+                                        .noOcclusion().strength(0.4F)
+                                        .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
         // 公告栏 (SDV Bulletin Board)
         @SuppressWarnings("null")
@@ -6482,11 +8271,11 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                         .noOcclusion()
                                         .strength(0.6F, 1.2F), "stardewcraft:decor/community_center/cc_coal_bin"));
         public static final DeferredBlock<Block> CC_SHIP_ANCHOR = BLOCKS.register("cc_ship_anchor",
-                        () -> new com.stardew.craft.block.decor.MapDecorStaticBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.PaintedWallHangingBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.METAL)
                                         .sound(net.minecraft.world.level.block.SoundType.METAL)
                                         .noOcclusion()
-                                        .strength(0.6F, 1.2F), "stardewcraft:decor/community_center/cc_ship_anchor"));
+                                        .strength(0.6F, 1.2F), "stardewcraft:decor/community_center/cc_ship_anchor", 0, 3, 11, 16, 28));
         public static final DeferredBlock<Block> SODA_MACHINE = BLOCKS.register("soda_machine",
                         () -> new com.stardew.craft.block.utility.SodaMachineBlock(Block.Properties.of()
                                         .mapColor(MapColor.COLOR_BLUE).sound(SoundType.METAL)

@@ -3,6 +3,8 @@ package com.stardew.craft.event;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.crop.RiceCropBlock;
 import com.stardew.craft.core.ModDimensions;
+import com.stardew.craft.greenhouse.GreenhouseManager;
+import com.stardew.craft.gingerisland.IslandFarmhouse;
 import com.stardew.craft.manager.CropGrowthManager;
 import com.stardew.craft.weather.WeatherManager;
 import net.minecraft.core.BlockPos;
@@ -100,15 +102,17 @@ public class FarmlandMoistureHandler {
                     checkPos.set(playerPos.getX() + x, playerPos.getY() + y, playerPos.getZ() + z);
                     BlockState state = level.getBlockState(checkPos);
                     
-                    if (state.getBlock() instanceof FarmBlock && state.hasProperty(BlockStateProperties.MOISTURE)) {
-                        int currentMoisture = state.getValue(BlockStateProperties.MOISTURE);
-                        if (currentMoisture < 7) {
-                            BlockState wetState = state.setValue(BlockStateProperties.MOISTURE, 7);
-                            level.setBlock(checkPos, wetState, 2);
-                        }
-                    }
+                    if (state.getBlock() instanceof FarmBlock) waterFromRain(level, checkPos, state);
                 }
             }
+        }
+    }
+
+    public static void waterFromRain(ServerLevel level, BlockPos pos, BlockState farmland) {
+        if (farmland.getValue(BlockStateProperties.MOISTURE) < 7
+                && !GreenhouseManager.sheltersFromRain(level, pos) && !IslandFarmhouse.roomBounds(pos)
+                && WeatherManager.isRaining(level, pos)) {
+            level.setBlock(pos, farmland.setValue(BlockStateProperties.MOISTURE, 7), 2);
         }
     }
 }

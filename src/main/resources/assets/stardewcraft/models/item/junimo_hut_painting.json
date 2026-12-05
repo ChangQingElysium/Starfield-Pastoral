@@ -1,0 +1,26 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/junimo_hut_painting_held"
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/junimo_hut_painting_wood"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/junimo_hut_painting"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/junimo_hut_painting_dyed"
+    }
+  ]
+}

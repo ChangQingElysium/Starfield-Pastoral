@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "stardewcraft:joja_warehouse_siding",
     "stardewcraft:gray_metal_siding"
   ]
 }

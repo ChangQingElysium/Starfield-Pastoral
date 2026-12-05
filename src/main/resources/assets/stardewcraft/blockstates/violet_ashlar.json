@@ -1,0 +1,15 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "stardewcraft:block/violet_ashlar"
+      },
+      {
+        "model": "stardewcraft:block/violet_ashlar_1"
+      },
+      {
+        "model": "stardewcraft:block/violet_ashlar_2"
+      }
+    ]
+  }
+}

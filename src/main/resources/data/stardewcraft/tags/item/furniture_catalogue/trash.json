@@ -1,7 +1,19 @@
 {
   "replace": false,
   "values": [
+    "stardewcraft:plastic_lawn_end_table",
     "stardewcraft:plastic_lawn_chair",
+    "stardewcraft:discarded_bottle",
+    "stardewcraft:aluminum_can",
+    "stardewcraft:spilled_beverage",
+    "stardewcraft:discarded_wrapper",
+    "stardewcraft:messy_shirt",
+    "stardewcraft:messy_shorts",
+    "stardewcraft:plastic_bag",
+    "stardewcraft:tire",
+    "stardewcraft:buried_tire",
+    "stardewcraft:broken_television",
+    "stardewcraft:six_pack_rings",
     "stardewcraft:moldy_couch"
   ]
 }

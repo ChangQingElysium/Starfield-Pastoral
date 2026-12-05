@@ -62,6 +62,24 @@ public class EventSeenData extends SavedData {
         Set<String> events = playerEvents.computeIfAbsent(playerId, k -> new HashSet<>());
         events.removeAll(EventRegistry.equivalentIds(canonicalId));
         events.add(canonicalId);
+        if (HouseholdFarmVisit.COMMUNITY_TOUR.equals(canonicalId) || "611439".equals(canonicalId)) {
+            var server = ServerLifecycleHooks.getCurrentServer();
+            if (server != null) {
+                var data = com.stardew.craft.communitycenter.state.CommunityCenterSavedData.get(server.overworld());
+                com.stardew.craft.communitycenter.state.FarmTownHistory.unlockDoor(playerId);
+                com.stardew.craft.communitycenter.state.FarmTownHistory.record(data, playerId,
+                        com.stardew.craft.communitycenter.state.FarmTownHistory.TOUR,
+                        com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay());
+            }
+        }
+        if (EventRegistry.equivalentIds(eventId).contains("191393")
+                || com.stardew.craft.npc.runtime.TownCeremonyAwards.COMMUNITY.equals(eventId)) {
+            var server=ServerLifecycleHooks.getCurrentServer();
+            if (server!=null) com.stardew.craft.communitycenter.state.FarmTownHistory.record(
+                    com.stardew.craft.communitycenter.state.CommunityCenterSavedData.get(server.overworld()),playerId,
+                    com.stardew.craft.communitycenter.state.FarmTownHistory.REOPENED,
+                    com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay());
+        }
         setDirty();
     }
 

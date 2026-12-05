@@ -1,0 +1,92 @@
+{
+  "textures": {
+    "0": "stardewcraft:block/building/hutch_grille_large",
+    "particle": "stardewcraft:block/building/violet_course_south"
+  },
+  "elements": [
+    {
+      "name": "recess",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#0",
+          "uv": [
+            1.0,
+            2.0,
+            2.0,
+            3.0
+          ]
+        },
+        "south": {
+          "texture": "#0",
+          "uv": [
+            4.0625,
+            2.0,
+            5.0625,
+            3.0
+          ]
+        }
+      }
+    },
+    {
+      "name": "B",
+      "from": [
+        5,
+        0,
+        7
+      ],
+      "to": [
+        11,
+        16,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#0",
+          "uv": [
+            7.875,
+            2.0,
+            8.25,
+            3.0
+          ]
+        },
+        "east": {
+          "texture": "#0",
+          "uv": [
+            8.3125,
+            2.0,
+            8.6875,
+            3.0
+          ]
+        },
+        "south": {
+          "texture": "#0",
+          "uv": [
+            8.75,
+            2.0,
+            9.125,
+            3.0
+          ]
+        },
+        "west": {
+          "texture": "#0",
+          "uv": [
+            9.1875,
+            2.0,
+            9.5625,
+            3.0
+          ]
+        }
+      }
+    }
+  ]
+}

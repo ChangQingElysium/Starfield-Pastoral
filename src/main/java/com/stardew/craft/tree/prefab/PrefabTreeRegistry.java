@@ -233,6 +233,10 @@ public final class PrefabTreeRegistry extends SavedData {
 		return byMember.get(pos);
 	}
 
+    public java.util.List<PrefabTreeInstance> treesWithin(java.util.function.Predicate<BlockPos> area) {
+        return byRoot.values().stream().filter(tree -> area.test(tree.root())).toList();
+    }
+
     public long countRoots(java.util.function.Predicate<BlockPos> area) {
         return byRoot.keySet().stream().filter(area).count();
     }

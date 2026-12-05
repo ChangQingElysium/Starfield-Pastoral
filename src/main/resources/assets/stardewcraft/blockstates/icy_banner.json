@@ -3,7 +3,8 @@
     {
       "when": {
         "cell": "0",
-        "facing": "north"
+        "facing": "north",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/ice_festival/icy_banner/0",
@@ -13,7 +14,8 @@
     {
       "when": {
         "cell": "0",
-        "facing": "east"
+        "facing": "east",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/ice_festival/icy_banner/0",
@@ -23,7 +25,8 @@
     {
       "when": {
         "cell": "0",
-        "facing": "south"
+        "facing": "south",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/ice_festival/icy_banner/0",
@@ -33,7 +36,8 @@
     {
       "when": {
         "cell": "0",
-        "facing": "west"
+        "facing": "west",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/ice_festival/icy_banner/0",
@@ -43,7 +47,8 @@
     {
       "when": {
         "cell": "1",
-        "facing": "north"
+        "facing": "north",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/ice_festival/icy_banner/1",
@@ -53,7 +58,8 @@
     {
       "when": {
         "cell": "1",
-        "facing": "east"
+        "facing": "east",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/ice_festival/icy_banner/1",
@@ -63,7 +69,8 @@
     {
       "when": {
         "cell": "1",
-        "facing": "south"
+        "facing": "south",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/ice_festival/icy_banner/1",
@@ -73,7 +80,8 @@
     {
       "when": {
         "cell": "1",
-        "facing": "west"
+        "facing": "west",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/ice_festival/icy_banner/1",
@@ -83,7 +91,8 @@
     {
       "when": {
         "cell": "2",
-        "facing": "north"
+        "facing": "north",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/ice_festival/icy_banner/2",
@@ -93,7 +102,8 @@
     {
       "when": {
         "cell": "2",
-        "facing": "east"
+        "facing": "east",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/ice_festival/icy_banner/2",
@@ -103,7 +113,8 @@
     {
       "when": {
         "cell": "2",
-        "facing": "south"
+        "facing": "south",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/ice_festival/icy_banner/2",
@@ -113,10 +124,143 @@
     {
       "when": {
         "cell": "2",
-        "facing": "west"
+        "facing": "west",
+        "upholstery": "0"
       },
       "apply": {
         "model": "stardewcraft:block/ice_festival/icy_banner/2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/icy_banner/0_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/icy_banner/0_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/icy_banner/0_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/icy_banner/0_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/icy_banner/1_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/icy_banner/1_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/icy_banner/1_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/icy_banner/1_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/icy_banner/2_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/icy_banner/2_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/icy_banner/2_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ice_festival/icy_banner/2_dyed",
         "y": 270
       }
     }

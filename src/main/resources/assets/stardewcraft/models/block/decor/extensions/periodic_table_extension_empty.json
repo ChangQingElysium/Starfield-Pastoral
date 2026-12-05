@@ -1,7 +1,7 @@
 {
-	"parent": "minecraft:block/block",
-	"textures": {
-		"particle": "stardewcraft:block/decor/common/periodic_table"
-	},
-	"elements": []
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "stardewcraft:block/festival/periodic_table_rim"
+  },
+  "elements": []
 }

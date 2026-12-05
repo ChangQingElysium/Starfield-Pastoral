@@ -1,0 +1,179 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "sign": "stardewcraft:block/cinema/billboard/sign",
+    "letters": "stardewcraft:cinema_signs/ticket_board",
+    "particle": "stardewcraft:block/cinema/billboard/stone"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        2,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sign",
+          "uv": [
+            13.5625,
+            0.0,
+            14.5625,
+            0.125
+          ]
+        },
+        "south": {
+          "texture": "#sign",
+          "uv": [
+            14.625,
+            0.0,
+            15.625,
+            0.125
+          ]
+        },
+        "east": {
+          "texture": "#sign",
+          "uv": [
+            0.0,
+            0.8125,
+            0.75,
+            0.9375
+          ]
+        },
+        "up": {
+          "texture": "#sign",
+          "uv": [
+            0.8125,
+            0.8125,
+            1.8125,
+            1.5625
+          ]
+        },
+        "down": {
+          "texture": "#sign",
+          "uv": [
+            1.875,
+            0.8125,
+            2.875,
+            1.5625
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        2,
+        4
+      ],
+      "to": [
+        11,
+        4,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sign",
+          "uv": [
+            6.375,
+            0.8125,
+            6.75,
+            0.9375
+          ]
+        },
+        "south": {
+          "texture": "#sign",
+          "uv": [
+            6.8125,
+            0.8125,
+            7.1875,
+            0.9375
+          ]
+        },
+        "west": {
+          "texture": "#sign",
+          "uv": [
+            7.25,
+            0.8125,
+            7.625,
+            0.9375
+          ]
+        },
+        "east": {
+          "texture": "#sign",
+          "uv": [
+            7.6875,
+            0.8125,
+            8.0625,
+            0.9375
+          ]
+        },
+        "up": {
+          "texture": "#sign",
+          "uv": [
+            8.125,
+            0.8125,
+            8.5,
+            1.1875
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        6,
+        4,
+        5
+      ],
+      "to": [
+        10,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#sign",
+          "uv": [
+            8.5625,
+            1.8125,
+            8.8125,
+            2.5625
+          ]
+        },
+        "south": {
+          "texture": "#sign",
+          "uv": [
+            8.875,
+            1.8125,
+            9.125,
+            2.5625
+          ]
+        },
+        "west": {
+          "texture": "#sign",
+          "uv": [
+            9.1875,
+            1.8125,
+            9.4375,
+            2.5625
+          ]
+        },
+        "east": {
+          "texture": "#sign",
+          "uv": [
+            9.5,
+            1.8125,
+            9.75,
+            2.5625
+          ]
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,116 @@
+{
+  "variants": {
+    "facing=north,design=reel_arrow": {
+      "model": "stardewcraft:block/cinema/foyer_signs/reel_arrow",
+      "y": 0
+    },
+    "facing=east,design=reel_arrow": {
+      "model": "stardewcraft:block/cinema/foyer_signs/reel_arrow",
+      "y": 90
+    },
+    "facing=south,design=reel_arrow": {
+      "model": "stardewcraft:block/cinema/foyer_signs/reel_arrow",
+      "y": 180
+    },
+    "facing=west,design=reel_arrow": {
+      "model": "stardewcraft:block/cinema/foyer_signs/reel_arrow",
+      "y": 270
+    },
+    "facing=north,design=soda_light": {
+      "model": "stardewcraft:block/cinema/foyer_signs/soda_light",
+      "y": 0
+    },
+    "facing=east,design=soda_light": {
+      "model": "stardewcraft:block/cinema/foyer_signs/soda_light",
+      "y": 90
+    },
+    "facing=south,design=soda_light": {
+      "model": "stardewcraft:block/cinema/foyer_signs/soda_light",
+      "y": 180
+    },
+    "facing=west,design=soda_light": {
+      "model": "stardewcraft:block/cinema/foyer_signs/soda_light",
+      "y": 270
+    },
+    "facing=north,design=brand_plaque": {
+      "model": "stardewcraft:block/cinema/foyer_signs/brand_plaque",
+      "y": 0
+    },
+    "facing=east,design=brand_plaque": {
+      "model": "stardewcraft:block/cinema/foyer_signs/brand_plaque",
+      "y": 90
+    },
+    "facing=south,design=brand_plaque": {
+      "model": "stardewcraft:block/cinema/foyer_signs/brand_plaque",
+      "y": 180
+    },
+    "facing=west,design=brand_plaque": {
+      "model": "stardewcraft:block/cinema/foyer_signs/brand_plaque",
+      "y": 270
+    },
+    "facing=north,design=lobby_print": {
+      "model": "stardewcraft:block/cinema/foyer_signs/lobby_print",
+      "y": 0
+    },
+    "facing=east,design=lobby_print": {
+      "model": "stardewcraft:block/cinema/foyer_signs/lobby_print",
+      "y": 90
+    },
+    "facing=south,design=lobby_print": {
+      "model": "stardewcraft:block/cinema/foyer_signs/lobby_print",
+      "y": 180
+    },
+    "facing=west,design=lobby_print": {
+      "model": "stardewcraft:block/cinema/foyer_signs/lobby_print",
+      "y": 270
+    },
+    "facing=north,design=joja_lobby_print": {
+      "model": "stardewcraft:block/cinema/foyer_signs/joja_lobby_print",
+      "y": 0
+    },
+    "facing=east,design=joja_lobby_print": {
+      "model": "stardewcraft:block/cinema/foyer_signs/joja_lobby_print",
+      "y": 90
+    },
+    "facing=south,design=joja_lobby_print": {
+      "model": "stardewcraft:block/cinema/foyer_signs/joja_lobby_print",
+      "y": 180
+    },
+    "facing=west,design=joja_lobby_print": {
+      "model": "stardewcraft:block/cinema/foyer_signs/joja_lobby_print",
+      "y": 270
+    },
+    "facing=north,design=return_grille": {
+      "model": "stardewcraft:block/cinema/foyer_signs/return_grille",
+      "y": 0
+    },
+    "facing=east,design=return_grille": {
+      "model": "stardewcraft:block/cinema/foyer_signs/return_grille",
+      "y": 90
+    },
+    "facing=south,design=return_grille": {
+      "model": "stardewcraft:block/cinema/foyer_signs/return_grille",
+      "y": 180
+    },
+    "facing=west,design=return_grille": {
+      "model": "stardewcraft:block/cinema/foyer_signs/return_grille",
+      "y": 270
+    },
+    "facing=north,design=joja_return_grille": {
+      "model": "stardewcraft:block/cinema/foyer_signs/joja_return_grille",
+      "y": 0
+    },
+    "facing=east,design=joja_return_grille": {
+      "model": "stardewcraft:block/cinema/foyer_signs/joja_return_grille",
+      "y": 90
+    },
+    "facing=south,design=joja_return_grille": {
+      "model": "stardewcraft:block/cinema/foyer_signs/joja_return_grille",
+      "y": 180
+    },
+    "facing=west,design=joja_return_grille": {
+      "model": "stardewcraft:block/cinema/foyer_signs/joja_return_grille",
+      "y": 270
+    }
+  }
+}

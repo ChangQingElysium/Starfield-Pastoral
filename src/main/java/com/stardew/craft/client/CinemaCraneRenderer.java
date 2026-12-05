@@ -2,6 +2,9 @@ package com.stardew.craft.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.minecraft.core.Direction;
+import net.minecraft.world.phys.AABB;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.blockentity.FlowerDanceDecorBlockEntity;
 import com.stardew.craft.blockentity.LuauFestivalDecorBlockEntity;
@@ -30,7 +33,7 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 @EventBusSubscriber(modid="stardewcraft",value=Dist.CLIENT)
 public final class CinemaCraneRenderer {
     private enum Part {
-        BRIDGE,DRUM,CABLE,HEAD,WEST,EAST,GATE,STICK,BUTTON,BEAR,BUNNY,PLUSH,
+        BRIDGE,DRUM,SPOOL,SPLICE,CABLE,HEAD,WEST,EAST,GATE,STICK,BUTTON,BEAR,BUNNY,PLUSH,
         FLOWER_POT("block/festival/dried_sunflowers/0"), FLOWER_HEADS("block/festival/dried_sunflowers/1"),
         RED_CANE("decor/festival/winter_star_large_red_candy_cane"),
         GREEN_CANE("decor/festival/winter_star_large_green_candy_cane"),
@@ -54,6 +57,7 @@ public final class CinemaCraneRenderer {
     }
     private static final Part[] TOYS={Part.BEAR,Part.BUNNY,Part.PLUSH};
     private record Miniature(float scale, float bottom, float centerZ) {}
+    private static final Miniature MOVIE_STATUE = new Miniature(CraneMotion.MOVIE_STATUE_SCALE, 0, 8);
     private static final Miniature PALM = new Miniature(CraneMotion.PALM_SCALE, 0, 8);
     private static final Miniature LONG_PALM = new Miniature(CraneMotion.LONG_PALM_SCALE, 0, 8);
     private static final Miniature CACTUS = new Miniature(CraneMotion.CACTUS_SCALE, 0, 8);
@@ -93,15 +97,21 @@ public final class CinemaCraneRenderer {
         if (mc.level==null || mc.level.dimension()!=ModDimensions.STARDEW_VALLEY) return;
         var camera=e.getCamera().getPosition();
         for (var venue:CinemaAdmission.values()) {
-            var root=venue.craneOrigin();
+            var root=venue.craneOrigin(mc.level);
             if (camera.distanceToSqr(root.getCenter())>22*22 || !mc.level.getBlockState(root).is(ModBlocks.CINEMA_CRANE.get())) continue;
+            if (!e.getFrustum().isVisible(new AABB(root).inflate(3))) continue;
             boolean watching=current!=null && room.get()==mc.level && current.portal()==venue.portal;
             var motion=watching ? current.motion() : CraneMotion.REST;
             float age=(mc.level.getGameTime()-motion.start())+e.getPartialTick().getGameTimeDeltaPartialTick(false);
             var pose=e.getPoseStack();
             pose.pushPose();
-            pose.translate(root.getX()-camera.x,root.getY()+1-camera.y,root.getZ()-camera.z);
-            render(pose,motion,age,watching ? current.hatch() : -1,LevelRenderer.getLightColor(mc.level,root.north().above()));
+            pose.translate(root.getX()-camera.x,root.getY()-camera.y,root.getZ()-camera.z);
+            var facing = mc.level.getBlockState(root).getValue(net.minecraft.world.level.block.state.properties.BlockStateProperties.HORIZONTAL_FACING);
+            if (facing == net.minecraft.core.Direction.SOUTH) {
+                pose.translate(1, 0, 1);
+                pose.mulPose(Axis.YP.rotationDegrees(180));
+            }
+            render(pose,motion,age,watching ? current.hatch() : -1,LevelRenderer.getLightColor(mc.level,root.relative(facing).above()));
             pose.popPose();
             mc.renderBuffers().bufferSource().endBatch(Sheets.cutoutBlockSheet());
         }
@@ -114,6 +124,27 @@ public final class CinemaCraneRenderer {
         var mc=Minecraft.getInstance();
         mc.getBlockRenderer().getModelRenderer().renderModel(stack.last(),mc.renderBuffers().bufferSource().getBuffer(Sheets.cutoutBlockSheet()),
                 null,mc.getModelManager().getModel(part.id),1,1,1,light,OverlayTexture.NO_OVERLAY);
+    }
+    // The authored cable has a full payout painted above the four texels visible at rest.
+    private static void drawCable(PoseStack stack,float payout,int light) {
+        var mc=Minecraft.getInstance();
+        var model=mc.getModelManager().getModel(Part.CABLE.id);
+        var out=mc.renderBuffers().bufferSource().getBuffer(Sheets.cutoutBlockSheet());
+        for (var quad:model.getQuads(null,null,mc.level.random)) {
+            var face=quad.getDirection();
+            var sprite=quad.getSprite();
+            float dv=(sprite.getV1()-sprite.getV0())*payout/sprite.contents().height();
+            int[] data=quad.getVertices();
+            for (int i=0;i<data.length;i+=data.length/4) {
+                float x=Float.intBitsToFloat(data[i]),y=Float.intBitsToFloat(data[i+1]),z=Float.intBitsToFloat(data[i+2]);
+                float u=Float.intBitsToFloat(data[i+4]),v=Float.intBitsToFloat(data[i+5]);
+                if (y<.375f) y-=payout/16;
+                else if (face.getAxis().isHorizontal()) v-=dv;
+                out.addVertex(stack.last().pose(),x,y,z).setColor(-1).setUv(u,v)
+                        .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
+                        .setNormal(stack.last(),face.getStepX(),face.getStepY(),face.getStepZ());
+            }
+        }
     }
     private static void drawWinterPrize(PoseStack stack, int index, int light) {
         pixels(stack, 8, -1, 12);
@@ -245,6 +276,7 @@ public final class CinemaCraneRenderer {
             case CraneMotion.JADE_PLANT, CraneMotion.OPAL_CACTUS, CraneMotion.HOUSE_PLANT -> HOUSE_PLANT;
             case CraneMotion.GREEN_SERPENT, CraneMotion.PURPLE_SERPENT -> SERPENT;
             case CraneMotion.HARVEST_PUMPKIN -> HARVEST_PUMPKIN;
+            case CraneMotion.WUMBUS_STATUE, CraneMotion.BOBO_STATUE -> MOVIE_STATUE;
             case CraneMotion.GRAVE_STONE -> GRAVE_STONE;
             default -> throw new IllegalArgumentException("Unknown cabinet model " + index);
         };
@@ -261,52 +293,107 @@ public final class CinemaCraneRenderer {
     }
     private static void placedPrize(PoseStack stack,int prize,float x,float y,float z,float scale,int light) {
         var base = CraneMotion.grip(prize);
-        pixels(stack,8+x,-1+y,8+z);
+        pixels(stack,x,17+y,z);
         stack.scale(scale,scale,scale);
         pixels(stack,-8-base.bedX(),1,-8-base.bedZ());
         drawPrize(stack,prize,light);
     }
+    // Draw in the very same cabinet space as the yoke and prize bed. The four ticks
+    // bound the server's catch radius, even while the belt moves under the claw.
+    private static void aimGuide(PoseStack stack, CraneMotion motion, CraneMotion.Pose pose, float age) {
+        var buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+        var layer = RenderType.debugQuads();
+        var out = buffers.getBuffer(layer);
+        int slot = motion.catchAt(pose.x(), pose.z(), age);
+        float floor = 17.25f;
+        if (slot >= 0) {
+            var grip = motion.slotGrip(slot, age);
+            double angle = Math.toRadians(grip.angle());
+            floor += (float)(22 - grip.depth() - 5 * Math.cos(angle) - 1.5 * Math.sin(angle));
+        }
+        stack.pushPose();
+        pixels(stack, pose.x(), floor, pose.z());
+        stack.scale(1f / 16, 1f / 16, 1f / 16);
+        for (float top = 34 - floor; top > 1.6f; top -= 3f)
+            guideMark(stack, out, -.29f, top - 1.55f, -.29f, .29f, top, .29f);
+        float radius = CraneMotion.CATCH_RADIUS;
+        for (int turn = 0; turn < 4; turn++) {
+            guideMark(stack, out, -.36f, 0, radius - .55f, .36f, .48f, radius + .55f);
+            stack.mulPose(Axis.YP.rotationDegrees(90));
+        }
+        stack.popPose();
+        buffers.endBatch(layer);
+    }
+
+    private static void guideMark(PoseStack stack, VertexConsumer out, float x0, float y0, float z0,
+                                  float x1, float y1, float z1) {
+        for (var face : GUIDE_FACES) {
+            int color = switch (face) {
+                case UP -> 0xfff3b4;
+                case SOUTH, EAST -> 0xffc34e;
+                case NORTH, WEST -> 0xfa993d;
+                case DOWN -> 0xca6134;
+            };
+            LevelRenderer.renderFace(stack, out, face, x0, y0, z0, x1, y1, z1,
+                    (color >> 16) / 255f, (color >> 8 & 255) / 255f, (color & 255) / 255f, 1f);
+        }
+    }
+    private static final Direction[] GUIDE_FACES = Direction.values();
+
     private static void render(PoseStack stack,CraneMotion motion,float age,int hatch,int light) {
         var p=motion.pose(age);
+        pixels(stack,10,0,10);
+        stack.scale(.75f,.75f,.75f);
+        if (motion.stage() == CraneMotion.ACROSS || motion.stage() == CraneMotion.DEPTH)
+            aimGuide(stack, motion, p, age);
         stack.pushPose();
-        pixels(stack,0,0,p.z()-CraneMotion.HOME_Z);
+        pixels(stack,0,36,p.z()-CraneMotion.HOME_Z);
         draw(stack,Part.BRIDGE,light);
         pixels(stack,p.x()-CraneMotion.HOME_X,0,0);
         draw(stack,Part.DRUM,light);
         stack.pushPose();
-        pixels(stack,0,12,0); stack.scale(1,1+p.down(),1); pixels(stack,0,-12,0);
-        draw(stack,Part.CABLE,light);
+        turn(stack,Axis.ZP,(float)Math.toDegrees(p.down()/1.15),6.5f,10.55f,8);
+        draw(stack,Part.SPOOL,light);
         stack.popPose();
+        drawCable(stack,p.down(),light);
         pixels(stack,0,-p.down(),0);
         draw(stack,Part.HEAD,light);
         stack.pushPose();
-        turn(stack,Axis.ZP,p.curl(),10,10,17.5f);
+        turn(stack,Axis.ZP,p.curl(),4.46f,3,8);
         draw(stack,Part.WEST,light);
         stack.popPose();
-        turn(stack,Axis.ZP,-p.curl(),15,10,17.5f);
+        turn(stack,Axis.ZP,-p.curl(),11.54f,3,8);
         draw(stack,Part.EAST,light);
         stack.popPose();
+        for (int splice=0;splice<4;splice++) {
+            var point=motion.beltPoint(age,splice*.25);
+            stack.pushPose();
+            pixels(stack,point.x(),18.012f,point.z());
+            draw(stack,Part.SPLICE,light);
+            stack.popPose();
+        }
         var bed = motion.bed();
         for (int slot=0;slot<bed.slots().size();slot++) {
             int prize = bed.prize(slot);
             if (prize < 0) continue;
             stack.pushPose();
             if (slot == motion.target()) pixels(stack,p.toyX(),p.toyY(),p.toyZ());
-            placedPrize(stack,prize,bed.x(slot),0,bed.z(slot),bed.scale(),light);
+            var grip=motion.slotGrip(slot,age);
+            placedPrize(stack,prize,grip.bedX(),bed.onBelt(slot) ? 1 : 0,grip.bedZ(),bed.scale(),light);
             stack.popPose();
         }
         if (hatch >= 0) {
             stack.pushPose();
-            placedPrize(stack,hatch,CraneMotion.CHUTE_X,-10,CraneMotion.CHUTE_Z,bed.scale(),light);
+            placedPrize(stack,hatch,CraneMotion.CHUTE_X,-12,CraneMotion.CHUTE_Z,bed.scale(),light);
             stack.popPose();
         }
         stack.pushPose();
-        turn(stack,Axis.XP,p.gate(),23.5f,-4,7.5f);
+        turn(stack,Axis.XP,hatch>=0 ? 75f : p.gate(),-1,13,-1);
         draw(stack,Part.GATE,light);
         stack.popPose();
         stack.pushPose();
-        if (motion.stage()==CraneMotion.ACROSS) turn(stack,Axis.ZP,-12,23.5f,0,3.5f);
-        if (motion.stage()==CraneMotion.DEPTH) turn(stack,Axis.XP,12,23.5f,0,3.5f);
+        if (motion.stage()==CraneMotion.ACROSS) turn(stack,Axis.ZP,-12,18.5f,18,-4.5f);
+        if (motion.stage()==CraneMotion.DEPTH) turn(stack,Axis.XP,12,18.5f,18,-4.5f);
         draw(stack,Part.STICK,light);
         stack.popPose();
         stack.pushPose();

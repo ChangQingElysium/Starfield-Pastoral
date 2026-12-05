@@ -1,0 +1,2798 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "hardware": "stardewcraft:block/decor/decorative_retro_door",
+    "haft": "stardewcraft:block/decor/decorative_retro_door",
+    "particle": "stardewcraft:block/retro_tables/retro_table/particle"
+  },
+  "elements": [
+    {
+      "name": "lintel_north_12_5_8",
+      "from": [
+        -4,
+        25,
+        7
+      ],
+      "to": [
+        20,
+        26,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            0.0,
+            0.0,
+            1.5,
+            0.0625
+          ]
+        }
+      }
+    },
+    {
+      "name": "lintel_north_11_4_9",
+      "from": [
+        20,
+        21,
+        6
+      ],
+      "to": [
+        21,
+        25,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            1.5625,
+            0.0,
+            1.625,
+            0.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "lintel_north_11_29_9",
+      "from": [
+        -5,
+        21,
+        6
+      ],
+      "to": [
+        -4,
+        25,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            1.6875,
+            0.0,
+            1.75,
+            0.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "lintel_north_11_7_11",
+      "from": [
+        -2,
+        21,
+        6
+      ],
+      "to": [
+        18,
+        23,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            1.8125,
+            0.0,
+            3.0625,
+            0.125
+          ]
+        }
+      }
+    },
+    {
+      "name": "lintel_north_10_5_9",
+      "from": [
+        -4,
+        23,
+        5
+      ],
+      "to": [
+        20,
+        25,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            3.125,
+            0.0,
+            4.625,
+            0.125
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_north_11_4_13",
+      "from": [
+        20,
+        -10,
+        6
+      ],
+      "to": [
+        21,
+        21,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            4.6875,
+            0.0,
+            4.75,
+            1.9375
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_north_11_7_13",
+      "from": [
+        17,
+        -10,
+        6
+      ],
+      "to": [
+        18,
+        21,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            4.8125,
+            0.0,
+            4.875,
+            1.9375
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_north_11_26_13",
+      "from": [
+        -2,
+        -10,
+        6
+      ],
+      "to": [
+        -1,
+        21,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            4.9375,
+            0.0,
+            5.0,
+            1.9375
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_north_11_29_13",
+      "from": [
+        -5,
+        -10,
+        6
+      ],
+      "to": [
+        -4,
+        21,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            5.0625,
+            0.0,
+            5.125,
+            1.9375
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_north_11_5_22",
+      "from": [
+        18,
+        11,
+        6
+      ],
+      "to": [
+        20,
+        12,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            5.1875,
+            0.0,
+            5.3125,
+            0.0625
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_north_11_27_22",
+      "from": [
+        -4,
+        11,
+        6
+      ],
+      "to": [
+        -2,
+        12,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            5.375,
+            0.0,
+            5.5,
+            0.0625
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_north_11_5_35",
+      "from": [
+        18,
+        -2,
+        6
+      ],
+      "to": [
+        20,
+        -1,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            5.5625,
+            0.0,
+            5.6875,
+            0.0625
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_north_11_27_35",
+      "from": [
+        -4,
+        -2,
+        6
+      ],
+      "to": [
+        -2,
+        -1,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            5.75,
+            0.0,
+            5.875,
+            0.0625
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_north_11_5_43",
+      "from": [
+        18,
+        -10,
+        6
+      ],
+      "to": [
+        20,
+        -9,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            5.9375,
+            0.0,
+            6.0625,
+            0.0625
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_north_11_27_43",
+      "from": [
+        -4,
+        -10,
+        6
+      ],
+      "to": [
+        -2,
+        -9,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            6.125,
+            0.0,
+            6.25,
+            0.0625
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_north_10_5_11",
+      "from": [
+        18,
+        12,
+        5
+      ],
+      "to": [
+        20,
+        23,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            6.3125,
+            0.0,
+            6.4375,
+            0.6875
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_north_10_27_11",
+      "from": [
+        -4,
+        12,
+        5
+      ],
+      "to": [
+        -2,
+        23,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            6.5,
+            0.0,
+            6.625,
+            0.6875
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_north_10_5_23",
+      "from": [
+        18,
+        -1,
+        5
+      ],
+      "to": [
+        20,
+        11,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            6.6875,
+            0.0,
+            6.8125,
+            0.75
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_north_10_27_23",
+      "from": [
+        -4,
+        -1,
+        5
+      ],
+      "to": [
+        -2,
+        11,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            6.875,
+            0.0,
+            7.0,
+            0.75
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_north_10_5_36",
+      "from": [
+        18,
+        -9,
+        5
+      ],
+      "to": [
+        20,
+        -2,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            7.0625,
+            0.0,
+            7.1875,
+            0.4375
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_north_10_27_36",
+      "from": [
+        -4,
+        -9,
+        5
+      ],
+      "to": [
+        -2,
+        -2,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            7.25,
+            0.0,
+            7.375,
+            0.4375
+          ]
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_13_8_13",
+      "from": [
+        -1,
+        19,
+        8
+      ],
+      "to": [
+        17,
+        21,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            7.4375,
+            0.0,
+            8.5625,
+            0.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_13_8_15",
+      "from": [
+        16,
+        -10,
+        8
+      ],
+      "to": [
+        17,
+        19,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            8.625,
+            0.0,
+            8.6875,
+            1.8125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_13_25_15",
+      "from": [
+        -1,
+        -10,
+        8
+      ],
+      "to": [
+        0,
+        19,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            8.75,
+            0.0,
+            8.8125,
+            1.8125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_13_9_43",
+      "from": [
+        0,
+        -10,
+        8
+      ],
+      "to": [
+        16,
+        -9,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            8.875,
+            0.0,
+            9.875,
+            0.0625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_field_north_14_10_16",
+      "from": [
+        2,
+        10,
+        9
+      ],
+      "to": [
+        15,
+        18,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            9.9375,
+            0.0,
+            10.75,
+            0.5
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_field_north_14_10_25",
+      "from": [
+        9,
+        -8,
+        9
+      ],
+      "to": [
+        15,
+        9,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            10.8125,
+            0.0,
+            11.1875,
+            1.0625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_field_north_14_17_25",
+      "from": [
+        2,
+        -8,
+        9
+      ],
+      "to": [
+        8,
+        9,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            11.25,
+            0.0,
+            11.625,
+            1.0625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_12_9_15",
+      "from": [
+        0,
+        18,
+        7
+      ],
+      "to": [
+        16,
+        19,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            11.6875,
+            0.0,
+            12.6875,
+            0.0625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_12_9_16",
+      "from": [
+        15,
+        -9,
+        7
+      ],
+      "to": [
+        16,
+        18,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            12.75,
+            0.0,
+            12.8125,
+            1.6875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_12_23_16",
+      "from": [
+        0,
+        6,
+        7
+      ],
+      "to": [
+        2,
+        18,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            12.875,
+            0.0,
+            13.0,
+            0.75
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_12_10_24",
+      "from": [
+        2,
+        9,
+        7
+      ],
+      "to": [
+        15,
+        10,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            13.0625,
+            0.0,
+            13.875,
+            0.0625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_12_16_25",
+      "from": [
+        8,
+        -9,
+        7
+      ],
+      "to": [
+        9,
+        9,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            13.9375,
+            0.0,
+            14.0,
+            1.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_12_23_30",
+      "from": [
+        0,
+        -9,
+        7
+      ],
+      "to": [
+        2,
+        4,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            14.0625,
+            0.0,
+            14.1875,
+            0.8125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_12_10_42",
+      "from": [
+        9,
+        -9,
+        7
+      ],
+      "to": [
+        15,
+        -8,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            14.25,
+            0.0,
+            14.625,
+            0.0625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_12_17_42",
+      "from": [
+        2,
+        -9,
+        7
+      ],
+      "to": [
+        8,
+        -8,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            14.6875,
+            0.0,
+            15.0625,
+            0.0625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "knob_north_10_23_28",
+      "from": [
+        0,
+        4,
+        5
+      ],
+      "to": [
+        2,
+        6,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            15.125,
+            0.0,
+            15.25,
+            0.125
+          ]
+        }
+      }
+    },
+    {
+      "name": "back_south_15_5_8",
+      "from": [
+        -4,
+        -10,
+        10
+      ],
+      "to": [
+        20,
+        26,
+        11
+      ],
+      "faces": {
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            0.0,
+            2.0,
+            1.5,
+            4.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "back_south_15_4_9",
+      "from": [
+        20,
+        -10,
+        10
+      ],
+      "to": [
+        21,
+        25,
+        11
+      ],
+      "faces": {
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            1.5625,
+            2.0,
+            1.625,
+            4.1875
+          ]
+        }
+      }
+    },
+    {
+      "name": "back_south_15_29_9",
+      "from": [
+        -5,
+        -10,
+        10
+      ],
+      "to": [
+        -4,
+        25,
+        11
+      ],
+      "faces": {
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            1.6875,
+            2.0,
+            1.75,
+            4.1875
+          ]
+        }
+      }
+    },
+    {
+      "name": "lintel_east_5_12_8",
+      "from": [
+        19,
+        25,
+        7
+      ],
+      "to": [
+        20,
+        26,
+        10
+      ],
+      "faces": {
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            1.8125,
+            2.0,
+            2.0,
+            2.0625
+          ]
+        }
+      }
+    },
+    {
+      "name": "lintel_east_5_10_9",
+      "from": [
+        19,
+        23,
+        5
+      ],
+      "to": [
+        20,
+        25,
+        6
+      ],
+      "faces": {
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            2.0625,
+            2.0,
+            2.125,
+            2.125
+          ]
+        }
+      }
+    },
+    {
+      "name": "back_east_5_15_8",
+      "from": [
+        19,
+        25,
+        10
+      ],
+      "to": [
+        20,
+        26,
+        11
+      ],
+      "faces": {
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            2.1875,
+            2.0,
+            2.25,
+            2.0625
+          ]
+        }
+      }
+    },
+    {
+      "name": "lintel_east_4_11_9",
+      "from": [
+        20,
+        21,
+        6
+      ],
+      "to": [
+        21,
+        25,
+        10
+      ],
+      "faces": {
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            2.3125,
+            2.0,
+            2.5625,
+            2.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "back_east_4_15_9",
+      "from": [
+        20,
+        -10,
+        10
+      ],
+      "to": [
+        21,
+        25,
+        11
+      ],
+      "faces": {
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            2.625,
+            2.0,
+            2.6875,
+            4.1875
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_east_4_11_13",
+      "from": [
+        20,
+        -10,
+        6
+      ],
+      "to": [
+        21,
+        21,
+        10
+      ],
+      "faces": {
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            2.75,
+            2.0,
+            3.0,
+            3.9375
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_east_5_10_11",
+      "from": [
+        19,
+        12,
+        5
+      ],
+      "to": [
+        20,
+        23,
+        6
+      ],
+      "faces": {
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            3.0625,
+            2.0,
+            3.125,
+            2.6875
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_east_5_10_23",
+      "from": [
+        19,
+        -1,
+        5
+      ],
+      "to": [
+        20,
+        11,
+        6
+      ],
+      "faces": {
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            3.1875,
+            2.0,
+            3.25,
+            2.75
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_east_5_10_36",
+      "from": [
+        19,
+        -9,
+        5
+      ],
+      "to": [
+        20,
+        -2,
+        6
+      ],
+      "faces": {
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            3.3125,
+            2.0,
+            3.375,
+            2.4375
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_east_26_11_13",
+      "from": [
+        -2,
+        -10,
+        6
+      ],
+      "to": [
+        -1,
+        21,
+        8
+      ],
+      "faces": {
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            3.4375,
+            2.0,
+            3.5625,
+            3.9375
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_east_27_10_11",
+      "from": [
+        -3,
+        12,
+        5
+      ],
+      "to": [
+        -2,
+        23,
+        6
+      ],
+      "faces": {
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            3.625,
+            2.0,
+            3.6875,
+            2.6875
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_east_27_10_23",
+      "from": [
+        -3,
+        -1,
+        5
+      ],
+      "to": [
+        -2,
+        11,
+        6
+      ],
+      "faces": {
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            3.75,
+            2.0,
+            3.8125,
+            2.75
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_east_27_10_36",
+      "from": [
+        -3,
+        -9,
+        5
+      ],
+      "to": [
+        -2,
+        -2,
+        6
+      ],
+      "faces": {
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            3.875,
+            2.0,
+            3.9375,
+            2.4375
+          ]
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_east_16_12_25",
+      "from": [
+        8,
+        -8,
+        7
+      ],
+      "to": [
+        9,
+        9,
+        9
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            4.0,
+            2.0,
+            4.125,
+            3.0625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_east_23_12_16",
+      "from": [
+        1,
+        10,
+        7
+      ],
+      "to": [
+        2,
+        18,
+        9
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            4.1875,
+            2.0,
+            4.3125,
+            2.5
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_east_23_12_25",
+      "from": [
+        1,
+        6,
+        7
+      ],
+      "to": [
+        2,
+        9,
+        9
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            4.375,
+            2.0,
+            4.5,
+            2.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_east_23_12_30",
+      "from": [
+        1,
+        -8,
+        7
+      ],
+      "to": [
+        2,
+        4,
+        9
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            4.5625,
+            2.0,
+            4.6875,
+            2.75
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "knob_east_23_10_28",
+      "from": [
+        1,
+        4,
+        5
+      ],
+      "to": [
+        2,
+        6,
+        9
+      ],
+      "faces": {
+        "east": {
+          "texture": "#hardware",
+          "uv": [
+            4.75,
+            2.0,
+            5.0,
+            2.125
+          ]
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_east_9_12_15",
+      "from": [
+        15,
+        -9,
+        7
+      ],
+      "to": [
+        16,
+        19,
+        8
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            5.0625,
+            2.0,
+            5.125,
+            3.75
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "lintel_west_28_12_8",
+      "from": [
+        -4,
+        25,
+        7
+      ],
+      "to": [
+        -3,
+        26,
+        10
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            5.1875,
+            2.0,
+            5.375,
+            2.0625
+          ]
+        }
+      }
+    },
+    {
+      "name": "lintel_west_28_10_9",
+      "from": [
+        -4,
+        23,
+        5
+      ],
+      "to": [
+        -3,
+        25,
+        6
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            5.4375,
+            2.0,
+            5.5,
+            2.125
+          ]
+        }
+      }
+    },
+    {
+      "name": "back_west_28_15_8",
+      "from": [
+        -4,
+        25,
+        10
+      ],
+      "to": [
+        -3,
+        26,
+        11
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            5.5625,
+            2.0,
+            5.625,
+            2.0625
+          ]
+        }
+      }
+    },
+    {
+      "name": "lintel_west_29_11_9",
+      "from": [
+        -5,
+        21,
+        6
+      ],
+      "to": [
+        -4,
+        25,
+        10
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            5.6875,
+            2.0,
+            5.9375,
+            2.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "back_west_29_15_9",
+      "from": [
+        -5,
+        -10,
+        10
+      ],
+      "to": [
+        -4,
+        25,
+        11
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            6.0,
+            2.0,
+            6.0625,
+            4.1875
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_west_7_11_13",
+      "from": [
+        17,
+        -10,
+        6
+      ],
+      "to": [
+        18,
+        21,
+        8
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            6.125,
+            2.0,
+            6.25,
+            3.9375
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_west_6_10_11",
+      "from": [
+        18,
+        12,
+        5
+      ],
+      "to": [
+        19,
+        23,
+        6
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            6.3125,
+            2.0,
+            6.375,
+            2.6875
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_west_6_10_23",
+      "from": [
+        18,
+        -1,
+        5
+      ],
+      "to": [
+        19,
+        11,
+        6
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            6.4375,
+            2.0,
+            6.5,
+            2.75
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_west_6_10_36",
+      "from": [
+        18,
+        -9,
+        5
+      ],
+      "to": [
+        19,
+        -2,
+        6
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            6.5625,
+            2.0,
+            6.625,
+            2.4375
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_west_29_11_13",
+      "from": [
+        -5,
+        -10,
+        6
+      ],
+      "to": [
+        -4,
+        21,
+        10
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            6.6875,
+            2.0,
+            6.9375,
+            3.9375
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_west_28_10_11",
+      "from": [
+        -4,
+        12,
+        5
+      ],
+      "to": [
+        -3,
+        23,
+        6
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            7.0,
+            2.0,
+            7.0625,
+            2.6875
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_west_28_10_23",
+      "from": [
+        -4,
+        -1,
+        5
+      ],
+      "to": [
+        -3,
+        11,
+        6
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            7.125,
+            2.0,
+            7.1875,
+            2.75
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_west_28_10_36",
+      "from": [
+        -4,
+        -9,
+        5
+      ],
+      "to": [
+        -3,
+        -2,
+        6
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            7.25,
+            2.0,
+            7.3125,
+            2.4375
+          ]
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_west_9_12_16",
+      "from": [
+        15,
+        10,
+        7
+      ],
+      "to": [
+        16,
+        18,
+        9
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            7.375,
+            2.0,
+            7.5,
+            2.5
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_west_9_12_25",
+      "from": [
+        15,
+        -8,
+        7
+      ],
+      "to": [
+        16,
+        9,
+        9
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            7.5625,
+            2.0,
+            7.6875,
+            3.0625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_west_16_12_25",
+      "from": [
+        8,
+        -8,
+        7
+      ],
+      "to": [
+        9,
+        9,
+        9
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            7.75,
+            2.0,
+            7.875,
+            3.0625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_west_24_12_15",
+      "from": [
+        0,
+        6,
+        7
+      ],
+      "to": [
+        1,
+        19,
+        8
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            7.9375,
+            2.0,
+            8.0,
+            2.8125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_west_24_12_30",
+      "from": [
+        0,
+        -9,
+        7
+      ],
+      "to": [
+        1,
+        4,
+        8
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            8.0625,
+            2.0,
+            8.125,
+            2.8125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "knob_west_24_10_28",
+      "from": [
+        0,
+        4,
+        5
+      ],
+      "to": [
+        1,
+        6,
+        8
+      ],
+      "faces": {
+        "west": {
+          "texture": "#hardware",
+          "uv": [
+            8.1875,
+            2.0,
+            8.375,
+            2.125
+          ]
+        }
+      }
+    },
+    {
+      "name": "lintel_up_8_5_12",
+      "from": [
+        -4,
+        25,
+        7
+      ],
+      "to": [
+        20,
+        26,
+        10
+      ],
+      "faces": {
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            8.4375,
+            2.0,
+            9.9375,
+            2.1875
+          ]
+        }
+      }
+    },
+    {
+      "name": "back_up_8_5_15",
+      "from": [
+        -4,
+        25,
+        10
+      ],
+      "to": [
+        20,
+        26,
+        11
+      ],
+      "faces": {
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            10.0,
+            2.0,
+            11.5,
+            2.0625
+          ]
+        }
+      }
+    },
+    {
+      "name": "lintel_up_9_5_10",
+      "from": [
+        -4,
+        24,
+        5
+      ],
+      "to": [
+        20,
+        25,
+        7
+      ],
+      "faces": {
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            11.5625,
+            2.0,
+            13.0625,
+            2.125
+          ]
+        }
+      }
+    },
+    {
+      "name": "lintel_up_9_4_11",
+      "from": [
+        20,
+        24,
+        6
+      ],
+      "to": [
+        21,
+        25,
+        10
+      ],
+      "faces": {
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            13.125,
+            2.0,
+            13.1875,
+            2.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "lintel_up_9_29_11",
+      "from": [
+        -5,
+        24,
+        6
+      ],
+      "to": [
+        -4,
+        25,
+        10
+      ],
+      "faces": {
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            13.25,
+            2.0,
+            13.3125,
+            2.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "back_up_9_4_15",
+      "from": [
+        20,
+        24,
+        10
+      ],
+      "to": [
+        21,
+        25,
+        11
+      ],
+      "faces": {
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            13.375,
+            2.0,
+            13.4375,
+            2.0625
+          ]
+        }
+      }
+    },
+    {
+      "name": "back_up_9_29_15",
+      "from": [
+        -5,
+        24,
+        10
+      ],
+      "to": [
+        -4,
+        25,
+        11
+      ],
+      "faces": {
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            13.5,
+            2.0,
+            13.5625,
+            2.0625
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_up_23_5_10",
+      "from": [
+        18,
+        10,
+        5
+      ],
+      "to": [
+        20,
+        11,
+        6
+      ],
+      "faces": {
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            13.625,
+            2.0,
+            13.75,
+            2.0625
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_up_23_27_10",
+      "from": [
+        -4,
+        10,
+        5
+      ],
+      "to": [
+        -2,
+        11,
+        6
+      ],
+      "faces": {
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            13.8125,
+            2.0,
+            13.9375,
+            2.0625
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_up_36_5_10",
+      "from": [
+        18,
+        -3,
+        5
+      ],
+      "to": [
+        20,
+        -2,
+        6
+      ],
+      "faces": {
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            14.0,
+            2.0,
+            14.125,
+            2.0625
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_up_36_27_10",
+      "from": [
+        -4,
+        -3,
+        5
+      ],
+      "to": [
+        -2,
+        -2,
+        6
+      ],
+      "faces": {
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            14.1875,
+            2.0,
+            14.3125,
+            2.0625
+          ]
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_up_24_10_12",
+      "from": [
+        2,
+        9,
+        7
+      ],
+      "to": [
+        15,
+        10,
+        9
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            14.375,
+            2.0,
+            15.1875,
+            2.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_up_42_10_12",
+      "from": [
+        9,
+        -9,
+        7
+      ],
+      "to": [
+        15,
+        -8,
+        9
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            15.25,
+            2.0,
+            15.625,
+            2.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_up_42_17_12",
+      "from": [
+        2,
+        -9,
+        7
+      ],
+      "to": [
+        8,
+        -8,
+        9
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            0.0,
+            4.3125,
+            0.375,
+            4.4375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_up_15_9_12",
+      "from": [
+        0,
+        18,
+        7
+      ],
+      "to": [
+        16,
+        19,
+        8
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            0.4375,
+            4.3125,
+            1.4375,
+            4.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "knob_up_28_23_10",
+      "from": [
+        0,
+        5,
+        5
+      ],
+      "to": [
+        2,
+        6,
+        7
+      ],
+      "faces": {
+        "up": {
+          "texture": "#hardware",
+          "uv": [
+            1.5,
+            4.3125,
+            1.625,
+            4.4375
+          ]
+        }
+      }
+    },
+    {
+      "name": "lintel_down_12_8_11",
+      "from": [
+        -1,
+        21,
+        6
+      ],
+      "to": [
+        17,
+        22,
+        8
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hardware",
+          "uv": [
+            1.6875,
+            4.3125,
+            2.8125,
+            4.4375
+          ]
+        }
+      }
+    },
+    {
+      "name": "lintel_down_10_7_10",
+      "from": [
+        -2,
+        23,
+        5
+      ],
+      "to": [
+        18,
+        24,
+        6
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hardware",
+          "uv": [
+            2.875,
+            4.3125,
+            4.125,
+            4.375
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_down_43_4_11",
+      "from": [
+        17,
+        -10,
+        6
+      ],
+      "to": [
+        21,
+        -9,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hardware",
+          "uv": [
+            4.1875,
+            4.3125,
+            4.4375,
+            4.5625
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_down_43_26_11",
+      "from": [
+        -5,
+        -10,
+        6
+      ],
+      "to": [
+        -1,
+        -9,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hardware",
+          "uv": [
+            4.5,
+            4.3125,
+            4.75,
+            4.5625
+          ]
+        }
+      }
+    },
+    {
+      "name": "back_down_43_4_15",
+      "from": [
+        -5,
+        -10,
+        10
+      ],
+      "to": [
+        21,
+        -9,
+        11
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hardware",
+          "uv": [
+            4.8125,
+            4.3125,
+            6.4375,
+            4.375
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_down_21_5_10",
+      "from": [
+        18,
+        12,
+        5
+      ],
+      "to": [
+        20,
+        13,
+        6
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hardware",
+          "uv": [
+            6.5,
+            4.3125,
+            6.625,
+            4.375
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_down_21_27_10",
+      "from": [
+        -4,
+        12,
+        5
+      ],
+      "to": [
+        -2,
+        13,
+        6
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hardware",
+          "uv": [
+            6.6875,
+            4.3125,
+            6.8125,
+            4.375
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_down_34_5_10",
+      "from": [
+        18,
+        -1,
+        5
+      ],
+      "to": [
+        20,
+        0,
+        6
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hardware",
+          "uv": [
+            6.875,
+            4.3125,
+            7.0,
+            4.375
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_down_34_27_10",
+      "from": [
+        -4,
+        -1,
+        5
+      ],
+      "to": [
+        -2,
+        0,
+        6
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hardware",
+          "uv": [
+            7.0625,
+            4.3125,
+            7.1875,
+            4.375
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_down_42_5_10",
+      "from": [
+        18,
+        -9,
+        5
+      ],
+      "to": [
+        20,
+        -8,
+        6
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hardware",
+          "uv": [
+            7.25,
+            4.3125,
+            7.375,
+            4.375
+          ]
+        }
+      }
+    },
+    {
+      "name": "post_down_42_27_10",
+      "from": [
+        -4,
+        -9,
+        5
+      ],
+      "to": [
+        -2,
+        -8,
+        6
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hardware",
+          "uv": [
+            7.4375,
+            4.3125,
+            7.5625,
+            4.375
+          ]
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_down_43_8_13",
+      "from": [
+        -1,
+        -10,
+        8
+      ],
+      "to": [
+        17,
+        -9,
+        10
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            7.625,
+            4.3125,
+            8.75,
+            4.4375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_down_15_10_12",
+      "from": [
+        2,
+        18,
+        7
+      ],
+      "to": [
+        15,
+        19,
+        9
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            8.8125,
+            4.3125,
+            9.625,
+            4.4375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_down_24_10_12",
+      "from": [
+        9,
+        9,
+        7
+      ],
+      "to": [
+        15,
+        10,
+        9
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            9.6875,
+            4.3125,
+            10.0625,
+            4.4375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_down_24_17_12",
+      "from": [
+        2,
+        9,
+        7
+      ],
+      "to": [
+        8,
+        10,
+        9
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            10.125,
+            4.3125,
+            10.5,
+            4.4375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_down_42_9_12",
+      "from": [
+        0,
+        -9,
+        7
+      ],
+      "to": [
+        16,
+        -8,
+        8
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            10.5625,
+            4.3125,
+            11.5625,
+            4.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "knob_down_29_23_10",
+      "from": [
+        0,
+        4,
+        5
+      ],
+      "to": [
+        2,
+        5,
+        7
+      ],
+      "faces": {
+        "down": {
+          "texture": "#hardware",
+          "uv": [
+            11.625,
+            4.3125,
+            11.75,
+            4.4375
+          ]
+        }
+      }
+    }
+  ],
+  "display": {
+    "ground": {
+      "scale": [
+        0.29,
+        0.29,
+        0.29
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        0.38,
+        0.38,
+        0.38
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        -2,
+        3,
+        0
+      ],
+      "scale": [
+        0.33,
+        0.33,
+        0.33
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        1,
+        1,
+        1
+      ],
+      "scale": [
+        0.28,
+        0.28,
+        0.28
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        -2,
+        3,
+        0
+      ],
+      "scale": [
+        0.33,
+        0.33,
+        0.33
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        1,
+        1,
+        1
+      ],
+      "scale": [
+        0.28,
+        0.28,
+        0.28
+      ]
+    }
+  }
+}

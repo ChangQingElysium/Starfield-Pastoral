@@ -1,0 +1,198 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  256,
+  256
+ ],
+ "textures": {
+  "0": "stardewcraft:block/decor/retro_fireplace/body",
+  "particle": "stardewcraft:block/decor/retro_fireplace/particle"
+ },
+ "elements": [
+  {
+   "name": "左墩",
+   "from": [
+    2,
+    4,
+    3
+   ],
+   "to": [
+    8,
+    20,
+    15
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      9.5,
+      0.0,
+      9.875,
+      1.0
+     ],
+     "texture": "#0",
+     "tintindex": 1
+    },
+    "east": {
+     "uv": [
+      9.9375,
+      0.0,
+      10.6875,
+      1.0
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      10.75,
+      0.0,
+      11.125,
+      1.0
+     ],
+     "texture": "#0",
+     "tintindex": 1
+    },
+    "west": {
+     "uv": [
+      11.1875,
+      0.0,
+      11.9375,
+      1.0
+     ],
+     "texture": "#0",
+     "tintindex": 1
+    }
+   }
+  },
+  {
+   "name": "炉箅脚10",
+   "from": [
+    10,
+    4,
+    5
+   ],
+   "to": [
+    12,
+    6,
+    11
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      11.125,
+      3.0625,
+      11.25,
+      3.1875
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      11.3125,
+      3.0625,
+      11.6875,
+      3.1875
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      11.75,
+      3.0625,
+      11.875,
+      3.1875
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      11.9375,
+      3.0625,
+      12.3125,
+      3.1875
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      12.375,
+      3.0625,
+      12.5,
+      3.4375
+     ],
+     "texture": "#0"
+    }
+   }
+  },
+  {
+   "name": "柴一",
+   "from": [
+    9,
+    6,
+    6
+   ],
+   "to": [
+    22,
+    8,
+    8
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      14.0,
+      3.0625,
+      14.8125,
+      3.1875
+     ],
+     "texture": "#0"
+    },
+    "east": {
+     "uv": [
+      14.875,
+      3.0625,
+      15.0,
+      3.1875
+     ],
+     "texture": "#0"
+    },
+    "south": {
+     "uv": [
+      15.0625,
+      3.0625,
+      15.875,
+      3.1875
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      0.0,
+      3.6875,
+      0.125,
+      3.8125
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      0.1875,
+      3.6875,
+      1.0,
+      3.8125
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      1.0625,
+      3.6875,
+      1.875,
+      3.8125
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ],
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false
+}

@@ -56,7 +56,8 @@ public final class BookPowerEffects {
             StardewCraft.MODID, "book_horse_speed"
     );
     private static final double PLAYER_SPEED_STEP = 0.05D;
-    private static final double HORSE_SPEED_BONUS = 0.052083333333333336D;
+    // Farmer.getMovementSpeed adds both bonuses to the same mounted base (5 + 4.6).
+    private static final double MOUNTED_BASE = 9.6D;
     private static final double GRASS_SPEED_FACTOR = 0.960D;
     private static final double GRASS_BOOK_SPEED_FACTOR = 1.000D;
 
@@ -176,8 +177,11 @@ public final class BookPowerEffects {
             setModifier(player.getAttribute(Attributes.MOVEMENT_SPEED), PLAYER_SPEED_MODIFIER, 0.0D);
             setModifier(player.getAttribute(Attributes.MOVEMENT_SPEED), GRASS_PLAYER_SPEED_MODIFIER, 0.0D);
             removePreviousHorseModifier(player, horse.getId());
-            setModifier(horse.getAttribute(Attributes.MOVEMENT_SPEED), HORSE_SPEED_MODIFIER,
-                    hasPower(data, BOOK_HORSE) ? HORSE_SPEED_BONUS : 0.0D);
+            double bonus = hasPower(data, BOOK_HORSE) ? 0.5D : 0;
+            if (horse instanceof net.minecraft.world.entity.animal.horse.Horse mount
+                    && com.stardew.craft.horse.StableHorses.isStableHorse(mount)
+                    && com.stardew.craft.horse.StableHorseCare.fedToday(mount)) bonus += 0.4D;
+            setModifier(horse.getAttribute(Attributes.MOVEMENT_SPEED), HORSE_SPEED_MODIFIER, bonus / MOUNTED_BASE);
             LAST_HORSE_BY_PLAYER.put(player.getUUID(), horse.getId());
             return;
         }
@@ -210,6 +214,10 @@ public final class BookPowerEffects {
         if (attribute == null) {
             return;
         }
+        var current = attribute.getModifier(id);
+        if (current == null && amount <= 0) return;
+        if (current != null && current.amount() == amount
+                && current.operation() == AttributeModifier.Operation.ADD_MULTIPLIED_TOTAL) return;
         attribute.removeModifier(id);
         if (amount > 0.0D) {
             attribute.addTransientModifier(new AttributeModifier(
@@ -227,7 +235,7 @@ public final class BookPowerEffects {
         }
 
         Entity previous = player.level().getEntity(previousHorseId);
-        if (previous instanceof AbstractHorse horse) {
+        if (previous instanceof AbstractHorse horse && !(horse.getControllingPassenger() instanceof ServerPlayer)) {
             setModifier(horse.getAttribute(Attributes.MOVEMENT_SPEED), HORSE_SPEED_MODIFIER, 0.0D);
         }
         LAST_HORSE_BY_PLAYER.remove(player.getUUID());

@@ -43,6 +43,17 @@ public class ScarecrowBlock extends MapDecorStaticBlock implements EntityBlock {
         return dx * dx + dz * dz < radius * radius;
     }
 
+    // Chunk unloading also removes block entities. Keep protection indexed until the block itself goes.
+    @Override
+    public void onRemove(@Nonnull BlockState state, @Nonnull Level level, @Nonnull BlockPos pos,
+                         @Nonnull BlockState replacement, boolean moving) {
+        if (level instanceof ServerLevel server && state.getValue(PART) == Part.MAIN
+                && (!replacement.is(this) || replacement.getValue(PART) != Part.MAIN)) {
+            com.stardew.craft.manager.ScarecrowManager.get(server).unregister(server, pos);
+        }
+        super.onRemove(state, level, pos, replacement, moving);
+    }
+
     @Override
     @Nullable
     public BlockEntity newBlockEntity(@Nonnull BlockPos pos, @Nonnull BlockState state) {

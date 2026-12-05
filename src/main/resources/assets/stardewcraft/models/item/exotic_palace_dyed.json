@@ -1,0 +1,22 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/exotic_palace/held",
+    "textures": {
+      "glaze": "stardewcraft:block/decor/exotic_palace_paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/festival/exotic_palace_glaze"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/exotic_palace_light",
+        "layer1": "stardewcraft:item/furniture/exotic_palace_glaze"
+      }
+    }
+  }
+}

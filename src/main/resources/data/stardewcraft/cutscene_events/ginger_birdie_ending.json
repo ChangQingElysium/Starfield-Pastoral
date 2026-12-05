@@ -9,7 +9,7 @@
     {"cmd": "lock_player"},
     {"cmd": "fade", "mode": "out", "ticks": 8},
     {"cmd": "music", "track": "tropical_island_day"},
-    {"cmd": "spawn_actor", "actor": "birdie", "npc_id": "birdie", "x": 78.45, "y": 60, "z": 1897.5, "facing": 90},
+    {"cmd": "spawn_actor", "actor": "birdie", "npc_id": "birdie", "x": 79.16, "y": 60, "z": 1897.5, "facing": 90},
     {"cmd": "animate", "actor": "birdie", "anim": "fishing", "loop": true},
     {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "x": 81.6, "y": 60, "z": 1898.3, "facing": 90},
     {"cmd": "camera", "x": 75.8, "y": 59.88, "z": 1902.6, "yaw": -143.31, "pitch": 4.5, "ticks": 0},

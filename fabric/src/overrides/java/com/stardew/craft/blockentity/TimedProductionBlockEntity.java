@@ -1,4 +1,4 @@
-// Upstream-SHA256: e9733b3409a36228e480e866b48a6beb720ac0488a500d7a4b79b94b70c04d0b
+// Upstream-SHA256: 58cc6f6229c702e6314eb25c7887d4403e09d608fb8a1d44fd2e7865a668ad3b
 package com.stardew.craft.blockentity;
 
 
@@ -287,23 +287,17 @@ public abstract class TimedProductionBlockEntity extends BlockEntity implements 
      * Sleeping jumps to the next multiple, matching Utility.CalculateMinutesUntilMorning.
      */
     public static long getCurrentAbsMinute() {
-        StardewTimeManager tm = StardewTimeManager.get();
-        int currentTime = tm.getCurrentTime();
-        int effectiveMinuteOfDay;
-        if (currentTime >= StardewTimeManager.MORNING_START) {
-            effectiveMinuteOfDay = currentTime - StardewTimeManager.MORNING_START;
-        } else {
-            effectiveMinuteOfDay = 0;
-        }
-        return (getCurrentDayIndex() - 1) * EFFECTIVE_MINUTES_PER_DAY + (long) effectiveMinuteOfDay;
+        return absoluteMinute(StardewTimeManager.get());
+    }
+
+    public static long absoluteMinute(StardewTimeManager clock) {
+        long day = clock.getAbsoluteDay() - 1L;
+        return day * EFFECTIVE_MINUTES_PER_DAY
+                + Math.max(0, clock.getCurrentTime() - StardewTimeManager.MORNING_START);
     }
 
     protected static long getCurrentDayIndex() {
-        StardewTimeManager tm = StardewTimeManager.get();
-        int year = tm.getCurrentYear();
-        int season = tm.getCurrentSeason();
-        int day = tm.getCurrentDay();
-        return (long) (year - 1) * 112L + (long) season * 28L + (long) day;
+        return StardewTimeManager.get().getAbsoluteDay();
     }
 
     /** Utility.CalculateMinutesUntilMorning(timeOfDay, days) on the machine clock. */

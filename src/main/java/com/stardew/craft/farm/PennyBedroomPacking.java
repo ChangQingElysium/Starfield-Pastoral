@@ -8,6 +8,7 @@ import com.stardew.craft.block.decor.DesertPrizeFurniture;
 import com.stardew.craft.block.decor.FixedSeatFurnitureBlock;
 import com.stardew.craft.block.decor.IntegratedAabbDecorBlock;
 import com.stardew.craft.block.decor.WallDecalBlock;
+import com.stardew.craft.block.decor.PaintedWallHangingBlock;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
 import com.stardew.craft.block.tv.TVBlock;
 import com.stardew.craft.block.utility.ChairBlock;
@@ -427,8 +428,8 @@ public final class PennyBedroomPacking {
         var family=block.getClass();
         boolean homeTelevision = block instanceof TVBlock && !state.getValue(TVBlock.SPORTS_BROADCAST);
         if (!fence && !simpleModel && !homeTelevision && family!=MapDecorStaticBlock.class && family!=MapUtilityStaticBlock.class && family!=DesertPrizeFurniture.class && !(block instanceof com.stardew.craft.block.decor.DaylightFurnitureBlock)
-                && !(block instanceof FixedSeatFurnitureBlock) && family!=DesertPrizeFurniture.Light.class && family!=com.stardew.craft.block.utility.SamsBoomboxBlock.class
-                && family!=WallDecalBlock.class && !(block instanceof ChairBlock) && family!=DyeableChairBlock.class) return null;
+                && !(block instanceof FixedSeatFurnitureBlock) && !(block instanceof DesertPrizeFurniture.Light) && family!=com.stardew.craft.block.utility.SamsBoomboxBlock.class
+                && family!=WallDecalBlock.class && family!=PaintedWallHangingBlock.class && !(block instanceof ChairBlock) && family!=DyeableChairBlock.class) return null;
         var decor=(MapDecorStaticBlock)block;
         var stack=new ItemStack(block);
         if (stack.isEmpty() || entity!=null || state.getValue(MapDecorStaticBlock.PART)!=MapDecorStaticBlock.Part.MAIN
@@ -444,6 +445,8 @@ public final class PennyBedroomPacking {
         }
         if (block instanceof DyeableChairBlock) {
             stack = UpholsteredSeatItem.fromState(state);
+        } else if (block instanceof com.stardew.craft.block.decor.PaintedFurniture painted) {
+            stack = painted.packed(state);
         } else if (block instanceof FixedSeatFurnitureBlock fixedSeat) {
             stack = fixedSeat.getCloneItemStack(level,pos,state);
         }

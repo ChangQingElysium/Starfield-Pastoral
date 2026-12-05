@@ -26,11 +26,15 @@ public class ClientOvernightHandler {
     private static final Deque<Screen> PENDING_SCREENS = new ArrayDeque<>();
     private static boolean sequenceActive;
     private static boolean awaitingBoat;
+    private static net.minecraft.network.chat.Component lossNotice;
+    private static boolean levelSoundPending;
 
     private static int goldenParrotBags;
     public static int goldenParrotBags() { return goldenParrotBags; }
 
     public static void beginSequence() {
+        lossNotice = null;
+        levelSoundPending = false;
         LOCAL_OVERNIGHT_PROFESSIONS.clear();
         PENDING_SCREENS.clear();
         sequenceActive = false;
@@ -40,11 +44,7 @@ public class ClientOvernightHandler {
 
     /** Clears menu/fade state on disconnect or an aborted settlement. */
     public static void resetSession() {
-        LOCAL_OVERNIGHT_PROFESSIONS.clear();
-        PENDING_SCREENS.clear();
-        sequenceActive = false;
-        awaitingBoat = false;
-        goldenParrotBags = 0;
+        beginSequence();
         com.stardew.craft.cutscene.runtime.EventScreenFade.clear();
     }
 
@@ -72,6 +72,10 @@ public class ClientOvernightHandler {
         }
         StardewCraft.LOGGER.info("[OVERNIGHT_CLIENT] Opening next settlement screen from {}: {} (remaining={})",
             source, next.getClass().getSimpleName(), PENDING_SCREENS.size());
+        if (levelSoundPending && next instanceof LevelUpMenuScreen) {
+            levelSoundPending = false;
+            minecraft.getSoundManager().play(SimpleSoundInstance.forUI(ModSounds.LEVEL_UP.get(), 1.0f, 1.0f));
+        }
         minecraft.setScreen(next);
         return true;
     }
@@ -87,6 +91,10 @@ public class ClientOvernightHandler {
         goldenParrotBags = 0;
         PacketDistributor.sendToServer(new PlayerWokeUpPayload());
         Minecraft.getInstance().setScreen(null);
+        if (lossNotice != null) {
+            Minecraft.getInstance().gui.getChat().addMessage(lossNotice);
+            lossNotice = null;
+        }
     }
 
     public static void resumeAfterBoat() {
@@ -131,11 +139,12 @@ public class ClientOvernightHandler {
                 payload.levelUps().size(), levelUpScreenCount);
         }
 
-        if (!payload.levelUps().isEmpty()) {
-            Minecraft.getInstance().getSoundManager().play(
-                SimpleSoundInstance.forUI(ModSounds.LEVEL_UP.get(), 1.0f, 1.0f));
+        levelSoundPending = !payload.levelUps().isEmpty();
+        if (!payload.context().lostAnimal().isEmpty()) {
+            var attack = new AnimalAttackNightScreen(payload.context().lostAnimal());
+            lossNotice = attack.getTitle();
+            PENDING_SCREENS.addLast(attack);
         }
-
         PENDING_SCREENS.addAll(screenStack);
         sequenceActive = true;
         StardewCraft.LOGGER.info("[OVERNIGHT_CLIENT] Screen chain size={}, opening first screen: {}",

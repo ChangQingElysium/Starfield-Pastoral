@@ -2,17 +2,107 @@
 
 ## 0.7.0
 
-### 中文
+### 更新日志（中文）
 
-- 扩充姜岛任务、火山、度假村，以及村民事件、季节动作和婚礼场景。
-- 更新多人农舍、小屋、装修和家具，改进门两端的区块同步。更新影院、沙漠商人、节日会场和夜市相关资源与交互。
-- 发布包对应 Minecraft 1.20.1 Forge、1.21.1 NeoForge 和实验性 Fabric。安装前请备份完整存档，并按游戏版本与加载器选择安装包。
+从威利鱼店后门的旧船，到婚礼结束后两个人一起回家的那段路，0.7.0 把岛上的探险和山谷里的日子都向前推了一大步。这是《星野牧歌》迄今规模最大的一次更新。以下是相对上一正式版 **0.6.3fix2** 的主要变化。
 
-### English
+#### 姜岛
 
-- Expands Ginger Island quests, the volcano and resort, villager events, seasonal animations and wedding scenes.
-- Updates multiplayer farmhouses, cabins, renovations and furniture, including chunk streaming on both sides of cabin doors. Updates the cinema, desert trader, festival venues and Night Market.
-- Choose the package for Minecraft 1.20.1 Forge, 1.21.1 NeoForge or experimental 1.21.1 Fabric. Back up the entire world before upgrading.
+- 收到威利的来信后，可以去鱼店后面的船坞交付修船材料。修复完成就能买票出海。同一农场的成员合力修同一艘船、经营同一座岛；不同农场分别保存自己的修复和建设进度。
+- 金核桃有了更多来处和去处。沿途留意土里的挖掘点、垂钓收获和鹦鹉的提示，用找到的核桃修复断桥、农舍、度假村和鹦鹉快递。西部农场可以种植、住宿和出货。度假村开放后，镇民会乘船来访，格斯也会到海边吧台营业。
+- 岛上各处有了值得专程跑一趟的事。去化石挖掘场和岛屿办事处捐赠标本、回答调查，替贝啼一路交换纪念品，按美食家青蛙的描述种出作物，或去寻找宝石鸟、音乐水晶和雨天的美人鱼。雷欧的故事也从丛林树屋延伸到山谷。
+- 火山地牢加入每日变化的房间、水壶冷却熔岩、机关门、怪物、宝箱和中途商店。从山脚一路探索到火山口后，可以打开返程捷径。收集足够金核桃还能进入齐先生的核桃房，使用齐钻商店并查看完美度进展。
+
+#### 村民、恋爱与婚后生活
+
+- 村民有了更多会在特定地点、天气或好感阶段发生的故事。可以去图书馆听艾利欧特朗读，陪莉亚筹办画展，参加艾米丽的服装疗法，或一路跟着山姆从组乐队走到为节目作曲。事件中补上了角色动作、道具、走位及后续来信；剧情事件文件由 59 份增至 231 份。
+- 从花束、雨天去海边找老水手买美人鱼吊坠，到求婚、婚礼和礼成回家，关系会延续到婚后的住处。联机农夫也能用结婚戒指向另一位玩家求婚。科罗布斯有自己的室友生活和海边剧情。
+- 十二位可结婚村民各有自己的配偶房。婚后可以在厨房、门廊或专属庭院遇见伴侣；他们会外出探亲、帮忙浇水、喂动物或修篱笆。家庭生活还包括生育或领养、取名、孩子从婴儿到学步，以及在节日里与家人相遇。
+
+#### 节日与夜市
+
+- 重做了复活节寻蛋赛和花舞节的舞伴站位。联机寻蛋时，每个藏点只给先找到它的农夫计分。夏威夷宴会重新安排了农夫在汤锅旁的位置，月光水母之舞重做了水母群靠岸时的游动与发光。
+- 秋季展览会可以布置农产品展台、挑战弹弓靶场；万灵节迷宫有宝箱和捷径。冬天可以参加冰钓比赛、寻找冬日星盛宴的赠礼对象。鱿鱼节和鳟鱼大赛也有现场摊位与奖励。
+- 夜市重做了船体、舱门和潜艇航程。逛完画摊、看过美人鱼演出，可以穿过舱门下潜，抵达海底后再抛竿。沙漠节补上摊位互动、仙人掌礼物和艾米丽的换装搭配。
+
+#### 农场、动物与家具
+
+- 罗宾的柜台可以办理主农舍升级、翻修和联机小屋改款。新增七款小屋外观，不同升级阶段对应各自的房屋布局。助手有自己的门牌、住处和婚后房间，节日结束会回自己家的门廊。
+- 重做畜棚和鸡舍居民的进食、出门、归巢与次日生产。鸭子能下水，兔子会跳跃并随成长改变外形；孵化、幼畜命名、自动抚摸和收集产物都按所属畜舍结算。升级或搬迁畜舍时，动物和室内未收取的产物会随住处迁移。
+- 山谷里多了野兔和成群觅食的小鸟，海边能遇到海鸥，树林里能看到啄木鸟，入夜还有猫头鹰飞过。猪拱出的松露偶尔会自己跑起来——那是一只伪装的松露蟹。
+- 家具目录和罗宾的货架里有了更多能实际布置的床、桌椅、衣柜、壁炉和灯具。农舍可分房间更换墙纸，配偶房则保留各人的习惯：例如塞巴斯蒂安房里的青蛙生态箱、玛鲁的仪器和艾利欧特的书房。
+- 解散已经盖过房的农场后，新农户会分到另一块地，旧地窖和家具不会挡住新房施工。Forge 1.20.1 上，佩妮重新布置卧室时也能正确收起空置的双格机器，正在加工的机器会留在原位。
+- Fabric 1.21.1 上，区块保存时也会写入饲槽和自动收集器的结算记录。重新加载后，配偶添过的饲料会从筒仓正确扣除。
+
+#### 缝纫与染色
+
+- 收到艾米丽的邀请后，可以到她家使用缝纫机。配方表收录 322 条搭配：同一匹布换一种线轴材料，就可能从上衣变成裤子或帽子。比如用秋天在河里钓到的鲑鱼，可以做出褪色牛仔上衣。
+- 可染衣物可以用材料上色，也可以到染缸调色。衣物收进衣柜再取出仍保留染色；穿上后，上衣和裤装会跟随角色站立、行走与屈膝。绿洲商店也有每日轮换的上衣和常备裤装。
+
+#### 社区中心、Joja 与电影院
+
+- 献祭后能看到房间逐步修复，锅炉、鱼缸、公告栏和金库都有各自的现场交互；错过领取的献祭奖励可以找回。选择 Joja 的农场会走仓库改建和社区工程路线。
+- 电影院从售票窗口一直做到散场。可以买票邀请村民，按对方喜好挑零食，入座观看轮映的八部影片，也可以在大厅试试抓娃娃机。同一部电影，带不同的人来看，会听到不同的反应。
+
+#### 山谷里的其他变化
+
+- 在星露谷从 9 格背包起步。皮埃尔柜台的三次扩容分别花费 2,000、5,000、10,000 金，每次多一排，最多 36 格。旧存档封存格里的物品会暂存并尝试送回个人箱子。
+- 夏季绿雨会改变山谷的天色和植被，野外会长出特殊的树和杂草。森林里的巨型树桩可以修复，之后能遇见浣熊一家，陆续接到他们的请求。
+- 危险矿井和骷髅洞穴入侵有各自的怪物、矿石和挑战进度。核桃房的特别任务还包括齐瓜、限时料理和传说鱼家族。采石场矿井也有了自己的地形与漂浮头骨。
+- 马厩里的马可以取名、喂胡萝卜，也能用马笛召回。农场迈入第三年时，爷爷会按经营、技能和人际关系等进展点亮神龛的蜡烛；之后可以带钻石回来，请他重新评价。
+
+**版本与存档。** 更新前请备份完整世界目录。Minecraft 1.20.1 使用 Forge，1.21.1 使用 NeoForge 或实验性 Fabric；Fabric 另需 Fabric API 和 Forge Config API Port。1.21.1 世界不支持直接降级到 1.20.1。Forge 1.20.1 延续两项既有差异：不提供 FLOW / BOLT 纹饰，也不支持鱼塘水通过滴水石灌注炼药锅。
+
+### Update Log (English)
+
+From the boat behind Willy’s shop to the walk home after a wedding, 0.7.0 expands both island exploration and everyday life in the valley. This is Starfield Pastoral’s largest update to date. The changes below are relative to the previous official release, **0.6.3fix2**.
+
+#### Ginger Island
+
+- Willy’s letter leads to the dock behind his shop. Deliver the repair materials, then buy a ticket once the boat is ready. Farmhands on the same farm repair one boat and share one island. Each farm saves its own construction progress.
+- Dig, fish and follow the parrots’ hints for Golden Walnuts. Spend them on the bridge, farmhouse, resort and Parrot Express. Grow crops, stay overnight and ship produce on the western farm. Once the resort opens, villagers can come for the day and Gus can tend the beach bar.
+- Donate fossils and answer surveys at the Island Field Office, follow Birdie’s keepsake trade, grow the crops described by the Gourmand Frog, and seek out the gem birds, musical crystals and rainy-day mermaid. Leo’s story now leads from his jungle treehouse to the valley.
+- The Volcano Dungeon has daily room layouts, lava you can cool with a watering can, gated passages, monsters, treasure and a midway shop. Reach the caldera to open a shortcut back. Collect enough walnuts to enter Qi’s Walnut Room, spend Qi Gems and check perfection progress.
+
+#### Villagers, courtship and family
+
+- Place, weather and friendship now bring more stories into the valley. Attend Elliott’s library reading, help Leah put on an art show, join Emily’s clothing therapy session, or follow Sam from band practice to composing for television. Scenes gained character movement, props and follow-up letters. The event collection grew from 59 files to 231.
+- Give a bouquet, seek out the Old Mariner on a rainy day for a Mermaid’s Pendant, and return home together after the wedding. In multiplayer, a farmer can propose to another player with a Wedding Ring. Krobus has a roommate routine and a story by the sea.
+- All twelve marriage candidates have individual spouse rooms. Spouses spend time in the kitchen, on the porch and on their patios, visit family, and can water crops, feed animals or mend fences. Families can welcome a child by birth or adoption, choose a name, see the child grow into a toddler and meet up at festivals.
+
+#### Festivals and the Night Market
+
+- The Egg Hunt now credits each hiding spot to the first farmer to reach it in multiplayer. Dance partners take their places in the reworked Flower Dance. Farmers have new places by the Luau soup pot, and a newly animated shoal lights up the water as the Moonlight Jellies approach the shore.
+- Arrange a Grange Display and try the slingshot range at the Fair. Look for the chest and shortcut in the Spirit’s Eve maze, enter the winter ice-fishing contest and meet your secret gift recipient at the Feast of the Winter Star. SquidFest and the Trout Derby have booths and rewards.
+- The Night Market has rebuilt boats, cabin entrances and a reworked submarine voyage. After visiting the painter or watching the mermaid show, step through the hatch and wait for the submarine to reach the seabed before casting. The Desert Festival adds stall interactions, a cactus gift and outfits picked by Emily.
+
+#### Farmhouses, livestock and furniture
+
+- Visit Robin to upgrade or renovate the farmhouse and restyle a multiplayer cabin. Seven cabin exteriors have layouts for their upgrade stages. Farmhands get their own address and spouse room, and return to their own porch after a festival.
+- Coop and barn animals now follow revised feeding, outdoor, bedtime and morning production routines. Ducks can swim and rabbits hop and change appearance as they grow. Hatching, naming newborns, auto-petting and collecting produce follow the animal’s assigned home. Moving or upgrading a building carries its residents and uncollected indoor produce with it.
+- Watch for wild rabbits and flocks of ground birds, gulls along the coast, woodpeckers in the trees and owls in flight at night. Occasionally a truffle your pig digs up will scuttle away on its own. That’s a disguised Truffle Crab.
+- The Furniture Catalogue and Robin’s shop offer more beds, tables, chairs, wardrobes, fireplaces and lights. Decorate farmhouse rooms with separate wallpaper, or furnish around a spouse’s own belongings, including Sebastian’s frog terrarium, Maru’s instruments and Elliott’s study.
+- New farmers receive a different plot when a retired farm already had a house. Old cellars and furniture no longer block construction. On Forge 1.20.1, Penny can pack up an empty two-block machine when redecorating the bedroom and leaves working machines in place.
+- On Fabric 1.21.1, chunk saves preserve feeding and collection records. When the chunk reloads, feed provided by a spouse is correctly deducted from the silo.
+
+#### Tailoring and dyeing
+
+- Emily’s invitation gives you access to her sewing machine. The catalogue contains 322 recipes, with the spool ingredient deciding whether a piece of cloth becomes a shirt, trousers or a hat. A salmon caught in the river in autumn, for example, makes a Faded Denim Shirt.
+- Use ingredients or the dye pots to colour dyeable garments. Clothes keep their colour in storage and follow the farmer’s pose when worn. The Oasis stocks a rotating daily shirt and a permanent selection of bottoms.
+
+#### Community Center, Joja and the cinema
+
+- See rooms change as bundles are completed, interact with the boiler, fish tank, bulletin board and vault, and recover missed bundle rewards. Farms that choose Joja take the warehouse and community development route.
+- Buy a cinema ticket, invite a villager, pick out a concession and take your seats. Eight films rotate through the theatre, guests react according to their tastes, and the lobby has a crane game.
+
+#### Elsewhere in the valley
+
+- Start with nine backpack slots in Stardew dimensions. Pierre sells three extra rows for 2,000g, 5,000g and 10,000g, bringing capacity to 36. Items in newly locked slots on an older save are held for delivery to your personal chest.
+- Summer Green Rain changes the sky and brings unusual trees and weeds to the valley. Repair the Giant Stump in the forest to meet the raccoons and start fulfilling their requests.
+- The Dangerous Mines and Skull Cavern Invasion have distinct enemies, mining nodes and challenge progress. Walnut Room requests also include Qi’s Crop, Qi’s Cuisine and Extended Family. The Quarry Mine has its own terrain and Haunted Skulls.
+- Name your horse, offer it a carrot or call it with a Horse Flute. As the farm enters its third year, Grandpa’s evaluation lights candles at his shrine according to progress in farming, skills and friendships. Bring a diamond to ask for another evaluation.
+
+**Versions and saves.** Back up the entire world directory before updating. Use Forge for Minecraft 1.20.1, or NeoForge or experimental Fabric for 1.21.1. Fabric also requires Fabric API and Forge Config API Port. Directly downgrading a 1.21.1 world to 1.20.1 is unsupported. Forge 1.20.1 retains its existing exceptions for the FLOW and BOLT armour trims and Fish Pond Water filling a cauldron through dripstone.
 
 ## 0.6.3fix2 - 2026-10-23
 

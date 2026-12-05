@@ -1,0 +1,774 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "hardware": "stardewcraft:block/decor/festival/ceiling_leaves_c",
+    "haft": "stardewcraft:block/decor/festival/ceiling_leaves_c",
+    "particle": "stardewcraft:block/decor/festival/ceiling_leaves_c_particle"
+  },
+  "elements": [
+    {
+      "name": "藤",
+      "from": [
+        2,
+        14.5,
+        7.5
+      ],
+      "to": [
+        12,
+        15.5,
+        9.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            0.0,
+            6.0,
+            1.25,
+            6.125
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            0.875,
+            0.0,
+            1.0,
+            0.125
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            1.125,
+            0.0,
+            1.25,
+            0.125
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            2.75,
+            6.0,
+            4.0,
+            6.125
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            4.125,
+            6.0,
+            5.375,
+            6.125
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            1.375,
+            6.0,
+            2.625,
+            6.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "羽轴",
+      "from": [
+        10,
+        2.5,
+        7.48
+      ],
+      "to": [
+        11,
+        14.5,
+        9.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            3.125,
+            0.0,
+            3.25,
+            1.5
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            3.375,
+            0.0,
+            3.5,
+            1.5
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            3.625,
+            0.0,
+            3.75,
+            1.5
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            4.125,
+            0.0,
+            4.25,
+            0.125
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            5.625,
+            6.0,
+            5.75,
+            7.5
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "叶_1",
+      "from": [
+        7.5,
+        8.0,
+        7.800000000000001
+      ],
+      "to": [
+        16.5,
+        16.0,
+        7.800000000000001
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            4.375,
+            0.0,
+            5.5,
+            1.0
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            5.625,
+            0.0,
+            6.75,
+            1.0
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.5,
+          13.0,
+          7.800000000000001
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "叶_2",
+      "from": [
+        4.5,
+        7.5,
+        7.800000000000001
+      ],
+      "to": [
+        13.5,
+        15.5,
+        7.800000000000001
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            6.875,
+            0.0,
+            8.0,
+            1.0
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            8.125,
+            0.0,
+            9.25,
+            1.0
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.5,
+          12.5,
+          7.800000000000001
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "name": "叶_3",
+      "from": [
+        7.5,
+        5.0,
+        7.800000000000001
+      ],
+      "to": [
+        17.5,
+        14.0,
+        7.800000000000001
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            9.375,
+            0.0,
+            10.625,
+            1.125
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            10.75,
+            0.0,
+            12.0,
+            1.125
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.5,
+          11.0,
+          7.800000000000001
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "叶_4",
+      "from": [
+        3.5,
+        4.5,
+        7.800000000000001
+      ],
+      "to": [
+        13.5,
+        13.5,
+        7.800000000000001
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            12.125,
+            0.0,
+            13.375,
+            1.125
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            13.5,
+            0.0,
+            14.75,
+            1.125
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.5,
+          10.5,
+          7.800000000000001
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "name": "叶_5",
+      "from": [
+        7.5,
+        3.0,
+        7.800000000000001
+      ],
+      "to": [
+        17.5,
+        12.0,
+        7.800000000000001
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            0.0,
+            1.625,
+            1.25,
+            2.75
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            1.375,
+            1.625,
+            2.625,
+            2.75
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.5,
+          9.0,
+          7.800000000000001
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "叶_6",
+      "from": [
+        3.5,
+        2.5,
+        7.800000000000001
+      ],
+      "to": [
+        13.5,
+        11.5,
+        7.800000000000001
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            2.75,
+            1.625,
+            4.0,
+            2.75
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            4.125,
+            1.625,
+            5.375,
+            2.75
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.5,
+          8.5,
+          7.800000000000001
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "name": "叶_7",
+      "from": [
+        7.5,
+        2.0,
+        7.800000000000001
+      ],
+      "to": [
+        16.5,
+        10.0,
+        7.800000000000001
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            5.5,
+            1.625,
+            6.625,
+            2.625
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            6.75,
+            1.625,
+            7.875,
+            2.625
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.5,
+          7.0,
+          7.800000000000001
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "叶_8",
+      "from": [
+        4.5,
+        1.5,
+        7.800000000000001
+      ],
+      "to": [
+        13.5,
+        9.5,
+        7.800000000000001
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            8.0,
+            1.625,
+            9.125,
+            2.625
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            9.25,
+            1.625,
+            10.375,
+            2.625
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.5,
+          6.5,
+          7.800000000000001
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "name": "叶_9",
+      "from": [
+        7.5,
+        0.0,
+        7.800000000000001
+      ],
+      "to": [
+        15.5,
+        8.0,
+        7.800000000000001
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            10.5,
+            1.625,
+            11.5,
+            2.625
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            11.625,
+            1.625,
+            12.625,
+            2.625
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.5,
+          5.0,
+          7.800000000000001
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "叶_10",
+      "from": [
+        5.5,
+        -0.5,
+        7.800000000000001
+      ],
+      "to": [
+        13.5,
+        7.5,
+        7.800000000000001
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            12.75,
+            1.625,
+            13.75,
+            2.625
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            13.875,
+            1.625,
+            14.875,
+            2.625
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.5,
+          4.5,
+          7.800000000000001
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    },
+    {
+      "name": "叶_11",
+      "from": [
+        8.5,
+        -2.0,
+        7.800000000000001
+      ],
+      "to": [
+        13.5,
+        5.0,
+        7.800000000000001
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            15.0,
+            1.625,
+            15.625,
+            2.5
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            0.0,
+            2.875,
+            0.625,
+            3.75
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.5,
+          3.0,
+          7.800000000000001
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "叶_12",
+      "from": [
+        -2.5,
+        7.699999999999999,
+        7.5
+      ],
+      "to": [
+        6.5,
+        17.7,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            0.75,
+            2.875,
+            1.875,
+            4.125
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            2.0,
+            2.875,
+            3.125,
+            4.125
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          3.5,
+          14.7,
+          7.5
+        ],
+        "axis": "x",
+        "angle": -22.5
+      }
+    }
+  ],
+  "display": {
+    "firstperson_lefthand": {
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ],
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        -1.5,
+        3.8,
+        0
+      ]
+    },
+    "thirdperson_lefthand": {
+      "scale": [
+        0.64,
+        0.64,
+        0.64
+      ],
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        1,
+        1,
+        1
+      ]
+    },
+    "firstperson_righthand": {
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ],
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        -1.5,
+        3.8,
+        0
+      ]
+    },
+    "thirdperson_righthand": {
+      "scale": [
+        0.64,
+        0.64,
+        0.64
+      ],
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        1,
+        1,
+        1
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.58,
+        0.58,
+        0.58
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    }
+  }
+}

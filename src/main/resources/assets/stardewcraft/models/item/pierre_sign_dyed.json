@@ -1,0 +1,23 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/house/pierre_sign_held",
+    "textures": {
+      "rim": "stardewcraft:block/pierre_sign_primer"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/wood_dressers/oak/redwood_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/festival_icons/pierre_sign_plate",
+        "layer1": "stardewcraft:item/festival_icons/pierre_sign_rim"
+      }
+    }
+  },
+  "gui_light": "front"
+}

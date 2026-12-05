@@ -12,7 +12,6 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.saveddata.SavedData;
 
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -20,7 +19,7 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * 稻草人空间索引（per-dimension SavedData）。
  * - 维度内所有稻草人位置 + 半径
- * - 提供按点查询：findScarecrowCovering
+ * - 提供按点查询：repel
  * - 性能：使用 ConcurrentHashMap，且查询 O(N) 但稻草人数量通常 <100
  */
 public class ScarecrowManager extends SavedData {
@@ -46,33 +45,22 @@ public class ScarecrowManager extends SavedData {
         }
     }
 
-    /**
-     * 找到任意一个保护范围覆盖 target 的稻草人位置。
-     * @return 覆盖该点的稻草人位置；若没有则返回 null
-     */
-    @Nullable
-    public BlockPos findScarecrowCovering(BlockPos target) {
-        for (Map.Entry<Long, Integer> entry : radiusByPos.entrySet()) {
-            BlockPos sp = BlockPos.of(entry.getKey());
-            int r = entry.getValue();
-            if (ScarecrowBlock.protects(sp, target, r)) {
-                return sp;
+    /** Only a live main block can repel a bird. A stale entry must not mask another protector. */
+    boolean repel(ServerLevel level, BlockPos target) {
+        for (var entry : radiusByPos.entrySet()) {
+            BlockPos pos = BlockPos.of(entry.getKey());
+            if (!ScarecrowBlock.protects(pos, target, entry.getValue())) continue;
+            BlockEntity be = level.getBlockEntity(pos);
+            if (!(be instanceof ScarecrowBlockEntity scare)
+                    || !(be.getBlockState().getBlock() instanceof ScarecrowBlock block)) {
+                unregister(level, pos);
+                continue;
             }
-        }
-        return null;
-    }
-
-    /** 当 BE 被加载但 SavedData 还没记录时（旧存档），由扫描补录。 */
-    public void ensureRegistered(ServerLevel level, BlockPos pos, int radius) {
-        radiusByPos.computeIfAbsent(pos.asLong(), k -> { setDirty(); return radius; });
-    }
-
-    /** 通知 BE 增加 crowsScared 计数。 */
-    public static void notifyScarecrowScared(ServerLevel level, BlockPos pos) {
-        BlockEntity be = level.getBlockEntity(pos);
-        if (be instanceof ScarecrowBlockEntity scare) {
+            if (!ScarecrowBlock.protects(pos, target, block.getRadius())) continue;
             scare.incrementCrowsScared();
+            return true;
         }
+        return false;
     }
 
     @Override

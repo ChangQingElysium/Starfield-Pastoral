@@ -1,0 +1,804 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "cell": "6",
+    "facing": "north",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_0_0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "north",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_held",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "6",
+    "facing": "east",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_0_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "east",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_held",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "6",
+    "facing": "south",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_0_0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "south",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_held",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "6",
+    "facing": "west",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_0_0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "west",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_held",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "8",
+    "facing": "north",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_0_0_rear",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "8",
+    "facing": "east",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_0_0_rear",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "8",
+    "facing": "south",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_0_0_rear",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "8",
+    "facing": "west",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_0_0_rear",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "10",
+    "facing": "north",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_0_1",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "10",
+    "facing": "east",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_0_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "10",
+    "facing": "south",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_0_1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "10",
+    "facing": "west",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_0_1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "12",
+    "facing": "north",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_0_1_rear",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "12",
+    "facing": "east",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_0_1_rear",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "12",
+    "facing": "south",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_0_1_rear",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "12",
+    "facing": "west",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_0_1_rear",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "7",
+    "facing": "north",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_1_0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "7",
+    "facing": "east",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_1_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "7",
+    "facing": "south",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_1_0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "7",
+    "facing": "west",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_1_0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "9",
+    "facing": "north",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_1_0_rear",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "9",
+    "facing": "east",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_1_0_rear",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "9",
+    "facing": "south",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_1_0_rear",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "9",
+    "facing": "west",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_1_0_rear",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "11",
+    "facing": "north",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_1_1",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "11",
+    "facing": "east",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_1_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "11",
+    "facing": "south",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_1_1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "11",
+    "facing": "west",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_1_1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "13",
+    "facing": "north",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_1_1_rear",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "13",
+    "facing": "east",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_1_1_rear",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "13",
+    "facing": "south",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_1_1_rear",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "13",
+    "facing": "west",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/original_1_1_rear",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "6",
+    "facing": "north",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_0_0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "north",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_held",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "6",
+    "facing": "east",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_0_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "east",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_held",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "6",
+    "facing": "south",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_0_0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "south",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_held",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "6",
+    "facing": "west",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_0_0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "facing": "west",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_held",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "8",
+    "facing": "north",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_0_0_rear",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "8",
+    "facing": "east",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_0_0_rear",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "8",
+    "facing": "south",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_0_0_rear",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "8",
+    "facing": "west",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_0_0_rear",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "10",
+    "facing": "north",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_0_1",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "10",
+    "facing": "east",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_0_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "10",
+    "facing": "south",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_0_1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "10",
+    "facing": "west",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_0_1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "12",
+    "facing": "north",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_0_1_rear",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "12",
+    "facing": "east",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_0_1_rear",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "12",
+    "facing": "south",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_0_1_rear",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "12",
+    "facing": "west",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_0_1_rear",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "7",
+    "facing": "north",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_1_0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "7",
+    "facing": "east",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_1_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "7",
+    "facing": "south",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_1_0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "7",
+    "facing": "west",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_1_0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "9",
+    "facing": "north",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_1_0_rear",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "9",
+    "facing": "east",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_1_0_rear",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "9",
+    "facing": "south",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_1_0_rear",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "9",
+    "facing": "west",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_1_0_rear",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "11",
+    "facing": "north",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_1_1",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "11",
+    "facing": "east",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_1_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "11",
+    "facing": "south",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_1_1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "11",
+    "facing": "west",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_1_1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "13",
+    "facing": "north",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_1_1_rear",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "13",
+    "facing": "east",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_1_1_rear",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "13",
+    "facing": "south",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_1_1_rear",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "13",
+    "facing": "west",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/painted_1_1_rear",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "1|2|3|4|5"
+   },
+   "apply": {
+    "model": "stardewcraft:block/junimo_huts/small_junimo_hut/empty"
+   }
+  }
+ ]
+}

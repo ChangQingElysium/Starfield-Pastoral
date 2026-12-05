@@ -30,6 +30,8 @@ public class AquariumBlockEntity extends BlockEntity implements Container, MenuP
     public AquariumBlockEntity(BlockPos pos, BlockState state) {
         this(ModBlockEntities.LARGE_FISH_TANK.get(), pos, state,
                 state.getBlock() instanceof LargeFishTankBlock tank ? switch (tank.design) {
+                    case JUNGLE -> AquariumRules.JUNGLE_SIZE;
+                    case SMALL, MODERN -> AquariumRules.SMALL_SIZE;
                     case LARGE -> AquariumRules.SIZE;
                     case DELUXE -> AquariumRules.DELUXE_SIZE;
                     case SANCTUARY -> AquariumRules.SANCTUARY_SIZE;
@@ -75,6 +77,10 @@ public class AquariumBlockEntity extends BlockEntity implements Container, MenuP
     }
     @Override public Component getDisplayName() { return getBlockState().getBlock().getName(); }
     @Override public AbstractContainerMenu createMenu(int id, Inventory inventory, Player player) {
+        if (getContainerSize() == AquariumRules.JUNGLE_SIZE)
+            return new AquariumMenu(ModMenuTypes.JUNGLE_FISH_TANK.get(), id, inventory, this);
+        if (getContainerSize() == AquariumRules.SMALL_SIZE)
+            return new AquariumMenu(ModMenuTypes.SMALL_FISH_TANK.get(), id, inventory, this);
         if (getContainerSize() == AquariumRules.DELUXE_SIZE)
             return new AquariumMenu(ModMenuTypes.DELUXE_FISH_TANK.get(), id, inventory, this);
         return getContainerSize() == AquariumRules.SANCTUARY_SIZE

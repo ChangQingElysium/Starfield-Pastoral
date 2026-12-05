@@ -15,12 +15,18 @@ import java.util.Map;
 
 /** Original AquariumFish movement types, independent of fish-pond breeding rules. */
 public final class AquariumRules {
+    public static final int SMALL_SIZE = 4; // swimmer, bottom dweller, hat, decoration
+    public static final int JUNGLE_SIZE = 25; // 3 swimmers, 4 bottom dwellers, 4 hats, 14 decorations
+    public static int groundCapacity(Container contents) {
+        return contents.getContainerSize() == JUNGLE_SIZE ? 4 : capacity(contents);
+    }
     public static final int SIZE = 23;
     public static final int DELUXE_SIZE = 26;
     public static final int COMMUNITY_SIZE = 29;
     public static final int SANCTUARY_SIZE = 32;
     public static int capacity(Container contents) {
         return switch (contents.getContainerSize()) {
+            case SMALL_SIZE -> 1;
             case SANCTUARY_SIZE -> 6;
             case COMMUNITY_SIZE -> 5;
             case DELUXE_SIZE -> 4;
@@ -79,7 +85,10 @@ public final class AquariumRules {
     public static boolean canPlace(Container contents, int slot, ItemStack stack) {
         Kind kind = kind(stack);
         int cap = capacity(contents);
-        Kind expected = slot < 0 || slot >= contents.getContainerSize() ? Kind.INVALID : slot < cap ? Kind.SWIM : slot < cap * 2 ? Kind.GROUND : slot < cap * 3 ? Kind.HAT : Kind.DECORATION;
+        int ground = groundCapacity(contents);
+        Kind expected = slot < 0 || slot >= contents.getContainerSize() ? Kind.INVALID
+                : slot < cap ? Kind.SWIM : slot < cap + ground ? Kind.GROUND
+                : slot < cap + 2 * ground ? Kind.HAT : Kind.DECORATION;
         if (kind == Kind.INVALID || kind != expected) return false;
         int hats = 0, wearers = 0;
         for (int i = 0; i < contents.getContainerSize(); i++) {

@@ -1,0 +1,629 @@
+{
+ "parent": "minecraft:block/block",
+ "render_type": "minecraft:cutout",
+ "ambientocclusion": false,
+ "textures": {
+  "art": "stardewcraft:block/decor/wizard_lamp/off",
+  "particle": "stardewcraft:block/wood_square_table/mahogany_particle"
+ },
+ "elements": [
+  {
+   "name": "Cast shoe waist",
+   "from": [
+    1.0,
+    0,
+    4.0
+   ],
+   "to": [
+    15.0,
+    3,
+    12.0
+   ],
+   "faces": {
+    "east": {
+     "uv": [
+      0.0,
+      0.0,
+      1.0,
+      0.375
+     ],
+     "texture": "#art"
+    },
+    "west": {
+     "uv": [
+      1.125,
+      0.0,
+      2.125,
+      0.375
+     ],
+     "texture": "#art"
+    },
+    "up": {
+     "uv": [
+      2.25,
+      0.0,
+      4.0,
+      1.0
+     ],
+     "texture": "#art"
+    },
+    "down": {
+     "uv": [
+      4.125,
+      0.0,
+      5.875,
+      1.0
+     ],
+     "texture": "#art"
+    }
+   }
+  },
+  {
+   "name": "Cast shoe nose",
+   "from": [
+    3.0,
+    0,
+    2.0
+   ],
+   "to": [
+    13.0,
+    3,
+    4.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      6.0,
+      0.0,
+      7.25,
+      0.375
+     ],
+     "texture": "#art"
+    },
+    "east": {
+     "uv": [
+      7.375,
+      0.0,
+      7.625,
+      0.375
+     ],
+     "texture": "#art"
+    },
+    "west": {
+     "uv": [
+      7.75,
+      0.0,
+      8.0,
+      0.375
+     ],
+     "texture": "#art"
+    },
+    "up": {
+     "uv": [
+      8.125,
+      0.0,
+      9.375,
+      0.25
+     ],
+     "texture": "#art"
+    },
+    "down": {
+     "uv": [
+      9.5,
+      0.0,
+      10.75,
+      0.25
+     ],
+     "texture": "#art"
+    }
+   }
+  },
+  {
+   "name": "Cast shoe heel",
+   "from": [
+    3.0,
+    0,
+    12.0
+   ],
+   "to": [
+    13.0,
+    3,
+    14.0
+   ],
+   "faces": {
+    "east": {
+     "uv": [
+      10.875,
+      0.0,
+      11.125,
+      0.375
+     ],
+     "texture": "#art"
+    },
+    "south": {
+     "uv": [
+      11.25,
+      0.0,
+      12.5,
+      0.375
+     ],
+     "texture": "#art"
+    },
+    "west": {
+     "uv": [
+      12.625,
+      0.0,
+      12.875,
+      0.375
+     ],
+     "texture": "#art"
+    },
+    "up": {
+     "uv": [
+      13.0,
+      0.0,
+      14.25,
+      0.25
+     ],
+     "texture": "#art"
+    },
+    "down": {
+     "uv": [
+      14.375,
+      0.0,
+      15.625,
+      0.25
+     ],
+     "texture": "#art"
+    }
+   }
+  },
+  {
+   "name": "Cast shoe left return",
+   "from": [
+    1.0,
+    0,
+    4.0
+   ],
+   "to": [
+    3.0,
+    3,
+    12.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      15.75,
+      0.0,
+      16.0,
+      0.375
+     ],
+     "texture": "#art"
+    },
+    "south": {
+     "uv": [
+      0.0,
+      1.125,
+      0.25,
+      1.5
+     ],
+     "texture": "#art"
+    }
+   }
+  },
+  {
+   "name": "Cast shoe right return",
+   "from": [
+    13.0,
+    0,
+    4.0
+   ],
+   "to": [
+    15.0,
+    3,
+    12.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      0.375,
+      1.125,
+      0.625,
+      1.5
+     ],
+     "texture": "#art"
+    },
+    "south": {
+     "uv": [
+      0.75,
+      1.125,
+      1.0,
+      1.5
+     ],
+     "texture": "#art"
+    }
+   }
+  },
+  {
+   "name": "Bronze instep waist",
+   "from": [
+    2.0,
+    3,
+    5.0
+   ],
+   "to": [
+    14.0,
+    4,
+    11.0
+   ],
+   "faces": {
+    "east": {
+     "uv": [
+      1.125,
+      1.125,
+      1.875,
+      1.25
+     ],
+     "texture": "#art"
+    },
+    "west": {
+     "uv": [
+      2.0,
+      1.125,
+      2.75,
+      1.25
+     ],
+     "texture": "#art"
+    },
+    "up": {
+     "uv": [
+      2.875,
+      1.125,
+      4.375,
+      1.875
+     ],
+     "texture": "#art"
+    }
+   }
+  },
+  {
+   "name": "Bronze instep nose",
+   "from": [
+    4.0,
+    3,
+    3.0
+   ],
+   "to": [
+    12.0,
+    4,
+    5.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      4.5,
+      1.125,
+      5.5,
+      1.25
+     ],
+     "texture": "#art"
+    },
+    "east": {
+     "uv": [
+      5.625,
+      1.125,
+      5.875,
+      1.25
+     ],
+     "texture": "#art"
+    },
+    "west": {
+     "uv": [
+      6.0,
+      1.125,
+      6.25,
+      1.25
+     ],
+     "texture": "#art"
+    },
+    "up": {
+     "uv": [
+      6.375,
+      1.125,
+      7.375,
+      1.375
+     ],
+     "texture": "#art"
+    }
+   }
+  },
+  {
+   "name": "Bronze instep heel",
+   "from": [
+    4.0,
+    3,
+    11.0
+   ],
+   "to": [
+    12.0,
+    4,
+    13.0
+   ],
+   "faces": {
+    "east": {
+     "uv": [
+      7.5,
+      1.125,
+      7.75,
+      1.25
+     ],
+     "texture": "#art"
+    },
+    "south": {
+     "uv": [
+      7.875,
+      1.125,
+      8.875,
+      1.25
+     ],
+     "texture": "#art"
+    },
+    "west": {
+     "uv": [
+      9.0,
+      1.125,
+      9.25,
+      1.25
+     ],
+     "texture": "#art"
+    },
+    "up": {
+     "uv": [
+      9.375,
+      1.125,
+      10.375,
+      1.375
+     ],
+     "texture": "#art"
+    }
+   }
+  },
+  {
+   "name": "Bronze instep left return",
+   "from": [
+    2.0,
+    3,
+    5.0
+   ],
+   "to": [
+    4.0,
+    4,
+    11.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      10.5,
+      1.125,
+      10.75,
+      1.25
+     ],
+     "texture": "#art"
+    },
+    "south": {
+     "uv": [
+      10.875,
+      1.125,
+      11.125,
+      1.25
+     ],
+     "texture": "#art"
+    }
+   }
+  },
+  {
+   "name": "Bronze instep right return",
+   "from": [
+    12.0,
+    3,
+    5.0
+   ],
+   "to": [
+    14.0,
+    4,
+    11.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      11.25,
+      1.125,
+      11.5,
+      1.25
+     ],
+     "texture": "#art"
+    },
+    "south": {
+     "uv": [
+      11.625,
+      1.125,
+      11.875,
+      1.25
+     ],
+     "texture": "#art"
+    }
+   }
+  },
+  {
+   "name": "Square socket",
+   "from": [
+    4.5,
+    4,
+    4.5
+   ],
+   "to": [
+    11.5,
+    7,
+    11.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      12.0,
+      1.125,
+      12.875,
+      1.5
+     ],
+     "texture": "#art"
+    },
+    "east": {
+     "uv": [
+      13.0,
+      1.125,
+      13.875,
+      1.5
+     ],
+     "texture": "#art"
+    },
+    "south": {
+     "uv": [
+      14.0,
+      1.125,
+      14.875,
+      1.5
+     ],
+     "texture": "#art"
+    },
+    "west": {
+     "uv": [
+      15.0,
+      1.125,
+      15.875,
+      1.5
+     ],
+     "texture": "#art"
+    },
+    "up": {
+     "uv": [
+      0.0,
+      2.0,
+      0.875,
+      2.875
+     ],
+     "texture": "#art"
+    }
+   }
+  },
+  {
+   "name": "Turned staff",
+   "from": [
+    5.5,
+    8,
+    5.5
+   ],
+   "to": [
+    10.5,
+    16,
+    10.5
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      1.0,
+      2.875,
+      1.625,
+      3.875
+     ],
+     "texture": "#art"
+    },
+    "east": {
+     "uv": [
+      1.75,
+      2.875,
+      2.375,
+      3.875
+     ],
+     "texture": "#art"
+    },
+    "south": {
+     "uv": [
+      2.5,
+      2.875,
+      3.125,
+      3.875
+     ],
+     "texture": "#art"
+    },
+    "west": {
+     "uv": [
+      3.25,
+      2.875,
+      3.875,
+      3.875
+     ],
+     "texture": "#art"
+    }
+   }
+  },
+  {
+   "name": "Ferrule",
+   "from": [
+    5.0,
+    7,
+    5.0
+   ],
+   "to": [
+    11.0,
+    8,
+    11.0
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      4.0,
+      2.0,
+      4.75,
+      2.125
+     ],
+     "texture": "#art"
+    },
+    "east": {
+     "uv": [
+      4.875,
+      2.0,
+      5.625,
+      2.125
+     ],
+     "texture": "#art"
+    },
+    "south": {
+     "uv": [
+      5.75,
+      2.0,
+      6.5,
+      2.125
+     ],
+     "texture": "#art"
+    },
+    "west": {
+     "uv": [
+      6.625,
+      2.0,
+      7.375,
+      2.125
+     ],
+     "texture": "#art"
+    },
+    "up": {
+     "uv": [
+      7.5,
+      2.0,
+      8.25,
+      2.75
+     ],
+     "texture": "#art"
+    }
+   }
+  }
+ ]
+}

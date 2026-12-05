@@ -1,5 +1,11 @@
 {
   "values": [
+    "stardewcraft:decorative_sword",
+    "stardewcraft:clothesline",
+    "stardewcraft:coat_stand",
+    "stardewcraft:amber_leaf_plant",
+    "stardewcraft:orange_bud_plant",
+
     "stardewcraft:crystal_chair",
     "stardewcraft:stool",
     "stardewcraft:iron_stool",
@@ -8,8 +14,12 @@
     "stardewcraft:chair_3",
     "stardewcraft:mahogany_chair",
     "stardewcraft:retro_tv",
+    "stardewcraft:desert_fireplace",
+    "stardewcraft:monster_fireplace",
     "stardewcraft:ginger_stove_fireplace",
     "stardewcraft:starry_double_bed",
+    "stardewcraft:midnight_beach_bed",
+    "stardewcraft:midnight_beach_double_bed",
     "stardewcraft:birch_double_bed",
     "stardewcraft:fisher_double_bed",
     "stardewcraft:wild_double_bed",

@@ -1,0 +1,6 @@
+{
+ "parent": "stardewcraft:block/furniture/joja_wall_j/held",
+ "textures": {
+  "paint": "stardewcraft:block/furniture/joja_wall_j_paint"
+ }
+}

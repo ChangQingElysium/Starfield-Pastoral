@@ -14,6 +14,26 @@ import net.minecraft.world.phys.Vec3;
 /** Additional content is journaled with blocks, so replay never regenerates inventory or animal identity. */
 public final class BuildingTransferExtras {
     private BuildingTransferExtras() {}
+    // Check receipts even when their temporary pickup entities have unloaded.
+    // A house carries its indoor products, but a dig site stays on the farm.
+    static java.util.List<BlockPos> stationaryProducts(ServerLevel level, BuildingBounds target, BuildingRecord moving) {
+        var buildings = BuildingWorldData.get(level.getServer());
+        var source = moving == null ? null : BuildingTransfer.contentBounds(moving);
+        var blocked = new java.util.LinkedHashSet<BlockPos>();
+        for (var product : LivestockWorldData.get(level.getServer()).eggs()) {
+            var pos = product.position();
+            if (pos == null || !target.contains(pos)) continue;
+            if (moving != null && moving.id().equals(product.home()) && !product.truffle() && source.contains(pos)) continue;
+            var home = buildings.find(product.home());
+            if (home == null || !home.dimension().equals(level.dimension().location())) continue;
+            // A detached room has no pickups to collect. Its indoor receipts are placed
+            // on a free floor when the manager returns, possibly on this very square.
+            if (!product.truffle() && home.phase() == BuildingRecord.Phase.MISSING && home.claim().contains(pos)) continue;
+            blocked.add(pos);
+        }
+        return java.util.List.copyOf(blocked);
+    }
+
     public static void requireUpgradeClear(ServerLevel level, BuildingRecord record, BuildingBounds next) {
         var bounds = BuildingTransfer.contentBounds(record);
         var floors = SurfaceFloorData.get(level);
@@ -50,10 +70,11 @@ public final class BuildingTransferExtras {
             }
         }
         var livestock = LivestockWorldData.get(level.getServer());
-        for (var animal : livestock.all()) if (animal.home().equals(before.id())) {
+        for (var animal : livestock.all()) if (animal.livesIn(before) && !livestock.newborn(animal.id())) {
             var entity = level.getEntity(animal.id()); var location = animal.location();
-            var original = entity != null ? entity.position() : Vec3.atBottomCenterOf(location == null ? LivestockHomes.preferred(before) : location.position());
-            boolean follows = bounds.contains(BlockPos.containing(original));
+            var original = entity != null ? entity.position() : Vec3.atBottomCenterOf(location == null || !before.anchor().equals(location.homeAnchor())
+                    ? LivestockHomes.preferred(before) : location.position());
+            boolean follows = LivestockHomes.bounds(before).contains(BlockPos.containing(original));
             var target = moving && follows ? point(before, after, original) : original;
             var row = new CompoundTag(); row.putUUID("Id", animal.id()); row.putBoolean("Follow", follows);
             row.putDouble("X", target.x); row.putDouble("Y", target.y); row.putDouble("Z", target.z);
@@ -61,7 +82,7 @@ public final class BuildingTransferExtras {
             row.putFloat("Pitch", entity == null ? 0 : entity.getXRot());
             animals.add(row);
         }
-        for (var product : livestock.eggs()) if (product.home().equals(before.id())) {
+        for (var product : livestock.eggs()) if (product.home().equals(before.id()) && !product.truffle()) {
             var row = new CompoundTag(); row.putUUID("Id", product.id());
             if (product.position() != null) row.putLong("Position", (moving && bounds.contains(product.position()) ? BuildingTransfer.destination(before, after, product.position()) : product.position()).asLong());
             products.add(row);
@@ -82,6 +103,7 @@ public final class BuildingTransferExtras {
         for (var raw : tag.getList("Decorations", 10)) { var row = (CompoundTag) raw; var entity = level.getEntity(row.getUUID("UUID")); if (entity != null) entity.discard(); }
     }
     public static void project(ServerLevel level, BuildingRecord before, BuildingRecord after, CompoundTag tag) {
+        com.stardew.craft.horse.StableHorses.moved(level, before, after);
         com.stardew.craft.pet.PetBowlBuildings.project(level, tag.getList("PetBowls", 10));
         var floors = SurfaceFloorData.get(level);
         for (var raw : tag.getList("Floors", 10)) {
@@ -95,28 +117,51 @@ public final class BuildingTransferExtras {
             }
         }
         var data = LivestockWorldData.get(level.getServer());
+        var targets = new java.util.LinkedHashMap<LivestockRecord, Vec3>();
+        var following = new java.util.HashSet<java.util.UUID>();
         for (var raw : tag.getList("Animals", 10)) {
-            var row = (CompoundTag) raw; var animal = data.find(row.getUUID("Id")); if (animal == null || !animal.home().equals(before.id())) continue;
-            var position = new Vec3(row.getDouble("X"), row.getDouble("Y"), row.getDouble("Z"));
-            if (row.getBoolean("Follow") && !level.noCollision(animal.species().dimensions(animal.baby()).makeBoundingBox(position))) {
-                var safe = LivestockHomes.spawn(level, after, animal.species(), animal.baby());
-                if (safe == null) throw new BuildingTransfer.Collision(BlockPos.containing(position));
-                position = Vec3.atBottomCenterOf(safe);
+            var row = (CompoundTag) raw;
+            var animal = data.find(row.getUUID("Id"));
+            if (animal == null || !animal.livesIn(before)) continue;
+            // Older journals also assigned a floor cell to unnamed babies. They only
+            // reserve a bed until naming, when the current floor is checked afresh.
+            if (data.newborn(animal.id())) {
+                if (animal.location() != null) data.put(animal.rehome(after.id()));
+                continue;
+            }
+            targets.put(animal, new Vec3(row.getDouble("X"), row.getDouble("Y"), row.getDouble("Z")));
+            if (row.getBoolean("Follow")) following.add(animal.id());
+        }
+        var landings = LivestockHomes.transferLandings(level, after, targets, following);
+        for (var raw : tag.getList("Animals", 10)) {
+            var row = (CompoundTag) raw;
+            var animal = data.find(row.getUUID("Id"));
+            if (animal == null || !targets.containsKey(animal)) continue;
+            var position = landings.get(animal.id());
+            if (position == null) {
+                // A completely blocked floor must not strand a partially applied transfer.
+                // Keep the resident and let normal projection retry when a cell opens.
+                var entity = level.getEntity(animal.id());
+                if (entity != null) entity.discard();
+                data.put(animal.rehome(after.id()));
+                continue;
             }
             var old = animal.location();
             data.put(animal.at(new LivestockLocation(BlockPos.containing(position), after.anchor(), !LivestockHomes.bounds(after).contains(BlockPos.containing(position)), old == null ? 0 : old.environmentStamp(), old != null && old.leftOut())));
             var entity = level.getEntity(animal.id());
             if (entity instanceof net.minecraft.world.entity.PathfinderMob mob) mob.getNavigation().stop();
-            if (row.getBoolean("Follow") && entity != null) entity.moveTo(position.x, position.y, position.z, row.getFloat("Yaw"), row.getFloat("Pitch"));
+            if (entity != null && (row.getBoolean("Follow") || !position.equals(targets.get(animal))))
+                entity.moveTo(position.x, position.y, position.z, row.getFloat("Yaw"), row.getFloat("Pitch"));
         }
         for (var raw : tag.getList("Products", 10)) {
             var row = (CompoundTag) raw;
-            for (var egg : data.eggs()) if (egg.id().equals(row.getUUID("Id"))) {
-                var pos = row.contains("Position") ? BlockPos.of(row.getLong("Position")) : LivestockHomes.spawn(level, after);
-                data.product(new LivestockWorldData.Product(egg.id(), egg.animal(), egg.home(), egg.large(), egg.quality(), egg.item(), egg.count(), pos, egg.stackData()));
-                var entity = level.getEntity(egg.id()); if (entity != null && pos != null) entity.setPos(Vec3.atBottomCenterOf(pos));
-                break;
-            }
+            var egg = data.egg(row.getUUID("Id"));
+            // Old transfer journals can include outdoor finds. Their dig sites never follow a house.
+            if (egg == null || !egg.home().equals(before.id()) || egg.truffle()) continue;
+            var pos = row.contains("Position") ? BlockPos.of(row.getLong("Position")) : null;
+            data.product(egg.at(pos));
+            var entity = level.getEntity(egg.id());
+            if (entity instanceof LivestockProductEntity && pos != null) entity.setPos(Vec3.atBottomCenterOf(pos));
         }
     }
 }

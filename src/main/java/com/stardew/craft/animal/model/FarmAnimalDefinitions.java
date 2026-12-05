@@ -288,6 +288,7 @@ public final class FarmAnimalDefinitions {
                 integer(root, "shop_order", Integer.MAX_VALUE),
                 string(root, "default_name", sourceKey),
                 string(root, "display_name_key", defaultDisplayNameKey(id)),
+                string(root, "shop_display_name_key", ""),
                 nullableResource(root, "shop_texture"),
                 integer(root, "shop_texture_width", 32),
                 integer(root, "shop_texture_height", 16),

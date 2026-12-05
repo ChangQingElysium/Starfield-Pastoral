@@ -1,0 +1,22 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/festival/pastel_banner_held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/festival/pastel_banner_paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/festival/pastel_banner_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/pastel_banner_rod",
+        "layer1": "stardewcraft:item/pastel_banner_paint"
+      }
+    }
+  }
+}

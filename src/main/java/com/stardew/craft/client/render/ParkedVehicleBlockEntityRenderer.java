@@ -39,8 +39,8 @@ public final class ParkedVehicleBlockEntityRenderer implements LargeDecorBlockEn
             for (var part : parts) {
                 if (part.glass() != glass) continue;
                 pose.pushPose();
-                if (repairBus && part.group().startsWith("轮组-")) {
-                    DesertBusArt.wheel(pose, part.group(), partialTick, travel);
+                if (travel > 0 && part.group().startsWith("轮组-")) {
+                    DesertBusArt.rollWheel(pose, part.hingeX(), travel);
                 }
                 if (door > 0 && (part.group().equals("前门扇") || part.group().equals("后门扇"))) {
                     pose.translate(part.hingeX() / 16, 0, part.hingeZ() / 16);

@@ -52,6 +52,12 @@ public class MinecartStationEntity extends Entity {
 
     public void setStationId(String id) {
         this.entityData.set(DATA_STATION_ID, id == null ? "" : id);
+        // The station model already runs along Z. Normalize legacy surface carts on load
+        // without respawning stations or changing the authored mine lobby and festival carts.
+        if ("town".equals(id) || "bus".equals(id) || "quarry".equals(id)) {
+            setYRot(0.0F);
+            yRotO = 0.0F;
+        }
     }
 
     @Override

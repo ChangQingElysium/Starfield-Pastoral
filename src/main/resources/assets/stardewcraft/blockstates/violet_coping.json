@@ -1,0 +1,12 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "stardewcraft:block/violet_coping"
+      },
+      {
+        "model": "stardewcraft:block/violet_coping_1"
+      }
+    ]
+  }
+}

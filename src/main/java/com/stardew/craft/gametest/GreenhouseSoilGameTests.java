@@ -3,6 +3,7 @@ package com.stardew.craft.gametest;
 import com.stardew.craft.block.FertilizerType;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.crop.StardewCropBlock;
+import com.stardew.craft.block.decor.DesertPrizeFurniture;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
 import com.stardew.craft.building.runtime.BuildingRecord;
 import com.stardew.craft.building.runtime.PrefabDefinitions;
@@ -86,6 +87,15 @@ public final class GreenhouseSoilGameTests {
         }
         helper.assertTrue(StructureLoader.loadAndPlaceWithResult(
                 level, GreenhouseManager.INTERIOR_STRUCTURE_PATH, origin), "Shipped greenhouse could not be placed");
+        var palm = (DesertPrizeFurniture) ModBlocks.STUDIO_POTTED_PALM.get();
+        BlockPos palmRoot = origin.offset(16, 1, 17);
+        for (int cell = 0; cell < 3; cell++) {
+            var pos = palmRoot.above(cell);
+            var state = level.getBlockState(pos);
+            helper.assertTrue(state.is(palm) && state.getValue(DesertPrizeFurniture.CELL) == cell
+                            && palmRoot.equals(palm.findMainPos(level, pos, state)),
+                    "Imported greenhouse palm cell " + cell + " lost its authored root");
+        }
         int byteIndex = 0;
         int ownDirt = 0;
         int normalizedUpperPlanterExtensions = 0;
@@ -133,13 +143,13 @@ public final class GreenhouseSoilGameTests {
     public static void legacyMigrationPreservesMoisturePlantsSavedDataContainersAndBoundaries(GameTestHelper helper) {
         var level = helper.getLevel();
         BlockPos origin = helper.absolutePos(new BlockPos(6, 1, 6));
-        BlockPos dirt = origin.offset(2, 1, 2), yellow = origin.offset(3, 1, 2);
+        BlockPos dirt = origin.offset(5, 0, 6), yellow = origin.offset(6, 0, 6);
         level.setBlock(dirt, Blocks.DIRT.defaultBlockState(), QUIET_FLAGS);
         level.setBlock(yellow, ModBlocks.YELLOW_DIRT.get().defaultBlockState(), QUIET_FLAGS);
         level.setBlock(origin, Blocks.DIRT.defaultBlockState(), QUIET_FLAGS);
         level.setBlock(origin.offset(18, 10, 19), Blocks.DIRT.defaultBlockState(), QUIET_FLAGS);
         for (int moisture = 0; moisture <= 7; moisture++) {
-            level.setBlock(origin.offset(2 + moisture, 1, 4),
+            level.setBlock(origin.offset(5 + moisture, 0, 4),
                     Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, moisture), QUIET_FLAGS);
         }
         Map<BlockPos, BlockState> retained = new LinkedHashMap<>();
@@ -170,7 +180,7 @@ public final class GreenhouseSoilGameTests {
         chest.setItem(0, new ItemStack(Items.DIAMOND, 17));
         chest.setItem(13, new ItemStack(ModItems.PARSNIP_SEEDS.get(), 6));
         CompoundTag chestSaved = chest.saveWithoutMetadata(level.registryAccess());
-        BlockPos cropSoil = origin.offset(8, 1, 8), cropPos = cropSoil.above();
+        BlockPos cropSoil = origin.offset(8, 0, 8), cropPos = cropSoil.above();
         level.setBlock(cropSoil, ModBlocks.FARMLAND.get().defaultBlockState().setValue(FarmBlock.MOISTURE, 7), QUIET_FLAGS);
         BlockState crop = ModBlocks.PARSNIP_CROP.get().defaultBlockState().setValue(StardewCropBlock.AGE, 2);
         level.setBlock(cropPos, crop, QUIET_FLAGS);
@@ -191,15 +201,15 @@ public final class GreenhouseSoilGameTests {
                     "Could not prepare legacy fertilizer data");
             CompoundTag cropsSaved = crops.save(new CompoundTag(), level.registryAccess());
             CompoundTag fertilizerSaved = fertilizer.save(new CompoundTag(), level.registryAccess());
-            helper.assertTrue(GreenhouseBuildings.migrateInteriorSoil(level, origin) == 13,
-                    "Migration did not convert exactly the 13 legacy soil cells");
+            helper.assertTrue(GreenhouseBuildings.migrateInteriorSoil(level, origin) == 11,
+                    "Migration did not convert exactly the 11 legacy bed cells");
             helper.assertTrue(level.getBlockState(dirt).is(ModBlocks.DIRT.get())
                             && level.getBlockState(yellow).is(ModBlocks.DIRT.get())
-                            && level.getBlockState(origin).is(ModBlocks.DIRT.get())
-                            && level.getBlockState(origin.offset(18, 10, 19)).is(ModBlocks.DIRT.get()),
+                            && level.getBlockState(origin).is(Blocks.DIRT)
+                            && level.getBlockState(origin.offset(18, 10, 19)).is(Blocks.DIRT),
                     "Legacy dirt conversion missed a cell or changed ordinary dirt into special soil");
             for (int moisture = 0; moisture <= 7; moisture++) {
-                BlockState converted = level.getBlockState(origin.offset(2 + moisture, 1, 4));
+                BlockState converted = level.getBlockState(origin.offset(5 + moisture, 0, 4));
                 helper.assertTrue(converted.is(ModBlocks.FARMLAND.get()) && converted.getValue(FarmBlock.MOISTURE) == moisture,
                         "Legacy farmland lost moisture " + moisture);
             }
@@ -233,7 +243,7 @@ public final class GreenhouseSoilGameTests {
     public static void migratedLegacySoilWorksWithActualHoeAndSeedsWithoutAllowingForeignSoil(GameTestHelper helper) {
         var level = helper.getLevel();
         BlockPos origin = helper.absolutePos(new BlockPos(6, 0, 6));
-        BlockPos[] soils = {origin.offset(3, 1, 3), origin.offset(5, 1, 3), origin.offset(7, 1, 3)};
+        BlockPos[] soils = {origin.offset(5, 0, 6), origin.offset(7, 0, 6), origin.offset(9, 0, 6)};
         BlockPos outsideTop = origin.offset(7, 11, 3);
         BlockState outsideSoil = Blocks.FARMLAND.defaultBlockState().setValue(FarmBlock.MOISTURE, 4);
         var player = helper.makeMockPlayer(GameType.SURVIVAL);

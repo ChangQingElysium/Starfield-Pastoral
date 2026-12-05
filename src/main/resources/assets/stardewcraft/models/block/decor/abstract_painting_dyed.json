@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/abstract_painting",
+  "textures": {
+    "haft": "stardewcraft:block/decor/abstract_painting_paint"
+  }
+}

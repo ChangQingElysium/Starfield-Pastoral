@@ -31,7 +31,7 @@ public class SofaColorSelectionScreen extends Screen {
 
     private final BlockPos targetPos;
     private final int targetEntityId;
-    private final SdvColorPicker picker;
+    private SdvColorPicker picker;
     private final boolean sofa;
     private int selected;
     private int keyboardIndex = SdvColorPicker.NONE;
@@ -60,12 +60,15 @@ public class SofaColorSelectionScreen extends Screen {
         if (targetEntityId >= 0) {
             if (minecraft.level.getEntity(targetEntityId) instanceof CushionEntity cushion)
                 preview = new FurnitureModelPreview(cushion.getRenderState());
+            else if (minecraft.level.getEntity(targetEntityId) instanceof com.stardew.craft.entity.decor.CarpetEntity carpet)
+                preview = new FurnitureModelPreview(carpet.getCarpetState());
         } else {
             var state = minecraft.level.getBlockState(targetPos);
             if (state.isAir() || sofa && !(state.getBlock() instanceof com.stardew.craft.block.utility.SofaBlock)) return;
             preview = new FurnitureModelPreview(state);
         }
         if (!initialised && preview != null) {
+            if (preview.cushionStyle() != null) picker = new SdvColorPicker(false, preview.cushionStyle());
             selected = preview.initialColor(selected);
             initialised = true;
         }

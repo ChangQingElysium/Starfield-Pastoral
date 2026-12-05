@@ -1,0 +1,254 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "pack": "stardewcraft:block/cinema/mousse_cake",
+    "particle": "stardewcraft:block/cinema/mousse_steel"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        4,
+        2.2
+      ],
+      "to": [
+        4,
+        4.5,
+        3.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pack",
+          "uv": [
+            13.0,
+            8.75,
+            14.0,
+            9.0
+          ]
+        },
+        "south": {
+          "texture": "#pack",
+          "uv": [
+            14.0,
+            8.75,
+            15.0,
+            9.0
+          ]
+        },
+        "west": {
+          "texture": "#pack",
+          "uv": [
+            15.25,
+            8.75,
+            15.5,
+            9.0
+          ]
+        },
+        "up": {
+          "texture": "#pack",
+          "uv": [
+            0.0,
+            9.25,
+            1.0,
+            9.5
+          ]
+        },
+        "down": {
+          "texture": "#pack",
+          "uv": [
+            1.0,
+            9.25,
+            2.0,
+            9.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4,
+        1.7
+      ],
+      "to": [
+        5,
+        4.5,
+        3.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pack",
+          "uv": [
+            2.0,
+            9.25,
+            2.25,
+            9.5
+          ]
+        },
+        "south": {
+          "texture": "#pack",
+          "uv": [
+            2.25,
+            9.25,
+            2.5,
+            9.5
+          ]
+        },
+        "east": {
+          "texture": "#pack",
+          "uv": [
+            2.5,
+            9.25,
+            3.0,
+            9.5
+          ]
+        },
+        "west": {
+          "texture": "#pack",
+          "uv": [
+            3.0,
+            9.25,
+            3.5,
+            9.5
+          ]
+        },
+        "up": {
+          "texture": "#pack",
+          "uv": [
+            3.5,
+            9.25,
+            3.75,
+            9.75
+          ]
+        },
+        "down": {
+          "texture": "#pack",
+          "uv": [
+            3.75,
+            9.25,
+            4.0,
+            9.75
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        4,
+        1.7
+      ],
+      "to": [
+        7,
+        4.5,
+        2.2
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pack",
+          "uv": [
+            4.0,
+            9.25,
+            4.5,
+            9.5
+          ]
+        },
+        "south": {
+          "texture": "#pack",
+          "uv": [
+            4.5,
+            9.25,
+            5.0,
+            9.5
+          ]
+        },
+        "east": {
+          "texture": "#pack",
+          "uv": [
+            5.0,
+            9.25,
+            5.25,
+            9.5
+          ]
+        },
+        "up": {
+          "texture": "#pack",
+          "uv": [
+            5.5,
+            9.25,
+            6.0,
+            9.5
+          ]
+        },
+        "down": {
+          "texture": "#pack",
+          "uv": [
+            6.0,
+            9.25,
+            6.5,
+            9.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        4,
+        3.2
+      ],
+      "to": [
+        7,
+        4.5,
+        3.7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pack",
+          "uv": [
+            6.5,
+            9.25,
+            7.0,
+            9.5
+          ]
+        },
+        "south": {
+          "texture": "#pack",
+          "uv": [
+            7.0,
+            9.25,
+            7.5,
+            9.5
+          ]
+        },
+        "east": {
+          "texture": "#pack",
+          "uv": [
+            7.5,
+            9.25,
+            7.75,
+            9.5
+          ]
+        },
+        "up": {
+          "texture": "#pack",
+          "uv": [
+            8.0,
+            9.25,
+            8.5,
+            9.5
+          ]
+        },
+        "down": {
+          "texture": "#pack",
+          "uv": [
+            8.5,
+            9.25,
+            9.0,
+            9.5
+          ]
+        }
+      }
+    }
+  ]
+}

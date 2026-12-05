@@ -377,13 +377,7 @@ public class EventPlayerActorRenderer extends MobRenderer<EventPlayerActorEntity
             head.xRot -= .13F * lean;
             rightArm.xRot -= .32F * lean;
             leftArm.xRot -= .16F * lean;
-            head.xRot -= .16F * surprise;
-            leftArm.xRot -= .52F * surprise;
-            rightArm.xRot -= .58F * surprise;
-            leftArm.zRot -= .55F * surprise;
-            rightArm.zRot += .59F * surprise;
-            leftLeg.zRot -= .18F * surprise;
-            rightLeg.zRot += .18F * surprise;
+            com.stardew.craft.client.model.FarmerStartle.apply(this, surprise);
             rightArm.xRot -= 1.35F * catchBall;
             leftArm.xRot -= 1.17F * catchBall;
             rightArm.yRot -= .15F * catchBall;

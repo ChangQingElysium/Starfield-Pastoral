@@ -6,6 +6,9 @@ import com.stardew.craft.blockentity.ModBlockEntities;
 import com.stardew.craft.menu.AquariumMenu;
 import com.stardew.craft.menu.ModMenuTypes;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import com.stardew.craft.fishpond.service.FishPondQualifiedItemService;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.*;
 import net.minecraft.world.inventory.AbstractContainerMenu;
@@ -14,6 +17,31 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Separate capacity/type, shared lossless aquarium persistence and insertion rules. */
 public final class CommunityFishTankBlockEntity extends AquariumBlockEntity {
+    private boolean stocked;
+
+    boolean stocked() { return stocked; }
+
+    void stockOnce() {
+        if (stocked) return;
+        // Never change an existing player's selection during migration.
+        if (isEmpty()) {
+            for (String id : java.util.List.of("(O)143", "(O)145", "(O)721"))
+                insert(FishPondQualifiedItemService.createItemStack(id, 1));
+        }
+        stocked = true;
+        setChanged();
+    }
+
+    @Override protected void saveAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.saveAdditional(tag, provider);
+        if (stocked) tag.putBoolean("CommunityStocked", true);
+    }
+
+    @Override protected void loadAdditional(CompoundTag tag, HolderLookup.Provider provider) {
+        super.loadAdditional(tag, provider);
+        stocked = tag.getBoolean("CommunityStocked");
+    }
+
     public CommunityFishTankBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.COMMUNITY_FISH_TANK.get(), pos, state, AquariumRules.COMMUNITY_SIZE);
     }

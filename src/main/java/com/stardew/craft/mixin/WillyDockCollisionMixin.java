@@ -23,9 +23,10 @@ abstract class WillyDockCollisionMixin {
     private BlockState stardewcraft$boatShape(BlockGetter getter, BlockPos pos, Operation<BlockState> original) {
         var state = original.call(getter, pos);
         if (context instanceof EntityCollisionContext actor && actor.getEntity() instanceof ServerPlayer player) {
-            var porch = com.stardew.craft.communitycenter.CinemaBoxOfficeSite.at(pos);
-            if (porch != null && player.level().dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY)
-                return com.stardew.craft.communitycenter.CinemaBoxOfficeView.collision(player, porch, pos, state);
+            if (state.is(com.stardew.craft.block.ModBlocks.SHOP_GLASS_DOOR.get()) && pos.getY() < 0)
+                return com.stardew.craft.communitycenter.CinemaAdmission.lobbyCollision(player, pos, state);
+            if (com.stardew.craft.communitycenter.TownExterior.contains(pos))
+                return com.stardew.craft.communitycenter.CinemaBoxOfficeView.collision(player, pos, state);
         }
         if (com.stardew.craft.shop.GuildBackRoom.doorCell(pos))
             return com.stardew.craft.shop.GuildBackRoom.personalCollision(state, context);

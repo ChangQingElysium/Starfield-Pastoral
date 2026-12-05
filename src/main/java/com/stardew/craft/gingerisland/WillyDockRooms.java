@@ -79,6 +79,11 @@ public final class WillyDockRooms {
         return stairs || p.getX() >= 0 && p.getX() < 24 && p.getY() >= 0 && p.getY() < 11 && p.getZ() >= 0 && p.getZ() < 17;
     }
 
+    public static boolean fishingWater(ServerLevel level, BlockPos bobber) {
+        return bobber != null && inBounds(bobber, MIN) && site(level)
+                && level.getFluidState(bobber).is(net.minecraft.tags.FluidTags.WATER);
+    }
+
     static FarmInstance memberFarm(ServerPlayer player) {
         var farm = FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
         return farm != null && farm.isFarmer(player.getUUID()) ? farm : null;

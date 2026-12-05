@@ -1,0 +1,24 @@
+{
+ "parent": "stardewcraft:block/museum/sloth_skeleton_right/original_held",
+ "loader": "neoforge:separate_transforms",
+ "base": {
+  "parent": "stardewcraft:block/museum/sloth_skeleton_right/original_held"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "minecraft:item/generated",
+   "loader": "neoforge:item_layers",
+   "textures": {
+    "layer0": "stardewcraft:item/museum/sloth_skeleton_right"
+   }
+  }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "stardewcraft:upholstery": 1
+   },
+   "model": "stardewcraft:block/museum/sloth_skeleton_right/painted_held"
+  }
+ ]
+}

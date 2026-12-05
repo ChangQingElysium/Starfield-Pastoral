@@ -33,8 +33,10 @@ public class ModParticleProviders {
                 ? new com.stardew.craft.client.particle.BombEffectParticle(level, x, y + 0.125, z, sprites,
                     3, 70, 0, 0.5f, false)
                 : null);
+        event.registerSpriteSet(ModParticles.CATALOGUE_CAULDRON_BUBBLE.get(), frames -> (type, level, x, y, z, dx, dy, dz) ->
+                new com.stardew.craft.client.particle.CatalogueCauldronBubble(level, x, y, z, dy, frames));
         event.registerSpriteSet(ModParticles.JUNIMO_PLAQUE_STAR.get(), frames -> (type, level, x, y, z, dx, dy, dz) ->
-                new com.stardew.craft.client.particle.JunimoPlaqueStar(level, x, y, z, frames));
+                new com.stardew.craft.client.particle.JunimoPlaqueStar(level, x, y, z, dx, dy, dz, frames));
         event.registerSpriteSet(ModParticles.BOMB_FUSE.get(), sprites -> (type, level, x, y, z, phase, dy, dz) -> {
             var particle = new com.stardew.craft.client.particle.BombEffectParticle(
                 level, x, y, z, sprites, 5, 53, 0, phase == 4 ? 0.1875f : 0.25f, true);
@@ -49,6 +51,12 @@ public class ModParticleProviders {
         event.registerSpriteSet(ModParticles.BOMB_DUST.get(), sprites -> (type, level, x, y, z, frameMs, delayMs, size) ->
             new com.stardew.craft.client.particle.BombEffectParticle(level, x, y, z, sprites, 8,
                 frameMs, delayMs, (float) size, false));
+        event.registerSpriteSet(ModParticles.SLIME_CHIP.get(), sprites -> (type, level, x, y, z, seed, direction, tiger) ->
+            new com.stardew.craft.client.particle.SlimeChipParticle(level, x, y, z, sprites, type, (int) seed, direction, tiger != 0));
+        event.registerSpriteSet(ModParticles.SLIME_DEATH.get(), sprites -> (type, level, x, y, z, delay, side, forward) ->
+            com.stardew.craft.client.particle.HutchBurstParticle.death(level, x, y, z, sprites, type, (int) delay, side, forward));
+        event.registerSpriteSet(ModParticles.HUTCH_BURST.get(), sprites -> (type, level, x, y, z, delay, dy, dz) ->
+            new com.stardew.craft.client.particle.HutchBurstParticle(level, x, y, z, sprites, (int) delay));
         event.registerSpriteSet(ModParticles.BIG_SLIME_SPLASH.get(), sprites -> (type, level, x, y, z, dx, dy, dz) -> {
             var particle=new com.stardew.craft.client.particle.MonsterSpellParticle(level,x,y,z,sprites,10,70);
             particle.tint(type);return particle;
@@ -82,6 +90,12 @@ public class ModParticleProviders {
             CustomSnowflakeParticle.Provider::new);
 
         // 注册暗黄色油泡粒子
+        event.registerSpriteSet(ModParticles.SLIME_PRESS_BUBBLE.get(), sprites -> (type, level, x, y, z, dx, dy, dz) -> {
+            var bubble = new OilBubbleParticle(level, x, y, z, dx, dy, dz, sprites);
+            bubble.setColor(0, 1, 0);
+            return bubble;
+        });
+
         event.registerSpriteSet(ModParticles.OIL_BUBBLE.get(),
             OilBubbleParticle.Provider::new);
 

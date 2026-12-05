@@ -58,11 +58,19 @@ public final class FurnitureModelPreview {
         table = source.getBlock() instanceof OakTableBlock ? new TableDisplayBlockEntity(BlockPos.ZERO, source) : null;
     }
 
+    public CushionStyle cushionStyle() {
+        return source.getBlock() instanceof CushionBlock ? source.getValue(CushionBlock.STYLE) : null;
+    }
+
     public boolean hasAuthoredOriginal() {
-        return source.getBlock() instanceof BedDecorBlock || source.hasProperty(UpholsteredChairBlock.UPHOLSTERY)
+        return cushionStyle() != null || source.getBlock() instanceof BedDecorBlock || source.hasProperty(UpholsteredChairBlock.UPHOLSTERY)
                 || DyeableChairBlock.originalStoolColor(source) >= 0;
     }
     public int initialColor(int current) {
+        if (cushionStyle() != null) {
+            int color = source.getValue(CushionBlock.COLOR);
+            return color == CushionBlock.ORIGINAL ? -1 : color;
+        }
         if (source.hasProperty(UpholsteredChairBlock.UPHOLSTERY)) return source.getValue(UpholsteredChairBlock.UPHOLSTERY) - 1;
         int stoolColor = DyeableChairBlock.originalStoolColor(source);
         if (stoolColor >= 0 && source.getValue(DyeableChairBlock.COLOR) == stoolColor) return -1;
@@ -79,6 +87,7 @@ public final class FurnitureModelPreview {
         int color = selection < 0 ? WoodenChestColorPalette.defaultColorIndex() : WoodenChestColorPalette.clampIndex(selection);
         if (state.getBlock() instanceof com.stardew.craft.block.utility.SofaBlock)
             color = WoodenChestColorPalette.sofaFinish(selection);
+        if (state.getBlock() instanceof CushionBlock) color = state.getValue(CushionBlock.STYLE).finish(selection);
         int stoolColor = DyeableChairBlock.originalStoolColor(state);
         if (selection < 0 && stoolColor >= 0) color = stoolColor;
         // Each furniture class owns a distinct property instance, even when its name is "color".

@@ -95,5 +95,14 @@
     "armScaleLeft": 0.22,
     "armOpeningLeft": 1.3,
     "armYawLeft": 0
-  }
+  },
+  "requiredClips": [
+    "animation.marlon.idle",
+    "animation.marlon.blink",
+    "animation.marlon.walk",
+    "animation.marlon.hutch_approval",
+    "animation.marlon.hutch_offer",
+    "animation.marlon.hutch_lower",
+    "animation.marlon.cinema_watch"
+  ]
 }

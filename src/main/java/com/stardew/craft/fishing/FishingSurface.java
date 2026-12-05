@@ -19,11 +19,12 @@ public final class FishingSurface {
     public static boolean belowFloat(Level level, Vec3 position) {
         var pos = BlockPos.containing(position.add(0, -.08, 0));
         var fluid = level.getFluidState(pos);
-        return fluid.is(FluidTags.WATER) || isCalderaLava(level, pos, fluid);
+        return fluid.is(FluidTags.WATER) || isCalderaLava(level, pos, fluid) || TownFountainFishing.afloat(level, position);
     }
 
     public static boolean isAfloat(Entity hook) {
-        return hook.isInWater() || VolcanoPassages.calderaAt(hook.level(), hook.blockPosition())
+        return hook.isInWater() || TownFountainFishing.afloat(hook.level(), hook.position())
+                || VolcanoPassages.calderaAt(hook.level(), hook.blockPosition())
                 && belowFloat(hook.level(), hook.position());
     }
 }

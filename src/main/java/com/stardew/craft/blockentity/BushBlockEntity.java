@@ -16,6 +16,7 @@ import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
 
 public class BushBlockEntity extends BlockEntity implements AnimatedModel {
+    public static final int RUSTLE = 1;
     private long shakeStarted = Long.MIN_VALUE;
 
     public void startPresentationShake(long gameTime) {

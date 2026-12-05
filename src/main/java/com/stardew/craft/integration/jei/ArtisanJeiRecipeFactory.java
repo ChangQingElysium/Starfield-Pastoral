@@ -21,6 +21,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
 import java.util.ArrayList;
+import com.stardew.craft.blockentity.SlimeEggPressBlockEntity;
 import java.util.HashSet;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -68,6 +69,28 @@ public final class ArtisanJeiRecipeFactory {
             StardewCraft.LOGGER.warn("Skipping JEI machine {} because item {} is missing",
                     machine.id(), machine.itemId());
             return List.of();
+        }
+
+        if (machine.id().equals(id("slime_egg_press"))) {
+            int count = SlimeEggPressBlockEntity.BATCH;
+            var input = new ArtisanJeiRecipe.Input(List.of(new ItemStack(ModItems.SLIME_ITEM.get(), count)), count, false);
+            List<ArtisanJeiRecipe.Output> eggs = new ArrayList<>();
+            double remaining = 1;
+            for (var rule : SlimeEggPressBlockEntity.RULES) {
+                var egg = itemStack(id(rule.item()), 1);
+                eggs.add(new ArtisanJeiRecipe.Output(List.of(egg), 1, 1, remaining * rule.chance()));
+                remaining *= 1 - rule.chance();
+            }
+            return List.of(new ArtisanJeiRecipe(id("slime_egg_press/slime"), machine, List.of(input), eggs,
+                    SlimeEggPressBlockEntity.MINUTES, false, -1));
+        }
+        if (machine.id().equals(id("slime_incubator"))) {
+            var eggs = new ArrayList<ArtisanJeiRecipe>();
+            for (String color : List.of("green", "blue", "red", "purple", "tiger")) {
+                var input = new ArtisanJeiRecipe.Input(List.of(itemStack(id(color + "_slime_egg"), 1)), 1, false);
+                eggs.add(new ArtisanJeiRecipe(id("slime_incubator/" + color), machine, List.of(input), List.of(), 4000, false, -1));
+            }
+            return eggs;
         }
 
         if (machine.id().equals(id("deconstructor")) || machine.id().equals(id("wood_chipper")))

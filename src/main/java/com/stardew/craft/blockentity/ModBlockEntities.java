@@ -3,6 +3,7 @@ package com.stardew.craft.blockentity;
 import com.stardew.craft.communitycenter.block.CinemaPosterBlock;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
+import com.stardew.craft.block.utility.TownMailboxBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -14,6 +15,13 @@ public final class ModBlockEntities {
 	@SuppressWarnings("null")
 	public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
 			DeferredRegister.create(net.minecraft.core.registries.Registries.BLOCK_ENTITY_TYPE, StardewCraft.MODID);
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<BirdHouseVisitor>> BIRD_HOUSE =
+            BLOCK_ENTITIES.register("bird_house", () -> BlockEntityType.Builder.of(BirdHouseVisitor::new, ModBlocks.BIRD_HOUSE.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.block.decor.ButterflyHutchBlock.Flight>> BUTTERFLY_HUTCH =
+            BLOCK_ENTITIES.register("butterfly_hutch", () -> BlockEntityType.Builder.of(
+                    com.stardew.craft.block.decor.ButterflyHutchBlock.Flight::new, ModBlocks.BUTTERFLY_HUTCH.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<com.stardew.craft.communitycenter.block.CinemaProjectorBlock.Reel>> CINEMA_PROJECTOR_REEL =
             BLOCK_ENTITIES.register("cinema_projector_reel", () -> BlockEntityType.Builder.of(
@@ -264,7 +272,7 @@ public final class ModBlockEntities {
                     com.stardew.craft.communitycenter.block.CommunityCenterClockBlock.Movement::new, ModBlocks.COMMUNITY_CENTER_CLOCK.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<CinemaPosterBlock.Display>> CINEMA_POSTER =
-            BLOCK_ENTITIES.register("cinema_poster", () -> BlockEntityType.Builder.of(CinemaPosterBlock.Display::new, ModBlocks.CINEMA_POSTER_CASE.get()).build(null));
+            BLOCK_ENTITIES.register("cinema_poster", () -> BlockEntityType.Builder.of(CinemaPosterBlock.Display::new, ModBlocks.CINEMA_POSTER_CASE.get(), ModBlocks.CINEMA_WALL_POSTER.get()).build(null));
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<JojaBillboardBlockEntity>> JOJA_BILLBOARD =
             BLOCK_ENTITIES.register("joja_billboard", () -> BlockEntityType.Builder.of(JojaBillboardBlockEntity::new,
@@ -280,7 +288,7 @@ public final class ModBlockEntities {
 
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ParkedVehicleBlockEntity>> PARKED_VEHICLE =
             BLOCK_ENTITIES.register("parked_vehicle", () -> BlockEntityType.Builder.of(ParkedVehicleBlockEntity::new,
-                    ModBlocks.BUS.get(), ModBlocks.MAYOR_PICKUP.get(), ModBlocks.JOJA_TRUCK.get()).build(null));
+                    ModBlocks.BUS.get(), ModBlocks.MAYOR_PICKUP.get(), ModBlocks.JOJA_TRUCK.get(), ModBlocks.CINEMA_SEDAN.get()).build(null));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<DoubleSwingBlockEntity>> DOUBLE_SWING =
             BLOCK_ENTITIES.register("double_swing", () -> BlockEntityType.Builder.of(DoubleSwingBlockEntity::new,
@@ -517,7 +525,7 @@ public final class ModBlockEntities {
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AquariumBlockEntity>> LARGE_FISH_TANK =
 			BLOCK_ENTITIES.register("large_fish_tank", () -> BlockEntityType.Builder.of(AquariumBlockEntity::new,
-				ModBlocks.LARGE_FISH_TANK.get(), ModBlocks.DELUXE_FISH_TANK.get(), ModBlocks.AQUATIC_SANCTUARY.get()).build(null));
+				ModBlocks.MODERN_FISH_TANK.get(), ModBlocks.JUNGLE_FISH_TANK.get(), ModBlocks.SMALL_FISH_TANK.get(), ModBlocks.LARGE_FISH_TANK.get(), ModBlocks.DELUXE_FISH_TANK.get(), ModBlocks.AQUATIC_SANCTUARY.get()).build(null));
 
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<FishMarketCrateBlockEntity>> FISH_MARKET_CRATE =
 			BLOCK_ENTITIES.register("fish_market_crate", () -> BlockEntityType.Builder.of(FishMarketCrateBlockEntity::new,
@@ -552,6 +560,11 @@ public final class ModBlockEntities {
 				ModBlocks.TOTEM_POLE_FARM.get(), ModBlocks.TOTEM_POLE_MOUNTAIN.get(), ModBlocks.TOTEM_POLE_BEACH.get(), ModBlocks.TOTEM_POLE_DESERT.get()).build(null));
 
 	@SuppressWarnings("null")
+	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<TownMailboxBlock.Display>> TOWN_MAILBOX =
+			BLOCK_ENTITIES.register("town_mailbox", () -> BlockEntityType.Builder.of(TownMailboxBlock.Display::new,
+				ModBlocks.TOWN_MAILBOX.get()).build(null));
+
+	@SuppressWarnings("null")
 	public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<MailboxBlockEntity>> MAILBOX =
 			BLOCK_ENTITIES.register("mailbox", () -> BlockEntityType.Builder.of(MailboxBlockEntity::new,
 				ModBlocks.MAILBOX.get()).build(null));
@@ -576,6 +589,24 @@ public final class ModBlockEntities {
 			BLOCK_ENTITIES.register("mine_chest", () -> BlockEntityType.Builder.of(MineChestBlockEntity::new, ModBlocks.MINE_CHEST.get()).build(null));
 
 	@SuppressWarnings("null")
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HutchSlimeBallEntity>> HUTCH_SLIME_BALL =
+        BLOCK_ENTITIES.register("hutch_slime_ball", () -> BlockEntityType.Builder.of(
+                HutchSlimeBallEntity::new, ModBlocks.HUTCH_SLIME_BALL.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<WickedStatueBlockEntity>> WICKED_STATUE =
+        BLOCK_ENTITIES.register("wicked_statue", () -> BlockEntityType.Builder.of(
+                WickedStatueBlockEntity::new, ModBlocks.WICKED_STATUE.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SlimeEggPressBlockEntity>> SLIME_EGG_PRESS =
+        BLOCK_ENTITIES.register("slime_egg_press", () -> BlockEntityType.Builder.of(
+                SlimeEggPressBlockEntity::new, ModBlocks.SLIME_EGG_PRESS.get()).build(null));
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<SlimeIncubatorBlockEntity>> SLIME_INCUBATOR =
+        BLOCK_ENTITIES.register("slime_incubator", () -> BlockEntityType.Builder.of(
+                SlimeIncubatorBlockEntity::new, ModBlocks.SLIME_INCUBATOR.get()).build(null));
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<HutchDoorBlockEntity>> HUTCH_DOOR =
+        BLOCK_ENTITIES.register("hutch_door_large", () -> BlockEntityType.Builder.of(
+                HutchDoorBlockEntity::new, ModBlocks.HUTCH_DOOR_LARGE.get()).build(null));
+
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<JojaEntryBlockEntity>> JOJA_ENTRY =
         BLOCK_ENTITIES.register("joja_entry", () -> BlockEntityType.Builder.of(JojaEntryBlockEntity::new,ModBlocks.JOJA_ENTRY.get()).build(null));
 

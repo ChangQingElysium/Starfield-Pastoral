@@ -118,5 +118,13 @@
         "layer0": "stardewcraft:item/blue_pinstripe_double_bed"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:dyed_bedding": 1
+      },
+      "model": "stardewcraft:item/blue_pinstripe_double_bed_dyed"
+    }
+  ]
 }

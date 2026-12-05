@@ -33,7 +33,7 @@
     {"cmd": "text_above_head", "actor": "shane", "text": "event.shane.saloon.huh", "ticks": 32, "background": true},
     {"cmd": "pause", "ticks": 40},
     {"cmd": "speak", "npc_id": "shane", "text": "event.shane.saloon.drinking"},
-    {"cmd": "actor_async", "motion": {"cmd": "scene_sequence", "actor": "shane", "commands": [{"cmd": "move_actor", "actor": "shane", "x": 25.1, "y": 64, "z": 17.55, "ticks": 7, "relative": false}, {"cmd": "move_actor", "actor": "shane", "x": 18.4, "y": 64, "z": 17.55, "ticks": 29, "relative": false}, {"cmd": "move_actor", "actor": "shane", "x": 16.4, "y": 64, "z": 16.55, "ticks": 12, "relative": false}]}},
+    {"cmd": "actor_async", "motion": {"cmd": "scene_sequence", "actor": "shane", "commands": [{"cmd": "move_actor", "actor": "shane", "x": 25.1, "y": 64, "z": 17.55, "source_speed": 4, "relative": false}, {"cmd": "move_actor", "actor": "shane", "x": 18.4, "y": 64, "z": 17.55, "source_speed": 4, "relative": false}, {"cmd": "move_actor", "actor": "shane", "x": 16.4, "y": 64, "z": 16.55, "source_speed": 4, "relative": false}]}},
     {"cmd": "pause", "ticks": 10},
     {"cmd": "text_above_head", "actor": "shane", "text": "event.shane.saloon.hmph", "ticks": 32, "background": true},
     {"cmd": "face_actor", "actor": "farmer", "yaw": 0},

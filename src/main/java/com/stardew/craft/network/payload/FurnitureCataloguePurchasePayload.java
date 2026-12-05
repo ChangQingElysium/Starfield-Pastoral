@@ -1,6 +1,7 @@
 package com.stardew.craft.network.payload;
 
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.block.decor.FurnitureCatalogueBlock;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
@@ -39,11 +40,18 @@ public record FurnitureCataloguePurchasePayload(
     public static void handle(FurnitureCataloguePurchasePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer player)) return;
-            var key = ResourceLocation.tryParse(payload.itemId());
-            if (key==null) return;
-            var item = BuiltInRegistries.ITEM.get(key);
-            int qty = com.stardew.craft.block.decor.FurnitureCatalogueBlock.take(player,item,payload.quantity());
-            if (qty==0) return;
+            if (payload.quantity() <= 0) return;
+            int qty;
+            if (payload.itemId().startsWith("wallpaper:") || payload.itemId().startsWith("flooring:")) {
+                if (!FurnitureCatalogueBlock.takeStyle(player, payload.itemId())) return;
+                qty = 1;
+            } else {
+                var key = ResourceLocation.tryParse(payload.itemId());
+                if (key == null) return;
+                var item = BuiltInRegistries.ITEM.get(key);
+                qty = FurnitureCatalogueBlock.take(player, item, payload.quantity());
+                if (qty == 0) return;
+            }
 
             // Send result back to client
             int money = com.stardew.craft.player.PlayerStardewDataAPI.getMoney(player);

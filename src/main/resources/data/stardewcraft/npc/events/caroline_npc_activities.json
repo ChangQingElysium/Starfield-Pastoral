@@ -18,6 +18,7 @@
       "exit_ticks": 15
     },
     "exercise": {
+      "keep_during_dialogue": true,
       "actors": [
         "caroline"
       ],

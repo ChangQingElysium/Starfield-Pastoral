@@ -53,6 +53,7 @@ public final class NativeSamRenderer<T extends Mob> extends EntityRenderer<T> {
     private final WillyDockFishing dockFishing;
     private com.stardew.craft.client.fishing.IceFishingPerformance iceFishing;
     private final WillyPipe pipe;
+    private final CinemaSnackProp cinemaSnack = new CinemaSnackProp();
     private final NativeNpcPoseRenderer poseRenderer = new NativeNpcPoseRenderer();
 
     public NativeSamRenderer(EntityRendererProvider.Context context) {
@@ -214,7 +215,7 @@ public final class NativeSamRenderer<T extends Mob> extends EntityRenderer<T> {
         double frameTime = net.minecraft.Util.getNanos() * 1.0E-9;
         var walk=walkClock.sample(time,frameTime,Mth.lerp(partialTick,entity.xo,entity.getX()),
                 Mth.lerp(partialTick,entity.zo,entity.getZ()),
-                walking && entity.onGround() && !entity.isInWaterOrBubble() && !entity.isPassenger() && entity.isAlive());
+                walking && (entity.onGround() || entity instanceof EventActorEntity) && !entity.isInWaterOrBubble() && !entity.isPassenger() && entity.isAlive());
         boolean wheelchair="george".equals(npcId);
         if (!wheelchair && walk.weight()>0) {
             String walkClip=NativeActorAnimation.resolve(model,npcId,"walk");
@@ -290,6 +291,10 @@ public final class NativeSamRenderer<T extends Mob> extends EntityRenderer<T> {
             } else if ("alex".equals(npcId) && AlexDustyScene.isGesture(requested)) {
                 AlexDustyScene.gesture(pose, requested, entity.level().getGameTime() + partialTick - actor.getCustomAnimationStartTick());
             } else if (clip != null) {
+                if ("gil".equals(npcId) && "cinema_doze".equals(requested)) {
+                    pose.reset();
+                    pose.setOpacity("chair", 0);
+                }
                 double age = (entity.level().getGameTime() - actor.getCustomAnimationStartTick() + partialTick) / 20;
                 scriptedSeconds = presentationSeconds(actor, model, clip, age, partialTick);
                 if (!actor.isCustomAnimationLooping() && actor.animationBlendSeconds > 0) {
@@ -354,18 +359,39 @@ public final class NativeSamRenderer<T extends Mob> extends EntityRenderer<T> {
                     stirAim = HarveyDinnerSpoon.aimStirringArm(pose,feet,bodyYaw,model.profile().groundOffset(),target);
             }
         }
-        if (entity instanceof EventActorEntity patron && patron.cinemaSeated() && !"george".equals(npcId)) {
+        float seat = 0;
+        if (entity instanceof EventActorEntity patron && !wheelchair) {
+            float t = patron.cinemaSeatProgress(partialTick);
+            seat = t*t*(3-2*t);
+        }
+        if (seat > 0) {
+            // Feet stay at the forward edge. The hips travel back to the cushion as the knees fold.
+            stack.pushPose();
+            double toCushion = .5 - com.stardew.craft.communitycenter.CinemaAuditorium.GUEST_STANDING_Z;
+            // The seat cushion ends at 9/16 above the floor. Small patrons climb up onto it.
+            float hips = pose.hasBone("leg_left")
+                    ? pose.pointOnBone("leg_left", 0, 0, 0).y + model.profile().groundOffset() : 12;
+            double rise = (9 - hips) / 16.0;
+            double height = rise > 0 ? rise * seat * (2 - seat) : rise * seat;
+            double slide = rise > 0 ? seat * seat * (2 - seat) : seat;
+            stack.translate(0, height, toCushion * slide);
+            double transfer = 4*seat*(1-seat);
+            if (pose.hasBone("body")) pose.addRotation("body", -12*transfer, 0, 0);
             for (String side : new String[]{"left","right"}) {
-                if (pose.hasBone("leg_"+side)) pose.addRotation("leg_"+side, 83, 0, 0);
-                if (pose.hasBone("shin_"+side)) pose.addRotation("shin_"+side, -85, 0, 0);
+                if (pose.hasBone("leg_"+side)) pose.addRotation("leg_"+side, 83*seat, 0, 0);
+                if (pose.hasBone("shin_"+side)) pose.addRotation("shin_"+side, -85*seat, 0, 0);
             }
         }
         boolean carriesSnack = entity instanceof EventActorEntity patron && !patron.cinemaSnack().isEmpty();
-        if (carriesSnack && pose.hasBone("forearm_left")) pose.addRotation("forearm_left", 60, 0, 3);
-        if (carriesSnack && entity instanceof EventActorEntity patron && patron.cinemaSeated())
-            CinemaSnackProp.taste(pose,patron.cinemaBiteAge(partialTick));
+        var snackHold = carriesSnack ? cinemaSnack.pose((EventActorEntity) entity, model, pose, partialTick) : null;
         poseRenderer.render(entity,stack,buffers,light,model,pose,bodyYaw,texture);
-        if (carriesSnack) CinemaSnackProp.render((EventActorEntity) entity, pose, model, bodyYaw, stack, buffers, light);
+        if (snackHold != null) {
+            stack.pushPose();
+            NativeNpcPoseRenderer.applyModelTransform(stack, model, bodyYaw);
+            CinemaSnackProp.render((EventActorEntity)entity, snackHold, stack, buffers, light);
+            stack.popPose();
+        }
+        if (seat > 0) stack.popPose();
         if ("sam".equals(npcId) && entity instanceof EventActorEntity composer) {
             String clip = composer.getCustomAnimationName();
             if ("composer_read".equals(clip) || "composer_lower".equals(clip))

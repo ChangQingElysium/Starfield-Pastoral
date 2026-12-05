@@ -4,12 +4,7 @@ import com.stardew.craft.animal.runtime.FarmFeed;
 import com.stardew.craft.animal.runtime.LivestockHomes;
 import com.stardew.craft.animal.runtime.LivestockSpecies;
 import com.stardew.craft.block.utility.IncubatorBlock;
-import com.stardew.craft.blockentity.IncubatorBlockEntity;
 import com.stardew.craft.building.runtime.BuildingService;
-import com.stardew.craft.building.runtime.PrefabDefinitions;
-import java.util.Map;
-import java.util.UUID;
-import java.util.WeakHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionHand;
@@ -30,12 +25,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import net.neoforged.bus.api.SubscribeEvent;
-import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /** Two cells, one persisted incubation receipt. Loaded is retained until the animal is claimed. */
-@EventBusSubscriber(modid = "stardewcraft")
 public final class OstrichIncubatorBlock extends IncubatorBlock {
     public static final BooleanProperty LOADED = BooleanProperty.create("loaded");
 
@@ -102,34 +93,6 @@ public final class OstrichIncubatorBlock extends IncubatorBlock {
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
             Player player, BlockHitResult hit) {
         return canUse(player, pos, state) ? super.useWithoutItem(state, level, pos, player, hit) : InteractionResult.FAIL;
-    }
-
-    private static final Map<ServerPlayer, UUID> visiting = new WeakHashMap<>();
-
-    @SubscribeEvent
-    public static void onEnterBarn(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 10 != 0) return;
-        var level = player.serverLevel();
-        var home = FarmFeed.home(level, player.blockPosition());
-        if (player.isSpectator() || home == null || !home.family().equals(PrefabDefinitions.BARN)
-                || !LivestockHomes.accepts(home)
-                || !LivestockHomes.bounds(home).contains(player.blockPosition())) {
-            visiting.remove(player);
-            return;
-        }
-        if (home.id().equals(visiting.put(player, home.id())) || !BuildingService.canManage(player, home)) return;
-        var bounds = LivestockHomes.bounds(home);
-        for (int x = bounds.min().getX() >> 4; x <= bounds.maxInclusive().getX() >> 4; x++) {
-            for (int z = bounds.min().getZ() >> 4; z <= bounds.maxInclusive().getZ() >> 4; z++) {
-                var chunk = level.getChunkSource().getChunkNow(x, z);
-                if (chunk == null) continue;
-                for (var machine : chunk.getBlockEntities().values()) {
-                    if (machine instanceof IncubatorBlockEntity incubator
-                            && machine.getBlockState().getBlock() instanceof OstrichIncubatorBlock
-                            && bounds.contains(machine.getBlockPos()) && incubator.offerOstrichHatch(player)) return;
-                }
-            }
-        }
     }
 
     /** OnlyCompleteOvernight: expire at the first morning at or after the source duration. */

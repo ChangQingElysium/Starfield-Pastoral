@@ -44,16 +44,16 @@ final class AquariumSpecialCreatures {
         frog.render(pose, buffers.getBuffer(RenderType.entityCutoutNoCull(FROG)), light, OverlayTexture.NO_OVERLAY, color);
         pose.popPose();
     }
-    void bubbles(long seed, double seconds, double span, double bedRise, PoseStack pose, MultiBufferSource buffers, int light) {
+    void bubbles(long seed, double seconds, double span, double bedRise, boolean compact, PoseStack pose, MultiBufferSource buffers, int light) {
         var consumer = buffers.getBuffer(RenderType.entityTranslucent(BUBBLE));
         for (int i = 0; i < 4; i++) {
             double p = (seconds / (7.5 + i) + Math.floorMod(seed + i * 173, 1000) / 1000.0) % 1;
-            double x = (-22 + i * 14) * span + Math.sin(seconds * 1.4 + i) * .5, y = 7.5 + bedRise + p * (23 - bedRise / 3);
+            double x = (-22 + i * 14) * span + Math.sin(seconds * 1.4 + i) * .5, y = 7.5 + bedRise + p * (compact ? 16 : 23 - bedRise / 3);
             float size = (float) (.25 + p * .25);
             int alpha = (int) (170 * Math.min(1, (1 - p) * 12));
             // Two intersecting planes keep the tiny bubbles readable from either side of the tank.
             for (int axis = 0; axis < 2; axis++) {
-                pose.pushPose(); pose.translate(x, y, 2 + i % 2 * 3); pose.mulPose(Axis.YP.rotationDegrees(axis * 90));
+                pose.pushPose(); pose.translate(x, y, compact ? 1 + i % 2 * 2 : 2 + i % 2 * 3); pose.mulPose(Axis.YP.rotationDegrees(axis * 90));
                 float[][] corners = {{-size,-size,0,1},{size,-size,1,1},{size,size,1,0},{-size,size,0,0}};
                 for (var v : corners) consumer.addVertex(pose.last().pose(),v[0],v[1],0).setColor(220,245,255,alpha)
                         .setUv(v[2],v[3]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose.last(),0,0,1);

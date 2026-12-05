@@ -48,14 +48,6 @@ public class ScarecrowBlockEntity extends BlockEntity {
     }
 
     @Override
-    public void setRemoved() {
-        if (level instanceof ServerLevel sl) {
-            ScarecrowManager.get(sl).unregister(sl, worldPosition);
-        }
-        super.setRemoved();
-    }
-
-    @Override
     protected void loadAdditional(@Nonnull CompoundTag tag, @Nonnull HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.crowsScared = tag.getInt("CrowsScared");

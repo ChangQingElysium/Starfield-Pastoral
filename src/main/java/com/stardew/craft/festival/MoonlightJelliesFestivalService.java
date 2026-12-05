@@ -61,8 +61,8 @@ public final class MoonlightJelliesFestivalService {
     static final AABB PIERRE_SHOP_ZONE = inclusiveBox(new BlockPos(28, 61, 98), new BlockPos(31, 60, 100));
     private static final AABB JELLY_WATER_BOUNDS = inclusiveBox(new BlockPos(9, 59, 135), new BlockPos(151, 59, 217));
     private static final Vec3 SAFE_ENTRY_RETURN = new Vec3(30.5D, 60.0D, 100.5D);
-    private static final BlockPos BOAT_LANTERN_START = new BlockPos(53, 60, 157);
-    private static final Vec3 BOAT_START = new Vec3(53.15, 60, 157.35);
+    // The pier ends at the north edge of z=157. Leave the whole hull over water.
+    private static final Vec3 BOAT_START = new Vec3(53.15, 60, 157.875);
     public static final String RESUME_ANCHOR = "moonlight_jellies_sailing_ticks";
     private static MoonlightJelliesRound round = new MoonlightJelliesRound();
     private static FestivalSessionState boundSession;
@@ -444,7 +444,7 @@ public final class MoonlightJelliesFestivalService {
             .append(actors.isActorsActive() ? "ACTIVE" : "INACTIVE")
             .append(", debugRequested=").append(actors.isDebugRequested())
             .append(", tracked=").append(actors.runtimes().size()).append('/').append(actors.actorIds().size())
-            .append(", boatLanternStart=").append(BOAT_LANTERN_START.toShortString())
+            .append(", boatLanternStart=").append(BOAT_START)
             .append(", mainEvent=").append(round.phase).append('@').append(round.sailingTicks)
             .append(", jellies=").append(JELLY_ENTITIES.size()).append('/').append(MoonlightShoal.SWIMMERS.size())
             .append(", jellyWater=").append(fmt(new Vec3(JELLY_WATER_BOUNDS.minX, JELLY_WATER_BOUNDS.minY, JELLY_WATER_BOUNDS.minZ)))

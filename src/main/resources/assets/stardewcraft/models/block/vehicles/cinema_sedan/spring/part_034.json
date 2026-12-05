@@ -1,0 +1,78 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "0": "stardewcraft:block/joja/cinema_purple_vehicle/cinema_vehicle_reused",
+    "particle": "stardewcraft:block/joja/cinema_purple_vehicle/cinema_vehicle_outline_particle"
+  },
+  "render_type": "minecraft:solid",
+  "elements": [
+    {
+      "from": [
+        4.2,
+        6.199999999999999,
+        8.200000000000003
+      ],
+      "to": [
+        2.8,
+        0.8000000000000007,
+        2.799999999999997
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.0,
+            5.21875,
+            10.04375,
+            5.3875
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            10.40625,
+            5.21875,
+            10.575,
+            5.3875
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            10.09375,
+            5.21875,
+            10.1375,
+            5.3875
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            10.1875,
+            5.21875,
+            10.35625,
+            5.3875
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            10.625,
+            5.21875,
+            10.66875,
+            5.3875
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            10.71875,
+            5.21875,
+            10.7625,
+            5.3875
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

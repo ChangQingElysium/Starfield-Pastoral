@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/large_book_stack/painted",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/large_book_stack/painted"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/large_book_stack_fixed",
+        "layer1": "stardewcraft:item/large_book_stack_mask"
+      }
+    }
+  }
+}

@@ -44,16 +44,72 @@ public class DaylightFurnitureBlock extends DesertPrizeFurniture {
         @Override protected net.minecraft.world.phys.shapes.VoxelShape canonicalShape() { return shape; }
     }
 
-    public static final class CountryLamp extends StandingLamp {
+    public static final class CountryLamp extends PaintedStandingLampBlock {
         public CountryLamp() {
-            super("country_lamp",SoundType.WOOD,31.75,net.minecraft.world.phys.shapes.Shapes.or(
+            super("stardewcraft:block/decor/penny/country_lamp/off_0",SoundType.WOOD,.6F,net.minecraft.world.phys.shapes.Shapes.or(
                     box(2,0,2,14,3,14),box(5.5,3,5.5,10.5,20,10.5),box(2,20,2,14,31.75,14)));
         }
     }
 
-    public static final class OrnateLamp extends StandingLamp {
+    public static final class JojaLamp extends PaintedStandingLampBlock {
+        public JojaLamp() {
+            super("stardewcraft:block/decor/joja_lamp/off_0", SoundType.METAL, .8F,
+                    net.minecraft.world.phys.shapes.Shapes.or(
+                            box(1, 0, 4, 15, 2, 12), box(4, 0, 1, 12, 2, 15),
+                            box(2, 2, 5, 14, 4, 11), box(5, 2, 2, 11, 4, 14),
+                            box(6, 4, 6, 10, 27, 10), box(5, 10, 5, 11, 12, 11),
+                            box(4, 12, 5, 12, 23, 11), box(5, 12, 4, 11, 23, 12),
+                            box(6.5, 14, 3, 9.5, 20, 4), box(1, 27, 4, 15, 38, 12),
+                            box(4, 27, 1, 12, 38, 15), box(0, 28, 4, 16, 35, 12),
+                            box(4, 28, 0, 12, 35, 16), box(3, 38, 4, 13, 39, 12),
+                            box(4, 38, 3, 12, 39, 13)), 3);
+        }
+    }
+
+    public static final class JunimoLamp extends PaintedStandingLampBlock {
+        public JunimoLamp() {
+            super("stardewcraft:block/decor/junimo_lamp/off_0", SoundType.WOOD, .8F,
+                    net.minecraft.world.phys.shapes.Shapes.or(
+                            box(2, 0, 2, 14, 8, 14), box(0, 3, 4, 16, 7, 12),
+                            box(4, 8, 4, 12, 11, 12), box(4, 11, 5, 10, 16, 11),
+                            box(2, 16, 5, 8, 23, 11), box(4, 23, 5, 10, 29, 11),
+                            box(6, 29, 5, 12, 36, 11), box(3, 36, 4, 13, 38, 12),
+                            box(0, 38, 4, 16, 41, 12), box(3, 38, 1, 13, 41, 15),
+                            box(1, 41, 4, 15, 45, 12), box(3, 41, 2, 13, 45, 14),
+                            box(4, 45, 5, 12, 48, 11), box(5, 45, 4, 11, 48, 12)), 3);
+        }
+    }
+
+    public static final class WizardLamp extends PaintedStandingLampBlock {
+        public WizardLamp() {
+            super("stardewcraft:block/decor/wizard_lamp/off_0", SoundType.METAL, .8F,
+                    net.minecraft.world.phys.shapes.Shapes.or(
+                            box(1, 0, 4, 15, 3, 12), box(3, 0, 2, 13, 3, 14),
+                            box(2, 3, 4, 14, 4, 12), box(4, 3, 3, 12, 4, 13),
+                            box(4.5, 4, 4.5, 11.5, 7, 11.5), box(5, 7, 5, 11, 8, 11),
+                            box(5.5, 8, 5.5, 10.5, 23, 10.5), box(5, 23, 5, 11, 27, 11),
+                            box(3.5, 27, 4, 12.5, 29, 12), box(2.5, 29, 3, 13.5, 30, 13),
+                            box(3.5, 30, 4, 12.5, 36, 12), box(2.5, 36, 3, 13.5, 37, 13),
+                            box(3, 37, 3.5, 13, 40, 12.5), box(5, 40, 3.5, 11, 41, 12.5),
+                            box(5.5, 41, 6, 10.5, 42, 10)), 3);
+        }
+    }
+
+    public static final class RetroLamp extends PaintedStandingLampBlock {
+        public RetroLamp() {
+            super("stardewcraft:block/decor/retro_lamp/off_0", SoundType.COPPER, .8F,
+                    net.minecraft.world.phys.shapes.Shapes.or(
+                            box(3, 0, 3, 13, 2, 13), box(4, 0, 2, 12, 2, 14),
+                            box(5, 2, 5, 11, 4, 11), box(6.5, 4, 6.5, 9.5, 22, 9.5),
+                            box(5.5, 12, 5.5, 10.5, 14, 10.5), box(1, 22, 3, 15, 28, 13),
+                            box(3, 22, 1, 13, 28, 15), box(3, 28, 5, 13, 30, 11),
+                            box(5, 28, 3, 11, 30, 13)));
+        }
+    }
+
+    public static final class OrnateLamp extends PaintedStandingLampBlock {
         public OrnateLamp() {
-            super("ornate_lamp",SoundType.COPPER,29,net.minecraft.world.phys.shapes.Shapes.or(
+            super("stardewcraft:block/decor/penny/ornate_lamp/off_0",SoundType.COPPER,.6F,net.minecraft.world.phys.shapes.Shapes.or(
                     box(2,0,2,14,3,14),box(5,3,5,11,18,11),box(2,18,2,14,29,14)));
         }
     }
@@ -72,7 +128,7 @@ public class DaylightFurnitureBlock extends DesertPrizeFurniture {
         builder.add(DAYLIGHT);
     }
 
-    private static boolean admitsDaylight(ServerLevel level, BlockPos pos) {
+    protected boolean admitsDaylight(ServerLevel level, BlockPos pos) {
         var clock = StardewTimeManager.get();
         int dusk = IslandClimate.contains(level.dimension(),pos) ? 19 : switch (clock.getCurrentSeason()) {
             case 2 -> 18;

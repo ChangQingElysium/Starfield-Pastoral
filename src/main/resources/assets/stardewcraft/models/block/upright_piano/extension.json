@@ -1,0 +1,7 @@
+{
+ "parent": "minecraft:block/block",
+ "elements": [],
+ "textures": {
+  "particle": "stardewcraft:block/upright_piano/wood"
+ }
+}

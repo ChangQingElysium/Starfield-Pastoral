@@ -111,7 +111,11 @@ public final class HouseholdFurniture {
 
     public static WindowSpot rainWindow(ServerLevel level, SpouseResidence home) {
         var windows = pieces(level, bounds(level, home));
-        windows.removeIf(pos -> !(level.getBlockState(pos).getBlock() instanceof DaylightWindowBlock));
+        windows.removeIf(pos -> {
+            var state = level.getBlockState(pos);
+            return !(state.getBlock() instanceof DaylightWindowBlock)
+                    && !state.is(com.stardew.craft.gingerisland.GingerIslandBlocks.get("ginger_basic_window"));
+        });
         var order = WindowOrder.get(level);
         // Earlier saves lack placement dates. Existing windows precede newly placed windows.
         windows.sort(Comparator.comparingLong(pos -> order.ranks.getOrDefault(pos.asLong(), -1L)));

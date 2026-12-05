@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/festival/classic_lamp_off_1",
+  "textures": {
+    "glass": "stardewcraft:block/festival/classic_lamp_off_dyed",
+    "particle": "stardewcraft:block/festival/classic_lamp_off_glass_dyed"
+  }
+}

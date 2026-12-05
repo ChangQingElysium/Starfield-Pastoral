@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/ginger_island/volcano_photo",
+  "textures": {
+    "frame": "stardewcraft:block/ginger_island/volcano_photo_primer"
+  }
+}

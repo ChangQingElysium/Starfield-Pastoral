@@ -16,6 +16,17 @@ public enum StardewCosmeticSlot {
         this.typeKey = typeKey;
     }
 
+    public static boolean isWearableProp(net.minecraft.world.item.Item item) {
+        return item == com.stardew.craft.item.ModItems.MILK_PAIL.get()
+                || item == com.stardew.craft.item.ModItems.CINEMA_TRAFFIC_CONE.get();
+    }
+
+    @javax.annotation.Nullable
+    public static StardewCosmeticSlot forEquipment(ItemStack stack) {
+        if (stack.getItem() instanceof StardewCosmeticItem cosmetic) return cosmetic.getCosmeticSlot();
+        return isWearableProp(stack.getItem()) ? HAT : null;
+    }
+
     public String typeKey() {
         return typeKey;
     }

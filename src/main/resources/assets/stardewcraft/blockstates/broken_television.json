@@ -1,0 +1,180 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/broken_television",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/broken_television",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/broken_television",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/broken_television",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "extension",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/broken_television_extension",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "extension",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/broken_television_extension",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "extension",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/broken_television_extension",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "extension",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/broken_television_extension",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "main",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/broken_television_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "main",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/broken_television_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "main",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/broken_television_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "main",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/broken_television_dyed",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "extension",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/broken_television_dyed_extension",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "extension",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/broken_television_dyed_extension",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "extension",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/broken_television_dyed_extension",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "extension",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/trash/broken_television_dyed_extension",
+        "y": 270
+      }
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "variants": {
+    "facing=north,part=main": {
+      "model": "stardewcraft:block/decor/boarded_window/boarded_window"
+    },
+    "facing=north,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/cc_wood_empty"
+    },
+    "facing=east,part=main": {
+      "model": "stardewcraft:block/decor/boarded_window/boarded_window",
+      "y": 90
+    },
+    "facing=east,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/cc_wood_empty"
+    },
+    "facing=south,part=main": {
+      "model": "stardewcraft:block/decor/boarded_window/boarded_window",
+      "y": 180
+    },
+    "facing=south,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/cc_wood_empty"
+    },
+    "facing=west,part=main": {
+      "model": "stardewcraft:block/decor/boarded_window/boarded_window",
+      "y": 270
+    },
+    "facing=west,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/cc_wood_empty"
+    }
+  }
+}

@@ -1,0 +1,22 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/jade_hills_extended/held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/jade_hills_extended_paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/wood_dressers/oak/oak_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/jade_hills_extended_hardware",
+        "layer1": "stardewcraft:item/furniture/jade_hills_extended_haft"
+      }
+    }
+  }
+}

@@ -1,0 +1,1857 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "hardware": "stardewcraft:block/decor/junimo_wall_star",
+    "haft": "stardewcraft:block/decor/junimo_wall_star",
+    "particle": "stardewcraft:block/decor/junimo_wall_star_gold"
+  },
+  "elements": [
+    {
+      "name": "rim_up_7_7",
+      "from": [
+        8,
+        24,
+        13
+      ],
+      "to": [
+        9,
+        25,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            0.0,
+            0.0,
+            0.125,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_up_7_9",
+      "from": [
+        6,
+        24,
+        13
+      ],
+      "to": [
+        7,
+        25,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            0.25,
+            0.0,
+            0.375,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_up_8_6",
+      "from": [
+        9,
+        23,
+        13
+      ],
+      "to": [
+        10,
+        24,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            0.5,
+            0.0,
+            0.625,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_up_8_10",
+      "from": [
+        5,
+        23,
+        13
+      ],
+      "to": [
+        6,
+        24,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            0.75,
+            0.0,
+            0.875,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_up_11_2",
+      "from": [
+        11,
+        20,
+        13
+      ],
+      "to": [
+        14,
+        21,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            1.0,
+            0.0,
+            1.375,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_up_11_12",
+      "from": [
+        1,
+        20,
+        13
+      ],
+      "to": [
+        4,
+        21,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            1.5,
+            0.0,
+            1.875,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_up_19_14",
+      "from": [
+        1,
+        12,
+        13
+      ],
+      "to": [
+        2,
+        13,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            2.0,
+            0.0,
+            2.125,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_up_20_1",
+      "from": [
+        14,
+        11,
+        13
+      ],
+      "to": [
+        15,
+        12,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            2.25,
+            0.0,
+            2.375,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_up_20_15",
+      "from": [
+        0,
+        11,
+        13
+      ],
+      "to": [
+        1,
+        12,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            2.5,
+            0.0,
+            2.625,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_down_15_2",
+      "from": [
+        13,
+        16,
+        13
+      ],
+      "to": [
+        14,
+        17,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            2.75,
+            0.0,
+            2.875,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_down_15_14",
+      "from": [
+        1,
+        16,
+        13
+      ],
+      "to": [
+        2,
+        17,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            3.0,
+            0.0,
+            3.125,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_down_21_7",
+      "from": [
+        6,
+        10,
+        13
+      ],
+      "to": [
+        9,
+        11,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            3.25,
+            0.0,
+            3.625,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_down_23_5",
+      "from": [
+        10,
+        8,
+        13
+      ],
+      "to": [
+        11,
+        9,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            3.75,
+            0.0,
+            3.875,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_down_23_11",
+      "from": [
+        4,
+        8,
+        13
+      ],
+      "to": [
+        5,
+        9,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            4.0,
+            0.0,
+            4.125,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_down_24_1",
+      "from": [
+        11,
+        7,
+        13
+      ],
+      "to": [
+        15,
+        8,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            4.25,
+            0.0,
+            4.75,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_down_24_12",
+      "from": [
+        0,
+        7,
+        13
+      ],
+      "to": [
+        4,
+        8,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            4.875,
+            0.0,
+            5.375,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_east_2_11",
+      "from": [
+        13,
+        20,
+        13
+      ],
+      "to": [
+        14,
+        21,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            5.5,
+            0.0,
+            5.875,
+            0.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_east_2_15",
+      "from": [
+        13,
+        16,
+        13
+      ],
+      "to": [
+        14,
+        17,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            6.0,
+            0.0,
+            6.375,
+            0.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_east_3_18",
+      "from": [
+        12,
+        13,
+        13
+      ],
+      "to": [
+        13,
+        14,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            6.5,
+            0.0,
+            6.875,
+            0.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_east_4_17",
+      "from": [
+        11,
+        14,
+        13
+      ],
+      "to": [
+        12,
+        15,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            7.0,
+            0.0,
+            7.375,
+            0.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_east_6_8",
+      "from": [
+        9,
+        22,
+        13
+      ],
+      "to": [
+        10,
+        24,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            7.5,
+            0.0,
+            7.875,
+            0.25
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_east_11_23",
+      "from": [
+        4,
+        8,
+        13
+      ],
+      "to": [
+        5,
+        9,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            8.0,
+            0.0,
+            8.375,
+            0.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_west_5_23",
+      "from": [
+        10,
+        8,
+        13
+      ],
+      "to": [
+        11,
+        9,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            8.5,
+            0.0,
+            8.875,
+            0.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_west_10_8",
+      "from": [
+        5,
+        22,
+        13
+      ],
+      "to": [
+        6,
+        24,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            9.0,
+            0.0,
+            9.375,
+            0.25
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_west_12_17",
+      "from": [
+        3,
+        14,
+        13
+      ],
+      "to": [
+        4,
+        15,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            9.5,
+            0.0,
+            9.875,
+            0.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_west_14_11",
+      "from": [
+        1,
+        20,
+        13
+      ],
+      "to": [
+        2,
+        21,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            10.0,
+            0.0,
+            10.375,
+            0.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_west_14_15",
+      "from": [
+        1,
+        16,
+        13
+      ],
+      "to": [
+        2,
+        17,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            10.5,
+            0.0,
+            10.875,
+            0.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_0",
+      "from": [
+        3,
+        10,
+        13
+      ],
+      "to": [
+        12,
+        21,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            11.0,
+            0.0,
+            12.125,
+            1.375
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            12.25,
+            0.0,
+            13.375,
+            1.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_1",
+      "from": [
+        0,
+        7,
+        13
+      ],
+      "to": [
+        3,
+        12,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            13.5,
+            0.0,
+            13.875,
+            0.625
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            14.0,
+            0.0,
+            14.375,
+            0.625
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            14.5,
+            0.0,
+            14.875,
+            0.625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_2",
+      "from": [
+        5,
+        21,
+        13
+      ],
+      "to": [
+        10,
+        24,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            15.0,
+            0.0,
+            15.625,
+            0.375
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            0.0,
+            1.5,
+            0.625,
+            1.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_3",
+      "from": [
+        12,
+        7,
+        13
+      ],
+      "to": [
+        15,
+        12,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            0.75,
+            1.5,
+            1.125,
+            2.125
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            1.25,
+            1.5,
+            1.625,
+            2.125
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            1.75,
+            1.5,
+            2.125,
+            2.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_4",
+      "from": [
+        1,
+        16,
+        13
+      ],
+      "to": [
+        3,
+        21,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            2.25,
+            1.5,
+            2.5,
+            2.125
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            2.625,
+            1.5,
+            2.875,
+            2.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_5",
+      "from": [
+        12,
+        16,
+        13
+      ],
+      "to": [
+        14,
+        21,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            3.0,
+            1.5,
+            3.25,
+            2.125
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            3.375,
+            1.5,
+            3.625,
+            2.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_6",
+      "from": [
+        3,
+        8,
+        13
+      ],
+      "to": [
+        5,
+        10,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            3.75,
+            1.5,
+            4.0,
+            1.75
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            4.125,
+            1.5,
+            4.375,
+            1.75
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_7",
+      "from": [
+        10,
+        8,
+        13
+      ],
+      "to": [
+        12,
+        10,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            4.5,
+            1.5,
+            4.75,
+            1.75
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            4.875,
+            1.5,
+            5.125,
+            1.75
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_8",
+      "from": [
+        0,
+        17,
+        13
+      ],
+      "to": [
+        1,
+        20,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            5.25,
+            1.5,
+            5.375,
+            1.875
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            5.5,
+            1.5,
+            5.625,
+            1.875
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            5.75,
+            1.5,
+            6.125,
+            1.875
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            6.25,
+            1.5,
+            6.375,
+            1.875
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            6.5,
+            1.5,
+            6.625,
+            1.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_9",
+      "from": [
+        6,
+        24,
+        13
+      ],
+      "to": [
+        9,
+        25,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            6.75,
+            1.5,
+            7.125,
+            1.625
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            7.25,
+            1.5,
+            7.625,
+            1.625
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            7.75,
+            1.5,
+            8.125,
+            1.625
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            8.25,
+            1.5,
+            8.625,
+            1.625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_10",
+      "from": [
+        14,
+        17,
+        13
+      ],
+      "to": [
+        15,
+        20,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            8.75,
+            1.5,
+            8.875,
+            1.875
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            9.0,
+            1.5,
+            9.375,
+            1.875
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            9.5,
+            1.5,
+            9.625,
+            1.875
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            9.75,
+            1.5,
+            9.875,
+            1.875
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            10.0,
+            1.5,
+            10.125,
+            1.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_11",
+      "from": [
+        1,
+        12,
+        13
+      ],
+      "to": [
+        3,
+        13,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            10.25,
+            1.5,
+            10.5,
+            1.625
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            10.625,
+            1.5,
+            10.875,
+            1.625
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            11.0,
+            1.5,
+            11.375,
+            1.625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_12",
+      "from": [
+        12,
+        12,
+        13
+      ],
+      "to": [
+        13,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            11.5,
+            1.5,
+            11.625,
+            1.75
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            11.75,
+            1.5,
+            11.875,
+            1.75
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            12.0,
+            1.5,
+            12.125,
+            1.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_13",
+      "from": [
+        2,
+        13,
+        13
+      ],
+      "to": [
+        3,
+        14,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            12.25,
+            1.5,
+            12.375,
+            1.625
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            12.5,
+            1.5,
+            12.625,
+            1.625
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            12.75,
+            1.5,
+            13.125,
+            1.625
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            13.25,
+            1.5,
+            13.375,
+            1.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_14",
+      "from": [
+        2,
+        15,
+        13
+      ],
+      "to": [
+        3,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            13.5,
+            1.5,
+            13.625,
+            1.625
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            13.75,
+            1.5,
+            13.875,
+            1.625
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            14.0,
+            1.5,
+            14.375,
+            1.625
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            14.5,
+            1.5,
+            14.625,
+            1.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_15",
+      "from": [
+        3,
+        7,
+        13
+      ],
+      "to": [
+        4,
+        8,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            14.75,
+            1.5,
+            14.875,
+            1.625
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            15.0,
+            1.5,
+            15.375,
+            1.625
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            15.5,
+            1.5,
+            15.625,
+            1.625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_16",
+      "from": [
+        4,
+        21,
+        13
+      ],
+      "to": [
+        5,
+        22,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            15.75,
+            1.5,
+            15.875,
+            1.625
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            0.0,
+            2.25,
+            0.125,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            0.25,
+            2.25,
+            0.625,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            0.75,
+            2.25,
+            0.875,
+            2.625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_17",
+      "from": [
+        5,
+        9,
+        13
+      ],
+      "to": [
+        6,
+        10,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            1.0,
+            2.25,
+            1.125,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            1.25,
+            2.25,
+            1.625,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            1.75,
+            2.25,
+            1.875,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            2.0,
+            2.25,
+            2.125,
+            2.625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_18",
+      "from": [
+        7,
+        25,
+        13
+      ],
+      "to": [
+        8,
+        26,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            2.25,
+            2.25,
+            2.375,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            2.5,
+            2.25,
+            2.875,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            3.0,
+            2.25,
+            3.125,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            3.25,
+            2.25,
+            3.625,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            3.75,
+            2.25,
+            3.875,
+            2.625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_19",
+      "from": [
+        9,
+        9,
+        13
+      ],
+      "to": [
+        10,
+        10,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            4.0,
+            2.25,
+            4.125,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            4.25,
+            2.25,
+            4.375,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            4.5,
+            2.25,
+            4.875,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            5.0,
+            2.25,
+            5.125,
+            2.625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_20",
+      "from": [
+        10,
+        21,
+        13
+      ],
+      "to": [
+        11,
+        22,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            5.25,
+            2.25,
+            5.375,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            5.5,
+            2.25,
+            5.875,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            6.0,
+            2.25,
+            6.125,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            6.25,
+            2.25,
+            6.375,
+            2.625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_21",
+      "from": [
+        11,
+        7,
+        13
+      ],
+      "to": [
+        12,
+        8,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            6.5,
+            2.25,
+            6.625,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            6.75,
+            2.25,
+            6.875,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            7.0,
+            2.25,
+            7.375,
+            2.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_22",
+      "from": [
+        12,
+        15,
+        13
+      ],
+      "to": [
+        13,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            7.5,
+            2.25,
+            7.625,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            7.75,
+            2.25,
+            8.125,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            8.25,
+            2.25,
+            8.375,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            8.5,
+            2.25,
+            8.625,
+            2.625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "gold_plate_23",
+      "from": [
+        13,
+        12,
+        13
+      ],
+      "to": [
+        14,
+        13,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            8.75,
+            2.25,
+            8.875,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            9.0,
+            2.25,
+            9.375,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            9.5,
+            2.25,
+            9.625,
+            2.375
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            9.75,
+            2.25,
+            9.875,
+            2.625
+          ],
+          "tintindex": 1
+        }
+      }
+    }
+  ]
+}

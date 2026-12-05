@@ -1,0 +1,66 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  256,
+  256
+ ],
+ "textures": {
+  "0": "stardewcraft:block/decor/junimo_fireplace/body",
+  "particle": "stardewcraft:block/decor/junimo_fireplace/particle"
+ },
+ "elements": [
+  {
+   "name": "烟口左石",
+   "from": [
+    10.5,
+    0.5,
+    6.25
+   ],
+   "to": [
+    13.5,
+    4.5,
+    10.25
+   ],
+   "faces": {
+    "east": {
+     "uv": [
+      14.375,
+      3.75,
+      14.625,
+      4.0
+     ],
+     "texture": "#0"
+    },
+    "west": {
+     "uv": [
+      14.6875,
+      3.75,
+      14.9375,
+      4.0
+     ],
+     "texture": "#0"
+    },
+    "up": {
+     "uv": [
+      15.0,
+      3.75,
+      15.1875,
+      4.0
+     ],
+     "texture": "#0"
+    },
+    "down": {
+     "uv": [
+      15.25,
+      3.75,
+      15.4375,
+      4.0
+     ],
+     "texture": "#0"
+    }
+   }
+  }
+ ],
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false
+}

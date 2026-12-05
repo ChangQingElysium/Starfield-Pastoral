@@ -38,7 +38,7 @@ public final class TownDoorDefinitions {
             return new LegacyArea(area.base.offset(by), area.height, area.xSize, area.zSize, area.targetId);
         }
 
-        public Direction cabinFacing() { return Direction.byName(name.substring("cabin_".length())); }
+        public Direction buildingFacing() { return Direction.byName(name.substring(name.lastIndexOf('_') + 1)); }
 
         public String enterTarget() { return outsideLegacy.targetId(); }
         public String exitTarget() { return insideLegacy.targetId(); }
@@ -56,8 +56,14 @@ public final class TownDoorDefinitions {
         /** Approximation used before chunks load; runtime replaces it with the actual open aperture. */
         public DoorConnection authoredConnection() {
             if (id == NIGHT_MARKET_SUBMARINE) return new DoorConnection(center(outsideDoors), center(insideDoors), 1, ENTER_NORTH, EXIT_SOUTH);
-            if (isCabin(id)) {
-                var facing = cabinFacing();
+            if (isGreenhouse(id)) {
+                Direction facing = Direction.byName(name.substring("greenhouse_".length()));
+                return new DoorConnection(center(outsideDoors), center(insideDoors), width(1),
+                        -facing.getAxisDirection().getStep(), -1, 2, facing.getAxis() == Direction.Axis.X,
+                        Math.floorMod(1 - facing.get2DDataValue(), 4));
+            }
+            if (isCabin(id) || isHutch(id)) {
+                var facing = buildingFacing();
                 return new DoorConnection(center(outsideDoors), center(insideDoors), width(1),
                         -facing.getAxisDirection().getStep(), 1, 2, facing.getAxis() == Direction.Axis.X,
                         Math.floorMod(-facing.get2DDataValue(), 4));
@@ -135,8 +141,30 @@ public final class TownDoorDefinitions {
 
     private static final int FARMHOUSE_FIRST = 1_000_000;
 
+    private static final int GREENHOUSE_FIRST = 1 << 29;
+
+    private static final int HUTCH_FIRST = 1 << 30;
+
+    public static boolean isGreenhouse(int id) { return id >= GREENHOUSE_FIRST && id < HUTCH_FIRST; }
+
+    public static boolean isHutch(int id) { return id >= HUTCH_FIRST; }
+
+    public static boolean isFarmDoor(int id) { return isFarmhouse(id) || isGreenhouse(id) || isHutch(id); }
+
+    public static Definition hutch(int slot, BlockPos outside, BlockPos inside, Direction facing) {
+        return pair(HUTCH_FIRST + slot, "hutch_" + facing.getName(), List.of(outside), List.of(inside),
+                new LegacyArea(outside, 0, 0, 0, "hutch_enter"), new LegacyArea(inside, 0, 0, 0, "hutch_exit"));
+    }
+
+    public static boolean usesRemoteView(int id) { return isCabin(id) || isGreenhouse(id) || isHutch(id); }
+
+    public static Definition greenhouse(int slot, BlockPos outside, BlockPos inside, Direction facing) {
+        return pair(GREENHOUSE_FIRST + slot, "greenhouse_" + facing.getName(), List.of(outside), List.of(inside),
+                new LegacyArea(outside, 0, 0, 0, "greenhouse_enter"), new LegacyArea(inside, 0, 0, 0, "greenhouse_exit"));
+    }
+
     public static boolean isFarmhouse(int id) {
-        return id >= FARMHOUSE_FIRST || isCabin(id);
+        return id >= FARMHOUSE_FIRST && id < GREENHOUSE_FIRST || isCabin(id);
     }
 
     public static Definition farmhouse(int slot, BlockPos outside, BlockPos inside) {
@@ -157,6 +185,10 @@ public final class TownDoorDefinitions {
     }
 
     public static Definition forConnection(int id, DoorConnection connection) {
+        if (isGreenhouse(id)) return greenhouse(id - GREENHOUSE_FIRST, BlockPos.containing(connection.outside()).below(),
+                BlockPos.containing(connection.inside()).below(), Direction.from2DDataValue(Math.floorMod(1 - connection.turns(), 4)));
+        if (isHutch(id)) return hutch(id - HUTCH_FIRST, BlockPos.containing(connection.outside()).below(),
+                BlockPos.containing(connection.inside()).below(), Direction.from2DDataValue((4-connection.turns()) % 4));
         if (isCabin(id)) return cabin(-1-id, BlockPos.containing(connection.outside()).below(),
                 BlockPos.containing(connection.inside()).below(), Direction.from2DDataValue((4-connection.turns()) % 4));
         if (isFarmhouse(id)) return farmhouse(id - FARMHOUSE_FIRST,

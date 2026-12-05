@@ -65,7 +65,7 @@ public final class MineSkeletonEntity extends StardewMonsterEntity {
     public boolean spotted(){return spotted;}
     public SkeletonThrowClock throwClock(){return clock;}
     public void stunFor(int milliseconds){stunMilliseconds=Math.max(stunMilliseconds,milliseconds);}
-    private boolean valid(Player p){return p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(ModMobEffects.AVOID_MONSTERS)&&(monsterState().context().generation()==null||monsterState().context().isOnFloor(p.blockPosition()));}
+    private boolean valid(Player p){return com.stardew.craft.mining.QuarryPopulation.canTarget(this,p)&&p.isAlive()&&!p.isCreative()&&!p.isSpectator()&&!p.hasEffect(ModMobEffects.AVOID_MONSTERS)&&(monsterState().context().generation()==null||monsterState().context().isOnFloor(p.blockPosition()));}
     @Override protected void customServerAiStep(){
         if(!initialized())initialize(MonsterSpawnContext.capture((ServerLevel)level(),MonsterSpawnContext.Source.WORLD,1));
         var target=level().getNearestPlayer(getX(),getY(),getZ(),64,e->e instanceof Player p&&valid(p));setTarget(target);double bx=getX(),bz=getZ();

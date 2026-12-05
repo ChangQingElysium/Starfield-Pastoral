@@ -8,6 +8,8 @@ public record LivestockCare(int age, int ownedDays, int friendship, int happines
                           int daysSinceLay, int quality, boolean petted, boolean autoPetted) {
     public LivestockCare(int age, int ownedDays, int friendship, int happiness, int fullness, int daysSinceLay, int quality, boolean petted) { this(age, ownedDays, friendship, happiness, fullness, daysSinceLay, quality, petted, false); }
     public static LivestockCare purchased() { return new LivestockCare(0, 0, 0, 255, 255, 0, 0, false); }
+    /** AnimalPage frames: untouched, machine only, personally petted. */
+    public int petStatus() { return petted ? 2 : autoPetted ? 1 : 0; }
     public boolean baby() { return age < 3; }
     public LivestockCare mood(int value) { return new LivestockCare(age, ownedDays, friendship, Math.clamp(value, 0, 255), fullness, daysSinceLay, quality, petted, autoPetted); }
     public LivestockCare graze(boolean blue, boolean happy) {

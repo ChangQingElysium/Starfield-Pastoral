@@ -16,6 +16,7 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.UUID;
 import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 
@@ -74,6 +75,11 @@ public final class FamilyNight {
 
     static boolean npcMale(String npc) {
         return StardewNpcProfiles.resolve(npc).map(p -> p.profile().gender() == 0).orElse(false);
+    }
+
+    public static boolean occupiesNight(MinecraftServer server, UUID player, int day) {
+        return HouseholdChildren.get(server).births.values().stream().anyMatch(b ->
+                b.parent(player) && b.stage() != Stage.EXPECTING && b.day() <= day);
     }
 
     /** Capture the house shared that night before the individual wake-up warps run. */

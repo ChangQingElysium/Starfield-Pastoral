@@ -34,8 +34,12 @@ import net.neoforged.neoforge.client.model.data.ModelData;
 @EventBusSubscriber(modid = StardewCraft.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class ParkedVehicleModels {
     private static final String[] SEASONS = {"spring", "summer", "fall", "winter"};
-    private static final String[] VEHICLES = {"bus", "mayor_pickup", "joja_truck"};
+    private static final String[] VEHICLES = {"bus", "mayor_pickup", "joja_truck", "cinema_sedan"};
     private static volatile Map<String, List<List<Part>>> vehicles = Map.of();
+    private static final String[] ALL_YEAR = {"spring"};
+    private static String[] seasonsFor(String vehicle) {
+        return vehicle.equals("bus") || vehicle.equals("cinema_sedan") ? ALL_YEAR : SEASONS;
+    }
     private ParkedVehicleModels() {}
     public record Part(String group, double hingeX, double hingeZ, boolean glass, double x, double y, double z, List<BakedQuad> quads) {}
     public static List<Part> parts(String vehicle, int season) {
@@ -51,7 +55,7 @@ public final class ParkedVehicleModels {
     private static ModelResourceLocation id(String path) { return new ModelResourceLocation(ResourceLocation.parse(path), "standalone"); }
     @SubscribeEvent public static void register(ModelEvent.RegisterAdditional event) {
         var ids = new HashSet<ModelResourceLocation>();
-        for (String vehicle : VEHICLES) for (String season : vehicle.equals("bus") ? new String[]{"spring"} : SEASONS) {
+        for (String vehicle : VEHICLES) for (String season : seasonsFor(vehicle)) {
             ids.add(id("stardewcraft:block/vehicles/" + vehicle + "/" + season + "/empty"));
             for (var e : description(vehicle, season).getAsJsonArray("parts")) ids.add(id(e.getAsJsonObject().get("model").getAsString()));
         }
@@ -61,7 +65,7 @@ public final class ParkedVehicleModels {
         var result = new HashMap<String, List<List<Part>>>();
         var particleMap = new HashMap<String, TextureAtlasSprite[]>();
         for (String vehicle : VEHICLES) {
-            int count = vehicle.equals("bus") ? 1 : 4;
+            int count = seasonsFor(vehicle).length;
             var seasons = new ArrayList<List<Part>>(); var particles = new TextureAtlasSprite[count];
             for (int s = 0; s < count; s++) {
                 var parts = new ArrayList<Part>();
@@ -79,7 +83,7 @@ public final class ParkedVehicleModels {
             result.put(vehicle, List.copyOf(seasons)); particleMap.put(vehicle, particles);
         }
         vehicles = Map.copyOf(result);
-        for (var holder : List.of(ModBlocks.BUS, ModBlocks.MAYOR_PICKUP, ModBlocks.JOJA_TRUCK)) {
+        for (var holder : List.of(ModBlocks.BUS, ModBlocks.MAYOR_PICKUP, ModBlocks.JOJA_TRUCK, ModBlocks.CINEMA_SEDAN)) {
             var block = (ParkedVehicleBlock) holder.get(); var particles = particleMap.get(block.assetId());
             for (var state : block.getStateDefinition().getPossibleStates()) {
                 var key = BlockModelShaper.stateToModelLocation(state);

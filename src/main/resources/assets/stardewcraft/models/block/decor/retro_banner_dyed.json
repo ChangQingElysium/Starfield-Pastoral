@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/retro_banner",
+  "textures": {
+    "haft": "stardewcraft:block/decor/retro_banner_paint"
+  }
+}

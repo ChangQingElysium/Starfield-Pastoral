@@ -1,0 +1,268 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "facing": "north",
+    "cell": "0",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/original_0_0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "cell": "0",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/original_0_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "cell": "0",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/original_0_0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "cell": "0",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/original_0_0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "cell": "1",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/original_0_1",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "cell": "1",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/original_0_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "cell": "1",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/original_0_1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "cell": "1",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/original_0_1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "cell": "2",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/original_0_2",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "cell": "2",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/original_0_2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "cell": "2",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/original_0_2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "cell": "2",
+    "upholstery": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/original_0_2",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "cell": "0",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/painted_0_0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "cell": "0",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/painted_0_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "cell": "0",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/painted_0_0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "cell": "0",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/painted_0_0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "cell": "1",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/painted_0_1",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "cell": "1",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/painted_0_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "cell": "1",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/painted_0_1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "cell": "1",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/painted_0_1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "cell": "2",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/painted_0_2",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "cell": "2",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/painted_0_2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "cell": "2",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/painted_0_2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "cell": "2",
+    "upholstery": "!0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/coat_stand/painted_0_2",
+    "y": 270
+   }
+  }
+ ]
+}

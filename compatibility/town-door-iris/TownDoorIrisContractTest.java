@@ -55,17 +55,54 @@ class TownDoorIrisContractTest {
         Object sorted = constructor.newInstance(it.unimi.dsi.fastutil.objects.ObjectArrayList.of(source));
         var snapshot = (net.caffeinemc.mods.sodium.client.render.chunk.lists.SortedRenderLists)
                 new TownDoorSodiumLists().copy(sorted);
-        source.reset(99);
         for (String name : names) {
             var array = source.getClass().getDeclaredField(name); array.setAccessible(true);
             java.util.Arrays.fill((byte[]) array.get(source), (byte) 42);
         }
-        var saved = snapshot.iterator(false).next();
+        var saved = (net.caffeinemc.mods.sodium.client.render.chunk.lists.ChunkRenderList) ((it.unimi.dsi.fastutil.objects.ObjectArrayList<?>)
+                listField(snapshot).get(snapshot)).get(0);
         assertEquals(7, saved.sectionsWithGeometryIterator(false).nextByteAsInt());
         assertEquals(8, saved.sectionsWithSpritesIterator().nextByteAsInt());
         assertEquals(9, saved.sectionsWithEntitiesIterator().nextByteAsInt());
         assertEquals(1, saved.getSectionsWithGeometryCount());
-        assertEquals(0, source.getSectionsWithGeometryCount());
+        assertEquals(42, source.sectionsWithGeometryIterator(false).nextByteAsInt());
+    }
+
+    @Test void viewportRejectsBehindTheDoorAndRestoresOuterVisibility() throws Exception {
+        var viewportType = net.caffeinemc.mods.sodium.client.render.viewport.Viewport.class;
+        var ctor = viewportType.getConstructors()[0];
+        var frustum = java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(),
+                new Class<?>[]{ctor.getParameterTypes()[0]}, (p, method, args) -> {
+                    if (method.getReturnType() == boolean.class) return true;
+                    return org.joml.FrustumIntersection.INSIDE;
+                });
+        var viewport = ctor.newInstance(frustum, new org.joml.Vector3d(64, 4, 64));
+        boolean modern = java.util.Arrays.stream(viewportType.getDeclaredMethods())
+                .anyMatch(m -> m.getName().equals("getBoxIntersectionDirect"));
+        var visible = modern ? viewportType.getMethod("isBoxVisible", int.class, int.class, int.class)
+                : viewportType.getMethod("isBoxVisible", int.class, int.class, int.class, float.class, float.class, float.class);
+        Object[] behind = modern ? new Object[]{64, 4, 32} : new Object[]{64, 4, 32, 8f, 8f, 8f};
+        assertEquals(true, visible.invoke(viewport, behind));
+        TownDoorRenderContext.begin(new Vec3(64, 4, 64), new Vec3(64, 4, 67), new Vec3(0, 0, 1), 2);
+        try {
+            assertEquals(false, visible.invoke(viewport, behind));
+            if (modern) {
+                var intersect = viewportType.getMethod("getBoxIntersectionDirect", float.class, float.class, float.class, float.class);
+                assertEquals(org.joml.FrustumIntersection.OUTSIDE, intersect.invoke(viewport, 0f, 0f, -32f, 8f));
+                assertEquals(org.joml.FrustumIntersection.INTERSECT, intersect.invoke(viewport, 0f, 0f, 8f, 8f));
+            }
+            TownDoorRenderContext.shadowPass(true);
+            assertEquals(true, visible.invoke(viewport, behind));
+        } finally {
+            TownDoorRenderContext.end();
+        }
+        assertEquals(true, visible.invoke(viewport, behind));
+    }
+
+    private static java.lang.reflect.Field listField(Object sorted) throws Exception {
+        var field = sorted.getClass().getDeclaredField("lists");
+        field.setAccessible(true);
+        return field;
     }
 
     @org.junit.jupiter.api.BeforeEach void useTransformedServiceLoader() {
@@ -184,6 +221,7 @@ class TownDoorIrisContractTest {
         // Resolves every reflected constructor/field/method without allocating a shader pipeline.
         // The headless fixture has no selected shader pack or Minecraft instance.
         try (var views = new TownDoorShaderView()) {
+            views.resolveShaderResources();
             assertFalse(views.hasShaderPack());
             assertNull(views.activePipeline());
         }
@@ -225,7 +263,11 @@ class TownDoorIrisContractTest {
     }
 
     @Test void shaderAndShadowHooksActuallyTransformTheSupportedBinary() throws Exception {
-        for (String name : new String[]{"net.minecraft.client.renderer.LevelRenderer", "net.minecraft.client.renderer.GameRenderer",
+        for (String name : new String[]{"net.caffeinemc.mods.sodium.client.render.viewport.Viewport",
+                "net.caffeinemc.mods.sodium.client.render.chunk.occlusion.OcclusionCuller",
+                "net.caffeinemc.mods.sodium.client.gl.shader.ShaderLoader",
+                "net.caffeinemc.mods.sodium.client.render.chunk.shader.DefaultShaderInterface",
+                "net.minecraft.client.renderer.LevelRenderer", "net.minecraft.client.renderer.GameRenderer",
                 "net.irisshaders.iris.pipeline.programs.SodiumShader",
                 "net.irisshaders.iris.pipeline.programs.FallbackShader",
                 "net.irisshaders.iris.pipeline.fallback.ShaderSynthesizer",

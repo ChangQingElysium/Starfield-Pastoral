@@ -1,0 +1,8 @@
+{
+  "parent": "stardewcraft:block/crystal_ball/shape",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/crystal_ball/finish_12",
+    "particle": "stardewcraft:block/crystal_ball/finish_12_particle"
+  }
+}

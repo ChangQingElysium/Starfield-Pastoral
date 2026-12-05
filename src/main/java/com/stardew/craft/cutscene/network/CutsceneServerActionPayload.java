@@ -67,6 +67,10 @@ public record CutsceneServerActionPayload(
                         player.getName().getString());
                 return;
             }
+            if (com.stardew.craft.farm.MarlonSlimeVisit.EVENT.equals(payload.eventId) && "add_item".equals(payload.action)) {
+                com.stardew.craft.farm.MarlonSlimeVisit.award(player);
+                return;
+            }
             if (LegacyCutsceneActionAdapter.tryExecute(payload.action, payload.value, player)) {
                 return;
             }
@@ -277,7 +281,8 @@ public record CutsceneServerActionPayload(
                     }
                 }
                 case "teleport_cc" -> {
-                    com.stardew.craft.cutscene.server.ServerCutsceneTracker.markServerMovedPlayer(player);
+                    if (!com.stardew.craft.cutscene.server.HouseholdFarmVisit.COMMUNITY_TOUR.equals(payload.eventId))
+                        com.stardew.craft.cutscene.server.ServerCutsceneTracker.markServerMovedPlayer(player);
                     com.stardew.craft.event.InteriorPortalInteractionEvents.handleCCEntryForCutscene(player);
                     // Send the player their CC interior anchor so any anchor-tagged
                     // commands in the cutscene (Part B) resolve to the correct origin.

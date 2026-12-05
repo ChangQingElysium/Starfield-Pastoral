@@ -1,5 +1,7 @@
 package com.stardew.craft.auction;
 
+import com.stardew.craft.inventory.FarmBackpack;
+
 import com.stardew.craft.auction.AuctionWorldData.AuctionLot;
 import com.stardew.craft.auction.AuctionWorldData.AuctionRecord;
 import com.stardew.craft.auction.AuctionWorldData.Status;
@@ -630,7 +632,7 @@ public final class AuctionService {
     }
 
     private static ItemStack takeOneFromInventorySlot(ServerPlayer player, int slot) {
-        if (slot < 0 || slot >= player.getInventory().getContainerSize()) {
+        if (slot < 0 || slot >= FarmBackpack.capacity(player)) {
             return ItemStack.EMPTY;
         }
         ItemStack inSlot = player.getInventory().getItem(slot);

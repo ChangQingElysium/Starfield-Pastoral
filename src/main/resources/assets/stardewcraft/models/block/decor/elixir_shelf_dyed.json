@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/elixir_shelf",
+  "textures": {
+    "haft": "stardewcraft:block/decor/elixir_shelf_paint"
+  }
+}

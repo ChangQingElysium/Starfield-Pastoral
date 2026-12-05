@@ -1,0 +1,23 @@
+{
+  "parent": "stardewcraft:block/trash/discarded_bottle",
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:bottle_finish": 0
+      },
+      "model": "stardewcraft:item/trash/discarded_bottle"
+    },
+    {
+      "predicate": {
+        "stardewcraft:bottle_finish": 0.5
+      },
+      "model": "stardewcraft:item/trash/discarded_bottle_blue"
+    },
+    {
+      "predicate": {
+        "stardewcraft:bottle_finish": 1
+      },
+      "model": "stardewcraft:item/trash/discarded_bottle_dyed"
+    }
+  ]
+}

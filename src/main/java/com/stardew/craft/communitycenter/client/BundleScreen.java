@@ -9,10 +9,10 @@ import com.stardew.craft.client.hud.StardewTimeHud;
 import com.stardew.craft.entity.junimo.JunimoEntity;
 import com.stardew.craft.client.gui.common.StardewRenderMapping;
 import com.stardew.craft.client.gui.overnight.StardewGuiUtil;
-import com.stardew.craft.communitycenter.data.BundleDataManager;
 import com.stardew.craft.communitycenter.data.BundleDefinition;
 import com.stardew.craft.communitycenter.data.BundleIngredient;
 import com.stardew.craft.communitycenter.data.BundleItemResolver;
+import com.stardew.craft.communitycenter.data.RemixedBundles;
 import com.stardew.craft.communitycenter.menu.BundleMenu;
 import com.stardew.craft.communitycenter.network.BundleClientData;
 import com.stardew.craft.communitycenter.network.BundleDepositPayload;
@@ -58,6 +58,8 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> {
     // ── Texture constants ──
     private static final ResourceLocation JUNIMO_NOTE = ResourceLocation.fromNamespaceAndPath(
             StardewCraft.MODID, "textures/gui/junimo_note.png");
+    private static final ResourceLocation BUNDLE_SPRITES = ResourceLocation.fromNamespaceAndPath(
+            StardewCraft.MODID, "textures/gui/bundle_sprites.png");
     private static final int TEX_WIDTH = 640;
     private static final int TEX_HEIGHT = 308;
 
@@ -148,6 +150,14 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> {
         super(menu, playerInventory, title);
     }
 
+    public boolean showsDonationInventory() {
+        if (!specificBundlePage || menu.isReadOnly() || screenSwipe != null || !canClick) return false;
+        var data = BundleClientData.INSTANCE;
+        var bundle = data.catalog().bundlesById().get(selectedBundleId);
+        return bundle != null && !bundle.isVaultBundle() && data.canReadJunimoText()
+                && !data.isBundleComplete(selectedBundleId);
+    }
+
     @Override
     protected void init() {
         super.init();
@@ -188,7 +198,7 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> {
             closeBundleDetail();
         }
         if (specificBundlePage && selectedBundleId >= 0) {
-            BundleDefinition def = BundleDataManager.getBundle(selectedBundleId);
+            BundleDefinition def = BundleClientData.INSTANCE.catalog().bundlesById().get(selectedBundleId);
             if (def != null) {
                 rebuildDetailLayout(def);
             }
@@ -208,7 +218,7 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> {
     private void buildBundleOrbs() {
         bundleOrbs.clear();
         int areaId = this.menu.getAreaId();
-        List<BundleDefinition> defs = BundleDataManager.getBundlesForArea(areaId);
+        List<BundleDefinition> defs = BundleClientData.INSTANCE.catalog().area(areaId);
         BundleClientData cd = BundleClientData.INSTANCE;
 
         for (int i = 0; i < defs.size(); i++) {
@@ -274,7 +284,7 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> {
             // re-trigger completion animations for bundles that were already done.
             BundleClientData cd = BundleClientData.INSTANCE;
             if (firstSync) {
-                for (BundleDefinition bd : BundleDataManager.getAllBundles()) {
+                for (BundleDefinition bd : BundleClientData.INSTANCE.catalog().bundlesById().values()) {
                     if (cd.isBundleComplete(bd.bundleId())) {
                         previouslyCompleteBundles.add(bd.bundleId());
                     }
@@ -282,7 +292,7 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> {
                 showPresentButton = !this.menu.isReadOnly() && cd.hasAnyRewardForArea(currentArea);
             } else {
                 // Check for newly completed bundles → screenSwipe + completion animation
-                for (BundleDefinition bd : BundleDataManager.getBundlesForArea(currentArea)) {
+                for (BundleDefinition bd : BundleClientData.INSTANCE.catalog().area(currentArea)) {
                     if (cd.isBundleComplete(bd.bundleId()) && previouslyCompleteBundles.add(bd.bundleId())) {
                         if (areaChanged) continue;
                         if (menu.isReadOnly()) {
@@ -396,7 +406,7 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> {
         g.pose().translate(-slot.x, -slot.y, 0);
 
         if (specificBundlePage && selectedBundleId >= 0) {
-            BundleDefinition def = BundleDataManager.getBundle(selectedBundleId);
+            BundleDefinition def = BundleClientData.INSTANCE.catalog().bundlesById().get(selectedBundleId);
             ItemStack stack = slot.getItem();
             if (def != null && !def.isVaultBundle()) {
                 boolean matches = false;
@@ -537,7 +547,7 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> {
         if (!BundleClientData.INSTANCE.canReadJunimoText()) {
             // Title: area name in Junimo font, centered
             // SDV uses English area name (not localized) for the junimoText path
-            String areaName = BundleDataManager.getAreaName(areaId);
+            String areaName = BundleClientData.INSTANCE.catalog().areaNames().get(areaId);
             if (areaName == null) areaName = "???";
             int titleX = menuX + mapping.ui(656);
             int titleY = menuY + mapping.ui(12);
@@ -567,12 +577,12 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> {
         // 3. Room name centered (readable path)
         // SDV: SpriteText.drawStringHorizontallyCenteredAt(b, areaName, xPos + width/2 + 16, yPos + 12, ...)
         // width = 1280, so xPos + 640 + 16 = xPos + 656
-        String displayKey = BundleDataManager.getAreaDisplayNameKey(areaId);
+        String displayKey = BundleClientData.INSTANCE.catalog().areaDisplayNameKeys().get(areaId);
         Component displayName;
         if (displayKey != null) {
             displayName = Component.translatable(displayKey);
         } else {
-            String areaName = BundleDataManager.getAreaName(areaId);
+            String areaName = BundleClientData.INSTANCE.catalog().areaNames().get(areaId);
             displayName = Component.literal(areaName != null ? areaName : "Area " + areaId);
         }
 
@@ -696,23 +706,22 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> {
         g.blit(JUNIMO_NOTE, 0, 0, 320, 0, BASE_W, BASE_H, TEX_WIDTH, TEX_HEIGHT);
         g.pose().popPose();
 
-        BundleDefinition def = BundleDataManager.getBundle(selectedBundleId);
+        BundleDefinition def = BundleClientData.INSTANCE.catalog().bundlesById().get(selectedBundleId);
         if (def == null) return;
 
         // 2. Bundle detail icon (32×32)
-        // SDV: b.Draw(noteTexture, new Vector2(xPos + 872, yPos + 88),
-        //      new Rectangle(bundleIndex*16*2 % texWidth, 180 + 32*(bundleIndex*16*2/texWidth), 32, 32),
-        //      Color.White, 0, Zero, 4f, None, 0.15f)
-        int iconIdx = def.bundleId();
-        int iconU = (iconIdx * 32) % TEX_WIDTH;
-        int iconV = 180 + 32 * ((iconIdx * 32) / TEX_WIDTH);
+        var sprite = RemixedBundles.sprite(def);
+        int width = sprite.extra() ? 256 : TEX_WIDTH;
+        int height = sprite.extra() ? 128 : TEX_HEIGHT;
+        int iconU = (sprite.index() * 32) % width;
+        int iconV = (sprite.extra() ? 0 : 180) + 32 * ((sprite.index() * 32) / width);
         int iconX = menuX + mapping.ui(872);
         int iconY = menuY + mapping.ui(88);
 
         g.pose().pushPose();
         g.pose().translate(iconX, iconY, 0.15f);
         g.pose().scale(s4, s4, 1.0f);
-        g.blit(JUNIMO_NOTE, 0, 0, iconU, iconV, 32, 32, TEX_WIDTH, TEX_HEIGHT);
+        g.blit(sprite.extra() ? BUNDLE_SPRITES : JUNIMO_NOTE, 0, 0, iconU, iconV, 32, 32, width, height);
         g.pose().popPose();
 
         // 3. Bundle name label (three-part horizontal bar + crisp centered text)
@@ -824,8 +833,11 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> {
     //  CLICK HANDLING
     // ═════════════════════════════════════════════════════════════════════════
 
+    private boolean pickedForDonation;
+
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        pickedForDonation = false;
         // SDV: if (!canClick) return;
         if (!canClick) {
             if (screenSwipe != null) {
@@ -882,7 +894,7 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> {
                     }
                 }
             } else {
-                BundleDefinition def = BundleDataManager.getBundle(selectedBundleId);
+                BundleDefinition def = BundleClientData.INSTANCE.catalog().bundlesById().get(selectedBundleId);
                 if (def == null) return false;
 
                 // SDV: heldItem = inventory.leftClick(x, y, heldItem)
@@ -1047,7 +1059,36 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> {
         }
 
         // Only pass clicks to AbstractContainerScreen on detail page (inventory interaction)
-        return specificBundlePage ? super.mouseClicked(mouseX, mouseY, button) : false;
+        if (!specificBundlePage) return false;
+        boolean picking = button == 0 && !readOnly && !hasShiftDown() && menu.getCarried().isEmpty();
+        boolean handled = super.mouseClicked(mouseX, mouseY, button);
+        pickedForDonation = picking && !menu.getCarried().isEmpty();
+        return handled;
+    }
+
+    @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        boolean picked = pickedForDonation;
+        pickedForDonation = false;
+        boolean handled = super.mouseReleased(mouseX, mouseY, button);
+        // Only a fresh inventory pickup can finish on release. Reuse the click
+        // path for matching, partial stacks and the single server submission.
+        if (picked && button == 0 && specificBundlePage && !menu.getCarried().isEmpty()) {
+            for (IngredientSlotVisual slot : ingredientSlots) {
+                if (slot.isHovered((int) mouseX, (int) mouseY))
+                    return mouseClicked(mouseX, mouseY, button) || handled;
+            }
+        }
+        return handled;
+    }
+
+    @Override
+    public void onClose() {
+        if (menu.isReadOnly() && minecraft != null && minecraft.gameMode != null) {
+            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, BundleMenu.RETURN_TO_MENU);
+            return;
+        }
+        super.onClose();
     }
 
     @Override
@@ -1097,7 +1138,7 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> {
      */
     private void refreshDetailPage() {
         if (!specificBundlePage || selectedBundleId < 0) return;
-        BundleDefinition def = BundleDataManager.getBundle(selectedBundleId);
+        BundleDefinition def = BundleClientData.INSTANCE.catalog().bundlesById().get(selectedBundleId);
         if (def == null) return;
 
         // A farm member can fill this slot while our ingredients are still on the note.
@@ -1170,7 +1211,7 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> {
         // Shows the ingredient definition item, not the actual player item
         slot.filled = true;
         slot.ingredientDataIndex = matchedIngIdx;
-        slot.depositedItem = BundleItemResolver.resolveItemStack(ing.itemId());
+        slot.depositedItem = BundleItemResolver.displayStack(ing);
         if (!slot.depositedItem.isEmpty()) {
             slot.depositedItem.setCount(ing.stack());
         }
@@ -1510,7 +1551,7 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> {
     boolean canAcceptDeposit() {
         ItemStack carried = this.menu.getCarried();
         if (carried.isEmpty() || selectedBundleId < 0) return false;
-        BundleDefinition def = BundleDataManager.getBundle(selectedBundleId);
+        BundleDefinition def = BundleClientData.INSTANCE.catalog().bundlesById().get(selectedBundleId);
         if (def == null || def.isVaultBundle()) return false;
         // SDV: CanBePartiallyOrFullyDonated checks if total available >= required
         return canBePartiallyOrFullyDonated(def, carried);
@@ -1588,18 +1629,18 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> {
         buildIngredientList(def);
     }
 
+    private static ItemStack ingredientStack(BundleIngredient ingredient) {
+        ItemStack stack = BundleItemResolver.displayStack(ingredient);
+        if (!stack.isEmpty()) {
+            stack.setCount(ingredient.stack());
+            if (ingredient.quality() > 0) QualityHelper.setQuality(stack, ingredient.quality());
+        }
+        return stack;
+    }
+
     /** Helper: fill a visual slot with a completed ingredient's data. */
     private void fillSlotWithIngredient(IngredientSlotVisual slot, BundleIngredient ing, int ingredientIdx) {
-        ItemStack depositedItem = ItemStack.EMPTY;
-        if (ing.itemId() != null) {
-            depositedItem = BundleItemResolver.resolveItemStack(ing.itemId());
-            if (!depositedItem.isEmpty()) {
-                depositedItem.setCount(ing.stack());
-                if (ing.quality() > 0) {
-                    QualityHelper.setQuality(depositedItem, ing.quality());
-                }
-            }
-        }
+        ItemStack depositedItem = ingredientStack(ing);
         slot.filled = true;
         slot.depositedItem = depositedItem;
         slot.ingredientDataIndex = ingredientIdx;
@@ -1623,16 +1664,7 @@ public class BundleScreen extends AbstractContainerScreen<BundleMenu> {
             boolean completed = cd.isSlotComplete(def.bundleId(), i)
                     || localCompletedIngredients.contains(i);
 
-            ItemStack displayStack = ItemStack.EMPTY;
-            if (ing.itemId() != null) {
-                displayStack = BundleItemResolver.resolveItemStack(ing.itemId());
-                if (!displayStack.isEmpty()) {
-                    displayStack.setCount(ing.stack());
-                    if (ing.quality() > 0) {
-                        QualityHelper.setQuality(displayStack, ing.quality());
-                    }
-                }
-            }
+            ItemStack displayStack = ingredientStack(ing);
 
             Component name = displayStack.isEmpty()
                     ? Component.literal(ing.sdvId())

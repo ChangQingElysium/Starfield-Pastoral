@@ -81,7 +81,7 @@ public final class InventoryOrganizeService {
 
     public static void organizePlayerInventory(ServerPlayer player) {
         Inventory inventory = player.getInventory();
-        organizeList(inventory.items, inventory.getMaxStackSize());
+        organizeList(inventory.items.subList(0, FarmBackpack.capacity(player)), inventory.getMaxStackSize());
         inventory.setChanged();
         player.inventoryMenu.broadcastChanges();
         player.containerMenu.broadcastChanges();

@@ -1,7 +1,26 @@
 {
-  "parent": "stardewcraft:decor/carpet/carpet_14",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/carpet/carpet_14"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/carpet_14"
+      }
+    }
+  },
   "textures": {
-    "particle": "stardewcraft:block/decor/carpet/carpet_14"
-  }
+    "particle": "stardewcraft:block/decor/carpet/carpet_14_particle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/carpet_14_dyed"
+    }
+  ]
 }
-

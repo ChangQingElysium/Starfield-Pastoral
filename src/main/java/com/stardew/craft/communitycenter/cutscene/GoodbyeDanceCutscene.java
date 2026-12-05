@@ -6,7 +6,12 @@ import com.stardew.craft.entity.junimo.JunimoEntity;
 import com.stardew.craft.interior.InteriorSubspaceManager;
 import com.stardew.craft.sound.ModSounds;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import com.stardew.craft.network.payload.NpcSpeechBubblePayload;
+import com.stardew.craft.communitycenter.restore.AreaRestoreHandler;
+import com.stardew.craft.communitycenter.block.StarPlaqueBlockEntity;
+import com.stardew.craft.interior.PlayerInteriorAllocator;
+import java.util.UUID;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -16,18 +21,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * SDV parity: T3.2 — Goodbye dance cutscene when all 6 areas are complete.
- * <p>
- * After the last area's restore cutscene finishes, trigger:
- * Phase 0: 6 colored Junimos fade in around the main hall center
- * Phase 1: Junimos dance/jump (with particles and sparkles)
- * Phase 2: Flash white, Junimos fade out, play goodbye jingle
- * <p>
- * SDV: junimoGoodbyeDance → camera freeze → 6 Junimos appear in a circle
- *      → "junimoStarSong" plays → sparkle particles → fade to white → end
- */
-@SuppressWarnings("null")
+/** CommunityCenter.junimoGoodbyeDance through loadJunimoHut, relative to this farm's hall. */
 public final class GoodbyeDanceCutscene {
 
     private GoodbyeDanceCutscene() {}
@@ -40,15 +34,13 @@ public final class GoodbyeDanceCutscene {
     private static final List<JunimoEntity> dancingJunimos = new ArrayList<>();
     private static final ArrayDeque<PendingDance> pendingDances = new ArrayDeque<>();
 
-    // Phase durations
-    private static final int PHASE_0_TICKS = 40;   // 2s — Junimos appear
-    private static final int PHASE_1_TICKS = 120;  // 6s — Dance
-    private static final int PHASE_2_TICKS = 60;   // 3s — Flash + farewell
-
     private record PendingDance(ServerLevel level, BlockPos ccOrigin) {}
-
-    /** Center of the main hall (relative to CC origin) */
-    private static final BlockPos DANCE_CENTER_OFFSET = new BlockPos(11, 3, 34);
+    private static final List<UUID> audience = new ArrayList<>();
+    // Indexed by area, including the vault and bulletin board in their original order.
+    private static final List<BlockPos> PLACES = List.of(
+            new BlockPos(23, 1, 11), new BlockPos(27, 1, 11), new BlockPos(24, 1, 12),
+            new BlockPos(28, 1, 12), new BlockPos(26, 1, 12), new BlockPos(25, 1, 11));
+    private static final BlockPos STAGE = new BlockPos(25, 1, 11);
 
     /**
      * Start the goodbye dance cutscene.
@@ -91,117 +83,97 @@ public final class GoodbyeDanceCutscene {
             return;
         }
 
-        phaseTicksRemaining--;
-
-        // During dance phase, spawn particles periodically
-        if (phase == 1 && phaseTicksRemaining % 10 == 0) {
-            BlockPos center = activeCcOrigin.offset(DANCE_CENTER_OFFSET);
-            activeLevel.sendParticles(ParticleTypes.END_ROD,
-                    center.getX() + 0.5, center.getY() + 1.5, center.getZ() + 0.5,
-                    5, 2.0, 1.0, 2.0, 0.02);
-        }
-
-        if (phaseTicksRemaining <= 0) {
-            advancePhase();
-        }
+        if (phase == 2) dance();
+        if (--phaseTicksRemaining <= 0) advancePhase();
     }
 
     private static void advancePhase() {
-        phase++;
-        BlockPos center = activeCcOrigin.offset(DANCE_CENTER_OFFSET);
-
-        switch (phase) {
+        switch (++phase) {
             case 0 -> {
-                // Phase 0: Spawn 6 colored Junimos in a circle
-                phaseTicksRemaining = PHASE_0_TICKS;
-                broadcastToCC(new CutscenePayload(
-                        CutscenePayload.TYPE_GOODBYE_DANCE,
-                        CutscenePayload.PHASE_FREEZE,
-                        -1, center));
-                spawnDancingJunimos(center);
-                // Chime sound
-                activeLevel.playSound(null, center, ModSounds.SMALL_SELECT.get(),
-                        SoundSource.NEUTRAL, 1.2f, 1.0f);
+                audience.clear();
+                var interiors = PlayerInteriorAllocator.get(activeLevel);
+                for (ServerPlayer player : activeLevel.players()) {
+                    UUID owner = interiors.findCCOwner(player.blockPosition());
+                    if (owner != null && interiors.getCCOrigin(owner).equals(activeCcOrigin))
+                        audience.add(player.getUUID());
+                }
+                phaseTicksRemaining = 20;
+                broadcast(CutscenePayload.PHASE_FREEZE);
             }
             case 1 -> {
-                // Phase 1: Dance (Junimos jump around, sparkle particles)
-                phaseTicksRemaining = PHASE_1_TICKS;
-                broadcastToCC(new CutscenePayload(
-                        CutscenePayload.TYPE_GOODBYE_DANCE,
-                        CutscenePayload.PHASE_APPEAR,
-                        -1, center));
-                // Play a celebratory sound
-                activeLevel.playSound(null, center, ModSounds.LEAFRUSTLE.get(),
-                        SoundSource.NEUTRAL, 1.0f, 1.0f);
-            }
-            case 2 -> {
-                // Phase 2: Flash white + Junimos fade out
-                phaseTicksRemaining = PHASE_2_TICKS;
-                broadcastToCC(new CutscenePayload(
-                        CutscenePayload.TYPE_GOODBYE_DANCE,
-                        CutscenePayload.PHASE_RESTORE,
-                        -1, center));
-                // Wand sound (magic farewell)
-                activeLevel.playSound(null, center, ModSounds.WAND.get(),
-                        SoundSource.NEUTRAL, 1.0f, 1.2f);
-                // Fade out all Junimos
-                for (JunimoEntity junimo : dancingJunimos) {
-                    if (junimo.isAlive()) {
-                        junimo.startFadeOut();
+                JunimoSpawner.removeIdleJunimos(activeLevel, activeCcOrigin);
+                int index = 0;
+                for (ServerPlayer player : viewers()) {
+                    BlockPos mark = activeCcOrigin.offset(29 + index / 3, 1, 11 + index % 3);
+                    index++;
+                    double x = mark.getX() + .5, z = mark.getZ() + .5;
+                    if (activeLevel.noCollision(player, player.getBoundingBox().move(
+                            x - player.getX(), mark.getY() - player.getY(), z - player.getZ()))) {
+                        player.stopRiding();
+                        player.connection.teleport(x, mark.getY(), z, 90, 0);
                     }
                 }
-                // Burst particles
-                activeLevel.sendParticles(ParticleTypes.FLASH,
-                        center.getX() + 0.5, center.getY() + 1.0, center.getZ() + 0.5,
-                        1, 0, 0, 0, 0);
-                activeLevel.sendParticles(ParticleTypes.END_ROD,
-                        center.getX() + 0.5, center.getY() + 1.0, center.getZ() + 0.5,
-                        30, 3.0, 2.0, 3.0, 0.05);
+                for (int area = 0; area < PLACES.size(); area++) {
+                    BlockPos pos = activeCcOrigin.offset(PLACES.get(area));
+                    var junimo = new JunimoEntity(ModEntities.JUNIMO.get(), activeLevel);
+                    junimo.addTag("cc_farewell");
+                    junimo.setJunimoColor(JunimoSpawner.getColorForArea(area));
+                    junimo.setPos(pos.getX() + .5, pos.getY(), pos.getZ() + .5);
+                    junimo.setYRot(-90);
+                    junimo.setYHeadRot(-90);
+                    junimo.setYBodyRot(-90);
+                    activeLevel.addFreshEntity(junimo);
+                    dancingJunimos.add(junimo);
+                }
+                phaseTicksRemaining = 64;
+                broadcast(CutscenePayload.PHASE_APPEAR);
+            }
+            case 2 -> {
+                for (int area = 0; area < dancingJunimos.size(); area++)
+                    dancingJunimos.get(area).beginGoodbyeDance((area & 1) != 0);
+                phaseTicksRemaining = 100;
+                broadcast(CutscenePayload.PHASE_GLOW);
+            }
+            case 3 -> {
+                for (var junimo : dancingJunimos) junimo.fadeAfterGoodbye();
+                phaseTicksRemaining = 72;
             }
             default -> {
-                broadcastToCC(new CutscenePayload(
-                        CutscenePayload.TYPE_GOODBYE_DANCE,
-                        CutscenePayload.PHASE_END,
-                        -1, center));
+                // The six individual rooms have already been repaired. Finish the shared hall
+                // only now, so the hut remains behind the dancers throughout their farewell.
+                AreaRestoreHandler.restoreAllRemaining(activeLevel, activeCcOrigin);
+                if (activeLevel.getBlockEntity(activeCcOrigin.offset(34, 1, 8)) instanceof StarPlaqueBlockEntity plaque)
+                    plaque.setNumberOfStars(6);
+                activeLevel.playSound(null, activeCcOrigin.offset(STAGE), ModSounds.WAND.get(), SoundSource.NEUTRAL, 1, 1);
+                broadcast(CutscenePayload.PHASE_RESTORE);
+                for (var player : viewers())
+                    player.displayClientMessage(Component.translatable("stardewcraft.cc.farewell.returned"), true);
                 stop();
             }
         }
     }
 
-    /**
-     * Spawn 6 Junimos in a circle (one per area color).
-     */
-    private static void spawnDancingJunimos(BlockPos center) {
-        double radius = 2.5;
-        for (int areaId = 0; areaId <= 5; areaId++) {
-            double angle = (2.0 * Math.PI / 6.0) * areaId;
-            double x = center.getX() + 0.5 + radius * Math.cos(angle);
-            double z = center.getZ() + 0.5 + radius * Math.sin(angle);
-
-            JunimoEntity junimo = new JunimoEntity(ModEntities.JUNIMO.get(), activeLevel);
-            junimo.setJunimoColor(JunimoSpawner.getColorForArea(areaId));
-            junimo.setHoldingType(JunimoEntity.HOLDING_NONE);
-            junimo.setPos(x, center.getY(), z);
-            junimo.setGlowingTag(true);
-            junimo.setNoTimeout(true);
-            activeLevel.addFreshEntity(junimo);
-            dancingJunimos.add(junimo);
+    private static void dance() {
+        for (var junimo : dancingJunimos) {
+            // One percent per original frame, three frames per server tick.
+            if (!junimo.onGround() || activeLevel.random.nextDouble() >= 1 - Math.pow(.99, 3)) continue;
+            junimo.jumpWithAnimation();
+            if (activeLevel.random.nextFloat() < .15f) {
+                var text = Component.translatable(activeLevel.random.nextBoolean()
+                        ? "stardewcraft.cc.farewell.bye" : "stardewcraft.cc.farewell.goodbye");
+                var bubble = new NpcSpeechBubblePayload(junimo.getId(), text, 42);
+                for (var player : viewers()) PacketDistributor.sendToPlayer(player, bubble);
+            }
         }
     }
 
-    private static void broadcastToCC(CutscenePayload payload) {
-        if (activeLevel == null) return;
-        for (ServerPlayer player : activeLevel.players()) {
-            // 只广播给位于本 CC 实例内的玩家
-            java.util.UUID posOwner = com.stardew.craft.interior.PlayerInteriorAllocator.get(activeLevel).findCCOwner(player.blockPosition());
-            if (posOwner != null) {
-                // 检查是否属于 activeCcOrigin 对应的 CC
-                BlockPos playerCCOrigin = com.stardew.craft.interior.PlayerInteriorAllocator.get(activeLevel).getCCOrigin(posOwner);
-                if (playerCCOrigin.equals(activeCcOrigin)) {
-                    PacketDistributor.sendToPlayer(player, payload);
-                }
-            }
-        }
+    private static List<ServerPlayer> viewers() {
+        return activeLevel.players().stream().filter(p -> audience.contains(p.getUUID())).toList();
+    }
+
+    private static void broadcast(byte phaseId) {
+        var packet = new CutscenePayload(CutscenePayload.TYPE_GOODBYE_DANCE, phaseId, -1, activeCcOrigin.offset(STAGE));
+        for (var player : viewers()) PacketDistributor.sendToPlayer(player, packet);
     }
 
     private static void stop() {
@@ -215,11 +187,28 @@ public final class GoodbyeDanceCutscene {
             }
         }
         dancingJunimos.clear();
+        audience.clear();
 
         PendingDance next = pendingDances.pollFirst();
         if (next != null) {
             start(next.level(), next.ccOrigin());
         }
+    }
+
+    /** A server may stop between the final deposit and removal of the hut. */
+    public static void resumeIfInterrupted(ServerLevel level, UUID owner, BlockPos origin) {
+        if (!com.stardew.craft.communitycenter.state.CommunityCenterSavedData.get().areAllAreasComplete(owner)
+                || !level.getBlockState(origin.offset(25, 1, 9)).is(com.stardew.craft.block.ModBlocks.JUNIMO_HUT_DECOR.get())
+                || com.stardew.craft.communitycenter.state.RoomRestoration.pending(owner)
+                || AreaRestoreCutscene.restoring(level, owner)
+                || (activeLevel == level && origin.equals(activeCcOrigin))
+                || pendingDances.contains(new PendingDance(level, origin))) return;
+        var stage = new net.minecraft.world.phys.AABB(origin.offset(STAGE)).inflate(6);
+        for (var actor : level.getEntitiesOfClass(JunimoEntity.class, stage, j -> j.getTags().contains("cc_farewell")))
+            actor.discard();
+        if (level.getBlockEntity(origin.offset(34, 1, 8)) instanceof StarPlaqueBlockEntity plaque)
+            plaque.setNumberOfStars(6);
+        start(level, origin);
     }
 
     public static boolean isRunning() {
@@ -240,5 +229,6 @@ public final class GoodbyeDanceCutscene {
         }
         dancingJunimos.clear();
         pendingDances.clear();
+        audience.clear();
     }
 }

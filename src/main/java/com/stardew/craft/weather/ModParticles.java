@@ -16,6 +16,10 @@ public class ModParticles {
     public static final DeferredRegister<ParticleType<?>> PARTICLES = 
         DeferredRegister.create(Registries.PARTICLE_TYPE, StardewCraft.MODID);
 
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> HUTCH_BURST =
+        PARTICLES.register("hutch_burst", () -> new SimpleParticleType(false));
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> CATALOGUE_CAULDRON_BUBBLE =
+        PARTICLES.register("catalogue_cauldron_bubble", () -> new SimpleParticleType(false));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> JUNIMO_PLAQUE_STAR =
         PARTICLES.register("junimo_plaque_star", () -> new SimpleParticleType(true));
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> BOMB_FUSE =
@@ -29,6 +33,10 @@ public class ModParticles {
 
     public static final DeferredHolder<ParticleType<?>, ParticleType<net.minecraft.core.particles.ColorParticleOption>> BIG_SLIME_SPLASH = PARTICLES.register("big_slime_splash", ModParticles::colorParticle);
     public static final DeferredHolder<ParticleType<?>, ParticleType<net.minecraft.core.particles.ColorParticleOption>> BIG_SLIME_SPLASH_SLOW = PARTICLES.register("big_slime_splash_slow", ModParticles::colorParticle);
+    public static final DeferredHolder<ParticleType<?>, ParticleType<net.minecraft.core.particles.ColorParticleOption>> SLIME_CHIP =
+            PARTICLES.register("slime_chip", ModParticles::colorParticle);
+    public static final DeferredHolder<ParticleType<?>, ParticleType<net.minecraft.core.particles.ColorParticleOption>> SLIME_DEATH =
+            PARTICLES.register("slime_death", ModParticles::colorParticle);
     private static ParticleType<net.minecraft.core.particles.ColorParticleOption> colorParticle(){
         return new ParticleType<>(false){
             @Override public com.mojang.serialization.MapCodec<net.minecraft.core.particles.ColorParticleOption> codec(){return net.minecraft.core.particles.ColorParticleOption.codec(this);}
@@ -64,6 +72,9 @@ public class ModParticles {
         PARTICLES.register("custom_snowflake", () -> new SimpleParticleType(false));
 
     // 暗黄色油泡粒子
+    public static final DeferredHolder<ParticleType<?>, SimpleParticleType> SLIME_PRESS_BUBBLE =
+        PARTICLES.register("slime_press_bubble", () -> new SimpleParticleType(false));
+
     public static final DeferredHolder<ParticleType<?>, SimpleParticleType> OIL_BUBBLE =
         PARTICLES.register("oil_bubble", () -> new SimpleParticleType(false));
 

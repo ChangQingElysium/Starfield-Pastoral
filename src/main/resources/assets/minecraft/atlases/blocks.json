@@ -1,6 +1,12 @@
 {
   "sources": [
-    {"type":"single","resource":"stardewcraft:event/leah/painting/wood"},
+    {"type":"stardewcraft:greenhouse_glazing"},
+    {"type":"stardewcraft:localized_sign","sprite":"stardewcraft:pierre_signs/label"},
+    {"type":"stardewcraft:cinema_floor_tiles"},
+    {"type":"stardewcraft:localized_sign","sprite":"stardewcraft:cinema_signs/closed_notice"},
+    {"type":"stardewcraft:localized_sign","sprite":"stardewcraft:cinema_signs/town_name"},
+    {"type":"stardewcraft:localized_sign","sprite":"stardewcraft:cinema_signs/ticket_board"},
+    {"type":"directory","source":"event/leah/painting","prefix":"event/leah/painting/"},
     {"type":"single","resource":"stardewcraft:event/sam/acoustic_guitar"},
     {
       "type": "single",
@@ -170,6 +176,10 @@
       "type": "stardewcraft:localized_sign",
       "sprite": "stardewcraft:ceremony_signs/joja_completion_banner"
     },
+    {"type":"stardewcraft:localized_sign","sprite":"stardewcraft:block/cinema/poster_case/print_0","variants":{"ru_ru":"stardewcraft:block/cinema/poster_case/print_8"}},
+    {"type":"stardewcraft:localized_sign","sprite":"stardewcraft:block/cinema/poster_case/print_1","variants":{"ru_ru":"stardewcraft:block/cinema/poster_case/print_9"}},
+    {"type":"stardewcraft:localized_sign","sprite":"stardewcraft:block/cinema/poster_case/print_2","variants":{"ru_ru":"stardewcraft:block/cinema/poster_case/print_10"}},
+    {"type":"stardewcraft:localized_sign","sprite":"stardewcraft:block/cinema/poster_case/print_3","variants":{"ru_ru":"stardewcraft:block/cinema/poster_case/print_11"}},
     {"type":"stardewcraft:localized_sign","sprite":"stardewcraft:block/cinema/framed_movie_poster/print_0"},
     {"type":"stardewcraft:localized_sign","sprite":"stardewcraft:block/cinema/framed_movie_poster/print_1"},
     {"type":"stardewcraft:localized_sign","sprite":"stardewcraft:block/cinema/framed_movie_poster/print_2"},

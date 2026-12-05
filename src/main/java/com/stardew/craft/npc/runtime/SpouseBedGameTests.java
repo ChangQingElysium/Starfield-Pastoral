@@ -29,7 +29,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class SpouseBedGameTests {
     private record Style(BedDecorBlock bed, int widthOffset, int row) {}
 
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=600)
+    @GameTest(batch="spouse_bed_schedule",templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=600)
     public static void marriedSpousesUseActualDoubleBeds(GameTestHelper h) {
         var level=h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var registry=FarmInstanceRegistry.get(level.getServer());

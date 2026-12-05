@@ -98,11 +98,10 @@ public final class ForageSpawnService {
         StardewCraft.LOGGER.info("[ForageSpawn] onNewDay called, season={}", season);
 
         int totalSpawned = 0;
+        SpringOnionBeds.refresh(level, season);
         List<ForageZone> zones = runtimeZones(level);
         for (ForageZone zone : zones) {
-            if (zone.name.endsWith(":forest") && season == SPRING) {
-                spawnSpringOnionClusters(level, random, zone);
-            } else if (zone.name.endsWith(":beach")) {
+            if (zone.name.endsWith(":beach")) {
                 spawnBeachTidePools(level, random, zone, season);
             }
         }
@@ -235,51 +234,6 @@ public final class ForageSpawnService {
     }
 
     // ======================== Forest spring onions / beach tide pools ========================
-
-    /** Forest.DayUpdate: in spring, 7 clusters of up to 16 open tiles, each tile kept with 1 - 0.15 * distance. */
-    private static void spawnSpringOnionClusters(ServerLevel level, RandomSource random, ForageZone zone) {
-        for (int cluster = 0; cluster < 7; cluster++) {
-            ZoneRect rect = pickRandomRect(zone, random);
-            int originX = rect.minX + random.nextInt(rect.maxX - rect.minX + 1);
-            int originZ = rect.minZ + random.nextInt(rect.maxZ - rect.minZ + 1);
-            java.util.ArrayDeque<int[]> queue = new java.util.ArrayDeque<>();
-            java.util.Set<Long> seen = new java.util.HashSet<>();
-            List<BlockPos> open = new ArrayList<>();
-            List<int[]> openColumns = new ArrayList<>();
-            queue.add(new int[]{originX, originZ});
-            seen.add(BlockPos.asLong(originX, 0, originZ));
-            while (!queue.isEmpty() && open.size() < 16) {
-                int[] column = queue.poll();
-                BlockPos place = forageSite(level, zone, rect, column[0], column[1], SurfaceType.NATURAL);
-                if (place == null) {
-                    continue;
-                }
-                open.add(place);
-                openColumns.add(column);
-                for (int[] offset : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
-                    int nx = column[0] + offset[0];
-                    int nz = column[1] + offset[1];
-                    if (nx < rect.minX || nx > rect.maxX || nz < rect.minZ || nz > rect.maxZ
-                            || !seen.add(BlockPos.asLong(nx, 0, nz))) {
-                        continue;
-                    }
-                    queue.add(new int[]{nx, nz});
-                }
-            }
-            for (int i = 0; i < open.size(); i++) {
-                int[] column = openColumns.get(i);
-                double distance = Math.hypot(column[0] - originX, column[1] - originZ);
-                if (random.nextDouble() < 1.0 - distance * 0.15) {
-                    BlockPos place = open.get(i);
-                    BlockState existing = level.getBlockState(place);
-                    if (!existing.isAir() && isReplaceablePlant(existing)) {
-                        level.destroyBlock(place, false);
-                    }
-                    level.setBlock(place, ModBlocks.FORAGE_SPRING_ONION.get().defaultBlockState(), Block.UPDATE_ALL);
-                }
-            }
-        }
-    }
 
     /**
      * Beach.DayUpdate tide pools: coral (80%) or sea urchin (20%) with chance 1, 1/2, 1/4...; in summer on
@@ -499,7 +453,7 @@ public final class ForageSpawnService {
         for (int y = surfaceY - 1; y <= surfaceY + 3; y++) {
             BlockPos pos = new BlockPos(x, y, z);
             Block block = level.getBlockState(pos).getBlock();
-            // Spring-onion clusters and tide-pool items are ordinary objects in the original,
+            // Spring onions are forage crops and tide-pool items are separate spawns,
             // not spawned forage, so they never count against MaxSpawnedForageAtOnce.
             if (block instanceof ForageBlock && block != ModBlocks.FORAGE_SPRING_ONION.get()
                     && block != ModBlocks.FORAGE_CORAL.get() && block != ModBlocks.FORAGE_SEA_URCHIN.get()) {
@@ -569,7 +523,7 @@ public final class ForageSpawnService {
         }
     }
 
-    private static ForageInitData forageInitData(ServerLevel level) {
+    static ForageInitData forageInitData(ServerLevel level) {
         return level.getDataStorage().computeIfAbsent(ForageInitData.factory(), INIT_DATA_ID);
     }
 

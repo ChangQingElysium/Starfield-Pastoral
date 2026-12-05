@@ -3,6 +3,8 @@ package com.stardew.craft.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stardew.craft.client.ClientPlayerDataCache;
 import com.stardew.craft.item.cosmetic.StardewHatItem;
+import com.stardew.craft.item.cosmetic.StardewCosmeticSlot;
+import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -25,28 +27,20 @@ public class StardewHatLayer extends RenderLayer<AbstractClientPlayer, PlayerMod
             return;
         }
 
-        StardewHatItem hat = equippedHat(player);
-        if (hat == null) {
-            return;
-        }
-
+        String hatId = ClientPlayerDataCache.getEquippedHat(player.getUUID());
+        if (hatId.isEmpty()) return;
+        ResourceLocation id = ResourceLocation.tryParse(hatId);
+        if (id == null) return;
+        Item item = BuiltInRegistries.ITEM.get(id);
+        if (!(item instanceof StardewHatItem) && !StardewCosmeticSlot.isWearableProp(item)) return;
         poseStack.pushPose();
         getParentModel().head.translateAndRotate(poseStack);
-        BlockbenchElementRenderer.renderHat(hat, poseStack, buffer, packedLight,
-                net.minecraft.client.renderer.texture.OverlayTexture.NO_OVERLAY);
+        if (item instanceof StardewHatItem hat) {
+            BlockbenchElementRenderer.renderHat(hat, poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY);
+        } else {
+            ResourceLocation model = id.withPath(path -> "native_models/entity/hat/" + path + ".json");
+            BlockbenchElementRenderer.renderHeadDisplay(model, poseStack, buffer, packedLight, OverlayTexture.NO_OVERLAY, -1);
+        }
         poseStack.popPose();
-    }
-
-    private static StardewHatItem equippedHat(AbstractClientPlayer player) {
-        String hatId = ClientPlayerDataCache.getEquippedHat(player.getUUID());
-        if (hatId.isEmpty()) {
-            return null;
-        }
-        ResourceLocation location = ResourceLocation.tryParse(hatId);
-        if (location == null) {
-            return null;
-        }
-        Item item = BuiltInRegistries.ITEM.get(location);
-        return item instanceof StardewHatItem hat ? hat : null;
     }
 }

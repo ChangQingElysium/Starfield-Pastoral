@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/triangle_window/0",
+  "textures": {
+    "haft": "stardewcraft:block/decor/triangle_window_paint"
+  }
+}

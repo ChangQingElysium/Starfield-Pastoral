@@ -24,8 +24,27 @@ public record NpcCapabilityProfile(
     int socialAnxiety,
     int optimism,
     int gender,
-    boolean datable
+    boolean datable,
+    Greeting greeting
 ) {
+    // Characters data also filters teens and rude, shy residents before choosing a greeting.
+    // Keep these source dispositions independent of the legacy friendship personality defaults.
+    public enum Greeting {
+        NONE(0), OUTGOING(.55), NEUTRAL(.30), SHY(.10), CHILD(.55), SHY_CHILD(.10);
+
+        public final double chance;
+
+        Greeting(double chance) {
+            this.chance = chance;
+        }
+    }
+
+    public NpcCapabilityProfile(String npcId, boolean implemented, boolean pathingEnabled, String animationProfile,
+                                int age, int manners, int socialAnxiety, int optimism, int gender, boolean datable) {
+        this(npcId, implemented, pathingEnabled, animationProfile, age, manners, socialAnxiety, optimism, gender,
+                datable, Greeting.NONE);
+    }
+
     public static final String ANIM_IDLE_ONLY = "idle_only";
     public static final String ANIM_IDLE_WALK = "idle_walk";
 

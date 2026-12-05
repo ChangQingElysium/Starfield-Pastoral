@@ -1273,10 +1273,12 @@ public final class InteriorSubspaceManager {
         if (data.greenhouseSoilVersion >= 2) return;
         com.stardew.craft.greenhouse.GreenhouseBuildings.migrateInteriorSoil(
                 level, GREENHOUSE_INTERIOR_ORIGIN);
+        com.stardew.craft.greenhouse.GreenhouseBuildings.migrateInteriorLighting(level, GREENHOUSE_INTERIOR_ORIGIN);
         PlayerInteriorAllocator allocator = PlayerInteriorAllocator.get(level);
         for (var owner : allocator.getPlayersWithGreenhouse()) {
             com.stardew.craft.greenhouse.GreenhouseBuildings.migrateInteriorSoil(
                     level, allocator.getGreenhouseOrigin(owner));
+            com.stardew.craft.greenhouse.GreenhouseBuildings.migrateInteriorLighting(level, allocator.getGreenhouseOrigin(owner));
         }
         data.greenhouseSoilVersion = 2;
         data.setDirty();

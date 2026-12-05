@@ -34,7 +34,9 @@ public final class ParkedVehicleBlock extends MapDecorStaticBlock implements Ent
     public static final IntegerProperty CELL = IntegerProperty.create("cell", 0, 199);
     public static final int CENTER = 16;
     private final boolean bus;
+    private final String assetId;
     private final boolean jojaTruck;
+    private final boolean longWheelbase;
     private final Map<Integer, VoxelShape> shapes = new ConcurrentHashMap<>();
     private VoxelShape collision;
 
@@ -43,16 +45,18 @@ public final class ParkedVehicleBlock extends MapDecorStaticBlock implements Ent
     }
     public ParkedVehicleBlock(Properties properties, String assetId) {
         super(properties, "stardewcraft:block/vehicles/" + assetId + "/empty");
-        if (!Set.of("bus", "mayor_pickup", "joja_truck").contains(assetId)) throw new IllegalArgumentException(assetId);
+        if (!Set.of("bus", "mayor_pickup", "joja_truck", "cinema_sedan").contains(assetId)) throw new IllegalArgumentException(assetId);
+        this.assetId = assetId;
         this.bus = assetId.equals("bus");
         this.jojaTruck = assetId.equals("joja_truck");
+        this.longWheelbase = jojaTruck || assetId.equals("cinema_sedan");
         registerDefaultState(defaultBlockState().setValue(CELL, CENTER));
     }
     public boolean isBus() { return bus; }
     public boolean isJojaTruck() { return jojaTruck; }
-    public String assetId() { return bus ? "bus" : jojaTruck ? "joja_truck" : "mayor_pickup"; }
-    public int longitudinalOrigin() { return bus ? 64 : jojaTruck ? 48 : 32; }
-    public int widthCenter() { return bus || jojaTruck ? 24 : 20; }
+    public String assetId() { return assetId; }
+    public int longitudinalOrigin() { return bus ? 64 : longWheelbase ? 48 : 32; }
+    public int widthCenter() { return bus || longWheelbase ? 24 : 20; }
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder); builder.add(CELL);
     }
@@ -75,8 +79,8 @@ public final class ParkedVehicleBlock extends MapDecorStaticBlock implements Ent
         cells.add(new CellOffset(0, 0, 0));
         // Reserve the visual envelope, including winter snow and the bus's protruding lamps.
         for (int y = 0; y < (bus || jojaTruck ? 4 : 3); y++)
-            for (int z = bus ? -5 : jojaTruck ? -3 : -2; z <= (jojaTruck ? 4 : 3); z++)
-                for (int x = jojaTruck ? -2 : -1; x <= (jojaTruck ? 2 : 1); x++) cells.add(new CellOffset(x, y, z));
+            for (int z = bus ? -5 : longWheelbase ? -3 : -2; z <= (longWheelbase ? 4 : 3); z++)
+                for (int x = longWheelbase ? -2 : -1; x <= (longWheelbase ? 2 : 1); x++) cells.add(new CellOffset(x, y, z));
         return cells;
     }
     @Override protected BlockState extensionState(BlockState main, BlockPos offset) {
@@ -109,9 +113,11 @@ public final class ParkedVehicleBlock extends MapDecorStaticBlock implements Ent
                     rawBox(4, 6, 6, 124, 16, 42));
             for (int x : new int[]{40, 104}) for (int z : new int[]{0, 43})
                 shape = Shapes.or(shape, rawBox(x - 8, 0, z, x + 8, 16, z + 5));
-        } else if (jojaTruck) {
+        } else if (longWheelbase) {
             shape = Shapes.or(rawBox(0, 10, 2, 26, 32, 46), rawBox(24, 8, 1, 46, 43, 47),
-                    rawBox(46, 16, 0, 112, 60, 48), rawBox(4, 8, 6, 110, 16, 42));
+                    rawBox(4, 8, 6, 110, 16, 42));
+            shape = jojaTruck ? Shapes.or(shape, rawBox(46, 16, 0, 112, 60, 48))
+                    : Shapes.or(shape, rawBox(46, 11, 2, 102, 43, 46), rawBox(102, 12, 2, 112, 28, 46));
             for (int x : new int[]{16, 94}) for (int z : new int[]{0, 43})
                 shape = Shapes.or(shape, rawBox(x - 8, 0, z, x + 8, 16, z + 5));
         } else {
@@ -131,9 +137,9 @@ public final class ParkedVehicleBlock extends MapDecorStaticBlock implements Ent
         });
     }
     public AABB renderBounds(BlockState state, BlockPos pos) {
-        VoxelShape envelope = rawBox(bus ? -1.25 : 0, 0, jojaTruck ? -3 : 0,
-                bus ? 128 : jojaTruck ? 116 : 82, bus ? 58 : jojaTruck ? 61 : 39,
-                jojaTruck ? 51 : bus ? 48 : 40);
+        VoxelShape envelope = rawBox(bus ? -1.25 : 0, 0, longWheelbase ? -3 : 0,
+                bus ? 128 : longWheelbase ? 116 : 82, bus ? 58 : jojaTruck ? 61 : longWheelbase ? 43 : 39,
+                longWheelbase ? 51 : bus ? 48 : 40);
         return rotateShapeForFacing(envelope, state.getValue(FACING)).bounds().move(pos);
     }
     @Override protected boolean canPlaceAtFacing(Level level, BlockPos pos, Direction facing, BlockPlaceContext context) {
@@ -147,7 +153,7 @@ public final class ParkedVehicleBlock extends MapDecorStaticBlock implements Ent
             if (!level.isUnobstructed(state, target, CollisionContext.empty())) return false;
         }
         // Require support beneath all four wheel columns.
-        for (int x : bus ? new int[]{40, 104} : jojaTruck ? new int[]{16, 94} : new int[]{18, 64}) for (int side : new int[]{-1, 1}) {
+        for (int x : bus ? new int[]{40, 104} : longWheelbase ? new int[]{16, 94} : new int[]{18, 64}) for (int side : new int[]{-1, 1}) {
             BlockPos wheel = new BlockPos(side, -1, Math.floorDiv(x - longitudinalOrigin(), 16));
             BlockPos floor = pos.offset(rotateOffset(wheel, facing));
             if (!level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP)) return false;

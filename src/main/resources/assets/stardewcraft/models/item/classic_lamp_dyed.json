@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/desert_festival/classic_lamp_stand",
+    "layer1": "stardewcraft:item/desert_festival/classic_lamp_shade"
+  }
+}

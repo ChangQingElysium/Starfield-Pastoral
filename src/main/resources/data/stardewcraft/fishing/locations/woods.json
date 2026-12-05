@@ -2,6 +2,18 @@
   "location": "Woods",
   "fish": [
     {
+      "id": "wall_basket",
+      "precedence": -10,
+      "item": "stardewcraft:wall_basket",
+      "chance": 0.08,
+      "canBeInherited": false,
+      "ignoreFishDataRequirements": true,
+      "skipMinigame": true,
+      "difficulty": 0,
+      "minFishSize": 0,
+      "maxFishSize": 0
+    },
+    {
       "id": "catfish",
       "precedence": 0,
       "item": "stardewcraft:catfish",

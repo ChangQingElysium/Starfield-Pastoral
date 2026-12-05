@@ -29,6 +29,31 @@ public final class CollectorLedgerGameTests {
     private CollectorLedgerGameTests() {}
 
     @GameTest(templateNamespace = "stardewcraft_collector_ledger", template = "empty", timeoutTicks = 200)
+    public static void automationUpdatesBothCollectorPartsOnlyOnCommit(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var main = helper.absolutePos(new BlockPos(1, 1, 1));
+        var block = ModBlocks.AUTO_GRABBER.get();
+        var state = block.defaultBlockState();
+        level.setBlock(main.below(), Blocks.STONE.defaultBlockState(), 3);
+        level.setBlock(main, state, 3);
+        block.setPlacedBy(level, main, state, null, new ItemStack(block));
+        var box = (AutoGrabberBlockEntity) level.getBlockEntity(main);
+        var handler = box.getAutomationItemHandler();
+        var egg = new ItemStack(Items.EGG);
+        helper.assertTrue(handler.insertItem(0, egg, true).isEmpty() && box.isEmpty(), "Simulation changed storage");
+        for (var pos : new BlockPos[]{main, main.above()})
+            helper.assertFalse(level.getBlockState(pos).getValue(AutoGrabberBlock.FULL), "Simulation lit the machine");
+        helper.assertTrue(handler.insertItem(0, egg, false).isEmpty(), "Insertion rejected");
+        helper.assertTrue(handler.extractItem(1, 1, true).is(Items.EGG), "Simulated extraction missed the egg");
+        for (var pos : new BlockPos[]{main, main.above()})
+            helper.assertTrue(level.getBlockState(pos).getValue(AutoGrabberBlock.FULL), "Inserted egg not visible");
+        helper.assertTrue(handler.extractItem(1, 1, false).is(Items.EGG) && box.isEmpty(), "Extraction failed");
+        for (var pos : new BlockPos[]{main, main.above()})
+            helper.assertFalse(level.getBlockState(pos).getValue(AutoGrabberBlock.FULL), "Empty machine stayed lit");
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = "stardewcraft_collector_ledger", template = "empty", timeoutTicks = 200)
     public static void ledgerEncodesAnimalUuidAndExistingNames(GameTestHelper helper) {
         UUID session = UUID.randomUUID();
         String animal = UUID.randomUUID().toString();

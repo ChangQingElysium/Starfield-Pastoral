@@ -167,17 +167,17 @@
       "relative": false,
       "ticks": 8
     },
-    { "cmd": "move_actor", "actor": "jodi", "x": -26.5, "y": 39, "z": 28.35, "ticks": 49, "relative": false },
-    { "cmd": "move_actor", "actor": "jodi", "x": -26.5, "y": 38.5, "z": 28.83, "ticks": 6, "relative": false },
-    { "cmd": "move_actor", "actor": "jodi", "x": -26.5, "y": 38, "z": 29.3, "ticks": 6, "relative": false },
-    { "cmd": "move_actor", "actor": "jodi", "x": -26.5, "y": 38, "z": 29.8, "ticks": 5, "relative": false },
+    { "cmd": "move_actor", "actor": "jodi", "x": -26.5, "y": 39, "z": 28.35, "source_speed": 4, "relative": false },
+    { "cmd": "move_actor", "actor": "jodi", "x": -26.5, "y": 38.5, "z": 28.83, "source_speed": 4, "relative": false },
+    { "cmd": "move_actor", "actor": "jodi", "x": -26.5, "y": 38, "z": 29.3, "source_speed": 4, "relative": false },
+    { "cmd": "move_actor", "actor": "jodi", "x": -26.5, "y": 38, "z": 29.8, "source_speed": 4, "relative": false },
     {
       "cmd": "move_actor",
       "actor": "jodi",
       "x": -26.5,
       "y": 38,
       "z": 32.5,
-      "ticks": 24,
+      "source_speed": 4,
       "relative": false
     },
     {
@@ -186,7 +186,7 @@
       "x": -27.5,
       "y": 38,
       "z": 34.5,
-      "ticks": 20,
+      "source_speed": 4,
       "relative": false
     },
     {

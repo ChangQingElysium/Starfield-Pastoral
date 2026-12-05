@@ -7,6 +7,11 @@
       "trade_item_count": 200
     },
     {
+      "item": "stardewcraft:dark_piano",
+      "trade_item": "stardewcraft:coal",
+      "trade_item_count": 999
+    },
+    {
       "item": "stardewcraft:artifact_trove",
       "trade_item": "stardewcraft:omni_geode",
       "trade_item_count": 5
@@ -52,6 +57,16 @@
       "trade_item": "stardewcraft:omni_geode",
       "trade_item_count": 333,
       "day_of_month_parity": 2
+    },
+    {
+      "item": "stardewcraft:midnight_beach_bed",
+      "trade_item": "stardewcraft:iridium_bar",
+      "trade_item_count": 15
+    },
+    {
+      "item": "stardewcraft:midnight_beach_double_bed",
+      "trade_item": "stardewcraft:iridium_bar",
+      "trade_item_count": 30
     },
     {
       "item": "stardewcraft:birch_double_bed",
@@ -119,6 +134,11 @@
       "trade_item": "stardewcraft:jade",
       "trade_item_count": 1,
       "day_of_week": 6
+    },
+    {
+      "item": "stardewcraft:butterfly_hutch",
+      "trade_item": "stardewcraft:bat_wing",
+      "trade_item_count": 200
     },
     {
       "item": "recipe:stardewcraft:warp_totem_desert",

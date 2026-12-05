@@ -1,0 +1,143 @@
+{
+  "parent": "stardewcraft:block/fallen_wizard_book/0",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/fallen_wizard_book/0"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/fallen_wizard_book"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.03125
+      },
+      "model": "stardewcraft:item/fallen_wizard_book_1"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.0625
+      },
+      "model": "stardewcraft:item/fallen_wizard_book_2"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.09375
+      },
+      "model": "stardewcraft:item/fallen_wizard_book_3"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.125
+      },
+      "model": "stardewcraft:item/fallen_wizard_book_4"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.15625
+      },
+      "model": "stardewcraft:item/fallen_wizard_book_5"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.1875
+      },
+      "model": "stardewcraft:item/fallen_wizard_book_6"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.21875
+      },
+      "model": "stardewcraft:item/fallen_wizard_book_7"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.25
+      },
+      "model": "stardewcraft:item/fallen_wizard_book_8"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.28125
+      },
+      "model": "stardewcraft:item/fallen_wizard_book_9"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.3125
+      },
+      "model": "stardewcraft:item/fallen_wizard_book_10"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.34375
+      },
+      "model": "stardewcraft:item/fallen_wizard_book_11"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.375
+      },
+      "model": "stardewcraft:item/fallen_wizard_book_12"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.40625
+      },
+      "model": "stardewcraft:item/fallen_wizard_book_13"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.4375
+      },
+      "model": "stardewcraft:item/fallen_wizard_book_14"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.46875
+      },
+      "model": "stardewcraft:item/fallen_wizard_book_15"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.5
+      },
+      "model": "stardewcraft:item/fallen_wizard_book_16"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.53125
+      },
+      "model": "stardewcraft:item/fallen_wizard_book_17"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.5625
+      },
+      "model": "stardewcraft:item/fallen_wizard_book_18"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.59375
+      },
+      "model": "stardewcraft:item/fallen_wizard_book_19"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.625
+      },
+      "model": "stardewcraft:item/fallen_wizard_book_20"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0.65625
+      },
+      "model": "stardewcraft:item/fallen_wizard_book_21"
+    }
+  ]
+}

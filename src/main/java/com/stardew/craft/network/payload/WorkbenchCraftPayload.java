@@ -1,5 +1,7 @@
 package com.stardew.craft.network.payload;
 
+import com.stardew.craft.inventory.FarmBackpack;
+
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.workbench.WorkbenchEntry;
 import com.stardew.craft.workbench.WorkbenchRecipeManager;
@@ -144,6 +146,7 @@ public record WorkbenchCraftPayload(
         if (item == null || item == Items.AIR) return 0;
         int count = 0;
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            if (FarmBackpack.locked(player, i)) continue;
             ItemStack stack = player.getInventory().getItem(i);
             if (stack.is(item)) count += stack.getCount();
         }
@@ -153,6 +156,7 @@ public record WorkbenchCraftPayload(
     private static void removeItem(ServerPlayer player, Item item, int amount) {
         int remaining = amount;
         for (int i = 0; i < player.getInventory().getContainerSize() && remaining > 0; i++) {
+            if (FarmBackpack.locked(player, i)) continue;
             ItemStack stack = player.getInventory().getItem(i);
             if (stack.is(item)) {
                 int take = Math.min(remaining, stack.getCount());

@@ -1,0 +1,32 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/ginger_island/volcano_photo_held",
+    "textures": {
+      "frame": "stardewcraft:block/ginger_island/volcano_photo_primer"
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/ginger_island/original_f_2329_print",
+        "particle": "stardewcraft:block/ginger_island/volcano_photo_particle",
+        "layer1": "stardewcraft:item/ginger_island/original_f_2329_frame"
+      },
+      "display": {
+        "gui": {
+          "scale": [
+            1.0,
+            1.0,
+            1
+          ]
+        }
+      },
+      "loader": "neoforge:item_layers"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/ginger_island/volcano_photo_particle"
+  }
+}

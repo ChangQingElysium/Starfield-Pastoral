@@ -103,6 +103,10 @@ PACKAGE_MOVES["net.neoforged.neoforge.common.util.BlockSnapshot"] = (
     "com.stardew.craft.platform.fabric.event.level.BlockSnapshot")
 PACKAGE_MOVES["net.neoforged.neoforge.event.AddReloadListenerEvent"] = (
     "com.stardew.craft.platform.fabric.resource.AddReloadListenerEvent")
+PACKAGE_MOVES["net.neoforged.neoforge.event.AddPackFindersEvent"] = (
+    "com.stardew.craft.platform.fabric.resource.AddPackFindersEvent")
+PACKAGE_MOVES["net.neoforged.neoforge.client.event.ContainerScreenEvent.Render.Foreground"] = (
+    "com.stardew.craft.platform.fabric.client.event.ContainerForegroundEvent")
 for event_name in ("EntityEvent", "EntityJoinLevelEvent", "EntityLeaveLevelEvent"):
     PACKAGE_MOVES[f"net.neoforged.neoforge.event.entity.{event_name}"] = (
         f"com.stardew.craft.platform.fabric.event.entity.{event_name}")
@@ -229,7 +233,7 @@ BLOCK_ENTITY_LOAD_CLASSES = {
         "TimedProductionBlockEntity", "FeedTroughBlockEntity", "FishPondBucketBlockEntity",
         "WardrobeBlockEntity", "ScarecrowBlockEntity", "PortalTriggerBlockEntity", "AutoFeedTroughBlockEntity",
         "FridgeBlockEntity", "AquariumBlockEntity", "FishMarketCrateBlockEntity", "PlacedFishBlockEntity",
-        "AnimalProduceSpotBlockEntity", "FriendshipDoorBlockEntity")],
+        "AnimalProduceSpotBlockEntity", "FriendshipDoorBlockEntity", "PillarGeoBlockEntity")],
     "com/stardew/craft/templates/TemplateBlockEntity.java",
 }
 DATA_MAP_CALLERS = {
@@ -247,7 +251,6 @@ LIGHT_EMISSION_PROVIDERS = {
     "com/stardew/craft/block/utility/ToggleableDecorLightBlock.java": "ToggleableDecorLightBlock",
     "com/stardew/craft/block/decor/ToggleableCeilingLightBlock.java": "ToggleableCeilingLightBlock",
     "com/stardew/craft/block/decor/ToggleableWallLightBlock.java": "ToggleableWallLightBlock",
-    "com/stardew/craft/block/decor/LargeFireplaceDecorBlock.java": "LargeFireplaceDecorBlock",
     "com/stardew/craft/gingerisland/IslandFlameBlock.java": "IslandFlameBlock",
 }
 EXPLICIT_BUS_METHOD_REFERENCES = {
@@ -374,10 +377,14 @@ def convert_persistent_data(source: str, relative: str) -> tuple[str, int]:
             if code[:match.start()].rstrip().endswith("."):
                 continue
             edits.append((match.start(), match.end(), "this"))
+    block_receivers = {
+        "com/stardew/craft/inventory/FarmBackpack.java": "chest",
+        "com/stardew/craft/animal/runtime/LivestockSettlement.java": "machine",
+    }
     for start, end, receiver in sorted(edits, reverse=True):
-        source = source[:start] + (
-            "com.stardew.craft.platform.fabric.data.PersistentEntityData.get(" + receiver + ")"
-        ) + source[end:]
+        helper = ("blockentity.BlockData" if block_receivers.get(relative) == receiver
+                  else "data.PersistentEntityData")
+        source = source[:start] + "com.stardew.craft.platform.fabric." + helper + ".get(" + receiver + ")" + source[end:]
     return source, len(edits)
 
 
@@ -558,6 +565,8 @@ def convert_block_behaviors(source: str, relative: str) -> tuple[str, int]:
         "com/stardew/craft/gingerisland/GingerIslandGemPedestalBlock.java": "GingerIslandGemPedestalBlock",
         "com/stardew/craft/block/mine/MineTimberSupportBlock.java": "MineTimberSupportBlock",
         "com/stardew/craft/block/decor/PlaygroundBlock.java": "PlaygroundBlock",
+        "com/stardew/craft/communitycenter/block/CinemaLoungeTableBlock.java": "CinemaLoungeTableBlock",
+        "com/stardew/craft/block/building/HutchEntryBlock.java": "HutchEntryBlock",
     }
     count = 0
     if relative in providers:
@@ -817,6 +826,31 @@ def convert_seasonal_attachment(source: str) -> str:
 
 def convert(source: str, relative: str = "") -> tuple[str, dict[str, int]]:
     changes = {}
+    if relative.endswith(("/PierreBackpackDisplay.java", "/BackpackMenuMixin.java", "/BackpackSlotMixin.java", "/BackpackCreativeSlotMixin.java")):
+        source = source.replace("slot.getSlotIndex()", "slot.getContainerSlot()")
+    if relative.endswith("/CinemaSuffocationMixin.java"):
+        # The native Entity.isInWall stream predicate keeps its intermediary name in Loom's named jar.
+        source = source.replace('"lambda$isInWall$8"', '"method_30022(Lnet/minecraft/world/phys/AABB;Lnet/minecraft/core/BlockPos;)Z"')
+    if relative.endswith("/LivestockEntity.java"):
+        source = source.replace("implements AnimatedModel", "implements AnimatedModel, com.stardew.craft.platform.fabric.entity.EntityPresence.AddedCallback")
+        source = source.replace("        super.onAddedToLevel();\n", "")
+    if relative.endswith("/LivestockCareRegressionGameTests.java"):
+        source = source.replace("bus.addListener(joining)", "bus.addListener(EntityJoinLevelEvent.class, joining)")
+    if relative.endswith("/TownExteriorClient.java"):
+        source = source.replace("entity.requestModelDataUpdate()", "com.stardew.craft.platform.fabric.modeldata.ModelDataUpdates.request(entity)")
+    if relative.endswith("/BuildingDocumentItem.java"):
+        source = source.replace("extends SimpleStardewItem {", "extends SimpleStardewItem implements com.stardew.craft.platform.fabric.event.entity.player.ItemUseFirstProvider {")
+    if relative.endswith("/MartReturnsGameTests.java"):
+        source = source.replace("BlockSnapshot.create(level.dimension(), level, pos)", "BlockSnapshot.create(level, pos, Block.UPDATE_ALL, 512)")
+    if relative.endswith("/StardewBlockItem.java"):
+        source = source.replace("getPlaceSound(state, level, pos, player)", "sound.getPlaceSound()")
+    if relative == "com/stardew/craft/item/ModItems.java":
+        # Vanilla registries keep the block-to-item map for the life of the game.
+        # registerBlocks still publishes both fireplace states when the item is registered.
+        source = re.sub(
+            r"\n[ \t]*@Override public void removeFromBlockToItemMap\(java\.util\.Map<Block, Item> byBlock, Item item\) \{"
+            r"\s*super\.removeFromBlockToItemMap\(byBlock, item\);"
+            r"\s*byBlock\.remove\(ModBlocks\.FIREPLACE_LARGE\.get\(\), item\);\s*\}", "", source)
     if relative in {"com/stardew/craft/weather/ecology/GreenRainVegetation.java",
                     "com/stardew/craft/festival/desert/CalicoEggExpiry.java"}:
         source = convert_seasonal_attachment(source)
@@ -916,7 +950,7 @@ def convert(source: str, relative: str = "") -> tuple[str, dict[str, int]]:
         source = source.replace("item.getMaxHeightFluidType().isAir()", "(!item.isInWater() && !item.isInLava())")
     if relative.endswith("/VaultSafeGameTests.java"):
         source = source.replace("net.minecraft.world.MenuProvider provider,java.util.function.Consumer<net.minecraft.network.RegistryFriendlyByteBuf> writer", "net.minecraft.world.MenuProvider provider")
-    if relative.endswith("/PaintbrushItem.java"):
+    if relative in ("com/stardew/craft/item/tool/PaintbrushItem.java", "com/stardew/craft/item/tool/HoeItem.java") and "onItemUseFirst(" in source:
         source = source.replace("implements ", "implements com.stardew.craft.platform.fabric.event.entity.player.ItemUseFirstProvider, ", 1)
     if relative.endswith("/TownDoorRuntime.java"):
         for owner in ("CabinDoorViews", "AbandonedJojaMart"):
@@ -1016,10 +1050,13 @@ def convert(source: str, relative: str = "") -> tuple[str, dict[str, int]]:
         if count != 1:
             raise ValueError("Review the changed BlockEntity load declaration: " + relative)
         changes["BlockEntity.deferredOnLoad"] = count
-    if relative == "com/stardew/craft/floor/SurfaceFloorData.java":
+    if relative in ("com/stardew/craft/floor/SurfaceFloorData.java", "com/stardew/craft/manager/ArtifactSpotDigService.java",
+                    "com/stardew/craft/building/runtime/BuildingProtection.java"):
         source, count = re.subn(r"\blevel\.captureBlockSnapshots\b",
                 "com.stardew.craft.platform.fabric.event.level.PlacementTransactions.isCapturing(level)", source)
-        changes["SurfaceFloorData.scopedPlacementCapture"] = count
+        changes["Level.scopedPlacementCapture"] = count
+        source = source.replace("level.restoringBlockSnapshots",
+                "com.stardew.craft.platform.fabric.event.level.PlacementTransactions.isRestoring(level)")
     if relative == "com/stardew/craft/gametest/SurfaceFloorGameTests.java":
         opening = r"int snapshots = level\.capturedBlockSnapshots\.size\(\);\s*level\.captureBlockSnapshots = true;\s*try\s*\{"
         source, opened = re.subn(opening,
@@ -1059,14 +1096,15 @@ def convert(source: str, relative: str = "") -> tuple[str, dict[str, int]]:
             "import com.stardew.craft.platform.fabric.event.entity.living.LivingDamageEvent;\n"
             "import com.stardew.craft.platform.fabric.event.entity.living.LivingDeathEvent;")
         changes["NativeMonsterSettlement.explicitLivingEvents"] = 1
-    if relative == "com/stardew/craft/animal/runtime/LegacyLivestockMigration.java":
-        barrier = "net.neoforged.neoforge.common.IOUtilities.waitUntilIOWorkerComplete();"
+    if relative == "com/stardew/craft/util/SavedDataCheckpoint.java":
+        barrier = "IOUtilities.waitUntilIOWorkerComplete();"
         if source.count(barrier) != 1:
-            raise ValueError("Review the changed livestock save barrier")
+            raise ValueError("Review the changed SavedData checkpoint barrier")
         source = source.replace(barrier, "// Native Fabric 1.21.1 SavedData.save writes synchronously; there is no Neo IO queue to drain.")
-        source = source.replace("net.neoforged.neoforge.common.IOUtilities.writeNbtCompressed(",
-            "com.stardew.craft.platform.fabric.data.AtomicNbtFiles.writeNbtCompressed(")
-        changes["Livestock.checkedAtomicCheckpoint"] = 1
+        source = source.replace("import net.neoforged.neoforge.common.IOUtilities;",
+            "import com.stardew.craft.platform.fabric.data.AtomicNbtFiles;")
+        source = source.replace("IOUtilities.writeNbtCompressed(", "AtomicNbtFiles.writeNbtCompressed(")
+        changes["SavedData.checkedAtomicCheckpoint"] = 1
     if relative in {"com/stardew/craft/entity/seat/" + name + ".java" for name in ("DoubleSwingSeatEntity", "BirdSpringRiderSeatEntity", "SofaSeatEntity", "CushionEntity")}:
         name = relative.rsplit("/", 1)[-1].removesuffix(".java")
         def rider(match):
@@ -1092,7 +1130,8 @@ def convert(source: str, relative: str = "") -> tuple[str, dict[str, int]]:
         changes["Client.explicitWildcardEvents"] = len(names)
     if relative in ("com/stardew/craft/entity/monster/GreenSlimeEntity.java", "com/stardew/craft/entity/monster/MineBigSlimeEntity.java"):
         source, count = re.subn(r"(?<![\w$.])isAddedToLevel\(\)", "com.stardew.craft.platform.fabric.entity.EntityPresence.isAdded(this)", source)
-        if count != 1: raise ValueError("Review changed entity-presence query: " + relative)
+        expected = 2 if relative.endswith("/GreenSlimeEntity.java") else 1
+        if count != expected: raise ValueError("Review changed entity-presence query: " + relative)
         changes["Entity.addedToLevelState"] = count
     if relative == "com/stardew/craft/compat/AppleSkinCompat.java":
         source, count = re.subn(r"event\.setCanceled\(true\)", "com.stardew.craft.platform.fabric.client.compat.FabricAppleSkinEvents.setCanceled(event, true)", source)

@@ -1,0 +1,206 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "surface": "stardewcraft:block/facade/joja_warehouse_plaque/surface",
+    "particle": "stardewcraft:block/facade/joja_warehouse_plaque/particle"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        2,
+        6
+      ],
+      "to": [
+        16,
+        16,
+        7
+      ],
+      "faces": {
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            2.875,
+            0.4375,
+            3.75,
+            1.3125
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        2,
+        2,
+        7
+      ],
+      "to": [
+        16,
+        16,
+        10
+      ],
+      "faces": {
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            3.8125,
+            0.4375,
+            4.6875,
+            1.3125
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        0,
+        6
+      ],
+      "to": [
+        16,
+        2,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            7.1875,
+            1.375,
+            8.125,
+            1.5
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            8.1875,
+            1.375,
+            9.125,
+            1.5
+          ]
+        },
+        "west": {
+          "texture": "#surface",
+          "uv": [
+            12.4375,
+            1.375,
+            12.6875,
+            1.5
+          ]
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            0.0,
+            1.6875,
+            0.9375,
+            1.9375
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        2,
+        6
+      ],
+      "to": [
+        2,
+        16,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            3.9375,
+            2.125,
+            4.0625,
+            3.0
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            4.125,
+            2.125,
+            4.25,
+            3.0
+          ]
+        },
+        "west": {
+          "texture": "#surface",
+          "uv": [
+            4.3125,
+            2.125,
+            4.5625,
+            3.0
+          ]
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            4.8125,
+            1.6875,
+            4.9375,
+            1.9375
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        12,
+        10
+      ],
+      "to": [
+        11,
+        16,
+        11
+      ],
+      "faces": {
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            15.0625,
+            2.1875,
+            15.25,
+            2.4375
+          ]
+        },
+        "east": {
+          "texture": "#surface",
+          "uv": [
+            15.3125,
+            2.1875,
+            15.375,
+            2.4375
+          ]
+        },
+        "west": {
+          "texture": "#surface",
+          "uv": [
+            15.4375,
+            2.1875,
+            15.5,
+            2.4375
+          ]
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            15.8125,
+            1.6875,
+            16.0,
+            1.75
+          ]
+        }
+      }
+    }
+  ]
+}

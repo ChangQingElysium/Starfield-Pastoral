@@ -73,15 +73,15 @@ public class TVScreenOverlayRenderer {
 
     // ==================== Screen Area Definitions ====================
 
-    // tv_1 (floor TV): screen from (1,1,1) to (15,12,1) in model coords
+    // tv_1 (floor TV): screen from (1,3,1.5) to (15,13,1.5) in model coords
     private static final float TV1_X0 = 1f / 16f, TV1_X1 = 15f / 16f;
-    private static final float TV1_Y0 = 1f / 16f, TV1_Y1 = 12f / 16f;
-    private static final float TV1_Z = 1f / 16f - 0.001f; // north face of element at z=1
+    private static final float TV1_Y0 = 3f / 16f, TV1_Y1 = 13f / 16f;
+    private static final float TV1_Z = 1.5f / 16f - 0.001f;
 
-    // tv_2 (plasma TV): screen from (-15,4,12) to (15,20,12) in model coords
+    // tv_2 (plasma TV): screen from (-15,5,9.25) to (15,25,9.25) in model coords
     private static final float TV2_X0 = -15f / 16f, TV2_X1 = 15f / 16f;
-    private static final float TV2_Y0 = 4f / 16f, TV2_Y1 = 20f / 16f;
-    private static final float TV2_Z = 12f / 16f - 0.001f;
+    private static final float TV2_Y0 = 5f / 16f, TV2_Y1 = 25f / 16f;
+    private static final float TV2_Z = 9.25f / 16f - 0.001f;
 
     // Extra offset for overlay on top of screen sprite
     private static final float OVERLAY_Z_OFFSET = -0.0005f;
@@ -252,6 +252,18 @@ public class TVScreenOverlayRenderer {
             x0 = 5f / 16f; x1 = 26f / 16f;
             y0 = 15f / 16f; y1 = 29f / 16f;
             z = 2f / 16f - 0.001f;
+        } else if (state.is(com.stardew.craft.block.ModBlocks.BUDGET_TV.get())) {
+            // Same receiver UV as the floor TV, centred at 7/8 scale on a seven-pixel stand.
+            x0 = 1f/16 + TV1_X0 * .875f;
+            x1 = 1f/16 + TV1_X1 * .875f;
+            y0 = 7f/16 + TV1_Y0 * .875f;
+            y1 = 7f/16 + TV1_Y1 * .875f;
+            z = 2.3125f/16 - .001f;
+        } else if (state.is(com.stardew.craft.gingerisland.GingerIslandBlocks.get("ginger_tropical_tv"))) {
+            // Two 21-pixel glass panels meet at x=8 in the island model.
+            x0 = -13f / 16f; x1 = 29f / 16f;
+            y0 = 10f / 16f; y1 = 38f / 16f;
+            z = 4f / 16f - .001f;
         } else if (!arcade && !sports && !passive && isBigTV) {
             x0 = TV2_X0; y0 = TV2_Y0; x1 = TV2_X1; y1 = TV2_Y1; z = TV2_Z;
         } else {

@@ -1,0 +1,22 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/wallflower_pal_held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/wallflower_pal_paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/wallflower_pal_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/wallflower_pal_fixed",
+        "layer1": "stardewcraft:item/furniture/wallflower_pal_tint"
+      }
+    }
+  }
+}

@@ -22,6 +22,16 @@ public final class BuildingRemovalJournal extends SavedData {
         var tag=new CompoundTag();tag.put("Building",record.save());tag.putUUID("Actor",player.getUUID());tag.putLongArray("Positions",positions.stream().mapToLong(BlockPos::asLong).toArray());
         pending.put(record.id(),tag);setDirty();player.server.overworld().getDataStorage().save();
     }
+    /** Preflight and recovery must agree on stacking, including the per-building refund receipt. */
+    static BuildingPurchasePlan refundPlan(ServerPlayer player, BuildingRecord record) {
+        var item = new ItemStack(PrefabDefinitions.managerItem(record.family()));
+        var receipt = new CompoundTag();
+        receipt.putUUID("BuildingRefund", record.id());
+        item.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
+                net.minecraft.world.item.component.CustomData.of(receipt));
+        return BuildingPurchasePlan.prepare(player.getInventory(), item, List.of());
+    }
+
     public void recover(MinecraftServer server){
         for(var entry:List.copyOf(pending.entrySet())){
             var tag=entry.getValue();var record=BuildingRecord.load(tag.getCompound("Building"));
@@ -43,8 +53,7 @@ public final class BuildingRemovalJournal extends SavedData {
                     if(data.hasUUID("BuildingRefund") && data.getUUID("BuildingRefund").equals(record.id())){delivered=true;break;}
                 }
                 if(!delivered){
-                    var item=new ItemStack(PrefabDefinitions.managerItem(record.family()));var receipt=new CompoundTag();receipt.putUUID("BuildingRefund",record.id());item.set(net.minecraft.core.component.DataComponents.CUSTOM_DATA,net.minecraft.world.item.component.CustomData.of(receipt));
-                    var plan=BuildingPurchasePlan.prepare(player.getInventory(),item,List.of());if(plan==null)continue;plan.apply(player.getInventory());
+                    var plan=refundPlan(player,record);if(plan==null)continue;plan.apply(player.getInventory());
                 }
                 server.getPlayerList().saveAll();
             }

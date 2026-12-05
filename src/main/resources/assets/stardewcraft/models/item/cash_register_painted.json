@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/cash_register/painted",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/cash_register/painted"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/cash_register_fixed",
+        "layer1": "stardewcraft:item/cash_register_mask"
+      }
+    }
+  }
+}

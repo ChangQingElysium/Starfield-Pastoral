@@ -230,6 +230,9 @@ public class StardewBombEntity extends Entity {
 
         ServerLevel serverLevel = (ServerLevel) level();
         BlockPos center = new BlockPos(this.getBlockX(), Mth.ceil(this.getY() - 1.0E-4D), this.getBlockZ());
+        // Thin paving and nodes raise the visual origin, but share the same source tile plane.
+        if (center.getY()>=71 && center.getY()<=72
+                && com.stardew.craft.mining.QuarryMineGround.contains(serverLevel,center.atY(70))) center=center.atY(71);
         float scaledRadius = radius;
         LivingEntity resolvedOwner = getOwner();
 
@@ -380,6 +383,8 @@ public class StardewBombEntity extends Entity {
             BlockState state,
             @Nullable LivingEntity resolvedOwner
     ) {
+        if (com.stardew.craft.mining.QuarryMineGround.contains(level,pos.below()))
+            return resolvedOwner instanceof ServerPlayer player && com.stardew.craft.mining.QuarryMine.canMine(player,pos);
         if (!canModify(level, pos, resolvedOwner)) return false;
         // 不破坏不可破坏方块（基岩 / 屏障 / 命令方块 / 末地传送门框 / 强化深板岩 等）
         if (isIndestructible(level, pos, state)) return false;

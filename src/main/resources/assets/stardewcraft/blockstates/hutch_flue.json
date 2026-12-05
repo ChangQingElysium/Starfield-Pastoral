@@ -1,0 +1,484 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "south",
+        "cell": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_3",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_4",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_4",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_4",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "4"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "5"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_5",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "5"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_5",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "5"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_5",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "5"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "6"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_6",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "6"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_6",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "6"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_6",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "6"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "7"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_7",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "7"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_7",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "7"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_7",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "7"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_7",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "8"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_8",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "8"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_8",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "8"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_8",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "8"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_8",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "9"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_9",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "9"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_9",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "9"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_9",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "9"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_9",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "10"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_10",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "10"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_10",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "10"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_10",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "10"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_10",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "cell": "11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_11",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "cell": "11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_11",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "cell": "11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_11",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "cell": "11"
+      },
+      "apply": {
+        "model": "stardewcraft:block/hutch_flue_11",
+        "y": 270
+      }
+    }
+  ]
+}

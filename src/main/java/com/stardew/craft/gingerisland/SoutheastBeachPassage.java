@@ -47,6 +47,7 @@ public final class SoutheastBeachPassage extends MapDecorStaticBlock {
         if (level.getGameTime() % 20 == 0) CoveMoonlightJellies.updateShore(level);
         boolean updateProp = level.getGameTime() % 20 == 0 && level.isPositionEntityTicking(ROOT);
         boolean updateLight = level.getGameTime() % 20 == 0 && level.isPositionEntityTicking(SHORE_LIGHT);
+        if (level.getGameTime() % 20 == 0 && level.isPositionEntityTicking(INSIDE_BACKING)) repairLintel(level);
         if (!updateProp && !updateLight && level.players().stream().noneMatch(p -> nearBeach(p.position()))) return;
         boolean open = IslandParrotWorks.RESORT.completed(level);
         if (updateProp) ModBlocks.SOUTHEAST_DRIFTWOOD.get().reconcile(level, open);
@@ -60,6 +61,22 @@ public final class SoutheastBeachPassage extends MapDecorStaticBlock {
             if (inside && player.isPassenger()) player.stopRiding();
             PlayerAreaEvictionService.enforce(player, GATE, inside, BEACH_EXIT, null);
         }
+    }
+
+    private static void repairLintel(ServerLevel level) {
+        var key = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("stardewcraft", "ginger_island/cove_lintel");
+        var storage = level.getServer().getCommandStorage();
+        if (storage.get(key).getBoolean("installed")) return;
+        // The lower two rows are still required by hasBacking.
+        for (int dz = 0; dz < 2; dz++) {
+            var top = INSIDE_BACKING.south(dz).above(2);
+            if (level.getBlockState(top).is(Blocks.BLACK_CONCRETE)
+                    && level.getBlockState(top.below()).is(Blocks.BLACK_CONCRETE))
+                level.setBlockAndUpdate(top, ModBlocks.MINE_EARTH_WALL.get().defaultBlockState());
+        }
+        var record = new net.minecraft.nbt.CompoundTag();
+        record.putBoolean("installed", true);
+        storage.set(key, record);
     }
 
     private static boolean nearBeach(Vec3 pos) {

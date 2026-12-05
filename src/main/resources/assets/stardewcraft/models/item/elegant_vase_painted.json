@@ -1,0 +1,17 @@
+{
+ "parent": "stardewcraft:block/elegant_vase/painted_held",
+ "loader": "neoforge:separate_transforms",
+ "base": {
+  "parent": "stardewcraft:block/elegant_vase/painted_held"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "minecraft:item/generated",
+   "loader": "neoforge:item_layers",
+   "textures": {
+    "layer0": "stardewcraft:item/elegant_vase_base",
+    "layer1": "stardewcraft:item/elegant_vase_glaze"
+   }
+  }
+ }
+}

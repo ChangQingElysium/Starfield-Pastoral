@@ -32,7 +32,7 @@ public final class SpouseFeedingGameTests {
             level.setBlockAndUpdate(p, Blocks.OAK_PLANKS.defaultBlockState());
         level.setBlockAndUpdate(center, PrefabDefinitions.managerBlock(family).defaultBlockState());
         for (int i=0; i<4; i++) level.setBlockAndUpdate(center.offset(i-3,0,-3),ModBlocks.FEED_TROUGH.get().defaultBlockState());
-        level.setBlockAndUpdate(center.offset(3,0,-3),ModBlocks.HAY_HOPPER.get().defaultBlockState());
+        com.stardew.craft.gametest.ResidenceFixtures.place(level, center.offset(3,0,-3), ModBlocks.HAY_HOPPER.get());
         var home = BuildingRecord.waiting(farm.getInstanceId(),farm.getSlotIndex(),family,BuildingRecord.Mode.SELF_BUILT,
                 level.dimension().location(),center,center,Direction.SOUTH,bounds);
         var buildings = BuildingWorldData.get(level.getServer());
@@ -51,7 +51,7 @@ public final class SpouseFeedingGameTests {
         return n;
     }
 
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=1600)
+    @GameTest(batch = "married_farmhand_feeds_at_dawn", templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=1600)
     public static void marriedFarmhandFeedsAtDawn(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var clock = StardewTimeManager.get();

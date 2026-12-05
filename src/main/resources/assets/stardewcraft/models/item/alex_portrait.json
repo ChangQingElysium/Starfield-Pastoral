@@ -1,0 +1,29 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/spouse_portraits/held",
+    "textures": {
+      "portrait": "stardewcraft:block/decor/spouse_portraits/alex"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/spouse_portraits/wood"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/alex_portrait"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/alex_portrait_dyed"
+    }
+  ]
+}

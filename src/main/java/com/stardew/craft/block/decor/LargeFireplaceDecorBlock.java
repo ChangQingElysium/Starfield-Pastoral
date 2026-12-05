@@ -5,7 +5,15 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.level.BlockGetter;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -27,7 +35,10 @@ public class LargeFireplaceDecorBlock extends MapDecorStaticBlock implements Ent
     private static final double BONE2_TOP_LOCAL_Z = -4.5D / 16.0D;
 
     public LargeFireplaceDecorBlock(Properties properties, String modelId) {
-        super(properties, modelId);
+        super(properties.lightLevel(state -> state.getValue(BlockStateProperties.LIT)
+                && state.getValue(PART) == Part.MAIN ? LIGHT_LEVEL : 0), modelId);
+        // Existing saves predate the switch and their fireplaces were always burning.
+        registerDefaultState(defaultBlockState().setValue(BlockStateProperties.LIT, true));
     }
 
     @Override
@@ -51,8 +62,30 @@ public class LargeFireplaceDecorBlock extends MapDecorStaticBlock implements Ent
     }
 
     @Override
-    public int getLightEmission(BlockState state, BlockGetter level, BlockPos pos) {
-        return LIGHT_LEVEL;
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(BlockStateProperties.LIT);
+    }
+
+    @Override
+    public @Nullable BlockState getStateForPlacement(@Nonnull BlockPlaceContext context) {
+        var state = super.getStateForPlacement(context);
+        return state == null ? null : state.setValue(BlockStateProperties.LIT, false);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (state.getValue(PART) == Part.EXTENSION) return super.useWithoutItem(state, level, pos, player, hit);
+        if (level instanceof ServerLevel server) {
+            boolean lit = !state.getValue(BlockStateProperties.LIT);
+            for (var cell : placementPositions(pos, state.getValue(FACING))) {
+                var part = level.getBlockState(cell);
+                if (part.is(this) && pos.equals(findMainPos(level, cell, part)))
+                    level.setBlock(cell, part.setValue(BlockStateProperties.LIT, lit), Block.UPDATE_CLIENTS);
+            }
+            server.playSound(null, pos, com.stardew.craft.sound.ModSounds.FIREBALL.get(), SoundSource.BLOCKS, 1, 1);
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @Override
@@ -61,10 +94,11 @@ public class LargeFireplaceDecorBlock extends MapDecorStaticBlock implements Ent
                             @Nonnull BlockPos pos,
                             @Nonnull RandomSource random) {
         super.animateTick(state, level, pos, random);
-        if (state.getValue(PART) != Part.MAIN) {
+        if (state.getValue(PART) != Part.MAIN || !state.getValue(BlockStateProperties.LIT)) {
             return;
         }
 
+        com.stardew.craft.client.sound.FireplaceSound.hear(pos);
         Direction facing = state.getValue(FACING);
         Vec3 flameAnchor = resolveFlameAnchor(pos, facing);
         

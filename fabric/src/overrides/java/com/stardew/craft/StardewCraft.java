@@ -1,4 +1,4 @@
-// Upstream-SHA256: b551f90be4af54173e4fbf6d3bda847d4f6c06b0b09e00928dc13c58eabada41
+// Upstream-SHA256: bbdb233f0e929ba706b47227dc369a2f8ae1478e7874da0bdf5c1a7280491d8c
 package com.stardew.craft;
 
 import org.slf4j.Logger;
@@ -214,6 +214,8 @@ public class StardewCraft {
                     stardewLevel,
                     com.stardew.craft.dimension.StardewValleyPrebuiltRegionInstaller.CURRENT_PREGEN_VERSION
                 );
+
+                com.stardew.craft.mining.QuarryInstallation.install(stardewLevel, pregenJustInstalled);
 
                 // pregen version 刚升级 → .mca 已在 ServerAboutToStart 被覆盖。
                 // 此时 level 已加载，执行所有管理器 reset，确保 ensurePlaced 会重新放置。

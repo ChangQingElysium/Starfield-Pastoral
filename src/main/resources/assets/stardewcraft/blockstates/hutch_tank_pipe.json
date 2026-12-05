@@ -1,0 +1,196 @@
+{
+  "variants": {
+    "facing=south,hand=left,cell=0": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_0",
+      "y": 0
+    },
+    "facing=west,hand=left,cell=0": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_0",
+      "y": 90
+    },
+    "facing=north,hand=left,cell=0": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_0",
+      "y": 180
+    },
+    "facing=east,hand=left,cell=0": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_0",
+      "y": 270
+    },
+    "facing=south,hand=left,cell=1": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_1",
+      "y": 0
+    },
+    "facing=west,hand=left,cell=1": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_1",
+      "y": 90
+    },
+    "facing=north,hand=left,cell=1": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_1",
+      "y": 180
+    },
+    "facing=east,hand=left,cell=1": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_1",
+      "y": 270
+    },
+    "facing=south,hand=left,cell=2": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_2",
+      "y": 0
+    },
+    "facing=west,hand=left,cell=2": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_2",
+      "y": 90
+    },
+    "facing=north,hand=left,cell=2": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_2",
+      "y": 180
+    },
+    "facing=east,hand=left,cell=2": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_2",
+      "y": 270
+    },
+    "facing=south,hand=left,cell=3": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_3",
+      "y": 0
+    },
+    "facing=west,hand=left,cell=3": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_3",
+      "y": 90
+    },
+    "facing=north,hand=left,cell=3": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_3",
+      "y": 180
+    },
+    "facing=east,hand=left,cell=3": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_3",
+      "y": 270
+    },
+    "facing=south,hand=left,cell=4": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_4",
+      "y": 0
+    },
+    "facing=west,hand=left,cell=4": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_4",
+      "y": 90
+    },
+    "facing=north,hand=left,cell=4": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_4",
+      "y": 180
+    },
+    "facing=east,hand=left,cell=4": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_4",
+      "y": 270
+    },
+    "facing=south,hand=left,cell=5": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_5",
+      "y": 0
+    },
+    "facing=west,hand=left,cell=5": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_5",
+      "y": 90
+    },
+    "facing=north,hand=left,cell=5": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_5",
+      "y": 180
+    },
+    "facing=east,hand=left,cell=5": {
+      "model": "stardewcraft:block/hutch_tank_pipe_left_5",
+      "y": 270
+    },
+    "facing=south,hand=right,cell=0": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_0",
+      "y": 0
+    },
+    "facing=west,hand=right,cell=0": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_0",
+      "y": 90
+    },
+    "facing=north,hand=right,cell=0": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_0",
+      "y": 180
+    },
+    "facing=east,hand=right,cell=0": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_0",
+      "y": 270
+    },
+    "facing=south,hand=right,cell=1": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_1",
+      "y": 0
+    },
+    "facing=west,hand=right,cell=1": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_1",
+      "y": 90
+    },
+    "facing=north,hand=right,cell=1": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_1",
+      "y": 180
+    },
+    "facing=east,hand=right,cell=1": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_1",
+      "y": 270
+    },
+    "facing=south,hand=right,cell=2": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_2",
+      "y": 0
+    },
+    "facing=west,hand=right,cell=2": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_2",
+      "y": 90
+    },
+    "facing=north,hand=right,cell=2": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_2",
+      "y": 180
+    },
+    "facing=east,hand=right,cell=2": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_2",
+      "y": 270
+    },
+    "facing=south,hand=right,cell=3": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_3",
+      "y": 0
+    },
+    "facing=west,hand=right,cell=3": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_3",
+      "y": 90
+    },
+    "facing=north,hand=right,cell=3": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_3",
+      "y": 180
+    },
+    "facing=east,hand=right,cell=3": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_3",
+      "y": 270
+    },
+    "facing=south,hand=right,cell=4": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_4",
+      "y": 0
+    },
+    "facing=west,hand=right,cell=4": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_4",
+      "y": 90
+    },
+    "facing=north,hand=right,cell=4": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_4",
+      "y": 180
+    },
+    "facing=east,hand=right,cell=4": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_4",
+      "y": 270
+    },
+    "facing=south,hand=right,cell=5": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_5",
+      "y": 0
+    },
+    "facing=west,hand=right,cell=5": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_5",
+      "y": 90
+    },
+    "facing=north,hand=right,cell=5": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_5",
+      "y": 180
+    },
+    "facing=east,hand=right,cell=5": {
+      "model": "stardewcraft:block/hutch_tank_pipe_right_5",
+      "y": 270
+    }
+  }
+}

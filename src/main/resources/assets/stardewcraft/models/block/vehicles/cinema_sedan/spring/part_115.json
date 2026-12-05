@@ -1,0 +1,42 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "3": "stardewcraft:block/joja/cinema_purple_vehicle/cinema_vehicle_side_glass",
+    "particle": "stardewcraft:block/joja/cinema_purple_vehicle/cinema_vehicle_glass_particle"
+  },
+  "render_type": "minecraft:translucent",
+  "elements": [
+    {
+      "from": [
+        -16,
+        -4,
+        13
+      ],
+      "to": [
+        16,
+        6,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.46875,
+            4.28125,
+            13.46875,
+            4.59375
+          ],
+          "texture": "#3"
+        },
+        "south": {
+          "uv": [
+            13.5,
+            4.28125,
+            14.5,
+            4.59375
+          ],
+          "texture": "#3"
+        }
+      }
+    }
+  ]
+}

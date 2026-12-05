@@ -4,6 +4,13 @@ import com.stardew.craft.block.decor.CarpetDecorBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
+import com.stardew.craft.block.decor.PaintedCarpetBlock;
+import com.stardew.craft.block.utility.UpholsteredChairBlock;
+import com.stardew.craft.block.utility.WoodenChestColorPalette;
+import com.stardew.craft.event.FarmAreaProtectionEvents;
+import com.stardew.craft.item.ModItems;
+import com.stardew.craft.network.payload.OpenSofaColorScreenPayload;
+import net.neoforged.neoforge.network.PacketDistributor;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.network.chat.Component;
@@ -21,6 +28,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.gameevent.GameEvent;
@@ -159,6 +167,13 @@ public final class CarpetEntity extends Entity {
     @Override
     public InteractionResult interactAt(Player player, Vec3 localHit, InteractionHand hand) {
         ItemStack held = player.getItemInHand(hand);
+        if (held.is(ModItems.PAINTBRUSH.get()) && getCarpetState().getBlock() instanceof PaintedCarpetBlock) {
+            if (player instanceof ServerPlayer painter && canPaint(painter)) {
+                PacketDistributor.sendToPlayer(painter, new OpenSofaColorScreenPayload(blockPosition(),
+                        getCarpetState().getValue(UpholsteredChairBlock.UPHOLSTERY) - 1, getId()));
+            }
+            return InteractionResult.sidedSuccess(level().isClientSide);
+        }
         if (!(held.getItem() instanceof BlockItem)) return InteractionResult.PASS;
 
         Vec3 worldHit = position().add(localHit);
@@ -166,6 +181,18 @@ public final class CarpetEntity extends Entity {
         BlockHitResult floorHit = new BlockHitResult(
                 new Vec3(worldHit.x, getY(), worldHit.z), Direction.UP, supportPos, false);
         return held.useOn(new UseOnContext(player, hand, floorHit));
+    }
+
+    private boolean canPaint(ServerPlayer player) {
+        return isAlive() && player.mayBuild() && player.distanceToSqr(this) <= 100.0D
+                && FarmAreaProtectionEvents.canModifyDecorationAt(player, player.serverLevel(), blockPosition());
+    }
+
+    public void paint(ServerPlayer player, int selection) {
+        if (getCarpetState().getBlock() instanceof PaintedCarpetBlock && canPaint(player)
+                && selection >= -1 && selection < WoodenChestColorPalette.size()) {
+            setCarpetState(getCarpetState().setValue(UpholsteredChairBlock.UPHOLSTERY, selection + 1));
+        }
     }
 
     private void breakAndDrop(Player player) {
@@ -180,6 +207,8 @@ public final class CarpetEntity extends Entity {
             ItemStack drop = getPickResult();
             if (!drop.isEmpty()) spawnAtLocation(drop);
         }
+        // The anchor can contain other furniture. Use the rug's own finish for break effects.
+        level().levelEvent(2001, blockPosition(), Block.getId(getCarpetState()));
         gameEvent(GameEvent.ENTITY_DIE, player);
         discard();
     }

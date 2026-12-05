@@ -1,0 +1,24 @@
+{
+  "parent": "stardewcraft:block/junimo_tea_table/original_held",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/junimo_tea_table/original_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/junimo_tea_table"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/junimo_tea_table_painted"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/decor/joja_bed",
+  "textures": {
+    "quilt": "stardewcraft:block/decor/joja_bed_quilt",
+    "particle": "stardewcraft:block/joja/joja_metal_particle"
+  }
+}

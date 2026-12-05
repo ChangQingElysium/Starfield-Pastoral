@@ -1,0 +1,388 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "variant": "0",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "variant": "0",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "variant": "0",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "variant": "0",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "variant": "0",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_join_1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "variant": "0",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_join_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "variant": "0",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_join_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "variant": "0",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_join_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "variant": "0",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_join_2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "variant": "0",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_join_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "variant": "0",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_join_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "variant": "0",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_join_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "variant": "0",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_join_3",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "variant": "0",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_join_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "variant": "0",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_join_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "variant": "0",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_join_3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "variant": "1",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_walnut",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "variant": "1",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_walnut",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "variant": "1",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_walnut",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "variant": "1",
+        "up": "false",
+        "down": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_walnut",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "variant": "1",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_walnut_join_1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "variant": "1",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_walnut_join_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "variant": "1",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_walnut_join_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "variant": "1",
+        "up": "true",
+        "down": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_walnut_join_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "variant": "1",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_walnut_join_2",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "variant": "1",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_walnut_join_2",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "variant": "1",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_walnut_join_2",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "variant": "1",
+        "up": "false",
+        "down": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_walnut_join_2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "variant": "1",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_walnut_join_3",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "variant": "1",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_walnut_join_3",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "variant": "1",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_walnut_join_3",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "variant": "1",
+        "up": "true",
+        "down": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/decorative_ladder_walnut_join_3",
+        "y": 270
+      }
+    }
+  ]
+}

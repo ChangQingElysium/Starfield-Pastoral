@@ -714,15 +714,24 @@ public final class TailoringGameTests {
         var tickClock = (net.minecraft.world.level.storage.ServerLevelData)h.getLevel().getServer().overworld().getLevelData();
         long initialTick = tickClock.getGameTime();
         var previous = h.getLevel().getBiome(local).unwrapKey().orElseThrow();
-        boolean localBiome = !water.equals("Submarine") && !water.equals("IslandWest");
+        boolean desert = water.equals("calico_desert");
+        var desertLevel = desert ? java.util.Objects.requireNonNull(farmer.server.getLevel(
+                com.stardew.craft.core.ModDimensions.STARDEW_VALLEY)) : null;
+        boolean localBiome = !desert && !water.equals("Submarine") && !water.equals("IslandWest");
         var storage = farmer.server.overworld().getDataStorage();
         var prior = com.stardew.craft.festival.FestivalWorldData.get(h.getLevel());
         try (var valley = new PetRefinementGameTests.FarmLevel(h)) {
+            var fishingLevel = desert ? desertLevel : valley.level;
             var tile = switch (water) {
+                case "calico_desert" -> new BlockPos(-248, 63, -191); // Northern desert pond in the shipped valley.
                 case "IslandWest" -> new BlockPos(90, 60, 1919);
                 case "Submarine" -> com.stardew.craft.festival.nightmarket.NightMarketSubmarineService.POOL_MIN.offset(4, 0, 2);
                 default -> local;
             };
+            if (desert) h.assertTrue(fishingLevel.getFluidState(tile).is(net.minecraft.tags.FluidTags.WATER)
+                    && fishingLevel.getBiome(tile).is(net.minecraft.resources.ResourceKey.create(
+                        net.minecraft.core.registries.Registries.BIOME, ResourceLocation.fromNamespaceAndPath("stardewcraft", "calico_desert"))),
+                    "Missing the authored northern Calico pond");
             if (localBiome) h.setBiome(water.equals("Beach") ? net.minecraft.world.level.biome.Biomes.OCEAN :
                     net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.BIOME,
                             ResourceLocation.fromNamespaceAndPath("stardewcraft", water)));
@@ -761,7 +770,7 @@ public final class TailoringGameTests {
             var random = RandomSource.create(149);
             for (int cast = 0; cast < 1024; cast++) {
                 var selection = com.stardew.craft.fishing.data.FishingDataManager.get()
-                        .selectFish(farmer, valley.level, tile, 5, random);
+                        .selectFish(farmer, fishingLevel, tile, 5, random);
                 if (selection.isPresent() && selection.get().stack().is(expected)) return selection.get().stack();
             }
             throw new AssertionError("Rod did not yield " + expected + " in " + water);
@@ -2792,8 +2801,29 @@ public final class TailoringGameTests {
         verifyFixedOutfits(h, outfits);
     }
 
-    @GameTest(templateNamespace = "stardewcraft_utility_facing", template = TEMPLATE, timeoutTicks = 65)
+    @GameTest(templateNamespace = "stardewcraft_utility_facing", template = TEMPLATE, timeoutTicks = 450)
     public static void winterRootsAndRiceMakeBowShirtsAndWhiteOveralls(GameTestHelper h) {
+        // Check the real public quarry, including ItemEntity drops from the hoe.
+        var quarry = new BlockPos(com.stardew.craft.communitycenter.quarry.QuarryAccessManager.QUARRY_MIN_X + 2,
+                128, com.stardew.craft.communitycenter.quarry.QuarryAccessManager.QUARRY_MIN_Z + 2);
+        var level = h.getLevel();
+        var chunk = new net.minecraft.world.level.ChunkPos(quarry);
+        boolean forced = level.setChunkForced(chunk.x, chunk.z, true);
+        h.startSequence().thenWaitUntil(() -> {
+            if (h.getTick() < 400) h.assertTrue(level.isPositionEntityTicking(quarry)
+                    && level.areEntitiesLoaded(chunk.toLong()), "Waiting for quarry drops to be visible");
+        }).thenExecute(() -> {
+            try {
+                h.assertTrue(level.isPositionEntityTicking(quarry) && level.areEntitiesLoaded(chunk.toLong()),
+                        "Quarry item entities did not load");
+                verifyWinterRootAndRiceOutfits(h, quarry);
+            } finally {
+                if (forced) level.setChunkForced(chunk.x, chunk.z, false);
+            }
+        });
+    }
+
+    private static void verifyWinterRootAndRiceOutfits(GameTestHelper h, BlockPos quarry) {
         var bow = ModItems.ORANGE_BOW_SHIRT.get();
         var bib = ModItems.WHITE_OVERALLS.get();
         var root = ModItems.VANILLA_CATEGORY_ITEMS.get("winter_root").get();
@@ -2801,8 +2831,8 @@ public final class TailoringGameTests {
         verifyFixedOutfits(h, List.of(
                 new FixedOutfit("(S)1267", bow, p -> harvestWildSeed(h, p, ModBlocks.WINTER_WILD_SEED_CROP.get(), ModBlocks.FORAGE_WINTER_ROOT.get(), "(O)412")),
                 new FixedOutfit("(S)1267", bow, p -> monsterDrop("frost_jelly", 3, root)),
-                new FixedOutfit("(S)1267", bow, p -> winterRootFromValley(h, p, root, true)),
-                new FixedOutfit("(S)1267", bow, p -> winterRootFromValley(h, p, root, false)),
+                new FixedOutfit("(S)1267", bow, p -> winterRootFromValley(h, p, root, true, quarry)),
+                new FixedOutfit("(S)1267", bow, p -> winterRootFromValley(h, p, root, false, quarry)),
                 new FixedOutfit("(S)1268", bib, p -> buyStock(h, p, "SeedShop", rice, 200)),
                 new FixedOutfit("(S)1268", bib, p -> buyStock(h, p, "JojaMart", rice, 250)),
                 new FixedOutfit("(S)1268", bib, p -> {
@@ -2858,14 +2888,13 @@ public final class TailoringGameTests {
         }
     }
 
-    private static ItemStack winterRootFromValley(GameTestHelper h, FakePlayer farmer, Item root, boolean artifactSpot) {
+    private static ItemStack winterRootFromValley(GameTestHelper h, FakePlayer farmer, Item root, boolean artifactSpot, BlockPos pos) {
         var clock = StardewTimeManager.get();
         int today = clock.getAbsoluteDay();
         try (var valley = new PetRefinementGameTests.FarmLevel(h)) {
             setDate(clock, 85);
             if (artifactSpot) return regionalArtifact(h, farmer, "forest", "Forest", root);
-            var pos = valley.level.getHeightmapPos(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING,
-                    h.absolutePos(new BlockPos(3, 4, 4))).above();
+            // The quarry permits survival tilling outside a farm, where winter forage can drop.
             farmer.setPos(pos.above().getBottomCenter());
             var saved = valley.level.getBlockState(pos);
             var hoe = ModItems.HOE.toStack();
@@ -2888,7 +2917,9 @@ public final class TailoringGameTests {
                         return stack;
                     }
                 }
-                throw new AssertionError("Winter hoe swings did not yield a root");
+                throw new net.minecraft.gametest.framework.GameTestAssertException("Winter hoe swings did not yield a root; season="
+                        + clock.getCurrentSeason() + ", sky=" + valley.level.canSeeSky(pos.above()) + ", blockDrops="
+                        + valley.level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOBLOCKDROPS));
             } finally {
                 valley.level.setBlockAndUpdate(pos, saved);
             }
@@ -4552,7 +4583,7 @@ public final class TailoringGameTests {
         }
     }
 
-    private static ItemStack desertBarter(GameTestHelper h, FakePlayer buyer, Item wanted, ItemStack payment) {
+    static ItemStack desertBarter(GameTestHelper h, FakePlayer buyer, Item wanted, ItemStack payment) {
         var before = buyer.position();
         var clock = StardewTimeManager.get();
         int day = clock.getAbsoluteDay();
@@ -5856,6 +5887,19 @@ public final class TailoringGameTests {
             try {
                 level.setBlockAndUpdate(booth, ModBlocks.BIRCH_TABLE.get().defaultBlockState());
                 farmer.setPos(booth.south().getBottomCenter());
+                var inventory = farmer.getInventory();
+                int capacity = com.stardew.craft.inventory.FarmBackpack.capacity(farmer);
+                for (int slot = 0; slot < capacity; slot++) inventory.setItem(slot, new ItemStack(Items.STONE, 64));
+                farmer.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, ModItems.GOLDEN_TAG.toStack());
+                int fullBagQuestion = com.stardew.craft.festival.trout.TroutDerbyService.openBoothQuestion(farmer);
+                h.assertTrue(fullBagQuestion >= 0, "Trout Derby booth must be open");
+                com.stardew.craft.festival.trout.TroutDerbyService.handleQuestionResponse(farmer, fullBagQuestion, "TroutDerbyBooth_Rewards");
+                h.assertTrue(farmer.getOffhandItem().is(ModItems.GOLDEN_TAG.get())
+                        && com.stardew.craft.player.PlayerStardewDataAPI.getStat(farmer, "GoldenTagsTurnedIn") == 0,
+                        "A full starter backpack must preserve the offhand tag");
+                inventory.clearContent();
+                // Leave enough room for the complete eleven-prize rotation on every world seed.
+                PlayerDataManager.getPlayerData(farmer).upgradeBackpack();
                 int redeemed = 0;
                 for (int catchNumber = 0; catchNumber < 180 && redeemed < 11; catchNumber++) {
                     if (!com.stardew.craft.festival.trout.TroutDerbyService.shouldAwardGoldenTag(farmer, ModItems.RAINBOW_TROUT.toStack(), 1)) continue;
@@ -5888,6 +5932,8 @@ public final class TailoringGameTests {
     public static void ticketMachineAndTravelingMerchantSupplyNewHats(GameTestHelper h) throws ReflectiveOperationException {
         var level = h.getLevel();
         var farmer = travellingFarmer(level, "TicketHats");
+        // Keep all eleven prize-machine rewards while testing the hat unlock.
+        PlayerDataManager.getPlayerData(farmer).upgradeBackpack();
         var cartBuyer = travellingFarmer(level, "FezShopper");
         var fez = buyFridayCartItem(h, cartBuyer, ModItems.RED_FEZ.get(), 8000);
         try (var valley = new PetRefinementGameTests.FarmLevel(h)) {

@@ -99,6 +99,9 @@ public final class WoodenChestColorPalette {
         }
         int target = material == TintMaterial.SOFA && index == SOFA_BROWN ? SOFA_BROWN_RGB : rgbAt(index);
         TintMaterial resolved = material == null ? TintMaterial.DIRECT : material;
+        if (resolved == TintMaterial.CUSHION && index >= CushionBlock.ORIGINAL) {
+            target = CushionStyle.PLAIN.swatches.get(CushionStyle.PLAIN.finish(index) - CushionBlock.ORIGINAL).rgb();
+        }
         if (resolved == TintMaterial.STOOL) {
             if (index == com.stardew.craft.item.UpholsteredSeatItem.GREEN) target = 0x40A051;
             if (index == com.stardew.craft.item.UpholsteredSeatItem.TEAL) target = 0x2E95AB;

@@ -1,0 +1,22 @@
+{
+  "builder": "stardewcraft:robin",
+  "order": 60,
+  "display_name": "stardewcraft.manager.building.slime_hutch",
+  "description": "stardewcraft.robin.blueprint.slime_hutch.desc",
+  "money": 10000,
+  "materials": [
+    {
+      "item": "stardewcraft:stone",
+      "count": 500
+    },
+    {
+      "item": "stardewcraft:refined_quartz",
+      "count": 10
+    },
+    {
+      "item": "stardewcraft:iridium_bar",
+      "count": 1
+    }
+  ],
+  "result_item": "stardewcraft:slime_hutch_blueprint"
+}

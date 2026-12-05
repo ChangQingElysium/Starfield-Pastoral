@@ -23,29 +23,30 @@ final class CinemaAttendance {
     static boolean watched(ServerPlayer p) { return week(p).contains(p.getStringUUID()); }
     static boolean guestWatched(ServerPlayer p,String npc) { return week(p).contains("npc/"+npc); }
 
-    static void finish(ServerPlayer p,int movie,String guest,int points) {
+    static void guestStarted(ServerPlayer host, int movie, String npc) {
+        if (npc.isEmpty()) return;
+        var tag = week(host);
+        String key = "npc/" + npc;
+        if (tag.contains(key)) return;
+        tag.putInt(key, movie);
+        CommunityCenterSavedData.get(host.serverLevel()).putAddonData(host.getUUID(), KEY, tag);
+    }
+
+    static void awardResponse(ServerPlayer player, String guest, boolean snack, int points) {
+        if (points <= 0 || guest.isEmpty()) return;
+        var tag = week(player);
+        String receipt = (snack ? "snack_reward/" : "film_reward/") + guest;
+        if (tag.contains(player.getStringUUID()) || tag.contains(receipt)) return;
+        tag.putInt(receipt, points);
+        CommunityCenterSavedData.get(player.serverLevel()).putAddonData(player.getUUID(), KEY, tag);
+        NpcInteractionService.applyScriptFriendship(player, guest, points);
+    }
+
+    static void finish(ServerPlayer p,int movie) {
         var tag=week(p);
         if (tag.contains(p.getStringUUID())) return;
         tag.putInt(p.getStringUUID(),movie);
-        boolean award=!guest.isEmpty() && !tag.contains("npc/"+guest);
-        if (award) tag.putInt("npc/"+guest,movie);
         CommunityCenterSavedData.get(p.serverLevel()).putAddonData(p.getUUID(),KEY,tag);
-        if (award && points>0) NpcInteractionService.applyScriptFriendship(p,guest,points);
     }
 
-    static int snackTaste(String item, String npc) {
-        return switch (item) {
-            case "stardewcraft:cinema_pizza" -> switch(npc) {
-                case "pierre","sam","shane" -> 2;
-                case "evelyn","caroline","harvey","emily","haley","dwarf","wizard","leah","elliott" -> 0;
-                default -> 1;
-            };
-            case "stardewcraft:cinema_popcorn" -> switch(npc) {
-                case "kent","demetrius" -> 2;
-                case "evelyn","harvey","emily","haley","dwarf","wizard","jas","leah","elliott" -> 0;
-                default -> 1;
-            };
-            default -> 0;
-        };
-    }
 }

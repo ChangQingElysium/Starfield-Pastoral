@@ -66,6 +66,7 @@ public final class CCStoryFlags {
     public static final String JOJA_PANTRY          = "jojaPantry";
     /** 已购买 Fish Tank（矿洞入口炸石） */
     public static final String JOJA_FISH_TANK       = "jojaFishTank";
+    public static final String SEEN_ABANDONED_NOTE = "hasSeenAbandonedJunimoNote";
     public static final String ABANDONED_OPEN = "abandonedJojaMartAccessible";
     /** 已购买电影院（ccMovieTheater + ccMovieTheaterJoja） */
     public static final String CC_MOVIE_THEATER     = "ccMovieTheater";
@@ -129,15 +130,28 @@ public final class CCStoryFlags {
     }
 
     public static boolean finishedCommunityCenter(PlayerStardewData owner) {
-        for (int i = 0; i < 6; i++) if (!owner.hasMailFlag(areaFlag(i))) return false;
+        return finishedCommunityCenter(owner::hasMailFlag);
+    }
+
+    public static boolean finishedCommunityCenter(java.util.function.Predicate<String> hasFlag) {
+        for (int i = 0; i < 6; i++) if (!hasFlag.test(areaFlag(i))) return false;
         return true;
+    }
+
+    /** SDV IS_COMMUNITY_CENTER_COMPLETE checks all six rooms and excludes Joja members. */
+    public static boolean farmCompletedCommunityRoute(java.util.UUID farmer) {
+        return !farmHasFlag(farmer, JOJA_MEMBER) && finishedCommunityCenter(flag -> farmHasFlag(farmer, flag));
+    }
+
+    public static boolean farmCompletedJojaRoute(java.util.UUID farmer) {
+        return finishedJojaRoute(flag -> farmHasFlag(farmer, flag));
     }
 
     // ── 农场共享的路线标记 ──
 
     /**
      * 原版以 {@code sendToEveryone} 写给全体农夫、或只读主机的世界级路线标记。
-     * 本项目按农场共享：写入时发给同农场每位农夫（含离线），读取仍走各自的邮件标记。
+     * 本项目按农场保存生效日，同步个人邮件供事件、日程和界面读取。
      */
     public static final java.util.List<String> FARM_ROUTE_FLAGS = java.util.List.of(
             CC_PANTRY, CC_CRAFTS_ROOM, CC_FISH_TANK, CC_BOILER_ROOM, CC_VAULT, CC_BULLETIN, CC_IS_COMPLETE,
@@ -161,9 +175,16 @@ public final class CCStoryFlags {
 
     /** 立即为该玩家所在农场的全体农夫写入标记。 */
     public static void addFarmFlag(ServerPlayer player, String flag) {
+        addFarmFlag(player.serverLevel(), player.getUUID(), flag);
+    }
+
+    public static void addFarmFlag(net.minecraft.server.level.ServerLevel level, java.util.UUID owner, String flag) {
+        if (FarmTownHistory.tracksMail(flag))
+            FarmTownHistory.record(CommunityCenterSavedData.get(level),owner,flag,
+                    com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay());
         if (flag == null || flag.isBlank()) return;
-        if (ABANDONED_OPEN.equals(flag)) recordRuinsOpening(CommunityCenterSavedData.get(), player.getUUID(), com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay());
-        for (java.util.UUID farmer : CommunityCenterOwnership.farmers(player.getUUID())) {
+        if (ABANDONED_OPEN.equals(flag)) recordRuinsOpening(CommunityCenterSavedData.get(), owner, com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay());
+        for (java.util.UUID farmer : CommunityCenterOwnership.farmers(owner)) {
             PlayerDataManager.get().getOrCreateData(farmer).addMailFlag(flag);
         }
         PlayerDataManager.get().setDirty();
@@ -171,6 +192,9 @@ public final class CCStoryFlags {
 
     /** SDV {@code addMailForTomorrow(flag, noLetter: true, sendToEveryone: true)}，范围为同一农场。 */
     public static void addFarmFlagForTomorrow(ServerPlayer player, String flag) {
+        if (FarmTownHistory.tracksMail(flag))
+            FarmTownHistory.record(CommunityCenterSavedData.get(player.serverLevel()),player.getUUID(),flag,
+                    com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay() + 1);
         if (flag == null || flag.isBlank()) return;
         int today = com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay();
         if (ABANDONED_OPEN.equals(flag)) recordRuinsOpening(CommunityCenterSavedData.get(), player.getUUID(), today + 1);
@@ -197,6 +221,8 @@ public final class CCStoryFlags {
     }
 
     public static boolean farmHasFlag(java.util.UUID player, String flag) {
+        if (CC_DOOR_UNLOCKED.equals(flag) || FarmTownHistory.tracksMail(flag))
+            return FarmTownHistory.effective(CommunityCenterSavedData.get(), player, flag);
         if (ABANDONED_OPEN.equals(flag)) return ruinsAvailable(player, false);
         if (isCinemaFlag(flag)) return hasCinema(player, flag, false);
         for (var farmer : CommunityCenterOwnership.farmers(player)) {
@@ -208,6 +234,8 @@ public final class CCStoryFlags {
 
     /** SDV {@code doesAnyFarmerHaveOrWillReceiveMail}，范围为同一农场。 */
     public static boolean farmHasOrWillHave(ServerPlayer player, String flag) {
+        if (CC_DOOR_UNLOCKED.equals(flag) || FarmTownHistory.tracksMail(flag))
+            return FarmTownHistory.scheduled(CommunityCenterSavedData.get(), player.getUUID(), flag);
         if (ABANDONED_OPEN.equals(flag)) return ruinsAvailable(player.getUUID(), true);
         if (isCinemaFlag(flag)) return hasCinema(player.getUUID(), flag, true);
         for (java.util.UUID farmer : CommunityCenterOwnership.farmers(player.getUUID())) {
@@ -215,37 +243,6 @@ public final class CCStoryFlags {
             if (data != null && (data.hasMailFlag(flag) || data.hasMailFlagForTomorrow(flag))) return true;
         }
         return false;
-    }
-
-    /**
-     * 把同农场其他农夫已有或排队中的路线标记补给这位农夫。用于旧存档迁移和后加入的成员。
-     *
-     * @return 是否有改动
-     */
-    public static boolean pullFarmRouteFlags(java.util.UUID player) {
-        PlayerStardewData target = PlayerDataManager.get().getOrCreateData(player);
-        boolean changed = false;
-        for (java.util.UUID farmer : CommunityCenterOwnership.farmers(player)) {
-            if (farmer.equals(player)) continue;
-            PlayerStardewData source = PlayerDataManager.get().getData(farmer);
-            if (source == null) continue;
-            for (String flag : FARM_ROUTE_FLAGS) {
-                if (isCinemaFlag(flag) || ABANDONED_OPEN.equals(flag) || target.hasMailFlag(flag)) continue;
-                if (source.hasMailFlag(flag)) {
-                    target.addMailFlag(flag);
-                    target.removeMailFlagForTomorrow(flag);
-                    changed = true;
-                } else {
-                    Integer day = source.queuedMailFlagDay(flag);
-                    if (day != null && !target.hasMailFlagForTomorrow(flag)) {
-                        target.addMailFlagForTomorrow(flag, day);
-                        changed = true;
-                    }
-                }
-            }
-        }
-        if (changed) PlayerDataManager.get().setDirty();
-        return changed;
     }
 
     // ── 便捷查询 ──
@@ -267,11 +264,15 @@ public final class CCStoryFlags {
     }
 
     public static void addFlag(ServerPlayer player, String flag) {
+        if (FarmTownHistory.tracksMail(flag))
+            FarmTownHistory.record(CommunityCenterSavedData.get(player.serverLevel()),player.getUUID(),flag,
+                    com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay());
         PlayerDataManager.getPlayerData(player).addMailFlag(flag);
     }
 
     public static boolean canReadJunimoText(ServerPlayer player) {
-        return hasFlag(player, CAN_READ_JUNIMO);
+        return com.stardew.craft.mail.MailService.hasOrWillReceiveMail(
+                PlayerDataManager.getPlayerData(player), CAN_READ_JUNIMO);
     }
 
     public static boolean hasSeenJunimoNote(ServerPlayer player) {

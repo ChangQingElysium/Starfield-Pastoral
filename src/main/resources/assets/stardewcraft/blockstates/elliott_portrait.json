@@ -1,0 +1,100 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/spouse_portraits/extension"
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/elliott_portrait",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/elliott_portrait",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/elliott_portrait",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/elliott_portrait",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/elliott_portrait_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/elliott_portrait_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/elliott_portrait_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/elliott_portrait_dyed",
+        "y": 270
+      }
+    }
+  ]
+}

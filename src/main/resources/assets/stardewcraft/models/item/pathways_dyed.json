@@ -1,0 +1,22 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/pathways_held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/pathways_paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/pathways_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/pathways_fixed",
+        "layer1": "stardewcraft:item/furniture/pathways_tint"
+      }
+    }
+  }
+}

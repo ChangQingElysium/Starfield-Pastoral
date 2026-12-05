@@ -1,0 +1,133 @@
+{
+  "gui_light": "front",
+  "elements": [
+    {
+      "from": [
+        0.0,
+        11.5,
+        8
+      ],
+      "to": [
+        16.0,
+        16.0,
+        8
+      ],
+      "shade": false,
+      "faces": {
+        "south": {
+          "texture": "#frame",
+          "uv": [
+            0.0,
+            0.0,
+            16.0,
+            4.5
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        5.0,
+        8
+      ],
+      "to": [
+        1.0,
+        11.5,
+        8
+      ],
+      "shade": false,
+      "faces": {
+        "south": {
+          "texture": "#frame",
+          "uv": [
+            0.0,
+            4.5,
+            1.0,
+            11.0
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        1.0,
+        5.0,
+        8
+      ],
+      "to": [
+        15.0,
+        11.5,
+        8
+      ],
+      "shade": false,
+      "faces": {
+        "south": {
+          "texture": "#picture",
+          "uv": [
+            1.0,
+            4.5,
+            15.0,
+            11.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        15.0,
+        5.0,
+        8
+      ],
+      "to": [
+        16.0,
+        11.5,
+        8
+      ],
+      "shade": false,
+      "faces": {
+        "south": {
+          "texture": "#frame",
+          "uv": [
+            15.0,
+            4.5,
+            16.0,
+            11.0
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        0.0,
+        0.0,
+        8
+      ],
+      "to": [
+        16.0,
+        5.0,
+        8
+      ],
+      "shade": false,
+      "faces": {
+        "south": {
+          "texture": "#frame",
+          "uv": [
+            0.0,
+            11.0,
+            16.0,
+            16.0
+          ],
+          "tintindex": 1
+        }
+      }
+    }
+  ],
+  "textures": {
+    "frame": "stardewcraft:item/night_market/gallery_frame_primer",
+    "particle": "stardewcraft:block/wood_dressers/oak/oak_particle"
+  }
+}

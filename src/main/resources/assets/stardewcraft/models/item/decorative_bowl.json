@@ -1,0 +1,23 @@
+{
+ "parent": "stardewcraft:block/tabletop/decorative_bowl/original",
+ "loader": "neoforge:separate_transforms",
+ "base": {
+  "parent": "stardewcraft:block/tabletop/decorative_bowl/original"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "minecraft:item/generated",
+   "textures": {
+    "layer0": "stardewcraft:item/tabletop/decorative_bowl"
+   }
+  }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "stardewcraft:upholstery": 1
+   },
+   "model": "stardewcraft:block/tabletop/decorative_bowl/painted"
+  }
+ ]
+}

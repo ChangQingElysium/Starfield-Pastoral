@@ -1,0 +1,6 @@
+{
+ "parent": "stardewcraft:block/decor/penny/ornate_lamp/off_1",
+ "textures": {
+  "cloth": "stardewcraft:block/decor/penny/ornate_lamp_off_cloth"
+ }
+}

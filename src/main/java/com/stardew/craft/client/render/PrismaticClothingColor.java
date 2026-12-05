@@ -25,4 +25,18 @@ public final class PrismaticClothingColor {
         float phase = (tick % INTERVAL_TICKS + client.getTimer().getGameTimeDeltaPartialTick(false)) / INTERVAL_TICKS;
         return FastColor.ARGB32.lerp(phase, COLORS[index], COLORS[(index + 1) % COLORS.length]);
     }
+
+    public static int slime(long ticks, float partial, int specialNumber) {
+        int interval = INTERVAL_TICKS / 5;
+        float time = (Math.floorMod(ticks, interval * COLORS.length) + partial) / interval;
+        int index = ((int) time + 348 + specialNumber) % COLORS.length;
+        int start = COLORS[index], end = COLORS[(index + 1) % COLORS.length];
+        int rgb = 0;
+        for (int shift = 0; shift <= 16; shift += 8) {
+            float from = (start >> shift & 255) / 255f;
+            float to = (end >> shift & 255) / 255f;
+            rgb |= (int) ((from + time % 1f * (to - from)) * 255f) << shift;
+        }
+        return rgb;
+    }
 }

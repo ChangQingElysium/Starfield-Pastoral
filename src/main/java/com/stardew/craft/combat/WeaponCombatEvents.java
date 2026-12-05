@@ -307,6 +307,11 @@ public class WeaponCombatEvents {
                         inStardewDimension,
                         nowTick
                 );
+        if (target instanceof com.stardew.craft.entity.monster.GreenSlimeEntity slime && slime.layerIntercepts(source)) {
+            // GreenSlime.takeDamage replaces the entire hit before the miss roll.
+            damageRequest.addPostDefenseAdjustment(DamageAdjustment.multiply("slime_layer_absorb", 0));
+            damageRequest.addPostDefenseAdjustment(DamageAdjustment.add("slime_layer_hit", 1));
+        }
         DamageOutcome outcome = DamagePipeline.evaluate(damageRequest.build());
         CombatDamageHistory.record(player, nowTick, outcome);
         EvaluatedWeaponHit hit = new EvaluatedWeaponHit(
@@ -352,7 +357,19 @@ public class WeaponCombatEvents {
             event.setNewDamage(0.0F);
             return;
         }
-        if (player == null) return;
+        // A layer detaches even on a source miss. Wait for incoming cancellation and
+        // vanilla immunity checks, and keep it attached while evaluating the weapon.
+        var shield = target instanceof com.stardew.craft.entity.monster.GreenSlimeEntity slime
+                && slime.layerIntercepts(source) ? slime : null;
+        if (shield != null && event.getNewDamage() > 0) event.setNewDamage(1);
+        if (player != null) resolveAdmittedHit(event, target, source, player, nowTick);
+        if (shield != null && target.level() instanceof net.minecraft.server.level.ServerLevel level) {
+            shield.shedLayer(level, source);
+        }
+    }
+
+    private static void resolveAdmittedHit(LivingDamageEvent.Pre event, LivingEntity target,
+                                           DamageSource source, Player player, long nowTick) {
 
         EvaluatedWeaponHit hit;
         if (DimensionDamageMapper.isInStardewDimension(target)) {

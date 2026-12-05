@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/cushions/wizard_cushion_dyed",
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:cushion_finish": 0.125
+      },
+      "model": "stardewcraft:item/cushions/wizard_cushion"
+    },
+    {
+      "predicate": {
+        "stardewcraft:cushion_finish": 0.25
+      },
+      "model": "stardewcraft:item/cushions/dark_wizard_cushion"
+    }
+  ]
+}

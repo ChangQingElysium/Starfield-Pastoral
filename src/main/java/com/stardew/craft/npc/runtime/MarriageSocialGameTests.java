@@ -24,7 +24,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("stardewcraft_farmhouse_exterior")
 @PrefixGameTestTemplate(false)
 public final class MarriageSocialGameTests {
-    @GameTest(templateNamespace = "stardewcraft_farmhouse_exterior", template = "empty")
+    @GameTest(batch = "social_page_shows_offline_marriages_and_roommates", templateNamespace = "stardewcraft_farmhouse_exterior", template = "empty")
     public static void socialPageShowsOfflineMarriagesAndRoommates(GameTestHelper h) throws ReflectiveOperationException {
         var level = h.getLevel();
         var friends = NpcFriendshipDataManager.get(level);
@@ -100,7 +100,7 @@ public final class MarriageSocialGameTests {
         }
     }
 
-    @GameTest(templateNamespace = "stardewcraft_farmhouse_exterior", template = "empty")
+    @GameTest(batch = "offline_farmer_keeps_social_portrait", templateNamespace = "stardewcraft_farmhouse_exterior", template = "empty")
     public static void offlineFarmerKeepsSocialPortrait(GameTestHelper h) {
         var level = h.getLevel();
         var packets = new ArrayList<CustomPacketPayload>();

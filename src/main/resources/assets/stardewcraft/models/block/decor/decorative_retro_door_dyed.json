@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/decorative_retro_door",
+  "textures": {
+    "haft": "stardewcraft:block/decor/decorative_retro_door_paint"
+  }
+}

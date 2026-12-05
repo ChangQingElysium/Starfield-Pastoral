@@ -1,0 +1,22 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/sun_dunes/held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/sun_dunes_paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/festival/sun_dunes_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/sun_dunes_art",
+        "layer1": "stardewcraft:item/furniture/sun_dunes_rim"
+      }
+    }
+  }
+}

@@ -1167,15 +1167,7 @@ public class PlayerDataEventHandler {
         packet.data().put("LostBookInteractions", lostBookInteractions);
         PacketDistributor.sendToPlayer(player, packet);
         // sync equipment slots
-        PacketDistributor.sendToPlayer(player, new com.stardew.craft.network.payload.EquipmentSyncPayload(
-                data.getEquippedLeftRingStack(),
-                data.getEquippedRightRingStack(),
-                data.getEquippedBootsStack(),
-                data.getEquippedTrinket(),
-                data.getEquippedHatStack(),
-                data.getEquippedShirtStack(),
-                data.getEquippedPantsStack()
-        ));
+        PacketDistributor.sendToPlayer(player, com.stardew.craft.network.payload.EquipmentSyncPayload.from(data));
         data.markFullSyncClean();
     }
 

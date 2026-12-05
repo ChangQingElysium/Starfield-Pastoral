@@ -35,6 +35,14 @@ import java.util.Set;
 @SuppressWarnings("null")
 public class MineMonsterDropHandler {
 
+    @SubscribeEvent(priority = net.neoforged.bus.api.EventPriority.HIGHEST)
+    public static void splitOversizedSlime(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
+        if (event.getEntity() instanceof com.stardew.craft.entity.monster.GreenSlimeEntity slime
+                && slime.level() instanceof ServerLevel server && slime.splitInsteadOfDeath(server, event.getSource())) {
+            event.setCanceled(true);
+        }
+    }
+
     @SubscribeEvent
     public static void onLivingDrops(LivingDropsEvent event) {
         LivingEntity entity = event.getEntity();
@@ -68,6 +76,7 @@ public class MineMonsterDropHandler {
             addDrop(drops, entity, new ItemStack(ModItems.VOID_GHOST_PENDANT.get()));
         } else {
             var born = new java.util.ArrayList<String>(nativeMonster.monsterState().bornDrops().stream().map(Object::toString).toList());
+            if (entity instanceof com.stardew.craft.entity.monster.GreenSlimeEntity slime) slime.appendBirthEgg(killer, born);
             var extra = MonsterExtraLoot.roll(entity, killer, random);
             if (burglar) {
                 born.addAll(nativeMonster.monsterState().rerollDrops(random).stream().map(Object::toString).toList());
@@ -111,7 +120,8 @@ public class MineMonsterDropHandler {
         if (event.getSource() != null && event.getSource().getEntity() instanceof ServerPlayer player) {
             java.util.Set<String> progressedGoals = new java.util.LinkedHashSet<>();
             // Prismatic Slime has its own name and bred baby slimes are skipped by Stats.monsterKilled.
-            boolean countsForSlayerGoals = !tags.contains("sd_mob_prismatic_slime")
+            boolean hutchSlime = com.stardew.craft.farm.SlimeHutchRoom.isHutchSlime(entity);
+            boolean countsForSlayerGoals = !hutchSlime && !tags.contains("sd_mob_prismatic_slime")
                     && !(entity instanceof com.stardew.craft.entity.monster.GreenSlimeEntity slime && !slime.firstGeneration());
             if (countsForSlayerGoals) {
                 for (String tag : tags) {
@@ -130,7 +140,8 @@ public class MineMonsterDropHandler {
             }
             java.util.Set<String> orderNames = new java.util.LinkedHashSet<>(mobTags);
             if (tags.contains("sd_mob_prismatic_slime")) orderNames.add("Prismatic Slime");
-            if (!orderNames.isEmpty()) {
+            // SlayMonsterQuest accepts tame kills. Team special orders never do.
+            if (!hutchSlime && !orderNames.isEmpty()) {
                 // SlayObjective.IgnoreFarmMonsters defaults to true.
                 var pos = entity.blockPosition();
                 boolean onFarm = com.stardew.craft.core.FarmAreaResolver.isInFarmArea(serverLevel, pos)

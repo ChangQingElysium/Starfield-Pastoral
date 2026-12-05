@@ -1,0 +1,18 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/carpet/carpet_7_dyed"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/carpet_7_dyed"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/carpet/carpet_7_dyed_particle"
+  }
+}

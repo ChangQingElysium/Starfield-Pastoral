@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/furniture/patchwork_rug_dyed",
+    "layer1": "stardewcraft:item/furniture/patchwork_rug_motif"
+  }
+}

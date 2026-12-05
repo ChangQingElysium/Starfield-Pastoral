@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/mounted_trout",
+  "textures": {
+    "haft": "stardewcraft:block/decor/mounted_trout_paint"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/carpet/wizard_stone_flooring"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/wizard_stone_flooring"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/carpet/wizard_stone_flooring_particle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/wizard_stone_flooring_dyed"
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/pyramid_decal",
+  "textures": {
+    "haft": "stardewcraft:block/decor/pyramid_decal_paint"
+  }
+}

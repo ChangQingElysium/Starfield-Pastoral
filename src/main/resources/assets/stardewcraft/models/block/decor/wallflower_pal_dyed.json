@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/wallflower_pal",
+  "textures": {
+    "haft": "stardewcraft:block/decor/wallflower_pal_paint"
+  }
+}

@@ -269,6 +269,18 @@
         "next": "morris_dismiss"
       }
     ],
+    "stardewcraft.npc.morris.cd_form_offer_female": [
+      {
+        "id": "-1",
+        "points": -1,
+        "next": "morris_cd_yes"
+      },
+      {
+        "id": "-1",
+        "points": -1,
+        "next": "morris_dismiss"
+      }
+    ],
     "stardewcraft.npc.morris.theater_offer": [
       {
         "id": "-1",

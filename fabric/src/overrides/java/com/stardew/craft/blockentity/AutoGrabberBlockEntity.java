@@ -1,6 +1,6 @@
 package com.stardew.craft.blockentity;
 
-// Upstream-SHA256: 2446294095d2863f1aaea2ba16667f4b39087ebc72ddb6049596b1f9ff3bdde7
+// Upstream-SHA256: 3e64e2cf69fa0608708458cff292b57fffa492e165f805f6ae910d35bdd0f253
 
 import com.stardew.craft.block.utility.AutoGrabberBlock;
 import com.stardew.craft.player.PlayerStardewDataAPI;
@@ -123,7 +123,7 @@ public class AutoGrabberBlockEntity extends BlockEntity implements UtilityAutoma
 
         ItemStack remaining = stack.copy();
 
-        for (int i = 0; i < items.size(); i++) {
+        for (int i = 0; !remaining.isEmpty() && i < items.size(); i++) {
             ItemStack slot = items.get(i);
             if (slot.isEmpty() || !ItemStack.isSameItemSameComponents(slot, remaining)) {
                 continue;
@@ -137,15 +137,9 @@ public class AutoGrabberBlockEntity extends BlockEntity implements UtilityAutoma
                 slot.grow(canAdd);
             }
             remaining.shrink(canAdd);
-            if (remaining.isEmpty()) {
-                if (!simulate) {
-                    setChanged();
-                }
-                return ItemStack.EMPTY;
-            }
         }
 
-        for (int i = 0; i < items.size(); i++) {
+        for (int i = 0; !remaining.isEmpty() && i < items.size(); i++) {
             ItemStack slot = items.get(i);
             if (!slot.isEmpty()) {
                 continue;
@@ -157,19 +151,13 @@ public class AutoGrabberBlockEntity extends BlockEntity implements UtilityAutoma
                 items.set(i, newStack);
             }
             remaining.shrink(toPut);
-            if (remaining.isEmpty()) {
-                if (!simulate) {
-                    setChanged();
-                }
-                return ItemStack.EMPTY;
-            }
         }
 
-        if (!simulate) {
+        if (!simulate && remaining.getCount() != stack.getCount()) {
             setChanged();
             syncToClient();
         }
-        return remaining;
+        return remaining.isEmpty() ? ItemStack.EMPTY : remaining;
     }
 
     private boolean hasAnyItem() {

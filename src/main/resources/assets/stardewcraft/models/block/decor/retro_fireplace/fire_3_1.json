@@ -1,0 +1,86 @@
+{
+ "ambientocclusion": false,
+ "render_type": "minecraft:cutout",
+ "textures": {
+  "flames": "stardewcraft:block/decor/penny/elegant_fireplace_flames",
+  "particle": "stardewcraft:block/decor/retro_fireplace/particle"
+ },
+ "elements": [
+  {
+   "from": [
+    0,
+    3,
+    8.25
+   ],
+   "to": [
+    4,
+    14,
+    8.3125
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      2.0,
+      0,
+      3.0,
+      11
+     ],
+     "texture": "#flames"
+    },
+    "south": {
+     "uv": [
+      3.0,
+      0,
+      2.0,
+      11
+     ],
+     "texture": "#flames"
+    }
+   },
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15,
+    "ambient_occlusion": false
+   }
+  },
+  {
+   "from": [
+    0,
+    3,
+    6.625
+   ],
+   "to": [
+    8,
+    14,
+    6.6875
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      13.0,
+      0,
+      15.0,
+      11
+     ],
+     "texture": "#flames"
+    },
+    "south": {
+     "uv": [
+      15.0,
+      0,
+      13.0,
+      11
+     ],
+     "texture": "#flames"
+    }
+   },
+   "shade": false,
+   "neoforge_data": {
+    "block_light": 15,
+    "sky_light": 15,
+    "ambient_occlusion": false
+   }
+  }
+ ]
+}

@@ -20,6 +20,35 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class TemplateLightLoadingGameTests {
     private TemplateLightLoadingGameTests() {}
 
+    @GameTest(templateNamespace = "stardewcraft_template_light_loading", template = "roof_templates", timeoutTicks = 300)
+    public static void watchingAStaleWindowRestoresTheRoom(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var pos = helper.absolutePos(new BlockPos(8, 5, 8));
+        var adjacent = pos.east();
+        var chunk = level.getChunkAt(pos);
+        var light = level.getChunkSource().getLightEngine();
+        var window = com.stardew.craft.block.ModBlocks.SHOP_WINDOW_1.get();
+        var state = window.defaultBlockState().setValue(com.stardew.craft.block.decor.MapDecorStaticBlock.FACING, Direction.EAST);
+        var layer = net.minecraft.world.level.LightLayer.BLOCK;
+        level.setBlockAndUpdate(pos.west(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState());
+        level.removeBlock(adjacent, false);
+        level.setBlockAndUpdate(pos, state);
+        helper.startSequence().thenWaitUntil(() -> helper.assertTrue(
+                level.getBrightness(layer, adjacent) >= level.getBlockState(pos).getLightEmission(level, pos) - 1
+                        && level.getBlockState(pos).is(window), "Window illuminates the neighboring air"))
+                .thenExecute(() -> {
+                    // Emulate a saved section whose block palette is correct but whose light layer is empty.
+                    light.queueSectionData(layer, net.minecraft.core.SectionPos.of(pos), new net.minecraft.world.level.chunk.DataLayer());
+                    light.tryScheduleUpdate();
+                }).thenWaitUntil(() -> helper.assertTrue(level.getBrightness(layer, pos) == 0, "Install stale light data"))
+                .thenExecute(() -> com.stardew.craft.block.decor.DaylightWindow.enteredView(
+                        new net.neoforged.neoforge.event.level.ChunkWatchEvent.Sent(
+                                net.neoforged.neoforge.common.util.FakePlayerFactory.getMinecraft(level), chunk, level)))
+                .thenWaitUntil(() -> helper.assertTrue(level.getBrightness(layer, adjacent) >=
+                                level.getBlockState(pos).getLightEmission(level, pos) - 1 && level.getBrightness(layer, adjacent) > 0,
+                        "Watching the unchanged window repairs the saved light field")).thenSucceed();
+    }
+
     @GameTest(templateNamespace = "stardewcraft_template_light_loading", template = "roof_templates")
     public static void workshopRoofsDoNotReadWorldDuringLighting(GameTestHelper helper) {
         BlockPos pos = helper.absolutePos(new BlockPos(8, 3, 8));

@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/joja_hq_painting",
+  "textures": {
+    "haft": "stardewcraft:block/decor/joja_hq_painting_paint"
+  }
+}

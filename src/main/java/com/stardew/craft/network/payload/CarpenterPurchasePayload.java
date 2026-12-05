@@ -118,6 +118,16 @@ public record CarpenterPurchasePayload(
                 }
                 return;
             }
+            var replacement = BuildingCatalogService.replacement(player, blueprintId);
+            if (replacement != null) {
+                var offer = BuildingBlueprintRegistry.availableFor(player, builder).stream()
+                        .filter(candidate -> candidate.id().equals(replacement.offer())).findFirst().orElse(null);
+                if (offer != null && BuiltInRegistries.ITEM.get(offer.definition().resultItem())
+                        instanceof com.stardew.craft.building.runtime.BuildingUpgradePermitItem item) {
+                    com.stardew.craft.building.runtime.BuildingPurchaseService.reissue(player, item, replacement.paid(), payload.requestId());
+                } else fail(player, payload.blueprintIndex(), payload.requestId());
+                return;
+            }
             StardewBuildingBlueprint blueprint =
                     BuildingBlueprintRegistry.find(blueprintId)
                             .orElse(null);

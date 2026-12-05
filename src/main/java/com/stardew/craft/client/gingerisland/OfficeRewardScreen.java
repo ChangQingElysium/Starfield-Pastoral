@@ -1,5 +1,9 @@
 package com.stardew.craft.client.gingerisland;
 
+import com.stardew.craft.inventory.FarmBackpack;
+
+import com.stardew.craft.client.gui.common.BackpackSlotArt;
+
 import com.mojang.math.Axis;
 import com.stardew.craft.client.gui.GeodeMenuTextures;
 import com.stardew.craft.client.gui.common.CommonGuiTextures;
@@ -57,7 +61,7 @@ public final class OfficeRewardScreen extends Screen implements StardewGuiConten
 
     private ItemStack stackAt(boolean rewards, int index) {
         if (index < 0) return ItemStack.EMPTY;
-        if (!rewards) return minecraft.player.getInventory().getItem(index);
+        if (!rewards) return FarmBackpack.locked(minecraft.player, index) ? ItemStack.EMPTY : minecraft.player.getInventory().getItem(index);
         if (index >= board.rewards().size()) return ItemStack.EMPTY;
         var prize = board.rewards().get(index);
         return new ItemStack(OfficeDonations.reward(prize.item()), prize.count());
@@ -98,6 +102,7 @@ public final class OfficeRewardScreen extends Screen implements StardewGuiConten
         for (int i = 0; i < COLUMNS*3; i++) {
             int x = gridX(rewards) + i%COLUMNS*SLOT, y = gridY(rewards) + i/COLUMNS*ROW_STEP;
             CommonGuiTextures.drawMenuTile(g, x, y, SLOT, SLOT, 10);
+            if (!rewards && BackpackSlotArt.draw(g, i, x, y, SLOT)) continue;
             ItemStack stack = stackAt(rewards, i);
             if (!stack.isEmpty()) {
                 g.renderItem(stack, x, y);
@@ -131,6 +136,7 @@ public final class OfficeRewardScreen extends Screen implements StardewGuiConten
         }
         int slot = slotAt(false, mx, my);
         if (slot < 0) return false;
+        if (FarmBackpack.locked(minecraft.player, slot)) return true;
         PacketDistributor.sendToServer(new CraftingMenuInventoryActionPayload(
                 CraftingMenuInventoryActionPayload.ACTION_CLICK_SLOT, slot, false));
         return true;

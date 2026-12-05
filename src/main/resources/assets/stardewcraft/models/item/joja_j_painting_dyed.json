@@ -1,0 +1,22 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/joja_j_painting_held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/joja_j_painting_paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/joja/joja_metal_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/joja_j_painting_hardware",
+        "layer1": "stardewcraft:item/furniture/joja_j_painting_haft"
+      }
+    }
+  }
+}

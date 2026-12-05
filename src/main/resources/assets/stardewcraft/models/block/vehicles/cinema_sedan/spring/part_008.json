@@ -1,0 +1,110 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "0": "stardewcraft:block/joja/cinema_purple_vehicle/cinema_vehicle_reused",
+    "particle": "stardewcraft:block/joja/cinema_purple_vehicle/cinema_vehicle_interior_particle"
+  },
+  "render_type": "minecraft:solid",
+  "elements": [
+    {
+      "from": [
+        8,
+        10,
+        -3
+      ],
+      "to": [
+        11,
+        13,
+        19
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            7.53125,
+            1.625,
+            8.21875,
+            1.71875
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            6.8125,
+            1.625,
+            7.5,
+            1.71875
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            8.25,
+            1.625,
+            8.34375,
+            2.3125
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        13,
+        -4
+      ],
+      "to": [
+        23,
+        18,
+        20
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.4375,
+            2.65625,
+            8.9375,
+            2.8125
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            10.28125,
+            2.65625,
+            11.03125,
+            2.8125
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            8.96875,
+            2.65625,
+            9.46875,
+            2.8125
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            9.5,
+            2.65625,
+            10.25,
+            2.8125
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            11.0625,
+            2.65625,
+            11.5625,
+            3.40625
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

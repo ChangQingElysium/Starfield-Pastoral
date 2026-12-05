@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:decor/carpet/carpet_2",
+  "textures": {
+    "0": "stardewcraft:block/decor/carpet/carpet_2_green",
+    "particle": "stardewcraft:block/decor/carpet/carpet_2_green_particle"
+  }
+}

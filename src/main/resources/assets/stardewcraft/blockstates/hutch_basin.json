@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "filled=false": {
+      "model": "stardewcraft:block/hutch_basin_empty"
+    },
+    "filled=true": {
+      "model": "stardewcraft:block/hutch_basin_full"
+    }
+  }
+}

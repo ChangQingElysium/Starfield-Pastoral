@@ -1,11 +1,27 @@
-// Actual supported renderer binaries, fetched reproducibly; no run/mods or ignored test inputs.
+// Run both renderer families; add -PmodernTownDoorRenderers -Pneo_version=21.1.259 for Sodium 0.8 and Iris beta.
 // ./gradlew -I compatibility/town-door-tests.gradle -I compatibility/town-door-iris-tests.gradle test --tests '*TownDoorIrisContractTest'
 allprojects {
     afterEvaluate {
         if (plugins.hasPlugin('java')) {
             repositories.maven { url = 'https://api.modrinth.com/maven'; content { includeGroup 'maven.modrinth' } }
-            dependencies.add('testImplementation', 'maven.modrinth:iris:t3ruzodq') // Iris 1.8.12, NeoForge 1.21.1
-            dependencies.add('testImplementation', 'maven.modrinth:sodium:Pb3OXVqC') // Sodium 0.6.13
+            def modern = project.hasProperty('modernTownDoorRenderers')
+            dependencies.add('testImplementation', 'maven.modrinth:iris:' + (modern ? 'KduFYu4t' : 't3ruzodq'))
+            if (modern) {
+                // Sodium 0.8 distributes its actual mod as a nested JAR in a service locator.
+                def sodium = configurations.create('townDoorSodiumDistribution') { transitive = false }
+                dependencies.add(sodium.name, 'maven.modrinth:sodium:S3DUMfBo')
+                def extract = tasks.register('extractTownDoorSodiumBinary', Sync) {
+                    from({ zipTree(sodium.singleFile) }) {
+                        include 'META-INF/jarjar/net.caffeinemc.sodium-*-mod.jar'
+                        eachFile { path = 'sodium.jar' }
+                        includeEmptyDirs = false
+                    }
+                    into(layout.buildDirectory.dir('town-door-compat/sodium'))
+                }
+                dependencies.add('testImplementation', files(layout.buildDirectory.file('town-door-compat/sodium/sodium.jar')).builtBy(extract))
+            } else {
+                dependencies.add('testImplementation', 'maven.modrinth:sodium:Pb3OXVqC')
+            }
             def fabricIris = configurations.create('townDoorFabricIrisBinary') {
                 canBeConsumed = false
                 transitive = false
@@ -24,10 +40,11 @@ allprojects {
                 if (System.getProperty('os.name').toLowerCase().contains('mac')) jvmArgs '-XstartOnFirstThread'
             }
             tasks.named('test') {
+                maxHeapSize = '3g'
                 inputs.files(fabricIris)
                 doFirst { systemProperty 'stardewcraft.test.fabricIrisJar', fabricIris.singleFile.absolutePath }
-                reports.junitXml.outputLocation = layout.buildDirectory.dir('test-results/town-door-iris')
-                reports.html.outputLocation = layout.buildDirectory.dir('reports/tests/town-door-iris')
+                reports.junitXml.outputLocation = layout.buildDirectory.dir("test-results/town-door-iris${modern ? '-modern' : ''}")
+                reports.html.outputLocation = layout.buildDirectory.dir("reports/tests/town-door-iris${modern ? '-modern' : ''}")
             }
         }
     }

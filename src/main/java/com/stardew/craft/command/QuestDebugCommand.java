@@ -423,6 +423,7 @@ public final class QuestDebugCommand {
         var playerData = com.stardew.craft.player.PlayerDataManager.getPlayerData(target);
         playerData.removeMailFlag(com.stardew.craft.communitycenter.state.CCStoryFlags.SEEN_JUNIMO_NOTE);
         playerData.addMailFlag(com.stardew.craft.communitycenter.state.CCStoryFlags.CC_DOOR_UNLOCKED);
+        com.stardew.craft.communitycenter.state.FarmTownHistory.unlockDoor(target.getUUID());
         com.stardew.craft.player.PlayerDataEventHandler.syncPlayerData(target, playerData);
 
         context.getSource().sendSuccess(() -> Component.translatable(

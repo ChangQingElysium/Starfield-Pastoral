@@ -68,8 +68,11 @@ public final class LivestockDayState {
                     });
             staged.state=AnimalDayReducer.applyDayStarted(finish.state(),definition.grassEatAmount());
             if(finish.production()!=null){var extra=staged.record.extra();extra.remove("HeldProduce");staged.record=staged.record.extra(extra);}
-            if(finish.production()!=null&&finish.production().delivery()==AnimalDayReducer.Delivery.DROP_OVERNIGHT)
-                staged.product(LivestockProducts.stack(finish.production().itemId().toString(),1,finish.production().quality()),true);
+            if (finish.production() != null && finish.production().delivery() == AnimalDayReducer.Delivery.DROP_OVERNIGHT) {
+                var unit = LivestockProducts.stack(finish.production().itemId().toString(), 1, finish.production().quality());
+                staged.product(unit, false);
+                if (staged.record.cracker()) staged.product(unit, false);
+            }
         }
         return staged.finish(day);
     }

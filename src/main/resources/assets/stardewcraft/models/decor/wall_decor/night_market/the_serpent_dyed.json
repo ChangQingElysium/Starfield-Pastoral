@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:decor/wall_decor/night_market/mounted_frame",
+  "textures": {
+    "1": "stardewcraft:block/decor/wall_decor/night_market/the_serpent",
+    "frame": "stardewcraft:block/decor/wall_decor/night_market/mounted_frame_primer"
+  }
+}

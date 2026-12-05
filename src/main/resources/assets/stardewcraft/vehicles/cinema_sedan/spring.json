@@ -1,0 +1,1909 @@
+{
+  "parts": [
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_000",
+      "scene_offset": [
+        16,
+        0,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_001",
+      "scene_offset": [
+        48,
+        0,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_002",
+      "scene_offset": [
+        80,
+        0,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_003",
+      "scene_offset": [
+        96,
+        0,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_004",
+      "scene_offset": [
+        16,
+        0,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_005",
+      "scene_offset": [
+        48,
+        0,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_006",
+      "scene_offset": [
+        80,
+        0,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_007",
+      "scene_offset": [
+        96,
+        0,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_008",
+      "scene_offset": [
+        0,
+        0,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_009",
+      "scene_offset": [
+        32,
+        0,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_010",
+      "scene_offset": [
+        64,
+        0,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_011",
+      "scene_offset": [
+        96,
+        0,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_012",
+      "scene_offset": [
+        16,
+        0,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_013",
+      "scene_offset": [
+        16,
+        0,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_014",
+      "scene_offset": [
+        80,
+        0,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_015",
+      "scene_offset": [
+        80,
+        0,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_016",
+      "scene_offset": [
+        32,
+        0,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_017",
+      "scene_offset": [
+        0,
+        16,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_018",
+      "scene_offset": [
+        16,
+        16,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_019",
+      "scene_offset": [
+        32,
+        0,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_020",
+      "scene_offset": [
+        0,
+        16,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_021",
+      "scene_offset": [
+        16,
+        16,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_022",
+      "scene_offset": [
+        32,
+        0,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_023",
+      "scene_offset": [
+        0,
+        16,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_024",
+      "scene_offset": [
+        16,
+        16,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_025",
+      "scene_offset": [
+        0,
+        0,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_026",
+      "scene_offset": [
+        0,
+        0,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_027",
+      "scene_offset": [
+        0,
+        0,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_028",
+      "scene_offset": [
+        0,
+        16,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_029",
+      "scene_offset": [
+        0,
+        16,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_030",
+      "scene_offset": [
+        0,
+        0,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_031",
+      "scene_offset": [
+        0,
+        16,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "lamp"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_032",
+      "scene_offset": [
+        0,
+        16,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "outline"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_033",
+      "scene_offset": [
+        0,
+        16,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "lamp"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_034",
+      "scene_offset": [
+        0,
+        16,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "outline"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_035",
+      "scene_offset": [
+        0,
+        0,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_036",
+      "scene_offset": [
+        0,
+        0,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "plate"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_037",
+      "scene_offset": [
+        16,
+        16,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_038",
+      "scene_offset": [
+        16,
+        16,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_039",
+      "scene_offset": [
+        16,
+        32,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_040",
+      "scene_offset": [
+        16,
+        32,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_041",
+      "scene_offset": [
+        16,
+        32,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_042",
+      "scene_offset": [
+        16,
+        32,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "glass"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_043",
+      "scene_offset": [
+        16,
+        32,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "glass"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_044",
+      "scene_offset": [
+        16,
+        16,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_045",
+      "scene_offset": [
+        16,
+        32,
+        -16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_046",
+      "scene_offset": [
+        16,
+        16,
+        48
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_047",
+      "scene_offset": [
+        16,
+        32,
+        48
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_048",
+      "scene_offset": [
+        16,
+        16,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_049",
+      "scene_offset": [
+        32,
+        16,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_050",
+      "scene_offset": [
+        32,
+        16,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "seat"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_051",
+      "scene_offset": [
+        32,
+        16,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_052",
+      "scene_offset": [
+        32,
+        16,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "seat"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_053",
+      "scene_offset": [
+        32,
+        16,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_054",
+      "scene_offset": [
+        32,
+        16,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_055",
+      "scene_offset": [
+        32,
+        16,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_056",
+      "scene_offset": [
+        112,
+        0,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_057",
+      "scene_offset": [
+        112,
+        0,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_058",
+      "scene_offset": [
+        112,
+        0,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "tail"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_059",
+      "scene_offset": [
+        112,
+        0,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "tail"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_060",
+      "scene_offset": [
+        112,
+        0,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "plate"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_061",
+      "scene_offset": [
+        16,
+        0,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "rubber"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_062",
+      "scene_offset": [
+        16,
+        0,
+        -16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_063",
+      "scene_offset": [
+        16,
+        0,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "rubber"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_064",
+      "scene_offset": [
+        16,
+        0,
+        48
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_065",
+      "scene_offset": [
+        80,
+        0,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "rubber"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_066",
+      "scene_offset": [
+        80,
+        0,
+        -16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_067",
+      "scene_offset": [
+        80,
+        0,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "rubber"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_068",
+      "scene_offset": [
+        80,
+        0,
+        48
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_069",
+      "scene_offset": [
+        0,
+        0,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_070",
+      "scene_offset": [
+        0,
+        0,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_071",
+      "scene_offset": [
+        80,
+        16,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_072",
+      "scene_offset": [
+        80,
+        16,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "seat"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_073",
+      "scene_offset": [
+        80,
+        16,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_074",
+      "scene_offset": [
+        80,
+        16,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "seat"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_075",
+      "scene_offset": [
+        48,
+        0,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_076",
+      "scene_offset": [
+        48,
+        0,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_077",
+      "scene_offset": [
+        80,
+        0,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_078",
+      "scene_offset": [
+        80,
+        0,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_079",
+      "scene_offset": [
+        32,
+        16,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_080",
+      "scene_offset": [
+        48,
+        16,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_081",
+      "scene_offset": [
+        16,
+        16,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_082",
+      "scene_offset": [
+        32,
+        32,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_083",
+      "scene_offset": [
+        48,
+        32,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_084",
+      "scene_offset": [
+        64,
+        16,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_085",
+      "scene_offset": [
+        32,
+        0,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_086",
+      "scene_offset": [
+        64,
+        0,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_087",
+      "scene_offset": [
+        80,
+        0,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_088",
+      "scene_offset": [
+        80,
+        16,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_089",
+      "scene_offset": [
+        96,
+        0,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_090",
+      "scene_offset": [
+        96,
+        16,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_091",
+      "scene_offset": [
+        80,
+        32,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_092",
+      "scene_offset": [
+        96,
+        32,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_093",
+      "scene_offset": [
+        32,
+        32,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "glass"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_094",
+      "scene_offset": [
+        48,
+        32,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "glass"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_095",
+      "scene_offset": [
+        80,
+        32,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "glass"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_096",
+      "scene_offset": [
+        96,
+        32,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "glass"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_097",
+      "scene_offset": [
+        48,
+        16,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_098",
+      "scene_offset": [
+        80,
+        16,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_099",
+      "scene_offset": [
+        32,
+        16,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_100",
+      "scene_offset": [
+        48,
+        16,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_101",
+      "scene_offset": [
+        16,
+        16,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_102",
+      "scene_offset": [
+        32,
+        32,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_103",
+      "scene_offset": [
+        48,
+        32,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_104",
+      "scene_offset": [
+        64,
+        16,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_105",
+      "scene_offset": [
+        32,
+        0,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_106",
+      "scene_offset": [
+        64,
+        0,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_107",
+      "scene_offset": [
+        80,
+        0,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_108",
+      "scene_offset": [
+        80,
+        16,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_109",
+      "scene_offset": [
+        96,
+        0,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_110",
+      "scene_offset": [
+        96,
+        16,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_111",
+      "scene_offset": [
+        80,
+        32,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_112",
+      "scene_offset": [
+        96,
+        32,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_113",
+      "scene_offset": [
+        32,
+        32,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "glass"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_114",
+      "scene_offset": [
+        48,
+        32,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "glass"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_115",
+      "scene_offset": [
+        80,
+        32,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "glass"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_116",
+      "scene_offset": [
+        96,
+        32,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "glass"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_117",
+      "scene_offset": [
+        48,
+        16,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_118",
+      "scene_offset": [
+        80,
+        16,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "steel"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_119",
+      "scene_offset": [
+        32,
+        32,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_120",
+      "scene_offset": [
+        64,
+        32,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_121",
+      "scene_offset": [
+        64,
+        32,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_122",
+      "scene_offset": [
+        96,
+        32,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_123",
+      "scene_offset": [
+        96,
+        16,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "paint"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_124",
+      "scene_offset": [
+        96,
+        32,
+        16
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "glass"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_125",
+      "scene_offset": [
+        112,
+        0,
+        0
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    },
+    {
+      "model": "stardewcraft:block/vehicles/cinema_sedan/spring/part_126",
+      "scene_offset": [
+        112,
+        0,
+        32
+      ],
+      "group": "body",
+      "pivot": [
+        0,
+        0,
+        0
+      ],
+      "material": "interior"
+    }
+  ]
+}

@@ -30,7 +30,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("stardewcraft_farmhouse_exterior")
 @PrefixGameTestTemplate(false)
 public final class MaruCometGameTests {
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=800)
+    @GameTest(batch = "maru_comet_from_cabin_to_mountain", templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=800)
     public static void maruCometFromCabinToMountain(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var clock = StardewTimeManager.get();

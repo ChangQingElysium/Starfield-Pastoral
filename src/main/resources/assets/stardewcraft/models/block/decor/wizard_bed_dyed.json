@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/decor/wizard_bed",
+  "textures": {
+    "quilt": "stardewcraft:block/decor/wizard_bed_quilt",
+    "particle": "stardewcraft:block/bookcases/wizard_bookcase/particle"
+  }
+}

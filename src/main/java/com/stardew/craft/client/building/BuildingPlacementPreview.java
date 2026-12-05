@@ -39,11 +39,41 @@ public final class BuildingPlacementPreview {
     private static ResourceLocation upgradeDimension;
     private static java.util.UUID upgradeBuilding;
     public static boolean upgradeVisible(java.util.UUID id) { return upgradePreview!=null && id.equals(upgradeBuilding); }
-    public static void closeRanges() { upgradePreview=null;upgradeBuilding=null;managerRange=null; }
+    private static List<BlockPos> marked = List.of();
+    private static ResourceLocation markedBlock;
+    private static java.util.UUID heldMove;
+
+    public static void closeRanges() {
+        upgradePreview = null;
+        upgradeBuilding = null;
+        managerRange = null;
+        marked = List.of();
+        markedBlock = null;
+    }
+
+    public static void locate(net.minecraft.nbt.CompoundTag building, net.minecraft.nbt.CompoundTag row) {
+        var positions = row.getList("Positions", net.minecraft.nbt.Tag.TAG_LONG).stream()
+                .map(t -> BlockPos.of(((net.minecraft.nbt.LongTag) t).getAsLong())).toList();
+        if (positions.isEmpty()) positions = List.of(new BlockPos(row.getInt("X"), row.getInt("Y"), row.getInt("Z")));
+        locate(building, row.getString("Block"), positions);
+    }
+
+    public static void locate(net.minecraft.nbt.CompoundTag building, String block, List<BlockPos> positions) {
+        inspectUpgrade(building);
+        markedBlock = ResourceLocation.tryParse(block);
+        marked = positions;
+    }
     public static void showUpgrade(net.minecraft.nbt.CompoundTag tag) {
+        if (upgradeVisible(com.stardew.craft.building.runtime.BuildingRecord.load(tag).id())) {
+            closeRanges();
+            Minecraft.getInstance().setScreen(null);
+        } else inspectUpgrade(tag);
+    }
+
+    static void inspectUpgrade(net.minecraft.nbt.CompoundTag tag) {
         var record = com.stardew.craft.building.runtime.BuildingRecord.load(tag); var mc = Minecraft.getInstance();
         if (mc.level == null) return;
-        if(upgradeVisible(record.id())) { closeRanges();mc.setScreen(null);return; }
+        closeRanges();
         upgradeBuilding=record.id();
         upgradePreview = new BuildingPreviewPayload(record.anchor(), record.facing(), false, 0, "valid", record.anchor(),
                 record.claim().min(), record.claim().maxExclusive(), BlockPos.of(tag.getLong("TargetMin")), BlockPos.of(tag.getLong("TargetMax")), record.manager(), record.family(), record.tier() + 1);
@@ -79,7 +109,8 @@ public final class BuildingPlacementPreview {
         if(!pinned || target==null || selected==null)return;
         for(var raw:tag.getList("Pins",10)){var pin=(net.minecraft.nbt.CompoundTag)raw;
             if(selected.equals(pin.getUUID("Id")) && target.asLong()==pin.getLong("Anchor") && facing.getName().equals(pin.getString("Facing"))) {
-                preview=new BuildingPreviewPayload(target,facing,false,sequence,pin.getString("Issue"),target,BlockPos.of(pin.getLong("Min")),BlockPos.of(pin.getLong("Max")),BlockPos.of(pin.getLong("InnerMin")),BlockPos.of(pin.getLong("InnerMax")),BlockPos.of(pin.getLong("Manager")),net.minecraft.resources.ResourceLocation.parse(pin.getString("Family")),pin.getInt("Tier"));break;
+                var problem = pin.contains("Problem") ? BlockPos.of(pin.getLong("Problem")) : target;
+                preview=new BuildingPreviewPayload(target,facing,false,sequence,pin.getString("Issue"),problem,BlockPos.of(pin.getLong("Min")),BlockPos.of(pin.getLong("Max")),BlockPos.of(pin.getLong("InnerMin")),BlockPos.of(pin.getLong("InnerMax")),BlockPos.of(pin.getLong("Manager")),net.minecraft.resources.ResourceLocation.parse(pin.getString("Family")),pin.getInt("Tier"));break;
             }
         }
     }
@@ -114,7 +145,8 @@ public final class BuildingPlacementPreview {
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance(); ticks++;
         if (mc.player == null || mc.level == null) {
-            preview = null; target = null; managerRange = null; upgradePreview = null; pinned = false; held = false;
+            closeRanges();
+            preview = null; target = null; pinned = false; held = false;
             document = ItemStack.EMPTY; pins=new net.minecraft.nbt.CompoundTag(); world = null;
             flashingObstructions=List.of();flashingDimension=null;BuildingTemplatePreview.clear(); return;
         }
@@ -136,6 +168,9 @@ public final class BuildingPlacementPreview {
             if(hiddenDocument.equals(com.stardew.craft.building.runtime.BuildingDrafts.id(stack))){held=false;return;}
             hiddenDocument=null;
         }
+        var move = BuildingBlueprintItem.isMove(stack) ? com.stardew.craft.building.runtime.BuildingDrafts.id(stack) : null;
+        if (move != null && !move.equals(heldMove)) closeRanges();
+        heldMove = move;
         boolean manager = stack.getItem() instanceof BuildingManagerItem;
         held = manager || stack.getItem() instanceof BuildingBlueprintItem;
         if (!held) {
@@ -203,6 +238,12 @@ public final class BuildingPlacementPreview {
         if(inspecting) {
             drawEdges(pose,buffers,camera,com.stardew.craft.building.runtime.BuildingOutline.edges(
                     box(upgradePreview.structureMin(),upgradePreview.structureMax())),0xFFECC474);
+            for (var pos : marked) {
+                if (mc.level.hasChunkAt(pos) && net.minecraft.core.registries.BuiltInRegistries.BLOCK
+                        .getKey(mc.level.getBlockState(pos).getBlock()).equals(markedBlock))
+                    drawEdges(pose, buffers, camera, com.stardew.craft.building.runtime.BuildingOutline.edges(
+                            new AABB(pos).inflate(.012)), 0xFFFF3B30);
+            }
         }
         if (preview != null && !preview.self()) {
             // Draw before borrowing the line buffer: model rendering flushes its own buffers.
@@ -225,13 +266,16 @@ public final class BuildingPlacementPreview {
                 var pin=(net.minecraft.nbt.CompoundTag)raw;var id=pin.getUUID("Id");
                 if(preview!=null && id.equals(selected))continue;
                 boolean owned=false;for(int slot=0;slot<mc.player.getInventory().getContainerSize();slot++)if(id.equals(com.stardew.craft.building.runtime.BuildingDrafts.id(mc.player.getInventory().getItem(slot)))){owned=true;break;}
-                if(!owned)continue;
+                if (!owned && !id.equals(com.stardew.craft.building.runtime.BuildingDrafts.id(mc.player.getOffhandItem()))) continue;
                 if(pin.hasUUID("Moving"))BuildingTemplatePreview.selectMove(pin.getUUID("Moving"));else BuildingTemplatePreview.select(net.minecraft.resources.ResourceLocation.parse(pin.getString("Family")),pin.getInt("Tier"));
                 boolean valid=pin.getString("Issue").equals("valid");
                 BuildingTemplatePreview.drawWorld(pose,BlockPos.of(pin.getLong("Anchor")),com.stardew.craft.building.runtime.PrefabDefinitions.rotation(Direction.byName(pin.getString("Facing"))),valid);
                 var outer=box(BlockPos.of(pin.getLong("Min")),BlockPos.of(pin.getLong("Max")));var inner=box(BlockPos.of(pin.getLong("InnerMin")),BlockPos.of(pin.getLong("InnerMax")));
                 drawEdges(pose,buffers,camera,com.stardew.craft.building.runtime.BuildingOutline.edges(outer),valid?0xFFECC474:0xFFE56F62);
                 drawEdges(pose,buffers,camera,com.stardew.craft.building.runtime.BuildingOutline.excluding(inner,outer),valid?0xFF94C5A1:0xFFE56F62);
+                if (!valid && pin.contains("Problem"))
+                    drawEdges(pose, buffers, camera, com.stardew.craft.building.runtime.BuildingOutline.edges(
+                            new AABB(BlockPos.of(pin.getLong("Problem")))), 0xFFE56F62);
             }
         }
         if (!flashingObstructions.isEmpty() && ticks < flashUntil
@@ -270,6 +314,12 @@ public final class BuildingPlacementPreview {
             int yy = 8;
             for (var line : font.split(text, w - 20)) { g.drawString(font, line, 10, yy, 0xFF5C2B00, false); yy += lineHeight + 2; }
             g.pose().popPose();
+        }
+        if (mc.screen == null && mc.player != null && upgradePreview == null && held && aimed
+                && target != null && preview != null && preview.issue().equals("collect_products")) {
+            mc.gui.setOverlayMessage(Component.translatable("building.stardewcraft.collect_products"), false);
+            ownsActionbar = true;
+            return;
         }
         if (mc.screen != null || mc.player == null || upgradePreview!=null || !held || target == null || self) {
             if (ownsActionbar) { mc.gui.setOverlayMessage(Component.empty(), false); ownsActionbar = false; }

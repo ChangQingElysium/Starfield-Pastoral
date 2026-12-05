@@ -1,0 +1,36 @@
+{
+  "variants": {
+    "facing=south,part=a": {
+      "model": "stardewcraft:block/hutch_plinth",
+      "y": 0
+    },
+    "facing=west,part=a": {
+      "model": "stardewcraft:block/hutch_plinth",
+      "y": 90
+    },
+    "facing=north,part=a": {
+      "model": "stardewcraft:block/hutch_plinth",
+      "y": 180
+    },
+    "facing=east,part=a": {
+      "model": "stardewcraft:block/hutch_plinth",
+      "y": 270
+    },
+    "facing=south,part=b": {
+      "model": "stardewcraft:block/hutch_plinth_b",
+      "y": 0
+    },
+    "facing=west,part=b": {
+      "model": "stardewcraft:block/hutch_plinth_b",
+      "y": 90
+    },
+    "facing=north,part=b": {
+      "model": "stardewcraft:block/hutch_plinth_b",
+      "y": 180
+    },
+    "facing=east,part=b": {
+      "model": "stardewcraft:block/hutch_plinth_b",
+      "y": 270
+    }
+  }
+}

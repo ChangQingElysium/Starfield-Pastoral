@@ -1,0 +1,24 @@
+{
+ "parent": "stardewcraft:block/house_plants/amber_leaf_plant/original_held",
+ "loader": "neoforge:separate_transforms",
+ "base": {
+  "parent": "stardewcraft:block/house_plants/amber_leaf_plant/original_held"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "minecraft:item/generated",
+   "loader": "neoforge:item_layers",
+   "textures": {
+    "layer0": "stardewcraft:item/house_plants/amber_leaf_plant"
+   }
+  }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "stardewcraft:upholstery": 1
+   },
+   "model": "stardewcraft:block/house_plants/amber_leaf_plant/painted_held"
+  }
+ ]
+}

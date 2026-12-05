@@ -22,6 +22,47 @@ public class PaintedBookcaseBlock extends FestivalDisplayFurnitureBlock implemen
         registerDefaultState(defaultBlockState().setValue(UPHOLSTERY, 0));
     }
 
+    public static final class TwoHigh extends PaintedBookcaseBlock {
+        public static final IntegerProperty SECTION = IntegerProperty.create("cell", 0, 1);
+
+        public TwoHigh(Properties properties, String model, VoxelShape shape) {
+            super(properties, model, shape);
+        }
+
+        @Override
+        protected IntegerProperty cellProperty() {
+            return SECTION;
+        }
+    }
+
+    /** One floor cell with two independently lit cells above it. */
+    public static final class Tall extends PaintedBookcaseBlock {
+        public static final IntegerProperty SECTION = IntegerProperty.create("cell", 0, 2);
+
+        public Tall(Properties properties, String model, VoxelShape shape) {
+            super(properties, model, shape);
+        }
+
+        @Override
+        protected IntegerProperty cellProperty() {
+            return SECTION;
+        }
+    }
+
+    /** Two columns and two rows, with a separate model and light sample per cell. */
+    public static final class FourCells extends PaintedBookcaseBlock {
+        private static final IntegerProperty SECTION = IntegerProperty.create("cell", 0, 3);
+
+        public FourCells(Properties properties, String model, VoxelShape shape) {
+            super(properties, model, shape);
+        }
+
+        @Override
+        protected IntegerProperty cellProperty() {
+            return SECTION;
+        }
+    }
+
     /** The three-wide floor case occupies nine cells. Older shelves keep their six-value state. */
     public static final class Large extends PaintedBookcaseBlock {
         private static final IntegerProperty LARGE_CELL = IntegerProperty.create("cell", 0, 8);

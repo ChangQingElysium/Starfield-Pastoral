@@ -1,0 +1,22 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/pyramid_decal_held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/pyramid_decal_paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/pyramid_decal_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/pyramid_decal_fixed",
+        "layer1": "stardewcraft:item/furniture/pyramid_decal_tint"
+      }
+    }
+  }
+}

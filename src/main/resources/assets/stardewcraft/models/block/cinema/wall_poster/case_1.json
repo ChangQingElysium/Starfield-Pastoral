@@ -1,0 +1,419 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "case": "stardewcraft:block/cinema/poster_case/case",
+    "paper": "stardewcraft:block/cinema/poster_case/print_0",
+    "particle": "stardewcraft:block/cinema/poster_case/enamel"
+  },
+  "elements": [
+    {
+      "name": "Folded case",
+      "from": [
+        0,
+        0,
+        14
+      ],
+      "to": [
+        16,
+        7,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#case",
+          "uv": [
+            0.0,
+            0.0,
+            0.25,
+            0.875
+          ]
+        },
+        "south": {
+          "texture": "#case",
+          "uv": [
+            0.4375,
+            0.0,
+            2.4375,
+            0.875
+          ]
+        },
+        "west": {
+          "texture": "#case",
+          "uv": [
+            2.625,
+            0.0,
+            2.875,
+            0.875
+          ]
+        },
+        "up": {
+          "texture": "#case",
+          "uv": [
+            3.0625,
+            0.0,
+            5.0625,
+            0.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "Left return",
+      "from": [
+        0,
+        0,
+        12
+      ],
+      "to": [
+        1.5,
+        7,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#case",
+          "uv": [
+            7.5,
+            0.0,
+            7.6875,
+            0.875
+          ]
+        },
+        "east": {
+          "texture": "#case",
+          "uv": [
+            7.875,
+            0.0,
+            8.125,
+            0.875
+          ]
+        },
+        "west": {
+          "texture": "#case",
+          "uv": [
+            8.25,
+            0.0,
+            8.5,
+            0.875
+          ]
+        },
+        "up": {
+          "texture": "#case",
+          "uv": [
+            8.6875,
+            0.0,
+            8.875,
+            0.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "Right return",
+      "from": [
+        14.5,
+        0,
+        12
+      ],
+      "to": [
+        16,
+        7,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#case",
+          "uv": [
+            9.4375,
+            0.0,
+            9.625,
+            0.875
+          ]
+        },
+        "east": {
+          "texture": "#case",
+          "uv": [
+            9.75,
+            0.0,
+            10.0,
+            0.875
+          ]
+        },
+        "west": {
+          "texture": "#case",
+          "uv": [
+            10.125,
+            0.0,
+            10.375,
+            0.875
+          ]
+        },
+        "up": {
+          "texture": "#case",
+          "uv": [
+            10.5,
+            0.0,
+            10.6875,
+            0.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "Head channel",
+      "from": [
+        1.5,
+        5,
+        12
+      ],
+      "to": [
+        14.5,
+        7,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#case",
+          "uv": [
+            11.25,
+            0.0,
+            12.875,
+            0.25
+          ]
+        },
+        "up": {
+          "texture": "#case",
+          "uv": [
+            13.0,
+            0.0,
+            14.625,
+            0.25
+          ]
+        },
+        "down": {
+          "texture": "#case",
+          "uv": [
+            0.0,
+            3.0,
+            1.625,
+            3.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "Printed sheet",
+      "from": [
+        1.5,
+        0,
+        13
+      ],
+      "to": [
+        14.5,
+        5,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#paper",
+          "uv": [
+            0,
+            0.0,
+            13,
+            2.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "Lamp housing",
+      "from": [
+        2.5,
+        7,
+        11
+      ],
+      "to": [
+        13.5,
+        10,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#case",
+          "uv": [
+            8.75,
+            3.0,
+            10.125,
+            3.375
+          ]
+        },
+        "east": {
+          "texture": "#case",
+          "uv": [
+            10.25,
+            3.0,
+            10.875,
+            3.375
+          ]
+        },
+        "south": {
+          "texture": "#case",
+          "uv": [
+            11.0,
+            3.0,
+            12.375,
+            3.375
+          ]
+        },
+        "west": {
+          "texture": "#case",
+          "uv": [
+            12.5,
+            3.0,
+            13.125,
+            3.375
+          ]
+        },
+        "down": {
+          "texture": "#case",
+          "uv": [
+            13.25,
+            3.0,
+            14.625,
+            3.625
+          ]
+        }
+      }
+    },
+    {
+      "name": "Folded shade",
+      "from": [
+        1.5,
+        10,
+        10
+      ],
+      "to": [
+        14.5,
+        11,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#case",
+          "uv": [
+            0.0,
+            5.5,
+            1.625,
+            5.625
+          ]
+        },
+        "east": {
+          "texture": "#case",
+          "uv": [
+            1.75,
+            5.5,
+            2.5,
+            5.625
+          ]
+        },
+        "south": {
+          "texture": "#case",
+          "uv": [
+            2.625,
+            5.5,
+            4.25,
+            5.625
+          ]
+        },
+        "west": {
+          "texture": "#case",
+          "uv": [
+            4.375,
+            5.5,
+            5.125,
+            5.625
+          ]
+        },
+        "up": {
+          "texture": "#case",
+          "uv": [
+            5.25,
+            5.5,
+            6.875,
+            6.25
+          ]
+        },
+        "down": {
+          "texture": "#case",
+          "uv": [
+            7.0,
+            5.5,
+            8.625,
+            6.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "Opal diffuser",
+      "from": [
+        3.5,
+        7,
+        10
+      ],
+      "to": [
+        12.5,
+        9,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#case",
+          "uv": [
+            8.75,
+            5.5,
+            9.875,
+            5.75
+          ]
+        },
+        "east": {
+          "texture": "#case",
+          "uv": [
+            10.0,
+            5.5,
+            10.125,
+            5.75
+          ]
+        },
+        "west": {
+          "texture": "#case",
+          "uv": [
+            10.25,
+            5.5,
+            10.375,
+            5.75
+          ]
+        },
+        "up": {
+          "texture": "#case",
+          "uv": [
+            10.5,
+            5.5,
+            11.625,
+            5.625
+          ]
+        },
+        "down": {
+          "texture": "#case",
+          "uv": [
+            11.75,
+            5.5,
+            12.875,
+            5.625
+          ]
+        }
+      }
+    }
+  ]
+}

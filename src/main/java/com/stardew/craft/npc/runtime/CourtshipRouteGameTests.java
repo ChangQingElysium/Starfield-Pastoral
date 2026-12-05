@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.farm.FarmhouseExteriorGameTests;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.cutscene.network.PlayerWokeUpPayload;
@@ -47,7 +48,7 @@ public final class CourtshipRouteGameTests {
     private static final BlockPos BRIDGE = new BlockPos(91,59,106);
     private static final BlockPos COUNTER = new BlockPos(22,37,-21);
 
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=3000)
+    @GameTest(batch="courtship_calendar",templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=3000)
     public static void bouquetToWeddingAtTheMainFarmhouse(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var farms = FarmInstanceRegistry.get(level.getServer());
@@ -61,7 +62,7 @@ public final class CourtshipRouteGameTests {
         clock.setCurrentYear(2); clock.setCurrentSeason(1); clock.setCurrentDay(9); clock.setCurrentTime(600);
         WeatherManager.setWeather(level,"Rain");
         h.startSequence().thenWaitUntil(() -> {
-            h.assertTrue(FarmhouseRenovation.prepareSite(level,chunks),"Shore, shop and farmhouse chunks ready");
+            FarmhouseExteriorGameTests.awaitChunkWork(h, FarmhouseRenovation.prepareSite(level,chunks),"Shore, shop and farmhouse chunks ready");
             h.assertTrue(!level.getEntitiesOfClass(OldMariner.class,new AABB(OldMariner.STAND).inflate(2)).isEmpty(),"Rainy visitor arrived");
         }).thenExecute(() -> {
             try {

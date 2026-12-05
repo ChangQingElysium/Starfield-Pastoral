@@ -1,32 +1,100 @@
 {
-  "variants": {
-    "facing=north,part=main": {
-      "model": "stardewcraft:block/ginger_island/foliage_print",
-      "y": 0
+  "multipart": [
+    {
+      "when": {
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ginger_island/foliage_print_extension"
+      }
     },
-    "facing=north,part=extension": {
-      "model": "stardewcraft:block/ginger_island/foliage_print_extension"
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ginger_island/foliage_print",
+        "y": 0
+      }
     },
-    "facing=east,part=main": {
-      "model": "stardewcraft:block/ginger_island/foliage_print",
-      "y": 90
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ginger_island/foliage_print_dyed",
+        "y": 0
+      }
     },
-    "facing=east,part=extension": {
-      "model": "stardewcraft:block/ginger_island/foliage_print_extension"
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ginger_island/foliage_print",
+        "y": 90
+      }
     },
-    "facing=south,part=main": {
-      "model": "stardewcraft:block/ginger_island/foliage_print",
-      "y": 180
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ginger_island/foliage_print_dyed",
+        "y": 90
+      }
     },
-    "facing=south,part=extension": {
-      "model": "stardewcraft:block/ginger_island/foliage_print_extension"
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ginger_island/foliage_print",
+        "y": 180
+      }
     },
-    "facing=west,part=main": {
-      "model": "stardewcraft:block/ginger_island/foliage_print",
-      "y": 270
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ginger_island/foliage_print_dyed",
+        "y": 180
+      }
     },
-    "facing=west,part=extension": {
-      "model": "stardewcraft:block/ginger_island/foliage_print_extension"
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ginger_island/foliage_print",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "upholstery": "1|2|3|4|5|6|7|8|9|10|11|12|13|14|15|16|17|18|19|20|21"
+      },
+      "apply": {
+        "model": "stardewcraft:block/ginger_island/foliage_print_dyed",
+        "y": 270
+      }
     }
-  }
+  ]
 }

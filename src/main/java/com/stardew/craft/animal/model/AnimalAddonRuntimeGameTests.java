@@ -108,7 +108,7 @@ public final class AnimalAddonRuntimeGameTests {
         }
         level.setBlock(manager,ModBlocks.COOP_MANAGER.get().defaultBlockState(),3);
         for(int i=1;i<=4;i++)level.setBlock(manager.offset(i,0,0),ModBlocks.FEED_TROUGH.get().defaultBlockState(),3);
-        level.setBlock(manager.offset(0,0,2),ModBlocks.HAY_HOPPER.get().defaultBlockState(),3);
+        com.stardew.craft.gametest.ResidenceFixtures.place(level, manager.offset(0,0,2), ModBlocks.HAY_HOPPER.get());
         var record=BuildingRecord.waiting(farm.getInstanceId(),farm.getSlotIndex(),PrefabDefinitions.COOP,BuildingRecord.Mode.SELF_BUILT,level.dimension().location(),manager,manager,Direction.SOUTH,bounds);
         var buildings=BuildingWorldData.get(level.getServer());h.assertTrue(buildings.register(record)==BuildingWorldData.Result.SUCCESS,"Fixture overlaps");
         h.assertTrue(buildings.acceptSelf(record.id(),record.revision(),BuildingResidence.scan(level,bounds,record.family()).eligibleTier())==BuildingWorldData.Result.SUCCESS,"Fixture home not ready");

@@ -1,0 +1,22 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/vista_painting_held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/vista_painting_paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/vista_painting_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/vista_painting_fixed",
+        "layer1": "stardewcraft:item/furniture/vista_painting_tint"
+      }
+    }
+  }
+}

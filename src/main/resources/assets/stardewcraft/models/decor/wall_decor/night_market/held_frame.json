@@ -1,0 +1,467 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "frame": "stardewcraft:block/decor/wall_decor/night_market/mounted_frame",
+    "particle": "stardewcraft:block/wood_dressers/oak/oak_particle"
+  },
+  "elements": [
+    {
+      "name": "上框",
+      "from": [
+        -8,
+        14,
+        7
+      ],
+      "to": [
+        24,
+        16,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#frame",
+          "tintindex": 1,
+          "uv": [
+            0.0,
+            0.0,
+            4.0,
+            0.25
+          ]
+        },
+        "east": {
+          "texture": "#frame",
+          "tintindex": 1,
+          "uv": [
+            4.125,
+            0.0,
+            4.375,
+            0.25
+          ]
+        },
+        "south": {
+          "texture": "#frame",
+          "tintindex": 1,
+          "uv": [
+            4.5,
+            0.0,
+            8.5,
+            0.25
+          ]
+        },
+        "west": {
+          "texture": "#frame",
+          "tintindex": 1,
+          "uv": [
+            8.625,
+            0.0,
+            8.875,
+            0.25
+          ]
+        },
+        "up": {
+          "texture": "#frame",
+          "tintindex": 1,
+          "uv": [
+            9.0,
+            0.0,
+            13.0,
+            0.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "上内唇",
+      "from": [
+        -6,
+        14,
+        7
+      ],
+      "to": [
+        22,
+        14,
+        8
+      ],
+      "faces": {
+        "down": {
+          "texture": "#frame",
+          "tintindex": 1,
+          "uv": [
+            0.0,
+            0.375,
+            3.5,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "左框",
+      "from": [
+        22,
+        2,
+        7
+      ],
+      "to": [
+        24,
+        14,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#frame",
+          "tintindex": 1,
+          "uv": [
+            3.625,
+            0.375,
+            3.875,
+            1.875
+          ]
+        },
+        "east": {
+          "texture": "#frame",
+          "tintindex": 1,
+          "uv": [
+            4.0,
+            0.375,
+            4.25,
+            1.875
+          ]
+        },
+        "south": {
+          "texture": "#frame",
+          "tintindex": 1,
+          "uv": [
+            4.375,
+            0.375,
+            4.625,
+            1.875
+          ]
+        }
+      }
+    },
+    {
+      "name": "左内唇",
+      "from": [
+        22,
+        2,
+        7
+      ],
+      "to": [
+        22,
+        14,
+        8
+      ],
+      "faces": {
+        "west": {
+          "texture": "#frame",
+          "tintindex": 1,
+          "uv": [
+            4.75,
+            0.375,
+            4.875,
+            1.875
+          ]
+        }
+      }
+    },
+    {
+      "name": "下框",
+      "from": [
+        -8,
+        0,
+        7
+      ],
+      "to": [
+        24,
+        2,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#frame",
+          "tintindex": 1,
+          "uv": [
+            5.0,
+            0.375,
+            9.0,
+            0.625
+          ]
+        },
+        "east": {
+          "texture": "#frame",
+          "tintindex": 1,
+          "uv": [
+            9.125,
+            0.375,
+            9.375,
+            0.625
+          ]
+        },
+        "south": {
+          "texture": "#frame",
+          "tintindex": 1,
+          "uv": [
+            9.5,
+            0.375,
+            13.5,
+            0.625
+          ]
+        },
+        "west": {
+          "texture": "#frame",
+          "tintindex": 1,
+          "uv": [
+            13.625,
+            0.375,
+            13.875,
+            0.625
+          ]
+        },
+        "down": {
+          "texture": "#frame",
+          "tintindex": 1,
+          "uv": [
+            0.0,
+            2.0,
+            4.0,
+            2.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "下内唇",
+      "from": [
+        -6,
+        2,
+        7
+      ],
+      "to": [
+        22,
+        2,
+        8
+      ],
+      "faces": {
+        "up": {
+          "texture": "#frame",
+          "tintindex": 1,
+          "uv": [
+            4.125,
+            2.0,
+            7.625,
+            2.125
+          ]
+        }
+      }
+    },
+    {
+      "name": "右框",
+      "from": [
+        -8,
+        2,
+        7
+      ],
+      "to": [
+        -6,
+        14,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#frame",
+          "tintindex": 1,
+          "uv": [
+            7.75,
+            2.0,
+            8.0,
+            3.5
+          ]
+        },
+        "south": {
+          "texture": "#frame",
+          "tintindex": 1,
+          "uv": [
+            8.125,
+            2.0,
+            8.375,
+            3.5
+          ]
+        },
+        "west": {
+          "texture": "#frame",
+          "tintindex": 1,
+          "uv": [
+            8.5,
+            2.0,
+            8.75,
+            3.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "右内唇",
+      "from": [
+        -6,
+        2,
+        7
+      ],
+      "to": [
+        -6,
+        14,
+        8
+      ],
+      "faces": {
+        "east": {
+          "texture": "#frame",
+          "tintindex": 1,
+          "uv": [
+            8.875,
+            2.0,
+            9.0,
+            3.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "canvas",
+      "from": [
+        -6,
+        2,
+        8
+      ],
+      "to": [
+        22,
+        14,
+        9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            7,
+            3
+          ],
+          "texture": "#1"
+        },
+        "south": {
+          "uv": [
+            0,
+            3,
+            7,
+            6
+          ],
+          "texture": "#1"
+        }
+      }
+    }
+  ],
+  "display": {
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "scale": [
+        0.34,
+        0.34,
+        0.34
+      ],
+      "translation": [
+        -1.5,
+        5.5,
+        0
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "scale": [
+        0.34,
+        0.34,
+        0.34
+      ],
+      "translation": [
+        -1.5,
+        5.5,
+        0
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "scale": [
+        0.34,
+        0.34,
+        0.34
+      ],
+      "translation": [
+        0,
+        2.5,
+        1
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "scale": [
+        0.34,
+        0.34,
+        0.34
+      ],
+      "translation": [
+        0,
+        2.5,
+        1
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.34,
+        0.34,
+        0.34
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ]
+    }
+  }
+}

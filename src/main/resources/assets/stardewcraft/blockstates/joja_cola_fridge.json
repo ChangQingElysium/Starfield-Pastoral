@@ -1,0 +1,356 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "0",
+        "cell": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/original_0_0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "0",
+        "cell": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/original_0_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "0",
+        "cell": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/original_0_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "0",
+        "cell": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/original_0_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "0",
+        "cell": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/original_1_0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "0",
+        "cell": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/original_1_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "0",
+        "cell": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/original_1_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "0",
+        "cell": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/original_1_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "0",
+        "cell": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/original_0_1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "0",
+        "cell": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/original_0_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "0",
+        "cell": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/original_0_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "0",
+        "cell": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/original_0_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "0",
+        "cell": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/original_1_1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "0",
+        "cell": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/original_1_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "0",
+        "cell": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/original_1_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "0",
+        "cell": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/original_1_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "!0",
+        "cell": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/painted_0_0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "!0",
+        "cell": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/painted_0_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "!0",
+        "cell": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/painted_0_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "!0",
+        "cell": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/painted_0_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "!0",
+        "cell": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/painted_1_0",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "!0",
+        "cell": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/painted_1_0",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "!0",
+        "cell": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/painted_1_0",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "!0",
+        "cell": "1"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/painted_1_0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "!0",
+        "cell": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/painted_0_1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "!0",
+        "cell": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/painted_0_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "!0",
+        "cell": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/painted_0_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "!0",
+        "cell": "2"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/painted_0_1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "upholstery": "!0",
+        "cell": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/painted_1_1",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "upholstery": "!0",
+        "cell": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/painted_1_1",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "upholstery": "!0",
+        "cell": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/painted_1_1",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "upholstery": "!0",
+        "cell": "3"
+      },
+      "apply": {
+        "model": "stardewcraft:block/joja_cola_fridge/painted_1_1",
+        "y": 270
+      }
+    }
+  ]
+}

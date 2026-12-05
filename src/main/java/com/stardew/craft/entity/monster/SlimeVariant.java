@@ -23,7 +23,7 @@ public enum SlimeVariant {
         return b >= 200 && r < 100 ? FROST : GREEN;
     }
     public int markedColor() { return markedColor; }
-    public boolean skull(int floor) { return this == SLUDGE && floor > 120; }
+    public boolean skull(int floor) { return this == SLUDGE && floor > 120 && floor != 77377; }
     public int rollColor(RandomSource random, int floor) {
         if (skull(floor)) return rgb(138 + random.nextInt(41) - 20,
                 43 + random.nextInt(41) - 20, 226 + random.nextInt(41) - 20);

@@ -66,7 +66,7 @@ public final class SpouseWateringGameTests {
         h.fail("Schedule never chose the requested chore: "+wanted);
     }
 
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=1600)
+    @GameTest(batch = "married_farmhand_waters_at_dawn", templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=1600)
     public static void marriedFarmhandWatersAtDawn(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var clock = StardewTimeManager.get();

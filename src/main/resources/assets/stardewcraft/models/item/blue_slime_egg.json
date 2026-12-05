@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/pond_objects/blue_slime_egg",
+    "particle": "stardewcraft:item/pond_objects/blue_slime_egg"
+  }
+}

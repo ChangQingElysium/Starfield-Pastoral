@@ -69,8 +69,7 @@ public class LuauFestivalDecorBlockEntityRenderer extends StardewGeoBlockRendere
 
     @Override
     public AABB getRenderBoundingBox(LuauFestivalDecorBlockEntity entity) {
-        return entity.getBlockState().is(ModBlocks.WINTER_STAR_TREE.get())
-                ? entity.getRenderBoundingBox() : super.getRenderBoundingBox(entity);
+        return entity.getRenderBoundingBox();
     }
 
     private static boolean isCauldron(LuauFestivalDecorBlockEntity entity) {

@@ -1,17 +1,23 @@
 {
-  "parent": "stardewcraft:decor/common/upright_piano",
-  "loader": "neoforge:separate_transforms",
-  "base": {
-    "parent": "stardewcraft:decor/common/upright_piano"
-  },
-  "perspectives": {
-    "gui": {
-      "parent": "minecraft:item/generated",
-      "loader": "neoforge:item_layers",
-      "textures": {
-        "layer0": "stardewcraft:item/festival_icons/upright_piano"
-      }
-    }
-  },
-  "gui_light": "front"
+ "parent": "stardewcraft:block/upright_piano/held",
+ "loader": "neoforge:separate_transforms",
+ "base": {
+  "parent": "stardewcraft:block/upright_piano/held"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "minecraft:item/generated",
+   "textures": {
+    "layer0": "stardewcraft:item/festival_icons/upright_piano"
+   }
+  }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "stardewcraft:upholstery": 1
+   },
+   "model": "stardewcraft:item/upright_piano_painted"
+  }
+ ]
 }

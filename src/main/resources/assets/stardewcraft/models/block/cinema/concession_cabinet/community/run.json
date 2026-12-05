@@ -1,0 +1,253 @@
+{
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "cabinet": "stardewcraft:block/cinema/concession_cabinet/community/run",
+    "particle": "stardewcraft:block/cinema/concession_cabinet/community/particle"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        2
+      ],
+      "to": [
+        16,
+        2,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cabinet",
+          "uv": [
+            2.0,
+            0.0,
+            0.0,
+            0.25
+          ]
+        },
+        "south": {
+          "texture": "#cabinet",
+          "uv": [
+            4.125,
+            0.0,
+            2.125,
+            0.25
+          ]
+        },
+        "down": {
+          "texture": "#cabinet",
+          "uv": [
+            6.25,
+            0.0,
+            4.25,
+            1.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        14,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cabinet",
+          "uv": [
+            8.375,
+            0.0,
+            6.375,
+            0.25
+          ]
+        },
+        "south": {
+          "texture": "#cabinet",
+          "uv": [
+            10.5,
+            0.0,
+            8.5,
+            0.25
+          ]
+        },
+        "up": {
+          "texture": "#cabinet",
+          "uv": [
+            12.625,
+            0.0,
+            10.625,
+            2.0
+          ]
+        },
+        "down": {
+          "texture": "#cabinet",
+          "uv": [
+            14.75,
+            0.0,
+            12.75,
+            2.0
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        2,
+        1
+      ],
+      "to": [
+        16,
+        14,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cabinet",
+          "uv": [
+            2.0,
+            2.125,
+            0.0,
+            3.625
+          ]
+        },
+        "south": {
+          "texture": "#cabinet",
+          "uv": [
+            4.125,
+            2.125,
+            2.125,
+            3.625
+          ]
+        },
+        "down": {
+          "texture": "#cabinet",
+          "uv": [
+            6.25,
+            2.125,
+            4.25,
+            3.875
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        10,
+        15
+      ],
+      "to": [
+        9,
+        11,
+        16
+      ],
+      "faces": {
+        "east": {
+          "texture": "#cabinet",
+          "uv": [
+            7.25,
+            2.125,
+            7.375,
+            2.25
+          ]
+        },
+        "south": {
+          "texture": "#cabinet",
+          "uv": [
+            7.125,
+            2.125,
+            6.625,
+            2.25
+          ]
+        },
+        "west": {
+          "texture": "#cabinet",
+          "uv": [
+            6.375,
+            2.125,
+            6.5,
+            2.25
+          ]
+        },
+        "up": {
+          "texture": "#cabinet",
+          "uv": [
+            8.0,
+            2.125,
+            7.5,
+            2.25
+          ]
+        },
+        "down": {
+          "texture": "#cabinet",
+          "uv": [
+            8.625,
+            2.125,
+            8.125,
+            2.25
+          ]
+        }
+      }
+    }
+  ],
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "boxes": [
+      {
+        "from": [
+          0,
+          0,
+          2
+        ],
+        "to": [
+          16,
+          2,
+          14
+        ]
+      },
+      {
+        "from": [
+          0,
+          14,
+          0
+        ],
+        "to": [
+          16,
+          16,
+          16
+        ]
+      },
+      {
+        "from": [
+          0,
+          2,
+          1
+        ],
+        "to": [
+          16,
+          14,
+          15
+        ]
+      },
+      {
+        "from": [
+          5,
+          10,
+          15
+        ],
+        "to": [
+          9,
+          11,
+          16
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/joja_shopping_cart/painted_held",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/joja_shopping_cart/painted_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/joja_shopping_cart_fixed",
+        "layer1": "stardewcraft:item/joja_shopping_cart_mask"
+      }
+    }
+  }
+}

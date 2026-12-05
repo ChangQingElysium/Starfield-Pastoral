@@ -46,9 +46,10 @@ public final class ShaneHenCare {
                 case "hen_lower" -> 1 - Mth.smoothstep(Mth.clamp(seconds, 0, 1));
                 default -> 1;
             };
-            stack.translate(palm.x / 16 * t, (palm.y + ground - 1.4) / 16 * t,
-                    Mth.lerp(t, -.86, palm.z / 16));
-            stack.mulPose(Axis.YP.rotationDegrees((float) (85 * t)));
+            // Cradle the body between the hands. Keep the original floor point at both handoffs.
+            stack.translate(palm.x / 16 * t, (palm.y + ground - 3.6) / 16 * t,
+                    Mth.lerp(t, -.86, (palm.z - 3) / 16));
+            stack.mulPose(Axis.YP.rotationDegrees((float) (54 * t)));
             stack.scale(1 / 16f, 1 / 16f, 1 / 16f);
             var model = BlockbenchAssets.get(id(CHARLIE.modelPath(false)), id(CHARLIE.animationPath(false)));
             if (bird == null || bird.model() != model) bird = new BlockbenchPlayback(model);

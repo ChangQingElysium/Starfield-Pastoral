@@ -22,6 +22,10 @@
       "price": 5000
     },
     {
+      "item": "stardewcraft:monster_fireplace",
+      "price": 20000
+    },
+    {
       "item": "stardewcraft:sign_of_the_vessel",
       "price": 350
     },
@@ -46,6 +50,11 @@
       "price": 10000,
       "stock": 1,
       "day_of_week": 4
+    },
+    {
+      "item": "recipe:stardewcraft:wicked_statue",
+      "price": 1000,
+      "stock": 1
     },
     {
       "item": "recipe:stardewcraft:crystal_floor",

@@ -1,0 +1,20 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "stardewcraft:block/trash/six_pack_rings",
+      "y": 0
+    },
+    "facing=east": {
+      "model": "stardewcraft:block/trash/six_pack_rings",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "stardewcraft:block/trash/six_pack_rings",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stardewcraft:block/trash/six_pack_rings",
+      "y": 270
+    }
+  }
+}

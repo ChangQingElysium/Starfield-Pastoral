@@ -14,6 +14,19 @@ public final class FarmCinema {
 
     private FarmCinema() {}
 
+    public static final String JUNIMO_NIGHT = "cinema_build_junimo";
+    public static final String JOJA_NIGHT = "cinema_build_joja";
+
+    public static boolean isBuildScene(String id) {
+        return JUNIMO_NIGHT.equals(id) || JOJA_NIGHT.equals(id);
+    }
+
+    public static String buildScene(CommunityCenterSavedData data, UUID viewer, int day) {
+        var record = data.getAddonData(viewer, CCStoryFlags.CINEMA_RECORD);
+        if (record == null || day <= 0 || record.getInt("BuildDay") != day) return "";
+        return record.getBoolean("Joja") ? JOJA_NIGHT : JUNIMO_NIGHT;
+    }
+
     public static Site site(CommunityCenterSavedData data, UUID viewer, int day, boolean includeScheduled) {
         var record = data.getAddonData(viewer, CCStoryFlags.CINEMA_RECORD);
         if (record == null || record.getInt("BuildDay") < 1

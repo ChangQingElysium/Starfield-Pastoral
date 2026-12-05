@@ -1,0 +1,77 @@
+{
+  "render_type": "minecraft:solid",
+  "textures": {
+    "case": "stardewcraft:block/cinema/display_cooler",
+    "particle": "minecraft:block/iron_block"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        3
+      ],
+      "to": [
+        16,
+        6,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#case",
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.75
+          ]
+        },
+        "south": {
+          "texture": "#case",
+          "uv": [
+            2.125,
+            0.0,
+            4.125,
+            0.75
+          ]
+        },
+        "west": {
+          "texture": "#case",
+          "uv": [
+            4.25,
+            0.0,
+            5.625,
+            0.75
+          ]
+        },
+        "east": {
+          "texture": "#case",
+          "uv": [
+            5.75,
+            0.0,
+            7.125,
+            0.75
+          ]
+        },
+        "up": {
+          "texture": "#case",
+          "uv": [
+            7.25,
+            0.0,
+            9.25,
+            1.375
+          ]
+        },
+        "down": {
+          "texture": "#case",
+          "uv": [
+            9.375,
+            0.0,
+            11.375,
+            1.375
+          ]
+        }
+      }
+    }
+  ]
+}

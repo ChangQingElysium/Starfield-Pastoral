@@ -1,0 +1,105 @@
+{
+  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "textures": {
+    "layer0": "stardewcraft:item/furniture/six_pack_rings",
+    "particle": "stardewcraft:block/lawn_seating/plastic_particle"
+  },
+  "base": {
+    "parent": "minecraft:block/block",
+    "render_type": "minecraft:cutout",
+    "ambientocclusion": false,
+    "textures": {
+      "plastic": "stardewcraft:block/trash/six_pack_rings",
+      "particle": "stardewcraft:block/lawn_seating/plastic_particle"
+    },
+    "elements": [
+      {
+        "from": [
+          0,
+          8,
+          0
+        ],
+        "to": [
+          16,
+          8,
+          16
+        ],
+        "faces": {
+          "up": {
+            "uv": [
+              0.0,
+              0.0,
+              8.0,
+              8.0
+            ],
+            "texture": "#plastic"
+          },
+          "down": {
+            "uv": [
+              8.0,
+              8.0,
+              16.0,
+              0.0
+            ],
+            "texture": "#plastic"
+          }
+        }
+      }
+    ],
+    "display": {
+      "ground": {
+        "rotation": [
+          40,
+          0,
+          0
+        ],
+        "translation": [
+          0,
+          3,
+          0
+        ],
+        "scale": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "gui_light": "front",
+      "textures": {
+        "icon": "stardewcraft:item/furniture/six_pack_rings",
+        "particle": "stardewcraft:block/lawn_seating/plastic_particle"
+      },
+      "elements": [
+        {
+          "from": [
+            0,
+            0,
+            8
+          ],
+          "to": [
+            16,
+            16,
+            8
+          ],
+          "shade": false,
+          "faces": {
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "texture": "#icon"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -4,6 +4,10 @@
   "owner_dialogue": "stardewcraft.shop.seedshop.dialogue",
   "entries": [
     {
+      "item": "stardewcraft:wall_catalogue",
+      "price": 30000
+    },
+    {
       "item": "stardewcraft:parsnip_seeds",
       "price": 20,
       "seasons": [

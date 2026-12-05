@@ -42,6 +42,7 @@ OFFICIAL_LOCALE_SUFFIXES = {
 REQUIRED_LOCALIZED_GUI_ASSETS = (
     "billboard/calendar_background.png",
     "billboard/daily_quest_background.png",
+    "billboard/restored_notice.png",
     "bundle/bundle_complete.png",
     "bundle/purchase.png",
     "fishing/caught_popup.png",
@@ -50,6 +51,7 @@ REQUIRED_LOCALIZED_GUI_ASSETS = (
 )
 LOCALIZED_GUI_ASSET_SOURCES = {
     "billboard/calendar_background.png": ("Billboard", 0, 198, 301, 198),
+    "billboard/restored_notice.png": ("Billboard", 0, 427, 39, 54),
     "billboard/daily_quest_background.png": ("Billboard", 0, 0, 338, 198),
     "bundle/bundle_complete.png": ("Cursors", 128, 1367, 150, 14),
     "bundle/purchase.png": ("JunimoNote", 517, 286, 65, 20),

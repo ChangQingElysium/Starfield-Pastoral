@@ -1,0 +1,21 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "textures": {
+    "particle": "stardewcraft:block/wood_dressers/oak/oak_particle"
+  },
+  "base": {
+    "parent": "stardewcraft:decor/wall_decor/night_market/held_frame",
+    "textures": {
+      "1": "stardewcraft:block/decor/wall_decor/night_market/land_of_clay",
+      "frame": "stardewcraft:block/decor/wall_decor/night_market/mounted_frame_primer"
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "stardewcraft:item/night_market/gallery_dyed_icon",
+      "textures": {
+        "picture": "stardewcraft:item/night_market/land_of_clay"
+      }
+    }
+  }
+}

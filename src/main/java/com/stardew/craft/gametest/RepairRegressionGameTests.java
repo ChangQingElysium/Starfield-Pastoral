@@ -71,14 +71,14 @@ public final class RepairRegressionGameTests {
                 GreenhouseBuildings.ensurePortal(level, record);
                 h.assertTrue(level.getBlockState(portal).isAir() && level.getBlockState(portal.above()).isAir(),
                         "The retired entrance marker obstructs the greenhouse door");
-                h.assertTrue(level.getBlockState(door).is(Blocks.OAK_DOOR), "Entrance replaced the door");
+                h.assertTrue(level.getBlockState(door).is(com.stardew.craft.block.ModBlocks.BROWN_GLASS_DOOR.get()), "Entrance replaced the door");
                 // Legacy portals placed on the door must be removed despite the same protection.
                 InteriorSubspaceManager.spawnGreenhouseOutdoorPortalAt(level, door);
                 GreenhouseBuildings.ensurePortal(level, record);
                 h.assertTrue(level.getBlockState(portal).isAir() && level.getBlockState(portal.above()).isAir(),
                         "Door migration recreated the retired entrance marker");
-                h.assertTrue(level.getBlockState(door).is(Blocks.OAK_DOOR)
-                        && level.getBlockState(door.above()).is(Blocks.OAK_DOOR), "Legacy entrance did not restore both door halves");
+                h.assertTrue(level.getBlockState(door).is(com.stardew.craft.block.ModBlocks.BROWN_GLASS_DOOR.get())
+                        && level.getBlockState(door.above()).is(com.stardew.craft.block.ModBlocks.BROWN_GLASS_DOOR.get()), "Legacy entrance did not restore both door halves");
             } finally {
                 InteriorSubspaceManager.removeGreenhouseOutdoorPortalAt(level, portal);
                 InteriorSubspaceManager.removeGreenhouseOutdoorPortalAt(level, door);

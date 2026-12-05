@@ -1,0 +1,319 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "light": "stardewcraft:block/festival/exotic_palace",
+    "glaze": "stardewcraft:block/festival/exotic_palace",
+    "particle": "stardewcraft:block/festival/exotic_palace_glaze"
+  },
+  "elements": [
+    {
+      "name": "前立柱0",
+      "from": [
+        15.0,
+        7.0,
+        12.0
+      ],
+      "to": [
+        16.0,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glaze",
+          "uv": [
+            2.5,
+            7.25,
+            2.625,
+            8.375
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#glaze",
+          "uv": [
+            3.375,
+            7.25,
+            3.5,
+            8.375
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#glaze",
+          "uv": [
+            4.25,
+            7.25,
+            4.75,
+            8.375
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#glaze",
+          "uv": [
+            5.75,
+            6.0,
+            5.875,
+            6.5
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "拱窗殿0",
+      "from": [
+        1.0,
+        7.0,
+        13.0
+      ],
+      "to": [
+        15.0,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "south": {
+          "texture": "#glaze",
+          "uv": [
+            2.375,
+            10.5,
+            4.125,
+            11.625
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#glaze",
+          "uv": [
+            6.625,
+            8.75,
+            8.375,
+            9.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "拱窗殿1",
+      "from": [
+        0.0,
+        7.0,
+        13.0
+      ],
+      "to": [
+        1.0,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glaze",
+          "uv": [
+            8.5,
+            10.25,
+            8.625,
+            11.375
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#glaze",
+          "uv": [
+            9.25,
+            10.25,
+            9.375,
+            11.375
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#glaze",
+          "uv": [
+            10.25,
+            8.75,
+            10.375,
+            9.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "拱窗殿0",
+      "from": [
+        13.0,
+        7.0,
+        13.0
+      ],
+      "to": [
+        15.0,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glaze",
+          "uv": [
+            0.0,
+            10.5,
+            0.25,
+            11.625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "拱窗殿0",
+      "from": [
+        8.0,
+        11.0,
+        13.0
+      ],
+      "to": [
+        13.0,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#light",
+          "uv": [
+            0.25,
+            10.5,
+            0.875,
+            11.125
+          ]
+        }
+      }
+    },
+    {
+      "name": "拱窗殿0",
+      "from": [
+        1.0,
+        7.0,
+        13.0
+      ],
+      "to": [
+        8.0,
+        16.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glaze",
+          "uv": [
+            0.875,
+            10.5,
+            1.75,
+            11.625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "拱窗殿0",
+      "from": [
+        12.0,
+        7.0,
+        13.0
+      ],
+      "to": [
+        13.0,
+        11.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glaze",
+          "uv": [
+            0.25,
+            11.125,
+            0.375,
+            11.625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "拱窗殿0",
+      "from": [
+        9.0,
+        10.0,
+        13.0
+      ],
+      "to": [
+        12.0,
+        11.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#light",
+          "uv": [
+            0.375,
+            11.125,
+            0.75,
+            11.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "拱窗殿0",
+      "from": [
+        8.0,
+        7.0,
+        13.0
+      ],
+      "to": [
+        9.0,
+        11.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glaze",
+          "uv": [
+            0.75,
+            11.125,
+            0.875,
+            11.625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "拱窗殿0",
+      "from": [
+        9.0,
+        7.0,
+        13.0
+      ],
+      "to": [
+        12.0,
+        10.0,
+        16.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#glaze",
+          "uv": [
+            0.375,
+            11.25,
+            0.75,
+            11.625
+          ],
+          "tintindex": 1
+        }
+      }
+    }
+  ]
+}

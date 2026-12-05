@@ -52,5 +52,567 @@
     "alex",
     "vincent",
     "linus"
+  ],
+  "readings": [
+    {
+      "start": 0,
+      "resume": 60,
+      "text": "NaturalWonders_Scene1"
+    },
+    {
+      "start": 70,
+      "resume": 130,
+      "text": "NaturalWonders_Scene2"
+    },
+    {
+      "start": 140,
+      "resume": 200,
+      "text": "NaturalWonders_Scene3"
+    },
+    {
+      "start": 210,
+      "resume": 270,
+      "text": "NaturalWonders_Scene4"
+    },
+    {
+      "start": 280,
+      "resume": 340,
+      "text": "NaturalWonders_Scene5"
+    },
+    {
+      "start": 350,
+      "resume": 410,
+      "text": "NaturalWonders_Scene6"
+    },
+    {
+      "start": 420,
+      "resume": 480,
+      "text": "NaturalWonders_Scene7"
+    },
+    {
+      "start": 490,
+      "resume": 550,
+      "text": "NaturalWonders_Scene8"
+    },
+    {
+      "start": 560,
+      "resume": 620,
+      "text": "NaturalWonders_Scene9"
+    }
+  ],
+  "audio": [
+    {
+      "tick": -10,
+      "music": true,
+      "sound": "stardewcraft:movie_nature"
+    }
+  ],
+  "lead_ticks": 10,
+  "title": "NaturalWonders_Title",
+  "guest_dialogue": {
+    "penny": [
+      {
+        "before": "Penny_*_BeforeMovie",
+        "after": "Penny_*_AfterMovie",
+        "taste": 2,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "message",
+                "key": "Penny_*_DuringMovie"
+              }
+            ]
+          },
+          {
+            "actions": [
+              {
+                "op": "message",
+                "key": "Penny_family_DuringMovie"
+              }
+            ]
+          }
+        ],
+        "with": [
+          "pam"
+        ]
+      },
+      {
+        "before": "Penny_family_BeforeMovie",
+        "after": "Penny_family_AfterMovie",
+        "taste": 1,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "message",
+                "key": "Penny_family_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "pam": [
+      {
+        "before": "Pam_*_BeforeMovie",
+        "after": "Pam_*_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "krobus": [
+      {
+        "before": "Krobus_*_BeforeMovie",
+        "after": "Krobus_*_AfterMovie",
+        "taste": 0
+      }
+    ],
+    "wizard": [
+      {
+        "before": "Wizard_*_BeforeMovie",
+        "after": "Wizard_*_AfterMovie",
+        "taste": 0
+      }
+    ],
+    "george": [
+      {
+        "before": "George_like_BeforeMovie",
+        "after": "George_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "alex": [
+      {
+        "before": "Alex_dislike_BeforeMovie",
+        "after": "Alex_dislike_AfterMovie",
+        "taste": 0
+      }
+    ],
+    "evelyn": [
+      {
+        "before": "Evelyn_like_BeforeMovie",
+        "after": "Evelyn_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "pierre": [
+      {
+        "before": "Pierre_like_BeforeMovie",
+        "after": "Pierre_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "abigail": [
+      {
+        "before": "Abigail_spring_movie_1_BeforeMovie",
+        "after": "Abigail_spring_movie_1_AfterMovie",
+        "taste": 1,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "speak",
+                "key": "Abigail_spring_movie_1_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "caroline": [
+      {
+        "before": "Caroline_like_BeforeMovie",
+        "after": "Caroline_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "harvey": [
+      {
+        "before": "Harvey_spring_movie_1_BeforeMovie",
+        "after": "Harvey_spring_movie_1_AfterMovie",
+        "taste": 1,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "shake",
+                "value": 60
+              },
+              {
+                "op": "pause",
+                "value": 10
+              },
+              {
+                "op": "message",
+                "key": "Harvey_spring_movie_1_DuringMovie_2"
+              },
+              {
+                "op": "speak",
+                "key": "Harvey_spring_movie_1_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "gus": [
+      {
+        "before": "Gus_like_BeforeMovie",
+        "after": "Gus_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "lewis": [
+      {
+        "before": "Lewis_spring_movie_1_BeforeMovie",
+        "after": "Lewis_spring_movie_1_AfterMovie",
+        "taste": 2
+      }
+    ],
+    "jodi": [
+      {
+        "before": "Jodi_like_BeforeMovie",
+        "after": "Jodi_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "sam": [
+      {
+        "before": "Sam_like_BeforeMovie",
+        "after": "Sam_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "vincent": [
+      {
+        "before": "Vincent_dislike_BeforeMovie",
+        "after": "Vincent_dislike_AfterMovie",
+        "taste": 0,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "shake",
+                "value": 5
+              },
+              {
+                "op": "pause",
+                "value": 10
+              },
+              {
+                "op": "shake",
+                "value": 5
+              },
+              {
+                "op": "pause",
+                "value": 10
+              },
+              {
+                "op": "emote",
+                "value": 28
+              },
+              {
+                "op": "message",
+                "key": "Vincent_dislike_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "kent": [
+      {
+        "before": "Kent_like_BeforeMovie",
+        "after": "Kent_like_AfterMovie",
+        "taste": 1,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "emote",
+                "value": 32
+              },
+              {
+                "op": "message",
+                "key": "Kent_like_DuringMovie_2"
+              },
+              {
+                "op": "speak",
+                "key": "Kent_like_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "clint": [
+      {
+        "before": "Clint_like_BeforeMovie",
+        "after": "Clint_like_AfterMovie",
+        "taste": 1,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "message",
+                "key": "Clint_like_DuringMovie_2"
+              },
+              {
+                "op": "speak",
+                "key": "Clint_like_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "emily": [
+      {
+        "before": "Emily_spring_movie_1_BeforeMovie",
+        "after": "Emily_spring_movie_1_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "haley": [
+      {
+        "before": "Haley_like_BeforeMovie",
+        "after": "Haley_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "maru": [
+      {
+        "before": "Maru_spring_movie_1_BeforeMovie",
+        "after": "Maru_spring_movie_1_AfterMovie",
+        "taste": 2,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "emote",
+                "value": 32
+              },
+              {
+                "op": "sound",
+                "key": "stardewcraft:reward"
+              },
+              {
+                "op": "message",
+                "key": "Maru_spring_movie_1_DuringMovie_2"
+              },
+              {
+                "op": "speak",
+                "key": "Maru_spring_movie_1_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "sebastian": [
+      {
+        "before": "Sebastian_like_BeforeMovie",
+        "after": "Sebastian_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "robin": [
+      {
+        "before": "Robin_like_BeforeMovie",
+        "after": "Robin_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "demetrius": [
+      {
+        "before": "Demetrius_spring_movie_1_BeforeMovie",
+        "after": "Demetrius_spring_movie_1_AfterMovie",
+        "taste": 2,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "emote",
+                "value": 8
+              },
+              {
+                "op": "message",
+                "key": "Demetrius_spring_movie_1_DuringMovie_2"
+              },
+              {
+                "op": "speak",
+                "key": "Demetrius_spring_movie_1_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "linus": [
+      {
+        "before": "Linus_spring_movie_1_BeforeMovie",
+        "after": "Linus_spring_movie_1_AfterMovie",
+        "taste": 0,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "emote",
+                "value": 28
+              },
+              {
+                "op": "message",
+                "key": "Linus_spring_movie_1_DuringMovie"
+              }
+            ]
+          },
+          {
+            "actions": [
+              {
+                "op": "emote",
+                "value": 28
+              },
+              {
+                "op": "message",
+                "key": "Linus_dislike_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "dwarf": [
+      {
+        "before": "Dwarf_love_BeforeMovie",
+        "after": "Dwarf_love_AfterMovie",
+        "taste": 2,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "message",
+                "key": "Dwarf_love_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "marnie": [
+      {
+        "before": "Marnie_like_BeforeMovie",
+        "after": "Marnie_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "shane": [
+      {
+        "before": "Shane_like_BeforeMovie",
+        "after": "Shane_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "jas": [
+      {
+        "before": "Jas_love_BeforeMovie",
+        "after": "Jas_love_AfterMovie",
+        "taste": 2,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "jump"
+              },
+              {
+                "op": "pause",
+                "value": 8
+              },
+              {
+                "op": "sound",
+                "key": "stardewcraft:reward"
+              },
+              {
+                "op": "message",
+                "key": "Jas_love_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "leah": [
+      {
+        "before": "Leah_spring_movie_1_BeforeMovie",
+        "after": "Leah_spring_movie_1_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "sandy": [
+      {
+        "before": "Sandy_love_BeforeMovie",
+        "after": "Sandy_love_AfterMovie",
+        "taste": 2
+      }
+    ],
+    "elliott": [
+      {
+        "before": "Elliott_like_BeforeMovie",
+        "after": "Elliott_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "willy": [
+      {
+        "before": "Willy_like_BeforeMovie",
+        "after": "Willy_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "leo": [
+      {
+        "before": "Leo_love_BeforeMovie",
+        "after": "Leo_love_AfterMovie",
+        "taste": 2,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "jump"
+              },
+              {
+                "op": "pause",
+                "value": 8
+              },
+              {
+                "op": "sound",
+                "key": "stardewcraft:reward"
+              },
+              {
+                "op": "message",
+                "key": "Leo_love_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "reaction_points": [
+    {
+      "tick": 130,
+      "name": ""
+    },
+    {
+      "tick": 340,
+      "name": ""
+    },
+    {
+      "tick": 480,
+      "name": ""
+    },
+    {
+      "tick": 620,
+      "name": ""
+    }
   ]
 }

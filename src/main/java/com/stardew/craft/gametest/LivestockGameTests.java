@@ -3,10 +3,13 @@ package com.stardew.craft.gametest;
 import com.mojang.authlib.GameProfile;
 import com.stardew.craft.animal.runtime.*;
 import com.stardew.craft.block.ModBlocks;
+import com.stardew.craft.blockentity.IncubatorBlockEntity.ClaimResult;
 import com.stardew.craft.building.runtime.*;
 import com.stardew.craft.farm.*;
 import com.stardew.craft.item.ModItems;
+import com.stardew.craft.money.SharedMoneyData;
 import com.stardew.craft.item.quality.QualityHelper;
+import com.stardew.craft.network.payload.IncubatorClaimSubmitPayload;
 import com.stardew.craft.network.payload.RequestAnimalOverviewPayload;
 import com.stardew.craft.player.*;
 import com.stardew.craft.time.StardewTimeManager;
@@ -26,6 +29,10 @@ import java.util.*;
 @PrefixGameTestTemplate(false)
 public final class LivestockGameTests {
     private LivestockGameTests() {}
+
+    private static CompoundTag confirm(net.minecraft.server.level.ServerPlayer player, UUID nonce, BuildingRecord home, String name) {
+        return LivestockShop.confirm(player, new LivestockPurchasePayload(nonce, home.id(), home.revision(), name, "white_chicken"));
+    }
     @GameTest(template = "empty")
     public static void threeFedDaysMatureAndLayWithDailyPetting(GameTestHelper h) {
         var care = LivestockCare.purchased();
@@ -95,10 +102,29 @@ public final class LivestockGameTests {
             clock.setCurrentDay(5); clock.setCurrentTime(1000);
             var home = selfHome(h, farm); var trough = home.manager().offset(2, 0, 0);
             PlayerStardewDataAPI.setMoney(player, 5000); player.getInventory().clearContent();
-            var nonce = LivestockShop.openForPlayer(player);
-            h.assertTrue(LivestockShop.purchase(player, nonce, home.id(), home.revision(), "Pebble").isEmpty(), "Valid self-built home rejected purchase");
+            var shop = LivestockShop.openForPlayer(player);
+            var cancelled = LivestockShop.select(player, shop, "white_chicken");
+            var cancelledId = cancelled.getUUID("Nonce");
+            LivestockShop.select(player, cancelledId, "");
+            h.assertTrue(confirm(player, cancelledId, home, "Cancelled").getString("Result").equals("expired"),
+                    "Cancelled selection still accepted a purchase");
+            var offer = LivestockShop.select(player, cancelledId, "white_chicken");
+            var selected = offer.getCompound("Selected");
+            var entry = offer.getUUID("Nonce");
+            h.assertTrue(selected.getString("Entry").equals("white_chicken") && selected.getInt("Price") == 800
+                    && selected.getBoolean("Baby") && !selected.getString("NameKey").isBlank(), "Missing purchase preview");
+            h.assertTrue(LivestockShop.confirm(player, new LivestockPurchasePayload(entry, home.id(), home.revision(),
+                    "Wrong", "duck")).getString("Result").equals("expired"), "Changed catalog entry was accepted");
+            var retry = confirm(player, entry, home, " ");
+            h.assertTrue(retry.getString("Result").equals("name_required") && PlayerStardewDataAPI.getMoney(player) == 5000
+                    && animals.occupancy(home.id()) == 0, "Preview, cancellation or invalid name changed money or occupancy");
+            var nonce = retry.getUUID("Nonce");
+            h.assertTrue(confirm(player, entry, home, "Late").getString("Result").equals("expired"), "Stale retry was accepted");
+            h.assertTrue(confirm(player, nonce, home, "Pebble").getString("Result").isEmpty(), "Valid self-built home rejected purchase");
+            h.assertTrue(animals.find(nonce).species().id().equals(selected.getString("Species")), "Named animal differs from preview");
             h.assertTrue(PlayerStardewDataAPI.getMoney(player) == 4200 && animals.occupancy(home.id()) == 1, "Price or occupancy wrong");
-            h.assertTrue(LivestockShop.purchase(player, nonce, home.id(), home.revision(), "Again").isEmpty() && PlayerStardewDataAPI.getMoney(player) == 4200, "Purchase replay charged twice");
+            h.assertTrue(confirm(player, nonce, home, "Again").getString("PurchasedName").equals("Pebble")
+                    && PlayerStardewDataAPI.getMoney(player) == 4200, "Purchase replay renamed or charged twice");
             var chicken = (LivestockEntity) level.getEntity(nonce);
             h.assertTrue(chicken != null && chicken.isBaby() && !chicken.shouldBeSaved(), "No new-system chick projection");
             int experience = PlayerStardewDataAPI.getData(player).getSkillExperience(SkillType.FARMING);
@@ -140,7 +166,19 @@ public final class LivestockGameTests {
             var outsider = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "Outsider"));
             floorEgg.playerTouch(outsider); h.assertTrue(animals.egg(egg.id()) != null, "Visitor stole egg");
             var expectedProduct=floorEgg.getItem().getItem();
-            withMiningDataLevel(h, () -> floorEgg.playerTouch(player)); withMiningDataLevel(h, () -> floorEgg.playerTouch(player));
+            for (int i = 0; i < 36; i++) player.getInventory().setItem(i, new ItemStack(Blocks.STONE));
+            floorEgg.playerTouch(player);
+            h.assertTrue(animals.egg(egg.id()) != null && !floorEgg.isRemoved(), "Full backpack consumed the floor receipt");
+            player.getInventory().clearContent();
+            h.assertTrue(farms.addMember(owner, outsider.getUUID()), "Could not admit the competing farmer");
+            withMiningDataLevel(h, () -> {
+                floorEgg.playerTouch(player);
+                floorEgg.playerTouch(outsider);
+                floorEgg.playerTouch(player);
+            });
+            h.assertTrue(outsider.getInventory().countItem(expectedProduct) == 0
+                    && PlayerDataManager.getPlayerData(outsider).getAnimalProductsCollectedTotal() == 0,
+                    "The second farmer received the same pickup or its statistics");
             h.assertTrue(animals.egg(egg.id()) == null && player.getInventory().countItem(expectedProduct) == 1, "Collection was lost or duplicated");
             var adjacent = trough.east(); fillHay(level, trough); fillHay(level, adjacent);
             animals.prepare(new LivestockWorldData.Batch(home.id(), List.of(animals.find(nonce)), List.of(), List.of(trough)));
@@ -155,6 +193,47 @@ public final class LivestockGameTests {
         h.succeed();
     }
     @GameTest(template = "construction_site", timeoutTicks = 200)
+    public static void purchaseRechecksBlockedFloorAndKeepsChoice(GameTestHelper h) {
+        var level = h.getLevel();
+        var farms = FarmInstanceRegistry.get(level.getServer());
+        UUID owner = UUID.randomUUID();
+        var farm = farms.createFarm(owner, "Floor", "Floor", FarmType.STANDARD);
+        var player = FakePlayerFactory.get(level, new GameProfile(owner, "FloorBuyer"));
+        var filled = new ArrayList<BlockPos>();
+        try {
+            var home = selfHome(h, farm);
+            PlayerStardewDataAPI.setMoney(player, 5000);
+            var offer = LivestockShop.select(player, LivestockShop.openForPlayer(player), "white_chicken");
+            var bounds = LivestockHomes.bounds(home);
+            // Construct a deliberately obstructed test home without updating neighbouring facilities.
+            BuildingProtection.internal(() -> {
+                for (var cursor : BlockPos.betweenClosed(bounds.min(), bounds.maxInclusive())) {
+                    var pos = cursor.immutable();
+                    if (!level.isEmptyBlock(pos)) continue;
+                    h.assertTrue(level.setBlock(pos, Blocks.STONE.defaultBlockState(), 18), "Could not obstruct " + pos);
+                    filled.add(pos);
+                }
+            });
+            var species = LivestockSpecies.parse(offer.getCompound("Selected").getString("Species"));
+            var remaining = LivestockHomes.spawn(level, home, species, true);
+            h.assertTrue(remaining == null, "Test fixture still has a landing spot " + remaining
+                    + (remaining == null ? "" : " in " + level.getBlockState(remaining)));
+            var retry = confirm(player, offer.getUUID("Nonce"), home, "Poppy");
+            h.assertTrue("no_floor".equals(retry.getString("Result")) && PlayerStardewDataAPI.getMoney(player) == 5000,
+                    "A newly blocked floor must prevent payment, got " + retry.getString("Result") + ", money " + PlayerStardewDataAPI.getMoney(player));
+            var row = retry.getList("Homes", 10).stream().map(CompoundTag.class::cast)
+                    .filter(r -> r.getUUID("Id").equals(home.id())).findFirst().orElseThrow();
+            h.assertTrue(row.getBoolean("NoFloor") && !row.getBoolean("Selectable")
+                    && retry.getCompound("Selected").equals(offer.getCompound("Selected")),
+                    "Refreshed picker lost the animal or still offered the blocked home");
+        } finally {
+            BuildingProtection.internal(() -> filled.forEach(pos -> level.setBlock(pos, Blocks.AIR.defaultBlockState(), 18)));
+            farms.deleteFarm(owner);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "construction_site", timeoutTicks = 200)
     public static void twoMembersCompeteForLastBedAndForgedPurchaseCannotCharge(GameTestHelper h) {
         var level = h.getLevel(); var server = level.getServer(); var farms = FarmInstanceRegistry.get(server);
         UUID owner = UUID.randomUUID(), member = UUID.randomUUID();
@@ -165,13 +244,132 @@ public final class LivestockGameTests {
             var home = selfHome(h, farm); var data = LivestockWorldData.get(server);
             for (int i = 0; i < 3; i++) data.put(new LivestockRecord(UUID.randomUUID(), owner, farm.getInstanceId(), home.id(), "Existing", data.allocateRandomId(), StardewTimeManager.get().getAbsoluteDay(), LivestockCare.purchased()));
             PlayerStardewDataAPI.setMoney(first, 5000); PlayerStardewDataAPI.setMoney(second, 5000);
-            UUID a = LivestockShop.openForPlayer(first), b = LivestockShop.openForPlayer(second);
+            UUID a = LivestockShop.select(first, LivestockShop.openForPlayer(first), "white_chicken").getUUID("Nonce");
+            UUID b = LivestockShop.select(second, LivestockShop.openForPlayer(second), "white_chicken").getUUID("Nonce");
             h.assertTrue(!LivestockShop.purchase(first, UUID.randomUUID(), home.id(), home.revision(), "Fake").isEmpty() && PlayerStardewDataAPI.getMoney(first) == 5000, "Forged session charged");
-            h.assertTrue(LivestockShop.purchase(first, a, home.id(), home.revision(), "Winner").isEmpty(), "First buyer failed");
-            h.assertTrue(LivestockShop.purchase(second, b, home.id(), home.revision(), "Too late").equals("full") && data.occupancy(home.id()) == 4 && PlayerStardewDataAPI.getMoney(second) == 5000, "Last-bed race overbooked or charged loser");
+            h.assertTrue(confirm(first, a, home, "Winner").getString("Result").isEmpty(), "First buyer failed");
+            h.assertTrue(confirm(second, b, home, "Too late").getString("Result").equals("full") && data.occupancy(home.id()) == 4 && PlayerStardewDataAPI.getMoney(second) == 5000, "Last-bed race overbooked or charged loser");
         } finally { farms.deleteFarm(owner); }
         h.succeed();
     }
+    @GameTest(batch = "livestock_payment", template = "construction_site", timeoutTicks = 200)
+    public static void paidSharedWalletDeliverySurvivesLostSessionAndPartnerSpending(GameTestHelper h) {
+        var level = h.getLevel();
+        var server = level.getServer();
+        var farms = FarmInstanceRegistry.get(server);
+        var owner = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "WalletOwner"));
+        var buyer = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "WalletBuyer"));
+        var farm = farms.createFarm(owner.getUUID(), "Delivery", "Delivery", FarmType.STANDARD);
+        farms.addMember(owner.getUUID(), buyer.getUUID());
+        try {
+            var home = selfHome(h, farm);
+            var animals = LivestockWorldData.get(server);
+            var wallet = SharedMoneyData.get(server);
+            wallet.setMoney(owner, 500);
+            wallet.setMoney(buyer, 400);
+            wallet.merge(owner, buyer);
+            var id = UUID.randomUUID();
+            var paid = new LivestockRecord(id, buyer.getUUID(), home.farmId(), home.id(), "Bluebell",
+                    animals.allocateRandomId(), StardewTimeManager.get().getAbsoluteDay(), LivestockCare.purchased())
+                    .species(LivestockSpecies.BLUE_CHICKEN);
+            animals.checkpoint(server);
+            h.assertTrue(wallet.payForAnimal(buyer, 800, paid), "Shared purchase refused");
+            var savedMoney = savedLedger(server, "stardewcraft_shared_money");
+            var diskWallet = SharedMoneyData.factory().deserializer().apply(savedMoney, server.registryAccess());
+            h.assertTrue(diskWallet.getMoney(owner) == 100 && diskWallet.getMoney(buyer) == 100
+                    && diskWallet.pendingAnimal().save().equals(paid.save()), "Debit and exact grant were not saved together");
+            h.assertTrue(animals.find(id) == null, "Payment already inserted an animal");
+            // A partner spends some money after the debit. Recovery must not reset the balance.
+            wallet.removeMoney(owner, 25);
+            var reply = confirm(buyer, id, home, "Different");
+            h.assertTrue(reply.getString("PurchasedName").equals("Bluebell"), "Lost-session retry did not return the original name");
+            LivestockService.recover(server);
+            h.assertTrue(animals.find(id).save().equals(paid.save()) && animals.occupancy(home.id()) == 1
+                    && wallet.pendingAnimal() == null && wallet.getMoney(buyer) == 75 && wallet.getMoney(owner) == 75,
+                    "Delivery rerolled, overbooked, charged again or rewound partner spending");
+            h.assertTrue(confirm(owner, id, home, "Other").getString("Result").equals("permission"),
+                    "Shared funds allowed another member to claim the receipt");
+            var savedAnimals = savedLedger(server, "stardew_livestock");
+            h.assertTrue(savedAnimals.getUUID("LastDelivery").equals(id)
+                    && LivestockWorldData.load(savedAnimals, server.registryAccess()).find(id).save().equals(paid.save()),
+                    "Wallet cleared before durable delivery");
+        } finally {
+            farms.deleteFarm(owner.getUUID());
+        }
+        h.succeed();
+    }
+
+    @GameTest(batch = "livestock_payment", template = "construction_site", timeoutTicks = 200)
+    public static void creditedSaleRecoversOfflineWithoutPayingAgain(GameTestHelper h) {
+        var level = h.getLevel();
+        var server = level.getServer();
+        var farms = FarmInstanceRegistry.get(server);
+        var owner = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "SaleOwner"));
+        var seller = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "SaleMember"));
+        var farm = farms.createFarm(owner.getUUID(), "Sale", "Sale", FarmType.STANDARD);
+        farms.addMember(owner.getUUID(), seller.getUUID());
+        try {
+            var home = selfHome(h, farm);
+            var data = LivestockWorldData.get(server);
+            var wallet = SharedMoneyData.get(server);
+            wallet.setMoney(owner, 500);
+            wallet.setMoney(seller, 400);
+            wallet.merge(owner, seller);
+            var id = UUID.randomUUID();
+            var animal = new LivestockRecord(id, owner.getUUID(), farm.getInstanceId(), home.id(), "Hazel",
+                    data.allocateRandomId(), StardewTimeManager.get().getAbsoluteDay(), LivestockCare.purchased());
+            data.put(animal);
+            var egg = new LivestockWorldData.Product(UUID.randomUUID(), id, home.id(), false, 0);
+            data.product(egg);
+            var income = PlayerDataManager.getPlayerData(seller).getTotalMoneyEarned();
+            var ownerIncome = PlayerDataManager.getPlayerData(owner).getTotalMoneyEarned();
+            var stale = new LivestockManagePayload(LivestockManagement.open(seller), id, home.id(), "sell", "");
+            data.put(animal.rename("Maple"));
+            h.assertTrue("expired".equals(LivestockManagement.apply(seller, stale)) && wallet.getMoney(owner) == 900,
+                    "An old confirmation sold a renamed resident");
+            wallet.setMoney(owner, Integer.MAX_VALUE);
+            var limit = new LivestockManagePayload(LivestockManagement.open(seller), id, home.id(), "sell", "");
+            h.assertTrue("sale_limit".equals(LivestockManagement.apply(seller, limit))
+                    && wallet.getMoney(owner) == Integer.MAX_VALUE && data.find(id) != null, "Sale overflow lost money or animal");
+            wallet.setMoney(owner, 900);
+            var competing = new LivestockManagePayload(LivestockManagement.open(owner), id, home.id(), "sell", "");
+            h.assertTrue(wallet.creditAnimalSale(seller, id, 240), "Wallet refused sale");
+            var diskWallet = SharedMoneyData.factory().deserializer().apply(
+                    savedLedger(server, "stardewcraft_shared_money"), server.registryAccess());
+            var sale = diskWallet.pendingSale();
+            h.assertTrue(sale != null && sale.animal().equals(id) && sale.seller().equals(seller.getUUID())
+                    && diskWallet.getMoney(owner) == 1140, "Wallet did not persist the receipt with the credit");
+            wallet.removeMoney(owner, 25);
+            LivestockService.recover(server);
+            h.assertTrue("expired".equals(LivestockManagement.apply(owner, competing)), "Another member sold the same animal");
+            LivestockService.recover(server);
+            var restored = LivestockWorldData.load(savedLedger(server, "stardew_livestock"), server.registryAccess());
+            h.assertTrue(restored.find(id) == null && restored.egg(egg.id()) != null, "Sale lost an existing egg or kept the resident");
+            h.assertTrue(wallet.pendingSale() == null && wallet.getMoney(seller) == 1115 && wallet.getMoney(owner) == 1115,
+                    "Recovery rewound spending or paid twice");
+            var players = PlayerDataManager.load(savedLedger(server, "stardew_player_data"), server.registryAccess());
+            var paid = players.getData(seller.getUUID());
+            h.assertTrue(paid.getTotalMoneyEarned() == income + 240 && players.getData(owner.getUUID()).getTotalMoneyEarned() == ownerIncome,
+                    "Lifetime earnings went to the wrong farmer");
+            paid.addMoney(15);
+            players.recordAnimalSale(sale, 1130);
+            h.assertTrue(paid.getTotalMoneyEarned() == income + 255 && paid.getMoney() == 1130,
+                    "Stale receipt duplicated income or erased a later payment");
+        } finally {
+            farms.deleteFarm(owner.getUUID());
+        }
+        h.succeed();
+    }
+
+    private static CompoundTag savedLedger(net.minecraft.server.MinecraftServer server, String name) {
+        var file = server.getWorldPath(net.minecraft.world.level.storage.LevelResource.ROOT).resolve("data/" + name + ".dat");
+        try {
+            return net.minecraft.nbt.NbtIo.readCompressed(file, net.minecraft.nbt.NbtAccounter.unlimitedHeap()).getCompound("data");
+        } catch (java.io.IOException failure) {
+            throw new AssertionError("Missing durable ledger " + name, failure);
+        }
+    }
+
     @GameTest(template = "construction_site", timeoutTicks = 200)
     public static void prefabMoveRetainsAnimalHomeAndPendingEgg(GameTestHelper h) {
         var level = h.getLevel(); var server = level.getServer(); var farms = FarmInstanceRegistry.get(server);
@@ -187,8 +385,9 @@ public final class LivestockGameTests {
             BuildingPlacementService.finish(level, buildings.find(home.id())); home = buildings.find(home.id());
             h.assertTrue(LivestockHomes.accepts(home) && LivestockHomes.spawn(level, home) != null, "Authored prefab lacks usable animal spawn");
             var player = FakePlayerFactory.get(level, new GameProfile(owner, "MoveChick")); PlayerStardewDataAPI.setMoney(player, 1000);
-            UUID nonce = LivestockShop.openForPlayer(player);
-            h.assertTrue(LivestockShop.purchase(player, nonce, home.id(), home.revision(), "Moving").isEmpty(), "Prefab purchase failed");
+            var preview = LivestockShop.select(player, LivestockShop.openForPlayer(player), "white_chicken");
+            UUID nonce = preview.getUUID("Nonce");
+            h.assertTrue(confirm(player, nonce, home, "Moving").getString("Result").isEmpty(), "Prefab purchase failed");
             var data = LivestockWorldData.get(server); var animal = data.find(nonce);
             var egg = new LivestockWorldData.Product(UUID.randomUUID(), nonce, home.id(), true, 4);
             data.prepare(new LivestockWorldData.Batch(home.id(), List.of(animal), List.of(egg), List.of())); data.finish();
@@ -232,6 +431,14 @@ public final class LivestockGameTests {
         h.assertTrue(automatic.friendship() == 108 && automatic.happiness() == 135 && !automatic.petted() && automatic.autoPetted(), "Automatic pet incorrectly gained profession/manual benefits");
         var manual = automatic.pet(LivestockSpecies.GOAT, false, false);
         h.assertTrue(manual.friendship() == 115 && manual.happiness() == 170 && manual.petted(), "Manual pet after machine failed to complete daily care");
+        var id = UUID.randomUUID();
+        var animal = new LivestockRecord(id, id, id, id, "Care", 1, 1, base).species(LivestockSpecies.GOAT);
+        var row = new CompoundTag();
+        int expected = 0;
+        for (var care : List.of(base, automatic, manual)) {
+            LivestockUiData.care(row, animal.withCare(1, care));
+            h.assertTrue(LivestockUiData.petStatus(row) == expected++, "Resident list lost the distinction between machine and hand petting");
+        }
         h.assertTrue(automatic.pet(LivestockSpecies.GOAT, false, true).equals(automatic), "Machine granted care twice");
         h.assertTrue(automatic.nextDay(LivestockSpecies.GOAT, false, false, false, false, 0, () -> .5).care().friendship() == 108, "Automatic care did not prevent neglect penalty");
         h.succeed();
@@ -292,7 +499,7 @@ public final class LivestockGameTests {
         try {
             var home = selfHome(h, farm); var pos = home.manager().offset(-2, 0, -2);
             var player = FakePlayerFactory.get(level, new GameProfile(owner, "Hatching")); player.setPos(pos.getX(), pos.getY(), pos.getZ());
-            level.setBlock(pos, ModBlocks.INCUBATOR.get().defaultBlockState(), 3);
+            ResidenceFixtures.place(level, pos, ModBlocks.INCUBATOR.get());
             var incubator = (com.stardew.craft.blockentity.IncubatorBlockEntity)level.getBlockEntity(pos);
             var egg = new ItemStack(ModItems.DUCK_EGG.get(), 2);
             h.assertTrue(!incubator.tryInsert(egg, player) && egg.getCount() == 2, "Tier-one home accepted duck incubator");
@@ -300,12 +507,117 @@ public final class LivestockGameTests {
             BuildingWorldData.get(level.getServer()).acceptSelf(home.id(),home.revision(),BuildingResidence.scan(level,home.claim(),home.family()).eligibleTier()); BuildingResidence.refresh(level, BuildingWorldData.get(level.getServer()).find(home.id())); home = BuildingWorldData.get(level.getServer()).find(home.id());
             h.assertTrue(home.tier() == 2 && incubator.tryInsert(egg, player) && egg.getCount() == 1, "Valid tier-two incubation failed");
             h.assertTrue(incubator.getRemainingAbsMinutes() == 9000, "Source incubation duration mismatch");
+            // Load the live egg snapshot into a damaged legacy base without breaking an occupied machine.
+            var legacyPos = pos.south();
+            level.setBlockAndUpdate(legacyPos, ModBlocks.INCUBATOR.get().defaultBlockState());
+            var legacy = (com.stardew.craft.blockentity.IncubatorBlockEntity) level.getBlockEntity(legacyPos);
+            h.assertTrue(!legacy.tryInsert(egg, player) && egg.getCount() == 1
+                    && legacy.insertAutomation(egg, true).getCount() == 1 && legacy.insertAutomation(egg, false).getCount() == 1
+                    && !legacy.hasInput(), "A second damaged machine accepted a new egg");
+            var empty = legacy.saveWithFullMetadata(level.registryAccess());
+            legacy.loadWithComponents(incubator.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
+            var clock = StardewTimeManager.get();
+            int oldTime = clock.getCurrentTime();
+            var original = legacy.saveWithFullMetadata(level.registryAccess());
+            try {
+                clock.setCurrentTime(720);
+                var elapsed = original.copy();
+                elapsed.putLong("ReadyAt", com.stardew.craft.blockentity.TimedProductionBlockEntity.getCurrentAbsMinute());
+                legacy.loadWithComponents(elapsed, level.registryAccess());
+                h.assertTrue(legacy.getRemainingAbsMinutes() == 0 && !legacy.isReady() && legacy.waitingForMorning(),
+                        "An expired daytime countdown must explain the overnight wait");
+                elapsed.putBoolean("OnlyCompleteOvernight", false);
+                legacy.loadWithComponents(elapsed, level.registryAccess());
+                h.assertTrue(!legacy.waitingForMorning(), "Legacy daytime incubation was told to wait overnight");
+            } finally {
+                clock.setCurrentTime(oldTime);
+                legacy.loadWithComponents(original, level.registryAccess());
+            }
+            var before = legacy.saveWithFullMetadata(level.registryAccess());
+            level.setBlockAndUpdate(legacyPos.above(), Blocks.STONE.defaultBlockState());
+            var blocked = BuildingResidence.scan(level, home.claim(), home.family());
+            h.assertTrue(blocked.incubators() == 1 && blocked.faults().getFirst().problem() == ResidenceEquipment.Problem.BLOCKED,
+                    "Obstructed legacy incubator counted");
+            level.removeBlock(legacyPos.above(), false);
+            var missing = BuildingResidence.scan(level, home.claim(), home.family()).faults().getFirst();
+            h.assertTrue(ResidenceEquipment.repair(level, home.claim(), missing) && level.getBlockEntity(legacyPos) == legacy
+                    && legacy.hasInput() && before.equals(legacy.saveWithFullMetadata(level.registryAccess())),
+                    "Clearing and restoring a legacy incubator changed its egg, timing or receipt");
+            legacy.loadWithComponents(empty, level.registryAccess());
+            level.removeBlock(legacyPos, false);
+            // Replay with the upper cell cleared first, as can happen on an overlapping move.
+            var transfer = BuildingTransfer.move(level, home, home.anchor());
+            var order = new ArrayList<>(transfer.removed());
+            order.remove(pos.above());
+            order.addFirst(pos.above());
+            var replay = new BuildingTransfer(home, transfer.after(), transfer.contents(), order, transfer.extras());
+            replay.project(level);
+            replay.project(level);
+            incubator = (com.stardew.craft.blockentity.IncubatorBlockEntity) level.getBlockEntity(pos);
+            h.assertTrue(incubator.hasInput() && incubator.getRemainingAbsMinutes() == 9000
+                    && level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class,
+                        BuildingPlacementService.aabb(home.claim()), e -> e.getItem().is(ModItems.DUCK_EGG.get())).isEmpty(),
+                    "Clearing the upper part first duplicated or lost the incubating egg");
             incubator.advanceDays(6); h.assertTrue(incubator.isReady(), "Incubator did not complete after source overnight time");
             var state = incubator.saveWithFullMetadata(level.registryAccess()); var data = LivestockWorldData.get(level.getServer());
+            var corner = LivestockHomes.bounds(home).maxInclusive();
+            player.setPos(corner.getX() + 10.5, pos.getY(), corner.getZ() + .5);
+            h.assertTrue(incubator.claimReadyAnimal(player, "Outside", state.getUUID("NewbornReceipt"))
+                    == com.stardew.craft.blockentity.IncubatorBlockEntity.ClaimResult.NOT_OWNER
+                    && incubator.isReady(), "Remote naming outside the residence consumed the egg");
+            player.setPos(corner.getX() + .5, pos.getY(), corner.getZ() + .5);
+            h.assertTrue(player.distanceToSqr(pos.getCenter()) > 64, "Fixture must exercise in-house naming beyond interaction range");
             h.assertTrue(incubator.claimReadyAnimal(player, "Puddle") == com.stardew.craft.blockentity.IncubatorBlockEntity.ClaimResult.SUCCESS, "Ready newborn rejected");
+            player.setPos(pos.getX(), pos.getY(), pos.getZ());
             h.assertTrue(data.occupancy(home.id()) == 1 && data.all().stream().anyMatch(a -> a.home().equals(data.find(state.getUUID("NewbornReceipt")).home()) && a.species() == LivestockSpecies.DUCK), "Wrong newborn species");
             incubator.loadWithComponents(state, level.registryAccess());
             h.assertTrue(incubator.claimReadyAnimal(player, "Duplicate") == com.stardew.craft.blockentity.IncubatorBlockEntity.ClaimResult.SUCCESS && data.occupancy(home.id()) == 1 && !incubator.hasInput(), "Replayed incubation duplicated newborn");
+            h.assertTrue(incubator.tryInsert(egg, player), "Second egg rejected");
+            incubator.advanceDays(6);
+            var next = incubator.saveWithFullMetadata(level.registryAccess()).getUUID("NewbornReceipt");
+            var dimension = level.dimension().location();
+            var buffer = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+            try {
+                for (var packet : java.util.List.of(IncubatorClaimSubmitPayload.reopen(dimension, pos),
+                        new IncubatorClaimSubmitPayload(dimension, pos, next, UUID.randomUUID(), "小鸭"))) {
+                    IncubatorClaimSubmitPayload.STREAM_CODEC.encode(buffer, packet);
+                    h.assertTrue(packet.equals(IncubatorClaimSubmitPayload.STREAM_CODEC.decode(buffer)) && !buffer.isReadable(),
+                            "Hatch request lost its target, reply identity or name");
+                }
+            } finally {
+                buffer.release();
+            }
+            h.assertTrue(incubator.claimReadyAnimal(player, "Stale", state.getUUID("NewbornReceipt")) == ClaimResult.NOT_READY
+                    && incubator.isReady() && data.find(next) == null, "Old prompt claimed the replacement egg");
+            h.assertTrue(incubator.claimReadyAnimal(player, " Puddle ", next) == ClaimResult.NAME_DUPLICATE
+                    && incubator.isReady() && data.find(next) == null, "Duplicate name consumed the hatch");
+            var details = incubator.retryDetails(player, next);
+            h.assertTrue(details.getInt("Used") == 1 && details.getInt("Capacity") == 8
+                    && incubator.retryDetails(player, state.getUUID("NewbornReceipt")).isEmpty(),
+                    "Retry did not refresh the current residence or exposed a replacement egg");
+            h.assertTrue(incubator.claimReadyAnimal(player, "Ripple", next) == ClaimResult.SUCCESS
+                    && data.find(next).name().equals("Ripple") && data.occupancy(home.id()) == 2,
+                    "Correcting the name did not claim exactly the same egg");
+
+            // The machine chunk can still contain the first egg after the newborn was sold.
+            var first = state.getUUID("NewbornReceipt");
+            var sale = new LivestockManagePayload(LivestockManagement.open(player), first, home.id(), "sell", "");
+            h.assertTrue(LivestockManagement.apply(player, sale).isEmpty() && data.find(first) == null,
+                    "Could not sell the first hatchling");
+            var disk = LivestockWorldData.load(savedLedger(level.getServer(), "stardew_livestock"), level.registryAccess());
+            h.assertTrue(disk.find(first) == null && disk.claimedHatch(first, ""), "Sale lost the retired receipt on disk");
+            incubator.loadWithComponents(state, level.registryAccess());
+            h.assertTrue(incubator.getAutomationInput().isEmpty(), "Spent egg could be refunded before the next machine tick");
+            h.assertTrue(incubator.claimReadyAnimal(player, "Returned", first) == ClaimResult.NOT_READY,
+                    "An expired naming request reported a successful hatch");
+            h.assertTrue(data.find(first) == null && data.find(next) != null && !incubator.hasInput(),
+                    "Replaying the machine after sale resurrected a hatchling");
+            h.assertTrue(incubator.tryInsert(new ItemStack(ModItems.DUCK_EGG.get()), player), "Spent receipt blocked a fresh egg");
+            incubator.advanceDays(6);
+            h.assertTrue(incubator.claimReadyAnimal(player, "Stale", first) == ClaimResult.NOT_READY && incubator.isReady(),
+                    "An old request consumed the next egg");
+            h.assertTrue(incubator.claimReadyAnimal(player, "Fresh") == ClaimResult.SUCCESS && data.occupancy(home.id()) == 2,
+                    "New receipt could not hatch after the previous resident was sold");
         } finally { farms.deleteFarm(owner); }
         h.succeed();
     }
@@ -337,10 +649,30 @@ public final class LivestockGameTests {
             var home = selfHome(h, farm); var oldHome = UUID.randomUUID(); var id = UUID.randomUUID(); var data = LivestockWorldData.get(server);
             var animal = new LivestockRecord(id, owner, farm.getInstanceId(), oldHome, "Lost", data.allocateRandomId(), StardewTimeManager.get().getAbsoluteDay(), LivestockCare.purchased()); data.put(animal);
             var egg = new LivestockWorldData.Product(UUID.randomUUID(), id, oldHome, false, 0); data.product(egg);
+            // East is a trough. Only an unobstructed old drop should retain its exact cell.
+            var earlier = new LivestockWorldData.Product(UUID.randomUUID(), id, home.id(), false, 2, "egg_white", 2, home.manager().west());
+            h.assertTrue(level.isEmptyBlock(earlier.position()), "Earlier egg fixture must start on clear floor");
+            var truffle = new LivestockWorldData.Product(UUID.randomUUID(), id, oldHome, false, 0, "truffle", 1, home.manager().east(9));
+            data.product(earlier); data.product(truffle);
             var player = FakePlayerFactory.get(level, new GameProfile(owner, "Rehome")); PlayerStardewDataAPI.setMoney(player, 0);
             var nonce = LivestockManagement.open(player);
+            var staleSale = new LivestockManagePayload(nonce, id, oldHome, "sell", "");
+            // Another farmer changed the home while the confirmation was open.
+            data.put(animal.rehome(home.id()));
+            h.assertTrue("expired".equals(LivestockManagement.apply(player, staleSale))
+                    && data.find(id) != null && PlayerStardewDataAPI.getMoney(player) == 0,
+                    "A stale sale must not remove a rehoused animal");
+            int today = StardewTimeManager.get().getAbsoluteDay();
+            data.put(animal.withCare(today - 2, animal.care()));
+            data.pauseHome(oldHome, today - 1);
+            nonce = LivestockManagement.open(player);
+            LivestockManagement.submit(player, staleSale);
             h.assertTrue(LivestockManagement.apply(player, new LivestockManagePayload(nonce, id, home.id(), "move", "")).isEmpty(), "Orphan animal cannot be rehoused");
             h.assertTrue(data.find(id).home().equals(home.id()) && data.egg(egg.id()).home().equals(home.id()), "Orphan recovery lost pending produce");
+            h.assertTrue(data.find(id).settledDay() == today - 1, "Manual recovery skipped an unpaused night");
+            h.assertTrue(data.egg(earlier.id()).equals(earlier), "Manual recovery moved produce left at another residence");
+            h.assertTrue(data.egg(truffle.id()).home().equals(home.id()) && truffle.position().equals(data.egg(truffle.id()).position()),
+                    "Manual recovery must keep the outdoor pickup at its original position");
             nonce = LivestockManagement.open(player); var sell = new LivestockManagePayload(nonce, id, home.id(), "sell", "");
             h.assertTrue(LivestockManagement.apply(player, sell).isEmpty() && PlayerStardewDataAPI.getMoney(player) == 240, "Source sale price wrong");
             h.assertTrue(!LivestockManagement.apply(player, sell).isEmpty() && PlayerStardewDataAPI.getMoney(player) == 240, "Repeated sale paid twice");
@@ -371,6 +703,13 @@ public final class LivestockGameTests {
         h.assertTrue(LivestockOutdoors.reachableGrass(level,farm,home,start)==null,"Offscreen grazing crossed a solid enclosure");
         for(int y=0;y<=3;y++) level.removeBlock(grass.west().above(y),false);
         h.assertTrue(grass.equals(LivestockOutdoors.reachableGrass(level,farm,home,start)),"Open passage did not expose grass");
+        level.setBlock(grass.west(), ModBlocks.COOP_MANAGER.get().defaultBlockState(), 3);
+        h.assertTrue(LivestockOutdoors.reachableGrass(level, farm, home, start) == null,
+                "Offscreen route climbed a residence manager");
+        level.setBlock(grass.west(), Blocks.STONE.defaultBlockState(), 3);
+        h.assertTrue(grass.equals(LivestockOutdoors.reachableGrass(level, farm, home, start)),
+                "Replacing equipment with an ordinary step should reopen the route");
+        level.removeBlock(grass.west(), false);
         level.setBlock(start.above(),Blocks.STONE.defaultBlockState(),3);
         h.assertTrue(LivestockHomes.safe(level,home.claim(),start,LivestockSpecies.WHITE_CHICKEN.dimensions(false)),"Chicken should fit below a one-block ceiling");
         h.assertTrue(!LivestockHomes.safe(level,home.claim(),start,LivestockSpecies.WHITE_COW.dimensions(false)),"Cow was allowed to clip through low ceiling");
@@ -414,6 +753,125 @@ public final class LivestockGameTests {
             residents=new ArrayList<>(List.of(cow));eggs=new ArrayList<>(List.of(new LivestockWorldData.Product(UUID.randomUUID(),id,home.id(),false,0)));
             h.assertTrue(LivestockCollectors.collect(level,home,residents,eggs).isEmpty() && eggs.size()==1 && !residents.getFirst().produce().isEmpty(),"Full collector destroyed produce");
         } finally {farms.deleteFarm(owner);}
+        h.succeed();
+    }
+    @GameTest(batch = "livestock_replay", template = "construction_site", timeoutTicks = 200)
+    public static void replayKeepsWithdrawalsRefillsAndLaterStats(GameTestHelper h) {
+        var level = h.getLevel();
+        var server = level.getServer();
+        var owner = UUID.randomUUID();
+        var farms = FarmInstanceRegistry.get(server);
+        var farm = farms.createFarm(owner, "Replay", "Replay", FarmType.STANDARD);
+        try {
+            var home = selfHome(h, farm);
+            var data = LivestockWorldData.get(server);
+            var boxPos = home.manager().offset(-2, 0, -2);
+            var trough = home.manager().east();
+            level.setBlock(boxPos, ModBlocks.AUTO_GRABBER.get().defaultBlockState(), 3);
+            var box = (com.stardew.craft.blockentity.AutoGrabberBlockEntity) level.getBlockEntity(boxPos);
+            fillHay(level, trough);
+            var feed = com.stardew.craft.api.v1.agriculture.StardewAnimalFacilities.resolve(level, trough);
+            var eggs = new ArrayList<>(List.of(new LivestockWorldData.Product(UUID.randomUUID(), UUID.randomUUID(),
+                    home.id(), false, 0, "duck_egg", 1, null)));
+            var plans = new HashMap<>(LivestockCollectors.collect(level, home, List.of(), eggs));
+            plans.put(trough, feed.plan(feed.access().withHay(feed.access().snapshot(), 0)));
+            var targets = new CompoundTag();
+            var row = new CompoundTag();
+            row.putInt("test:overnight", 4);
+            targets.put(owner.toString(), row);
+            data.prepare(new LivestockWorldData.Batch(home.id(), List.of(), eggs, List.of(trough), List.of(),
+                    farm.getInstanceId(), 17, 8, plans, targets));
+            var interrupted = data.save(new CompoundTag(), server.registryAccess());
+            var last = new ArrayList<>(data.pending().collectors().keySet()).getLast();
+            var original = level.getBlockState(last);
+            level.removeBlock(last, false);
+            try {
+                LivestockService.recover(server);
+                h.assertTrue(data.pendingHome(home.id()) && data.pendingFarm(farm.getInstanceId())
+                                && LivestockHomes.suspended(BuildingWorldData.get(server), home),
+                        "Missing equipment did not isolate the unfinished settlement");
+                UUID otherFarm = UUID.randomUUID(), otherHome = UUID.randomUUID();
+                data.prepare(new LivestockWorldData.Batch(otherHome, List.of(), List.of(), List.of(), List.of(),
+                        otherFarm, 23, 8, Map.of()));
+                var restored = LivestockWorldData.load(data.save(new CompoundTag(), server.registryAccess()), server.registryAccess());
+                h.assertTrue(restored.pendingHome(home.id()) && restored.pendingHome(otherHome),
+                        "A second farm displaced the first journal on reload");
+                LivestockService.recover(server);
+                h.assertTrue(data.pendingHome(home.id()) && !data.pendingHome(otherHome)
+                                && FarmFeed.take(server, otherFarm, 1) == 1 && data.hay(otherFarm) == 22,
+                        "A missing machine blocked another farm");
+                data.removeFarm(otherFarm, Set.of(otherHome));
+                h.assertTrue(last.equals(trough) ? box.isEmpty() : LivestockService.hasHay(level, trough, false),
+                        "Recovery changed another machine before checking the whole plan");
+            } finally {
+                level.setBlock(last, original, 3);
+                if (last.equals(trough)) fillHay(level, trough);
+                else box = (com.stardew.craft.blockentity.AutoGrabberBlockEntity) level.getBlockEntity(boxPos);
+            }
+            box.setItem(0, new ItemStack(net.minecraft.world.item.Items.STONE));
+            LivestockService.retrySettlements(server);
+            h.assertTrue(data.pendingHome(home.id()) && box.getItem(0).is(net.minecraft.world.item.Items.STONE),
+                    "Repair overwrote items added while the settlement was waiting");
+            box.removeItem(0, 1);
+            LivestockService.retrySettlements(server);
+            h.assertFalse(LivestockHomes.suspended(BuildingWorldData.get(server), home), "Repaired home stayed locked");
+            var players = PlayerDataManager.load(savedLedger(server, "stardew_player_data"), server.registryAccess());
+            h.assertTrue(players.getData(owner).getStat("test:overnight") == 4, "Stats were not durable at completion");
+            h.assertFalse(savedLedger(server, "stardew_livestock").contains("Pending"), "Completed journal still on disk");
+            h.assertTrue(box.removeItem(0, 1).is(ModItems.DUCK_EGG.get()) && !LivestockService.hasHay(level, trough, false),
+                    "First settlement did not collect and consume");
+            fillHay(level, trough);
+            PlayerDataManager.getPlayerData(owner).setStat("test:overnight", 6);
+            data.prepare(LivestockWorldData.load(interrupted, server.registryAccess()).pending());
+            LivestockService.recover(server);
+            h.assertTrue(box.isEmpty() && LivestockService.hasHay(level, trough, false),
+                    "Replay restored a withdrawn egg or consumed the replacement hay");
+            h.assertTrue(PlayerDataManager.getPlayerData(owner).getStat("test:overnight") == 6
+                    && data.hay(farm.getInstanceId()) == 17, "Replay rewound statistics or deducted hay again");
+            // A different settlement using the same equipment must still run.
+            data.prepare(new LivestockWorldData.Batch(home.id(), List.of(), eggs, List.of(trough), List.of(),
+                    farm.getInstanceId(), 16, 9, plans, new CompoundTag()));
+            LivestockService.recover(server);
+            h.assertTrue(box.getItem(0).is(ModItems.DUCK_EGG.get()) && !LivestockService.hasHay(level, trough, false),
+                    "Last night's receipt blocked a new day");
+        } finally {
+            farms.deleteFarm(owner);
+        }
+        h.succeed();
+    }
+
+    @GameTest(template = "construction_site", timeoutTicks = 200)
+    public static void collectorMergesBeforeEmptySlotsAndRetriesWholeYield(GameTestHelper h) {
+        var level = h.getLevel();
+        var farms = FarmInstanceRegistry.get(level.getServer());
+        var owner = UUID.randomUUID();
+        var farm = farms.createFarm(owner, "Stack", "Stack", FarmType.STANDARD);
+        try {
+            var home = selfHome(h, farm);
+            var pos = home.manager().offset(-2, 0, -2);
+            level.setBlock(pos, ModBlocks.AUTO_GRABBER.get().defaultBlockState(), 3);
+            var box = (com.stardew.craft.blockentity.AutoGrabberBlockEntity) level.getBlockEntity(pos);
+            var egg = new LivestockWorldData.Product(UUID.randomUUID(), owner, home.id(), false, 0, "duck_egg", 2, null);
+            var stack = LivestockProductEntity.stack(egg, level);
+            int limit = stack.getMaxStackSize();
+            box.setItem(1, LivestockProducts.stack("duck_egg", 1, 2));
+            box.setItem(2, stack.copyWithCount(limit - 1));
+            for (int i = 3; i < box.getContainerSize(); i++)
+                box.setItem(i, new ItemStack(net.minecraft.world.item.Items.STONE, 64));
+            box.setItem(0, new ItemStack(net.minecraft.world.item.Items.STONE, 64));
+            var eggs = new ArrayList<>(List.of(egg));
+            var plans = LivestockCollectors.collect(level, home, List.of(), eggs);
+            h.assertTrue(plans.isEmpty() && eggs.equals(List.of(egg)) && box.getItem(2).getCount() == limit - 1,
+                    "One available unit must not consume part of a double yield");
+            box.setItem(0, ItemStack.EMPTY);
+            plans = LivestockCollectors.collect(level, home, List.of(), eggs);
+            h.assertTrue(eggs.isEmpty() && box.getItem(0).isEmpty(), "Retry should stage both eggs");
+            com.stardew.craft.api.v1.agriculture.StardewAnimalFacilities.apply(level, pos, plans.get(pos));
+            h.assertTrue(box.getItem(2).getCount() == limit && box.getItem(0).getCount() == 1
+                    && ItemStack.isSameItemSameComponents(stack, box.getItem(0))
+                    && box.getItem(1).getCount() == 1 && QualityHelper.getQuality(box.getItem(1)) > 0,
+                    "Merge matching quality first, then put only the remainder in the free slot");
+        } finally { farms.deleteFarm(owner); }
         h.succeed();
     }
     @GameTest(template = "construction_site", timeoutTicks = 200)
@@ -470,7 +928,7 @@ public final class LivestockGameTests {
         try {
             var home=selfHome(h,farm);var pos=home.manager();
             for(int x=-3;x<=2;x++)for(int z:new int[]{-3,3})level.setBlock(pos.offset(x,0,z),ModBlocks.AUTOFEED_TROUGH.get().defaultBlockState(),3);
-            level.setBlock(pos.offset(-2,0,-1),ModBlocks.INCUBATOR.get().defaultBlockState(),3);
+            ResidenceFixtures.place(level, pos.offset(-2,0,-1), ModBlocks.INCUBATOR.get());
             level.setBlock(pos.offset(-2,0,1),ModBlocks.AUTO_PETTER.get().defaultBlockState(),3);
             for(int target=2;target<=3;target++){BuildingWorldData.get(server).acceptSelf(home.id(),home.revision(),BuildingResidence.scan(level,home.claim(),home.family()).eligibleTier());home=BuildingWorldData.get(server).find(home.id());} BuildingResidence.refresh(level,home);home=BuildingWorldData.get(server).find(home.id());h.assertTrue(home.tier()==3,"Tier-three feed fixture invalid");
             var data=LivestockWorldData.get(server);data.hay(farm.getInstanceId(),20);var id=UUID.randomUUID();int day=StardewTimeManager.get().getAbsoluteDay();
@@ -501,7 +959,7 @@ public final class LivestockGameTests {
         }
         level.setBlock(manager, ModBlocks.COOP_MANAGER.get().defaultBlockState(), 3);
         for (int i = 1; i <= 4; i++) level.setBlock(manager.offset(i, 0, 0), ModBlocks.FEED_TROUGH.get().defaultBlockState(), 3);
-        level.setBlock(manager.offset(0, 0, 2), ModBlocks.HAY_HOPPER.get().defaultBlockState(), 3);
+        ResidenceFixtures.place(level, manager.offset(0, 0, 2), ModBlocks.HAY_HOPPER.get());
         var home = BuildingRecord.waiting(farm.getInstanceId(), farm.getSlotIndex(), PrefabDefinitions.COOP, BuildingRecord.Mode.SELF_BUILT,
                 level.dimension().location(), manager, manager, Direction.SOUTH, bounds);
         var buildings = BuildingWorldData.get(level.getServer()); buildings.register(home); buildings.acceptSelf(home.id(),home.revision(),BuildingResidence.scan(level,home.claim(),home.family()).eligibleTier()); BuildingResidence.refresh(level, buildings.find(home.id()));

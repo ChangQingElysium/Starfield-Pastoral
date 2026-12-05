@@ -306,7 +306,7 @@
       "x": -27.5,
       "y": 38,
       "z": 34.5,
-      "ticks": 20,
+      "source_speed": 4,
       "relative": false
     },
     {
@@ -315,7 +315,7 @@
       "x": -27.5,
       "y": 39,
       "z": 25.5,
-      "ticks": 50,
+      "source_speed": 4,
       "relative": false
     },
     {

@@ -2,6 +2,22 @@
   "legacy_id": "Casino",
   "entries": [
     {
+      "item": "stardewcraft:primal_motion",
+      "price": 5000
+    },
+    {
+      "item": "stardewcraft:burnt_offering",
+      "price": 4000
+    },
+    {
+      "item": "stardewcraft:highway_89",
+      "price": 4000
+    },
+    {
+      "item": "stardewcraft:spires",
+      "price": 3000
+    },
+    {
       "item": "stardewcraft:top_hat",
       "price": 8000
     },

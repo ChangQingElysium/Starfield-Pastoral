@@ -40,6 +40,10 @@ public record DesertFestivalQuestionResponsePayload(
     public static void handle(DesertFestivalQuestionResponsePayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) {
+                if ("pierre_backpack".equals(payload.context())) {
+                    com.stardew.craft.shop.PierreCheckout.answer(player, payload.questionIndex(), payload.choiceId());
+                    return;
+                }
                 if (com.stardew.craft.casino.CasinoAccessService.QUESTION_CONTEXT.equals(payload.context())) {
                     com.stardew.craft.casino.CasinoAccessService.handleQuestionResponse(
                             player, payload.choiceId());

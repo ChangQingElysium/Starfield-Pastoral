@@ -48,6 +48,10 @@ public final class MonsterState {
     public boolean claim(Settlement settlement) { return life == Life.DEAD && settled.add(settlement); }
     public List<String> bornDrops() { return List.copyOf(bornDrops); }
     public void addBornDrop(ResourceLocation item) { bornDrops.add(item.toString()); }
+    public void replaceBornDrops(List<String> items) {
+        bornDrops.clear();
+        bornDrops.addAll(items);
+    }
     public List<String> rerollDrops(RandomSource random) {
         var result = new ArrayList<String>();
         for (var drop : dropTable) if (random.nextDouble() < drop.chance()) result.add(drop.item());

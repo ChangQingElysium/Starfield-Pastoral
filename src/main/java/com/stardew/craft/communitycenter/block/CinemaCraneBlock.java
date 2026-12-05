@@ -13,6 +13,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -21,35 +22,50 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A permanent cinema fixture. Each cell owns only the part of the cabinet inside its block. */
 public final class CinemaCraneBlock extends Block {
-    public static final IntegerProperty CELL = IntegerProperty.create("cell", 0, 11);
+    public static final int COMPACT_CELLS = 12;
+    public static final int WIDE_CELLS = 18;
+    public static final IntegerProperty CELL = IntegerProperty.create("cell", 0, COMPACT_CELLS + WIDE_CELLS - 1);
+
+    public static boolean isWide(BlockState state) {
+        return state.getBlock() instanceof CinemaCraneBlock && state.getValue(CELL) >= COMPACT_CELLS;
+    }
+    public static final BooleanProperty JOJA=BooleanProperty.create("joja");
+    // Same uniform fit as the native cell exporter. Keep controls proud of the front plate.
+    private static AABB cabinetBox(double x,double y,double z,double X,double Y,double Z) {
+        return new AABB(10+.75*x,.75*y,10+.75*z,10+.75*X,.75*Y,10+.75*Z);
+    }
     private static final AABB[] ENVELOPE = {
-            new AABB(3,0,6,29,2,28), new AABB(2,2,5,30,13,30),
-            new AABB(2,13,1,30,15,29), new AABB(2,15,5,30,34,29),
-            new AABB(21,15,2,26,21,6), new AABB(8,15,2,12,17,6),
-            new AABB(1,34,4,31,37,29), new AABB(2,37,8,5,39,25),
-            new AABB(27,37,8,30,39,25), new AABB(6,37,5,26,43,11)
+            cabinetBox(-7,0,-1,23,2,17),cabinetBox(-8,2,-3,24,17,18),
+            cabinetBox(-8,14,-6,24,17,-2),cabinetBox(11,7,-4,20,12,-3),
+            cabinetBox(-4,6,-4,3,8,-3),cabinetBox(8,17,-6,21,18,-2),
+            cabinetBox(17,18,-6,20,22,-3),cabinetBox(10,18,-5,13,19,-3),
+            cabinetBox(-8,17,-3,24,55,18),cabinetBox(-7,55,-2,-3,61,3),
+            cabinetBox(19,55,-2,23,61,3),cabinetBox(-1,54,-6,17,62,1),
+            cabinetBox(0,62,-4,16,63,1),cabinetBox(1,63,-4,15,64,1)
     };
-    private static final VoxelShape[][] SHAPES = new VoxelShape[4][12];
+    private static final VoxelShape[][] SHAPES = new VoxelShape[4][COMPACT_CELLS + WIDE_CELLS];
     static {
         for (Direction facing : Direction.Plane.HORIZONTAL) {
-            for (int i=0; i<12; i++) SHAPES[facing.get2DDataValue()][i]=shape(i,facing);
+            for (int i=0; i<COMPACT_CELLS + WIDE_CELLS; i++) SHAPES[facing.get2DDataValue()][i]=shape(i,facing);
         }
     }
 
     public CinemaCraneBlock() {
         super(Properties.of().strength(-1,3600000).noOcclusion().noLootTable()
                 .sound(SoundType.METAL).pushReaction(PushReaction.BLOCK));
-        registerDefaultState(defaultBlockState().setValue(CELL,0)
+        registerDefaultState(defaultBlockState().setValue(CELL,0).setValue(JOJA,false)
                 .setValue(BlockStateProperties.HORIZONTAL_FACING,Direction.NORTH));
     }
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block,BlockState> builder) {
-        builder.add(CELL,BlockStateProperties.HORIZONTAL_FACING);
+        builder.add(CELL,JOJA,BlockStateProperties.HORIZONTAL_FACING);
     }
 
     public static BlockPos offset(int cell, Direction facing) {
-        return BlockPos.ZERO.relative(facing.getClockWise(),cell%2)
-                .relative(facing.getOpposite(),(cell/2)%2).above(cell/4);
+        int width = cell >= COMPACT_CELLS ? 3 : 2;
+        int index = cell >= COMPACT_CELLS ? cell - COMPACT_CELLS : cell;
+        return BlockPos.ZERO.relative(facing.getClockWise(),index % width)
+                .relative(facing.getOpposite(),index / width % 2).above(index / (width * 2));
     }
 
     private static VoxelShape shape(int cell,Direction facing) {
@@ -90,7 +106,9 @@ public final class CinemaCraneBlock extends Block {
 
     @Override protected BlockState mirror(BlockState state,Mirror mirror) {
         if (mirror==Mirror.NONE) return state;
-        return rotate(state,mirror.getRotation(state.getValue(BlockStateProperties.HORIZONTAL_FACING))).setValue(CELL,state.getValue(CELL)^1);
+        int cell = state.getValue(CELL);
+        int mirrored = isWide(state) ? cell + 2 - 2 * ((cell - COMPACT_CELLS) % 3) : cell ^ 1;
+        return rotate(state,mirror.getRotation(state.getValue(BlockStateProperties.HORIZONTAL_FACING))).setValue(CELL,mirrored);
     }
 
     @Override public BlockState playerWillDestroy(Level level,BlockPos pos,BlockState state,Player player) {
@@ -98,7 +116,9 @@ public final class CinemaCraneBlock extends Block {
             var facing=state.getValue(BlockStateProperties.HORIZONTAL_FACING);
             int cell=state.getValue(CELL);
             var root=pos.subtract(offset(cell,facing));
-            for (int i=0; i<12; i++) {
+            int first = isWide(state) ? COMPACT_CELLS : 0;
+            int count = isWide(state) ? WIDE_CELLS : COMPACT_CELLS;
+            for (int i=first; i<first + count; i++) {
                 var part=root.offset(offset(i,facing));
                 var found=level.getBlockState(part);
                 if (i!=cell && found.is(this) && found.getValue(CELL)==i

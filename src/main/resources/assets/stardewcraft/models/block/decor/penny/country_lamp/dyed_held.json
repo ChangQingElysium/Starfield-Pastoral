@@ -1,0 +1,6 @@
+{
+ "parent": "stardewcraft:block/decor/penny/country_lamp/held",
+ "textures": {
+  "cloth": "stardewcraft:block/decor/penny/country_lamp_off_cloth"
+ }
+}

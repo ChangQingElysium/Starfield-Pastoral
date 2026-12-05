@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:decor/carpet/wizard_stone_flooring",
+  "textures": {
+    "cloth": "stardewcraft:block/decor/carpet/wizard_stone_flooring_dyed",
+    "particle": "stardewcraft:block/decor/carpet/wizard_stone_flooring_dyed_particle"
+  }
+}

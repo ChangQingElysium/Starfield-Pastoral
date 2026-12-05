@@ -7,18 +7,16 @@ import com.stardew.craft.entity.ModEntities;
 import com.stardew.craft.entity.junimo.JunimoEntity;
 import com.stardew.craft.interior.InteriorSubspaceManager;
 import com.stardew.craft.sound.ModSounds;
-import com.stardew.craft.StardewCraft;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nullable;
-import java.util.List;
+import net.minecraft.sounds.SoundEvent;
 
-/**
- * 在 Bundle 完成后生成一只搬运 Junimo：fadeIn → 持物寻路到小屋 → fadeOut 消失。
- */
+/** One resident per room, reused for the note, deliveries and the star. */
 @SuppressWarnings("null")
 public final class JunimoSpawner {
 
@@ -35,6 +33,33 @@ public final class JunimoSpawner {
         0xA014DC, // 6 Joja        – Purple
     };
 
+    // Junimo.cs temporary helpers draw independently of the resident's room colour.
+    private static final int[] COMMON = {0x32CD32, 0xFFA500, 0x90EE90, 0xD2B48C,
+            0xADFF2F, 0x7CFC00, 0x98FB98, 0x40E0D0};
+    private static final int[] RARE = {0xFF0000, 0xDAA520, 0xFFFF00, 0x00FF00,
+            0x00FFB4, 0x0064FF, 0x9370DB, 0xFA8072};
+
+    public static int helperColor(net.minecraft.util.RandomSource random) {
+        boolean rare = random.nextDouble() < .01;
+        int color = (rare ? RARE : COMMON)[random.nextInt(8)];
+        return rare && random.nextDouble() < .01 ? 0xFFFFFF : color;
+    }
+
+    /** The original cues reach the whole room. Preserve direction even beyond normal MC earshot. */
+    public static void roomSound(ServerLevel level, BlockPos origin, BlockPos source, SoundEvent sound, float volume) {
+        var room = hall(origin);
+        long seed = level.random.nextLong();
+        for (var player : level.players()) {
+            if (!room.contains(player.position())) continue;
+            var ear = player.getEyePosition();
+            var delta = source.getCenter().subtract(ear);
+            var at = ear.add(delta.scale(Math.min(1, 8 / Math.max(1, delta.length()))));
+            player.connection.send(new net.minecraft.network.protocol.game.ClientboundSoundPacket(
+                    net.minecraft.core.registries.BuiltInRegistries.SOUND_EVENT.wrapAsHolder(sound),
+                    SoundSource.NEUTRAL, at.x, at.y, at.z, volume, 1, seed));
+        }
+    }
+
     /**
      * 根据 areaId 获取对应颜色。
      */
@@ -43,150 +68,168 @@ public final class JunimoSpawner {
         return AREA_COLORS[areaId];
     }
 
-    /**
-     * SDV parity: bringBundleBackToHut()
-     * 在 JunimoNote 方块位置附近生成一只搬运 Junimo。
-     * Junimo fadeIn → 持有彩色包裹 → 寻路到 Junimo 小屋入口 → 到达后播放 Ship 音效 + fadeOut。
-     *
-     * @param level        服务端世界
-     * @param noteBlockPos JunimoNote 方块的世界坐标
-     * @param areaId       区域 ID (决定颜色)
-     * @return 生成的 Junimo 实体，或 null 如果生成失败
-     */
+    /** The room resident reappears beside the donor, delivers the bundle and stays in the hall. */
     @Nullable
-    public static JunimoEntity spawnBundleCarrier(ServerLevel level, BlockPos noteBlockPos, int areaId, int bundleColorIndex) {
-        return spawnBundleCarrier(level, noteBlockPos, areaId, bundleColorIndex, null);
+    public static JunimoEntity spawnBundleCarrier(ServerLevel level, BlockPos donorPos, int areaId, int bundleColorIndex) {
+        return spawnBundleCarrier(level, donorPos, areaId, bundleColorIndex, null);
     }
 
     @Nullable
-    public static JunimoEntity spawnBundleCarrier(ServerLevel level, BlockPos noteBlockPos, int areaId, int bundleColorIndex, BlockPos ccOrigin) {
-        JunimoEntity junimo = new JunimoEntity(ModEntities.JUNIMO.get(), level);
-        junimo.setJunimoColor(getColorForArea(areaId));
-        junimo.setHoldingType(JunimoEntity.HOLDING_BUNDLE);
-        junimo.setBundleColor(JunimoEntity.getColorFromBundleColorIndex(bundleColorIndex));
-        BlockPos spawnPos = findOpenAdjacentPos(level, noteBlockPos);
-        junimo.setPos(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
-        level.addFreshEntity(junimo);
-        StardewCraft.LOGGER.info("[CC-Junimo] Spawned carrier Junimo at {} for area {} (notePos={})",
-                spawnPos, areaId, noteBlockPos);
+    public static JunimoEntity spawnBundleCarrier(ServerLevel level, BlockPos donorPos, int areaId, int bundleColorIndex, BlockPos ccOrigin) {
+        BlockPos baseOrigin = ccOrigin != null ? ccOrigin : InteriorSubspaceManager.CC_ORIGIN;
+        var resident = resident(level, baseOrigin, areaId);
+        // bringBundleBackToHut ignores another delivery while the same actor is already carrying.
+        if (resident != null && resident.getTags().contains("cc_carrier")) return resident;
+        JunimoEntity junimo = beginDelivery(level, resident, areaId, donorPos, bundleColorIndex, null);
+        if (junimo == null) return null;
 
-        // SDV: playSound("junimoMeep1") — 用 TINY_WHIP 替代
-        level.playSound(null, spawnPos, ModSounds.TINY_WHIP.get(), SoundSource.NEUTRAL, 1.0f, 1.2f);
+        if (level.random.nextFloat() < .25f) speakLater(level, junimo, "thanks");
 
         // SDV: pathfind to Point(25, 10) = Junimo Hut entrance
-        BlockPos baseOrigin = ccOrigin != null ? ccOrigin : InteriorSubspaceManager.CC_ORIGIN;
         BlockPos hutPos = baseOrigin.offset(CCAreaRegistry.JUNIMO_HUT_ENTRANCE_OFFSET);
-        junimo.setTarget(hutPos, () -> {
+        junimo.setTarget(hutPos, WALK, () -> {
             // SDV: junimoReachedHutToReturnBundle → playSound("Ship"), holdingBundle = false
-            level.playSound(null, hutPos, ModSounds.SHIP.get(), SoundSource.NEUTRAL, 0.8f, 1.0f);
+            roomSound(level, baseOrigin, junimo.blockPosition(), ModSounds.SHIP.get(), .8f);
             junimo.setHoldingType(JunimoEntity.HOLDING_NONE);
-            junimo.startFadeOut();
+            junimo.removeTag("cc_carrier");
+            idle(junimo, areaId);
+            junimo.goalSelector.addGoal(1, new FleeFromPlayerGoal(junimo, 5, 1));
         });
 
         return junimo;
     }
 
-    /**
-     * 寻找一个开放的相邻位置来生成 Junimo。
-     */
-    private static BlockPos findOpenAdjacentPos(ServerLevel level, BlockPos center) {
-        // 优先检查上面一格然后再检查四个方向
-        BlockPos[] candidates = {
-            center.above(),
-            center.north(), center.south(), center.east(), center.west(),
-            center.north().above(), center.south().above(),
-            center.east().above(), center.west().above()
-        };
-        for (BlockPos pos : candidates) {
-            if (level.isEmptyBlock(pos) && level.isEmptyBlock(pos.above())) {
-                return pos;
+    static void speakLater(ServerLevel level, JunimoEntity actor, String group) {
+        var text = net.minecraft.network.chat.Component.translatable("stardewcraft.cc.carrier." + group
+                + (level.random.nextBoolean() ? "1" : "2"));
+        com.stardew.craft.time.StardewSimulationTaskScheduler.schedule(level, 60 + level.random.nextInt(60), () -> {
+            if (!actor.isAlive() || !actor.getTags().contains("cc_carrier")
+                    || group.equals("star") != actor.getTags().stream().anyMatch(t -> t.startsWith("cc_star_"))) return;
+            PacketDistributor.sendToPlayersTrackingEntity(actor,
+                    new com.stardew.craft.network.payload.NpcSpeechBubblePayload(actor.getId(), text, 42));
+        });
+    }
+
+    private static boolean open(ServerLevel level, BlockPos cell) {
+        if (level.getBlockState(cell.below()).getCollisionShape(level, cell.below()).isEmpty()) return false;
+        var box = new AABB(cell.getX()+.2, cell.getY(), cell.getZ()+.2,
+                cell.getX()+.8, cell.getY()+.8, cell.getZ()+.8);
+        return level.noCollision(box) && level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                box, e -> !e.isInvisible()).isEmpty();
+    }
+
+    @Nullable
+    private static BlockPos findOpenAdjacentPos(ServerLevel level, BlockPos center, int area, @Nullable BlockPos starOrigin) {
+        var adjacent = new java.util.ArrayList<BlockPos>();
+        for (var direction : net.minecraft.core.Direction.Plane.HORIZONTAL) {
+            var cell = center.relative(direction);
+            if (open(level, cell)) adjacent.add(cell);
+        }
+        if (!adjacent.isEmpty()) return adjacent.get(level.random.nextInt(adjacent.size()));
+        if (starOrigin != null) {
+            // The bulletin note hangs over the corridor. Its return strip is smaller than the repair area.
+            var bounds = CCAreaRegistry.getArea(area);
+            var min = area == 5 ? starOrigin.offset(44, 1, 13) : bounds.boundsMinWorld(starOrigin);
+            var max = area == 5 ? starOrigin.offset(49, 1, 14) : bounds.boundsMaxWorld(starOrigin);
+            for (int i = 0; i < 20; i++) {
+                var cell = new BlockPos(level.random.nextIntBetweenInclusive(min.getX(), max.getX()), center.getY(),
+                        level.random.nextIntBetweenInclusive(min.getZ(), max.getZ()));
+                if (open(level, cell)) return cell;
             }
         }
-        // 回退到原位上方
-        return center.above();
+        // Wider MC furniture can occupy all four neighbours. Never materialize inside it.
+        for (int radius = 2; radius <= 4; radius++) {
+            for (var cell : BlockPos.betweenClosed(center.offset(-radius, 0, -radius), center.offset(radius, 0, radius)))
+                if (cell.distManhattan(center) == radius && open(level, cell)) return cell.immutable();
+        }
+        return null;
     }
 
     // ═══════════════════════════════════════════════════════════════════
     //  IDLE JUNIMOS — SDV CommunityCenter.resetSharedState() parity
     // ═══════════════════════════════════════════════════════════════════
 
-    /**
-     * SDV parity: CommunityCenter.resetSharedState() spawns an idle Junimo NPC
-     * at each JunimoNote position (notePos + 2 tiles south) for every area where
-     * shouldNoteAppearInArea() is true and the area is not yet complete.
-     * <p>
-     * Call this when a player enters the CC interior. First removes any existing
-     * idle Junimos to avoid duplicates.
-     *
-     * @param friendly if true, Junimos follow player (canReadJunimoText); if false, they flee
-     */
-    public static void spawnIdleJunimos(ServerLevel level, boolean friendly) {
-        spawnIdleJunimos(level, friendly, null, null);
+    public static AABB hall(BlockPos origin) {
+        return new AABB(origin).expandTowards(InteriorSubspaceManager.CC_WIDTH - 1,
+                InteriorSubspaceManager.CC_HEIGHT - 1, InteriorSubspaceManager.CC_LENGTH - 1);
     }
 
-    /**
-     * Per-player 版本，指定玩家 UUID 和 CC 原点。
-     */
-    public static void spawnIdleJunimos(ServerLevel level, boolean friendly, java.util.UUID playerUUID, BlockPos ccOrigin) {
-        CommunityCenterSavedData data = CommunityCenterSavedData.get();
-        java.util.UUID uid = playerUUID != null ? playerUUID : new java.util.UUID(0L, 0L);
-        if (data.areAllAreasComplete(uid)) return;
+    private static void idle(JunimoEntity junimo, int area) {
+        junimo.finishDelivery();
+        junimo.setNoTimeout(true);
+        junimo.addTag("cc_temporary");
+        junimo.addTag("cc_room_" + area);
+        junimo.addTag("cc_idle_junimo");
+        junimo.addTag("cc_idle_" + area);
+    }
 
-        // Remove any existing idle Junimos in this player's CC to avoid duplicates
-        removeIdleJunimos(level, ccOrigin);
+    static void befriend(JunimoEntity junimo, int area) {
+        junimo.removeTag("cc_carrier");
+        junimo.removeTag("cc_star_" + area);
+        idle(junimo, area);
+        junimo.goalSelector.addGoal(1, new FollowPlayerGoal(junimo, 5, 1));
+    }
 
+    // SDV walks one pixel per 60 Hz update with a bundle or star and three on the fetch leg.
+    // On ordinary floor Mob.setSpeed supplies both forward input and acceleration.
+    // Steady displacement = .98 * speed² / (1 - .91 * floor friction).
+    static final double WALK = Math.sqrt((60.0 / (64 * 20)) * (1 - .91 * .6) / .98) / .28;
+    static final double FETCH = Math.sqrt(3) * WALK;
+
+    @Nullable
+    static JunimoEntity resident(ServerLevel level, BlockPos origin, int area) {
+        return level.getEntitiesOfClass(JunimoEntity.class, hall(origin),
+                j -> j.isAlive() && j.getTags().contains("cc_room_" + area)).stream().findFirst().orElse(null);
+    }
+
+    @Nullable
+    static JunimoEntity beginDelivery(ServerLevel level, @Nullable JunimoEntity resident, int area,
+                                      BlockPos near, int bundleColor, @Nullable BlockPos starOrigin) {
+        // An unfinished delivery continues from its current position when the room is repaired.
+        if (resident != null && resident.isHolding()) return resident;
+        BlockPos pos = findOpenAdjacentPos(level, near, area, starOrigin);
+        if (pos == null) return null;
+        var actor = resident != null ? resident : new JunimoEntity(ModEntities.JUNIMO.get(), level);
+        actor.goalSelector.removeAllGoals(goal -> goal instanceof FleeFromPlayerGoal || goal instanceof FollowPlayerGoal);
+        actor.getNavigation().stop();
+        actor.removeTag("cc_idle_junimo");
+        actor.removeTag("cc_idle_" + area);
+        actor.addTag("cc_room_" + area);
+        actor.addTag("cc_temporary");
+        actor.addTag("cc_carrier");
+        actor.setNoTimeout(true);
+        actor.setJunimoColor(getColorForArea(area));
+        actor.setHoldingType(JunimoEntity.HOLDING_BUNDLE);
+        actor.setBundleColor(JunimoEntity.getColorFromBundleColorIndex(bundleColor));
+        actor.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
+        if (resident == null) actor.setPos(pos.getX() + .5, pos.getY(), pos.getZ() + .5);
+        else actor.teleportTo(pos.getX() + .5, pos.getY(), pos.getZ() + .5);
+        actor.appearForDelivery();
+        if (resident == null && !level.addFreshEntity(actor)) return null;
+        return actor;
+    }
+
+    /** Only unfinished rooms with an unlocked note have a resident on a fresh visit. */
+    public static void spawnIdleJunimos(ServerLevel level, java.util.UUID owner, BlockPos origin) {
+        removeIdleJunimos(level, origin);
+        if (CommunityCenterSavedData.get().areAllAreasComplete(owner)) return;
         for (var entry : CCAreaRegistry.ALL_AREAS.entrySet()) {
-            int areaId = entry.getKey();
-            if (!CommunityCenterProgress.shouldNoteAppearInArea(areaId, uid)) continue;
-            if (data.isAreaComplete(uid, areaId)) continue;
-
-            CCAreaRegistry.AreaBounds bounds = entry.getValue();
-            BlockPos notePos = ccOrigin != null ? bounds.noteWorldPos(ccOrigin) : bounds.noteWorldPos();
-            // SDV: new Junimo(new Vector2(notePos.X, notePos.Y + 2) * 64f, area)
-            // In 3D: 2 blocks south (+Z) from note
-            BlockPos idlePos = notePos.south(2);
-            BlockPos spawnPos = findOpenAdjacentPos(level, idlePos);
-
-            JunimoEntity junimo = new JunimoEntity(ModEntities.JUNIMO.get(), level);
-                junimo.setJunimoColor(getColorForArea(areaId));
-            junimo.setHoldingType(JunimoEntity.HOLDING_NONE);
-            junimo.setPos(spawnPos.getX() + 0.5, spawnPos.getY(), spawnPos.getZ() + 0.5);
-            // Idle Junimos are permanent (no timeout) and friendly
-            junimo.setNoTimeout(true);
-            // Tag for identification and cleanup
-            junimo.addTag("cc_idle_junimo");
-            // SDV parity: Junimo AI based on canReadJunimoText
-            // Idle Junimos should have friendly behavior (follow gently)
-            // The flee behavior is handled separately when player enters without canReadJunimoText
-            if (friendly) {
-                junimo.goalSelector.addGoal(1, new FollowPlayerGoal(junimo, 8.0, 0.4));
-            } else {
-                junimo.goalSelector.addGoal(1, new FleeFromPlayerGoal(junimo, 6.0, 0.6));
-            }
+            int area = entry.getKey();
+            if (area >= 6 || !CommunityCenterProgress.shouldNoteAppearInArea(area, owner)) continue;
+            if (resident(level, origin, area) != null) continue;
+            BlockPos pos = findOpenAdjacentPos(level, entry.getValue().noteWorldPos(origin).south(2), area, null);
+            if (pos == null) continue;
+            var junimo = new JunimoEntity(ModEntities.JUNIMO.get(), level);
+            junimo.setJunimoColor(getColorForArea(area));
+            junimo.setPos(pos.getX() + .5, pos.getY(), pos.getZ() + .5);
+            idle(junimo, area);
+            junimo.goalSelector.addGoal(1, new FleeFromPlayerGoal(junimo, 5, 1));
             level.addFreshEntity(junimo);
         }
     }
 
-    /**
-     * Remove all idle Junimos from a specific CC interior.
-     */
-    public static void removeIdleJunimos(ServerLevel level, BlockPos ccOrigin) {
-        BlockPos origin = ccOrigin != null ? ccOrigin : InteriorSubspaceManager.CC_ORIGIN;
-        AABB ccBox = new AABB(
-                origin.getX(), origin.getY(), origin.getZ(),
-                origin.getX() + 23, origin.getY() + 8, origin.getZ() + 69
-        );
-        List<JunimoEntity> existing = level.getEntitiesOfClass(JunimoEntity.class, ccBox,
-                e -> e.getTags().contains("cc_idle_junimo"));
-        for (JunimoEntity j : existing) {
-            j.discard();
-        }
-    }
-
-    /**
-     * Remove all idle Junimos from the default CC interior.
-     */
-    public static void removeIdleJunimos(ServerLevel level) {
-        removeIdleJunimos(level, null);
+    public static void removeIdleJunimos(ServerLevel level, BlockPos origin) {
+        for (var actor : level.getEntitiesOfClass(JunimoEntity.class, hall(origin),
+                j -> j.getTags().contains("cc_idle_junimo"))) actor.discard();
     }
 }

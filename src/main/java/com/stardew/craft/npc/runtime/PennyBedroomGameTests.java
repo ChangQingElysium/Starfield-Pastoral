@@ -45,7 +45,7 @@ public final class PennyBedroomGameTests {
     private static final String OFFER = PennyBedroom.OFFER;
     private static final List<String> FLAGS = List.of("pennyQuilt0", "pennyQuilt1", "pennyQuilt2", "noQuilt");
 
-    @GameTest(templateNamespace = "stardewcraft_farmhouse_exterior", template = "empty", timeoutTicks = 1600)
+    @GameTest(batch = "penny_offers_bedroom_at_residents_oven", templateNamespace = "stardewcraft_farmhouse_exterior", template = "empty", timeoutTicks = 1600)
     public static void pennyOffersBedroomAtResidentsOven(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var clock = StardewTimeManager.get();
@@ -242,7 +242,7 @@ public final class PennyBedroomGameTests {
         h.succeed();
     }
 
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=1600)
+    @GameTest(batch = "penny_room_survives_robins_nursery_upgrade", templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=1600)
     public static void pennyRoomSurvivesRobinsNurseryUpgrade(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var owner = MarriageHouseholdGameTests.recordingPlayer(level,UUID.randomUUID(),"June",ignored -> {});
@@ -255,7 +255,7 @@ public final class PennyBedroomGameTests {
         }
         var clock = StardewTimeManager.get();
         int oldDay=clock.getCurrentDay(), oldSeason=clock.getCurrentSeason();
-        h.startSequence().thenWaitUntil(() -> h.assertTrue(FarmhouseRenovation.prepareSite(level,chunks),"Load house site"))
+        h.startSequence().thenWaitUntil(() -> FarmhouseExteriorGameTests.awaitChunkWork(h, FarmhouseRenovation.prepareSite(level,chunks), "Load house site"))
                 .thenExecute(() -> {
             try {
                 h.assertTrue(StructureLoader.loadAndPlaceFarmSchematicWithResult(level,farm.getFarmLayout().schematic(),farm.getOrigin()),
@@ -319,7 +319,7 @@ public final class PennyBedroomGameTests {
         }).thenSucceed();
     }
 
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=1600)
+    @GameTest(batch = "penny_returns_the_residents_furniture", templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=1600)
     public static void pennyReturnsTheResidentsFurniture(GameTestHelper h) {
         var level=h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var host=MarriageHouseholdGameTests.recordingPlayer(level,UUID.randomUUID(),"Host",ignored -> {});
@@ -348,12 +348,12 @@ public final class PennyBedroomGameTests {
             level.setBlock(painted,picture,2);
             h.assertTrue(painting.placeExtensions(level,painted,picture),"Hang the original first painting on the north bedroom wall");
             var bed=FarmhouseInterior.bedAt(level,home).block();
-            var hutch=(com.stardew.craft.block.decor.DesertPrizeFurniture)com.stardew.craft.block.ModBlocks.ABIGAIL_GUINEA_PIG_HUTCH.get();
+            var desk=(com.stardew.craft.block.decor.DesertPrizeFurniture)com.stardew.craft.block.ModBlocks.HALEY_COMPUTER_DESK.get();
             var root=home.position(24,1,5);
-            var hutchState=hutch.defaultBlockState();
-            level.setBlock(root,hutchState,2);
-            h.assertTrue(hutch.placeExtensions(level,root,hutchState),"Install a genuine four-cell hutch");
-            var parts=hutch.placementPositions(root,hutchState.getValue(com.stardew.craft.block.decor.MapDecorStaticBlock.FACING));
+            var deskState=desk.defaultBlockState();
+            level.setBlock(root,deskState,2);
+            h.assertTrue(desk.placeExtensions(level,root,deskState),"Install a genuine four-cell desk");
+            var parts=desk.placementPositions(root,deskState.getValue(com.stardew.craft.block.decor.MapDecorStaticBlock.FACING));
             var table=com.stardew.craft.block.ModBlocks.OAK_TABLE.get();
             var living=home.position(12,1,4);
             level.setBlockAndUpdate(living,table.defaultBlockState());
@@ -386,7 +386,7 @@ public final class PennyBedroomGameTests {
                     obstructions.add(lid);
                 }
             }
-            // The hutch's upper cells will be vacated too. Occupy the two floor cells that could still take boxes.
+            // The desk's upper cells will be vacated too. Occupy the two floor cells that could still take boxes.
             var blockers=new ArrayList<net.minecraft.world.entity.decoration.ArmorStand>();
             for (var cell : parts) {
                 if (cell.getY()!=root.getY()) continue;
@@ -402,18 +402,18 @@ public final class PennyBedroomGameTests {
             FarmArrivalScene.crossedFarmhouseEntry(resident,home.cabin().door());
             FarmArrivalScene.sample(resident);
             h.assertTrue(tables.stream().allMatch(pos -> level.getBlockState(pos).is(table))
-                    && parts.stream().allMatch(pos -> level.getBlockState(pos).is(hutch)), "No chest space leaves everything intact");
+                    && parts.stream().allMatch(pos -> level.getBlockState(pos).is(desk)), "No chest space leaves everything intact");
             for (var stand : blockers) stand.discard();
             for (var cell : obstructions) level.removeBlock(cell,false);
             host.setPos(resident.position());
             FarmArrivalScene.crossedFarmhouseEntry(host,home.cabin().door());
             FarmArrivalScene.sample(host);
-            h.assertTrue(level.getBlockState(root).is(hutch),"Visiting host cannot pack another player's belongings");
+            h.assertTrue(level.getBlockState(root).is(desk),"Visiting host cannot pack another player's belongings");
             FarmArrivalScene.crossedFarmhouseEntry(resident,home.cabin().door());
             FarmArrivalScene.sample(resident);
             var names=new java.util.HashSet<String>();
             int returnedBeds=0;
-            int boxes=0,returnedTables=0,returnedHutches=0,returnedArt=0,dressed=0,tinted=0,diamonds=0;
+            int boxes=0,returnedTables=0,returnedDesks=0,returnedArt=0,dressed=0,tinted=0,diamonds=0;
             ItemStack tintedTable=ItemStack.EMPTY;
             for(int x=19;x<=27;x++) for(int z=1;z<=7;z++) {
                 var pos=home.position(x,1,z);
@@ -439,7 +439,7 @@ public final class PennyBedroomGameTests {
                                 tintedTable=item;
                             }
                         }
-                    } else if(item.is(hutch.asItem())) returnedHutches+=item.getCount();
+                    } else if(item.is(desk.asItem())) returnedDesks+=item.getCount();
                     else if(item.is(painting.asItem())) returnedArt+=item.getCount();
                     else if(item.is(net.minecraft.world.item.Items.DIAMOND)) {
                         diamonds+=item.getCount();
@@ -448,9 +448,9 @@ public final class PennyBedroomGameTests {
                     else h.assertTrue(item.isEmpty() || item.is(com.stardew.craft.block.ModBlocks.TABLE_PLANT.get().asItem()) || item.is(com.stardew.craft.block.ModBlocks.BIRCH_END_TABLE.get().asItem()) || item.is(com.stardew.craft.block.ModBlocks.SMALL_PINE.get().asItem()) || item.is(com.stardew.craft.block.ModBlocks.MANICURED_PINE.get().asItem()) || item.is(com.stardew.craft.block.ModBlocks.BIRCH_TABLE.get().asItem()) || item.is(com.stardew.craft.block.ModBlocks.SMALL_CRYSTAL.get().asItem()) || item.is(com.stardew.craft.block.ModBlocks.CHAIR_3.get().asItem()) || item.is(com.stardew.craft.block.ModBlocks.NIGHT_SKY_DECAL_1.get().asItem()) || item.is(com.stardew.craft.block.ModBlocks.NIGHT_SKY_DECAL_2.get().asItem()) || item.is(com.stardew.craft.block.ModBlocks.NIGHT_SKY_DECAL_3.get().asItem()),"Only recovered belongings or obstructed bedroom gifts in new chests");
                 }
             }
-            h.assertTrue(boxes==2 && returnedBeds==1 && returnedTables==38 && returnedHutches==1 && returnedArt==1 && dressed==expectedDressed && tinted==1 && diamonds==38
-                    && names.equals(expectedNames), "All 38 distinct gems, 38 tables and one hutch recovered exactly once");
-            h.assertTrue(parts.stream().noneMatch(pos -> level.getBlockState(pos).is(hutch))
+            h.assertTrue(boxes==2 && returnedBeds==1 && returnedTables==38 && returnedDesks==1 && returnedArt==1 && dressed==expectedDressed && tinted==1 && diamonds==38
+                    && names.equals(expectedNames), "All 38 distinct gems, 38 tables and one desk recovered exactly once");
+            h.assertTrue(parts.stream().noneMatch(pos -> level.getBlockState(pos).is(desk))
                     && level.getBlockEntity(originalChest)==oldChest && oldChest.getItem(0).getCount()==5
                     && !level.getBlockState(painted).is(painting) && level.getBlockEntity(dresserPos)==drawer && drawer.getItem(0).getCount()==7
                     && level.getBlockEntity(pot)==oldPot && level.getBlockState(bed).is(com.stardew.craft.block.ModBlocks.STARRY_DOUBLE_BED.get())
@@ -467,7 +467,7 @@ public final class PennyBedroomGameTests {
             FarmArrivalScene.crossedFarmhouseEntry(resident,home.cabin().door());
             FarmArrivalScene.sample(resident);
             h.assertTrue(level.getBlockState(returnedToRoom).is(table),"Later visits keep furniture placed after delivery");
-            StardewCraft.LOGGER.info("[PENNY-PACK] Passed occupied return sites and retry, guest isolation, 38 differently named tabletop diamonds, 38 tables, tinted cloth, one complete hutch, original first painting, two saved and reloaded blue chests, protected previous chest, stocked dresser, garden pot, adult bed, living room and later edits.");
+            StardewCraft.LOGGER.info("[PENNY-PACK] Passed occupied return sites and retry, guest isolation, 38 differently named tabletop diamonds, 38 tables, tinted cloth, one complete desk, original first painting, two saved and reloaded blue chests, protected previous chest, stocked dresser, garden pot, adult bed, living room and later edits.");
         } finally {
             farms.deleteFarm(host.getUUID());
         }

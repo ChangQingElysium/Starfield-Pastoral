@@ -1,0 +1,341 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "bottle": "stardewcraft:block/trash/discarded_bottle_blue",
+    "particle": "stardewcraft:block/trash/discarded_bottle_blue_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        0.5,
+        6.5
+      ],
+      "to": [
+        3,
+        3.5,
+        9.5
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            0.5,
+            1.5
+          ],
+          "texture": "#bottle"
+        },
+        "down": {
+          "uv": [
+            1.5,
+            0.0,
+            2.0,
+            1.5
+          ],
+          "texture": "#bottle"
+        },
+        "east": {
+          "uv": [
+            4.75,
+            0.0,
+            6.25,
+            1.5
+          ],
+          "texture": "#bottle"
+        },
+        "west": {
+          "uv": [
+            3.0,
+            0.0,
+            4.5,
+            1.5
+          ],
+          "texture": "#bottle"
+        },
+        "north": {
+          "uv": [
+            2.25,
+            0.0,
+            2.75,
+            1.5
+          ],
+          "texture": "#bottle"
+        },
+        "south": {
+          "uv": [
+            0.75,
+            0.0,
+            1.25,
+            1.5
+          ],
+          "texture": "#bottle"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "from": [
+        3,
+        1,
+        7
+      ],
+      "to": [
+        7,
+        3,
+        9
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            1.75,
+            2.0,
+            2.75
+          ],
+          "texture": "#bottle"
+        },
+        "down": {
+          "uv": [
+            4.5,
+            1.75,
+            6.5,
+            2.75
+          ],
+          "texture": "#bottle"
+        },
+        "north": {
+          "uv": [
+            6.75,
+            1.75,
+            8.75,
+            2.75
+          ],
+          "texture": "#bottle"
+        },
+        "south": {
+          "uv": [
+            2.25,
+            1.75,
+            4.25,
+            2.75
+          ],
+          "texture": "#bottle"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "from": [
+        7,
+        0,
+        6
+      ],
+      "to": [
+        9,
+        4,
+        10
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            3.0,
+            1.0,
+            5.0
+          ],
+          "texture": "#bottle"
+        },
+        "down": {
+          "uv": [
+            2.5,
+            3.0,
+            3.5,
+            5.0
+          ],
+          "texture": "#bottle"
+        },
+        "west": {
+          "uv": [
+            5.0,
+            3.0,
+            7.0,
+            5.0
+          ],
+          "texture": "#bottle"
+        },
+        "north": {
+          "uv": [
+            3.75,
+            3.0,
+            4.75,
+            5.0
+          ],
+          "texture": "#bottle"
+        },
+        "south": {
+          "uv": [
+            1.25,
+            3.0,
+            2.25,
+            5.0
+          ],
+          "texture": "#bottle"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "from": [
+        9,
+        0,
+        6
+      ],
+      "to": [
+        12,
+        4,
+        10
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            5.25,
+            1.5,
+            7.25
+          ],
+          "texture": "#bottle"
+        },
+        "down": {
+          "uv": [
+            3.5,
+            5.25,
+            5.0,
+            7.25
+          ],
+          "texture": "#bottle"
+        },
+        "north": {
+          "uv": [
+            5.25,
+            5.25,
+            6.75,
+            7.25
+          ],
+          "texture": "#bottle"
+        },
+        "south": {
+          "uv": [
+            1.75,
+            5.25,
+            3.25,
+            7.25
+          ],
+          "texture": "#bottle"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    },
+    {
+      "from": [
+        12,
+        0,
+        6
+      ],
+      "to": [
+        14,
+        4,
+        10
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            7.5,
+            1.0,
+            9.5
+          ],
+          "texture": "#bottle"
+        },
+        "down": {
+          "uv": [
+            2.5,
+            7.5,
+            3.5,
+            9.5
+          ],
+          "texture": "#bottle"
+        },
+        "east": {
+          "uv": [
+            5.0,
+            7.5,
+            7.0,
+            9.5
+          ],
+          "texture": "#bottle"
+        },
+        "north": {
+          "uv": [
+            3.75,
+            7.5,
+            4.75,
+            9.5
+          ],
+          "texture": "#bottle"
+        },
+        "south": {
+          "uv": [
+            1.25,
+            7.5,
+            2.25,
+            9.5
+          ],
+          "texture": "#bottle"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "y",
+        "angle": -45
+      }
+    }
+  ]
+}

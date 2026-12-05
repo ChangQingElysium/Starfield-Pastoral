@@ -18,7 +18,7 @@ public final class SceneSequenceCommand implements EventCommand {
         for (var element : instructions) {
             var step = EventCommandFactory.create(element.getAsJsonObject());
             if (!(step instanceof NavigateActorCommand || step instanceof EnterConcertBusCommand || step instanceof FaceActorCommand
-                    || step instanceof PauseCommand || step instanceof SpeakCommand || step instanceof EmoteCommand
+                    || step instanceof TextAboveHeadCommand || step instanceof PauseCommand || step instanceof SpeakCommand || step instanceof EmoteCommand
                     || step instanceof JumpCommand || step instanceof ActorTransferCommand
                     || step instanceof AnimateCommand || step instanceof PlaySoundCommand || step instanceof RemoveActorCommand))
                 throw new IllegalArgumentException("Invalid actor route step " + element);
@@ -35,6 +35,10 @@ public final class SceneSequenceCommand implements EventCommand {
         var step = route.get(next);
         step.tick(player);
         if (step.isComplete() && ++next < route.size()) route.get(next).start(player);
+    }
+
+    @Override public void onSkip(EventPlayer player) {
+        if (!isComplete()) route.get(next).onSkip(player);
     }
 
     @Override public boolean isComplete() { return next == route.size(); }

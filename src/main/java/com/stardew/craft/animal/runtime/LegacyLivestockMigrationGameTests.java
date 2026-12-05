@@ -192,6 +192,14 @@ public final class LegacyLivestockMigrationGameTests {
             buildings.acceptSelf(home.id(), 0, 1);
             var player = FakePlayerFactory.get(fixture.level, new GameProfile(fixture.owner, "RehomeKeeper")); player.moveTo(fixture.manager.getCenter());
             var nonce = LivestockManagement.open(player, animal.id().toString());
+            var document = java.util.UUID.randomUUID();
+            var lift = new BuildingMoveLift(fixture.owner, document, buildings.find(home.id()), new CompoundTag(), null);
+            h.assertTrue(buildings.beginMoveLift(lift) == BuildingWorldData.Result.SUCCESS, "Cannot reserve target home");
+            var blocked = LivestockManagement.apply(player, new LivestockManagePayload(nonce, animal.id(), home.id(), "move", ""));
+            h.assertTrue("unavailable".equals(blocked) && data.find(animal.id()).home().equals(animal.home()),
+                    "Stale management request entered a reserved home: " + blocked);
+            buildings.finishMoveLift(home.id(), fixture.owner, document);
+            nonce = LivestockManagement.open(player, animal.id().toString());
             var result = LivestockManagement.apply(player, new LivestockManagePayload(nonce, animal.id(), home.id(), "move", ""));
             h.assertTrue(result.isEmpty(), "Migrated orphan could not use management: " + result);
             var moved = data.find(animal.id());
@@ -259,8 +267,8 @@ public final class LegacyLivestockMigrationGameTests {
             for (var pos : BlockPos.betweenClosed(bounds.min(), bounds.maxInclusive())) level.setBlock(pos, pos.getY() == manager.getY() - 1 ? Blocks.STONE.defaultBlockState() : Blocks.AIR.defaultBlockState(), 3);
             if (managerPresent) level.setBlock(manager, (family.equals("coop") ? ModBlocks.COOP_MANAGER : ModBlocks.BARN_MANAGER).get().defaultBlockState(), 3);
             for (int x = -4; x <= 3; x++) level.setBlock(manager.offset(x, 0, -3), ModBlocks.FEED_TROUGH.get().defaultBlockState(), 3);
-            level.setBlock(manager.north(2), ModBlocks.HAY_HOPPER.get().defaultBlockState(), 3);
-            if (family.equals("coop")) level.setBlock(manager.west(3), ModBlocks.INCUBATOR.get().defaultBlockState(), 3);
+            com.stardew.craft.gametest.ResidenceFixtures.place(level, manager.north(2), ModBlocks.HAY_HOPPER.get());
+            if (family.equals("coop")) com.stardew.craft.gametest.ResidenceFixtures.place(level, manager.west(3), ModBlocks.INCUBATOR.get());
         }
         String animalKey() { return "animal:" + animalId; }
         void awaitEntityChunks(GameTestHelper h, Runnable action) {

@@ -1,0 +1,128 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "0": "stardewcraft:block/joja/cinema_purple_vehicle/cinema_vehicle_reused",
+    "particle": "stardewcraft:block/joja/cinema_purple_vehicle/cinema_vehicle_paint_particle"
+  },
+  "render_type": "minecraft:solid",
+  "elements": [
+    {
+      "from": [
+        -6,
+        10,
+        -6
+      ],
+      "to": [
+        7,
+        12,
+        22
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.9375,
+            4.1875,
+            8.34375,
+            4.25
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            9.71875,
+            4.1875,
+            10.59375,
+            4.25
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            8.375,
+            4.1875,
+            8.78125,
+            4.25
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            8.8125,
+            4.1875,
+            9.6875,
+            4.25
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            10.625,
+            4.1875,
+            11.03125,
+            5.0625
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        8,
+        10,
+        -12
+      ],
+      "to": [
+        11,
+        12,
+        20
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.65625,
+            6.25,
+            2.75,
+            6.3125
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            3.8125,
+            6.25,
+            4.8125,
+            6.3125
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            2.78125,
+            6.25,
+            3.78125,
+            6.3125
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            4.84375,
+            6.25,
+            4.9375,
+            7.25
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            4.96875,
+            6.25,
+            5.0625,
+            7.25
+          ],
+          "texture": "#0"
+        }
+      }
+    }
+  ]
+}

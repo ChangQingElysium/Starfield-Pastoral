@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/ginger_island/physics_101",
+  "textures": {
+    "frame": "stardewcraft:block/ginger_island/physics_101_primer"
+  }
+}

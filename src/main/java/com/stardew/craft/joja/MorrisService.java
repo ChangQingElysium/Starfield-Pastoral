@@ -18,6 +18,7 @@ import com.stardew.craft.npc.runtime.TownCeremonyAwards;
  * <pre>
  *   未入会：
  *     首次见面（未设 JOJA_GREETING）      → greeting
+ *     非农场主或未看导览                 → 普通问候，无入会选项
  *     CC 已完成                           → greetingBase_CommunityCenterComplete
  *     其他                                → greetingBase_MembershipAvailable (Yes/No)
  *       Yes → signup_confirm (Yes/No)
@@ -63,7 +64,7 @@ public final class MorrisService {
         // ── 未入会分支 ──
         if (!CCStoryFlags.isJojaMember(player)) {
             // SDV: 今天刚签了 JojaMember（尚未 flush 到 mailFlags）→ Morris_ComeBackLater
-            if (com.stardew.craft.mail.MailService.hasMailFlagForTomorrow(player, CCStoryFlags.JOJA_MEMBER)) {
+            if (CCStoryFlags.farmHasOrWillHave(player, CCStoryFlags.JOJA_MEMBER)) {
                 speak(player, I18N_COME_BACK_LATER);
                 return InteractionResult.SUCCESS;
             }
@@ -72,13 +73,8 @@ public final class MorrisService {
                 speak(player, I18N_GREETING);
                 return InteractionResult.SUCCESS;
             }
-            boolean ccComplete = CCStoryFlags.hasFlag(player, CCStoryFlags.CC_IS_COMPLETE);
-            boolean weekend = isWeekend();
-            if (ccComplete) {
-                speak(player, weekend ? I18N_WEEKEND_CC_DONE : I18N_FIRST_CC_DONE);
-            } else {
-                speak(player, weekend ? I18N_WEEKEND_MEMBERSHIP : I18N_FIRST_MEMBERSHIP);
-            }
+            String unavailable = unavailableMembershipDialogue(player);
+            speak(player, unavailable != null ? unavailable : (isWeekend() ? I18N_WEEKEND_MEMBERSHIP : I18N_FIRST_MEMBERSHIP));
             return InteractionResult.SUCCESS;
         }
 
@@ -89,7 +85,7 @@ public final class MorrisService {
             return InteractionResult.SUCCESS;
         }
         // SDV: 有任一 jojaXxx 还在明日待生效队列 → Morris_StillProcessingOrder
-        if (hasAnyJojaAreaPending(player)) {
+        if (JojaCDService.processing(player)) {
             speak(player, I18N_PROCESSING);
             return InteractionResult.SUCCESS;
         }
@@ -97,7 +93,8 @@ public final class MorrisService {
             speak(player, I18N_NO_MORE_CD);
             return InteractionResult.SUCCESS;
         }
-        speak(player, I18N_CD_FORM_OFFER);
+        boolean male = com.stardew.craft.player.PlayerDataManager.getPlayerData(player).isMale();
+        speak(player, male ? I18N_CD_FORM_OFFER : I18N_CD_FORM_OFFER + "_female");
         return InteractionResult.SUCCESS;
     }
 
@@ -105,6 +102,13 @@ public final class MorrisService {
     public static boolean handleAnswer(ServerPlayer player, String nextDialogueNode) {
         if (com.stardew.craft.communitycenter.state.CommunityCenterOwnership.hasReopened(player)) return false;
         if (nextDialogueNode == null) return false;
+        if (NODE_JOIN_YES.equals(nextDialogueNode) || NODE_SIGNUP_YES.equals(nextDialogueNode)) {
+            String unavailable = unavailableMembershipDialogue(player);
+            if (unavailable != null) {
+                speak(player, unavailable);
+                return true;
+            }
+        }
         return switch (nextDialogueNode) {
             case NODE_JOIN_YES -> {
                 // 第一次 Yes → 二次确认
@@ -124,6 +128,7 @@ public final class MorrisService {
                 }
                 // SDV JojaMart.cs:47 addMailForTomorrow("JojaMember", noLetter: true, sendToEveryone: true)
                 CCStoryFlags.addFarmFlagForTomorrow(player, CCStoryFlags.JOJA_MEMBER);
+                JojaCDService.recordCompletionIfReady(player);
                 com.stardew.craft.quest.QuestManager quests = com.stardew.craft.quest.QuestManager.of(player);
                 if (quests != null) {
                     quests.removeQuest("26", player);
@@ -132,7 +137,11 @@ public final class MorrisService {
                 yield true;
             }
             case NODE_CD_YES -> {
-                // 打开 CD form
+                if (!CCStoryFlags.isJojaMember(player) || sawWarehouseCeremony(player)) yield true;
+                if (JojaCDService.processing(player)) {
+                    speak(player, I18N_PROCESSING);
+                    yield true;
+                }
                 com.stardew.craft.npc.runtime.NpcDialogueTopicService
                         .onJojaDevelopmentFormViewed(player);
                 JojaCDService.openMenu(player);
@@ -166,18 +175,25 @@ public final class MorrisService {
 
     // ────────────────────────────────────────
 
-    private static boolean sawWarehouseCeremony(ServerPlayer player) {
-        return EventSeenData.get(player.serverLevel()).hasSeen(player.getUUID(), TownCeremonyAwards.JOJA);
+    // JojaMart.checkAction uses the host. Farm ownership can change while the confirmation is open.
+    private static String unavailableMembershipDialogue(ServerPlayer player) {
+        if (CCStoryFlags.isJojaMember(player) || CCStoryFlags.farmHasOrWillHave(player, CCStoryFlags.JOJA_MEMBER))
+            return I18N_COME_BACK_LATER;
+        var id = player.getUUID();
+        boolean weekend = isWeekend();
+        if (!com.stardew.craft.cutscene.server.ServerPreconditionEvaluator.isStoryHost(player))
+            return weekend ? "stardewcraft.npc.morris.weekend_second_player" : "stardewcraft.npc.morris.second_player";
+        if (!com.stardew.craft.communitycenter.state.FarmTownHistory.toured(id))
+            return weekend ? "stardewcraft.npc.morris.weekend_greeting" : "stardewcraft.npc.morris.first_greeting";
+        if (CCStoryFlags.farmHasOrWillHave(player, CCStoryFlags.CC_IS_COMPLETE)
+                || CCStoryFlags.hasFlag(player, CCStoryFlags.CC_IS_COMPLETE)
+                || com.stardew.craft.communitycenter.state.CommunityCenterSavedData.get().areAllAreasComplete(id))
+            return weekend ? I18N_WEEKEND_CC_DONE : I18N_FIRST_CC_DONE;
+        return null;
     }
 
-    private static boolean hasAnyJojaAreaPending(ServerPlayer p) {
-        for (String flag : new String[]{
-                CCStoryFlags.JOJA_VAULT, CCStoryFlags.JOJA_BOILER_ROOM,
-                CCStoryFlags.JOJA_CRAFTS_ROOM, CCStoryFlags.JOJA_PANTRY,
-                CCStoryFlags.JOJA_FISH_TANK}) {
-            if (com.stardew.craft.mail.MailService.hasMailFlagForTomorrow(p, flag)) return true;
-        }
-        return false;
+    private static boolean sawWarehouseCeremony(ServerPlayer player) {
+        return EventSeenData.get(player.serverLevel()).hasSeen(player.getUUID(), TownCeremonyAwards.JOJA);
     }
 
     private static boolean isWeekend() {

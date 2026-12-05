@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/checkers_painting",
+  "textures": {
+    "haft": "stardewcraft:block/decor/checkers_painting_paint"
+  }
+}

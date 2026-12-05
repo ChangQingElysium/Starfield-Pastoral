@@ -102,11 +102,17 @@
     },
     {
       "texture": "stardewcraft:textures/cinema/films/1_8.png",
-      "ticks": 130
+      "ticks": 130,
+      "shake": true
     },
     {
       "texture": "stardewcraft:textures/cinema/films/1_9.png",
-      "ticks": 130
+      "ticks": 70
+    },
+    {
+      "texture": "stardewcraft:textures/cinema/films/1_9.png",
+      "ticks": 60,
+      "shake": true
     }
   ],
   "loves": [
@@ -130,5 +136,678 @@
     "emily",
     "linus",
     "jas"
+  ],
+  "readings": [
+    {
+      "start": 80,
+      "resume": 140,
+      "text": "Mysterium_Scene1"
+    },
+    {
+      "start": 180,
+      "resume": 240,
+      "text": "Mysterium_Scene2"
+    },
+    {
+      "start": 270,
+      "resume": 330,
+      "text": "Mysterium_Scene5"
+    },
+    {
+      "start": 538,
+      "resume": 598,
+      "text": "Mysterium_Scene8"
+    },
+    {
+      "start": 738,
+      "resume": 798,
+      "text": "Mysterium_Scene10"
+    },
+    {
+      "start": 808,
+      "resume": 868,
+      "text": "Mysterium_Scene11"
+    }
+  ],
+  "audio": [
+    {
+      "tick": -10,
+      "music": true,
+      "sound": "stardewcraft:music_lava_ambient"
+    },
+    {
+      "tick": 250,
+      "music": false,
+      "sound": "stardewcraft:bat_screech"
+    },
+    {
+      "tick": 340,
+      "music": false,
+      "sound": "stardewcraft:serpent_hit"
+    },
+    {
+      "tick": 380,
+      "music": false,
+      "sound": "stardewcraft:shadow_hit"
+    },
+    {
+      "tick": 386,
+      "music": false,
+      "sound": "stardewcraft:serpent_die"
+    },
+    {
+      "tick": 386,
+      "music": true,
+      "sound": "stardewcraft:music_spring_night_ambient"
+    },
+    {
+      "tick": 598,
+      "music": true,
+      "sound": "stardewcraft:music_spirits_eve"
+    },
+    {
+      "tick": 608,
+      "music": false,
+      "sound": "stardewcraft:skeleton_die"
+    },
+    {
+      "tick": 738,
+      "music": false,
+      "sound": "stardewcraft:shadowpeep"
+    },
+    {
+      "tick": 808,
+      "music": false,
+      "sound": "stardewcraft:shadow_die"
+    }
+  ],
+  "lead_ticks": 10,
+  "title": "Mysterium_Title",
+  "guest_dialogue": {
+    "penny": [
+      {
+        "before": "Penny_*_BeforeMovie",
+        "after": "Penny_*_AfterMovie",
+        "taste": 2,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "message",
+                "key": "Penny_*_DuringMovie"
+              }
+            ]
+          },
+          {
+            "actions": [
+              {
+                "op": "shake",
+                "value": 60
+              },
+              {
+                "op": "pause",
+                "value": 10
+              },
+              {
+                "op": "emote",
+                "value": 28
+              },
+              {
+                "op": "speak",
+                "key": "Penny_horror_DuringMovie"
+              }
+            ]
+          }
+        ],
+        "with": [
+          "pam"
+        ]
+      },
+      {
+        "before": "Penny_horror_BeforeMovie",
+        "after": "Penny_horror_AfterMovie",
+        "taste": 0,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "shake",
+                "value": 60
+              },
+              {
+                "op": "pause",
+                "value": 10
+              },
+              {
+                "op": "emote",
+                "value": 28
+              },
+              {
+                "op": "speak",
+                "key": "Penny_horror_DuringMovie"
+              }
+            ]
+          },
+          {
+            "actions": [
+              {
+                "op": "speak",
+                "key": "Penny_dislike_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "pam": [
+      {
+        "before": "Pam_*_BeforeMovie",
+        "after": "Pam_*_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "krobus": [
+      {
+        "before": "Krobus_fall_movie_0_BeforeMovie",
+        "after": "Krobus_fall_movie_0_AfterMovie",
+        "taste": 1,
+        "during": [
+          {
+            "point": "mysterium_shadow",
+            "actions": [
+              {
+                "op": "message",
+                "key": "Krobus_fall_movie_0_DuringMovie_2"
+              },
+              {
+                "op": "speak",
+                "key": "Krobus_fall_movie_0_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "wizard": [
+      {
+        "before": "Wizard_fall_movie_0_BeforeMovie",
+        "after": "Wizard_fall_movie_0_AfterMovie",
+        "taste": 2,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "message",
+                "key": "Wizard_fall_movie_0_DuringMovie_2"
+              },
+              {
+                "op": "speak",
+                "key": "Wizard_fall_movie_0_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "george": [
+      {
+        "before": "George_dislike_BeforeMovie",
+        "after": "George_dislike_AfterMovie",
+        "taste": 0
+      }
+    ],
+    "alex": [
+      {
+        "before": "Alex_like_BeforeMovie",
+        "after": "Alex_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "evelyn": [
+      {
+        "before": "Evelyn_dislike_BeforeMovie",
+        "after": "Evelyn_dislike_AfterMovie",
+        "taste": 0,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "shake",
+                "value": 60
+              },
+              {
+                "op": "pause",
+                "value": 10
+              },
+              {
+                "op": "message",
+                "key": "Evelyn_dislike_DuringMovie_2"
+              },
+              {
+                "op": "speak",
+                "key": "Evelyn_dislike_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "pierre": [
+      {
+        "before": "Pierre_like_BeforeMovie",
+        "after": "Pierre_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "abigail": [
+      {
+        "before": "Abigail_love_BeforeMovie",
+        "after": "Abigail_love_AfterMovie",
+        "taste": 2,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "shake",
+                "value": 60
+              },
+              {
+                "op": "pause",
+                "value": 10
+              },
+              {
+                "op": "message",
+                "key": "Abigail_love_DuringMovie_2"
+              },
+              {
+                "op": "speak",
+                "key": "Abigail_love_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "caroline": [
+      {
+        "before": "Caroline_like_BeforeMovie",
+        "after": "Caroline_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "harvey": [
+      {
+        "before": "Harvey_dislike_BeforeMovie",
+        "after": "Harvey_dislike_AfterMovie",
+        "taste": 0,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "shake",
+                "value": 60
+              },
+              {
+                "op": "pause",
+                "value": 10
+              },
+              {
+                "op": "message",
+                "key": "Harvey_dislike_DuringMovie_2"
+              },
+              {
+                "op": "speak",
+                "key": "Harvey_dislike_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "gus": [
+      {
+        "before": "Gus_fall_movie_0_BeforeMovie",
+        "after": "Gus_fall_movie_0_AfterMovie",
+        "taste": 0
+      }
+    ],
+    "lewis": [
+      {
+        "before": "Lewis_dislike_BeforeMovie",
+        "after": "Lewis_dislike_AfterMovie",
+        "taste": 0
+      }
+    ],
+    "jodi": [
+      {
+        "before": "Jodi_like_BeforeMovie",
+        "after": "Jodi_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "sam": [
+      {
+        "before": "Sam_horror_BeforeMovie",
+        "after": "Sam_horror_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "vincent": [
+      {
+        "before": "Vincent_dislike_BeforeMovie",
+        "after": "Vincent_dislike_AfterMovie",
+        "taste": 0,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "shake",
+                "value": 5
+              },
+              {
+                "op": "pause",
+                "value": 10
+              },
+              {
+                "op": "shake",
+                "value": 5
+              },
+              {
+                "op": "pause",
+                "value": 10
+              },
+              {
+                "op": "emote",
+                "value": 28
+              },
+              {
+                "op": "message",
+                "key": "Vincent_dislike_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "kent": [
+      {
+        "before": "Kent_dislike_BeforeMovie",
+        "after": "Kent_dislike_AfterMovie",
+        "taste": 0,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "emote",
+                "value": 28
+              },
+              {
+                "op": "message",
+                "key": "Kent_dislike_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "clint": [
+      {
+        "before": "Clint_like_BeforeMovie",
+        "after": "Clint_like_AfterMovie",
+        "taste": 1,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "message",
+                "key": "Clint_like_DuringMovie_2"
+              },
+              {
+                "op": "speak",
+                "key": "Clint_like_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "emily": [
+      {
+        "before": "Emily_dislike_BeforeMovie",
+        "after": "Emily_dislike_AfterMovie",
+        "taste": 0,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "message",
+                "key": "Emily_dislike_DuringMovie_2"
+              },
+              {
+                "op": "speak",
+                "key": "Emily_dislike_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "haley": [
+      {
+        "before": "Haley_like_BeforeMovie",
+        "after": "Haley_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "maru": [
+      {
+        "before": "Maru_like_BeforeMovie",
+        "after": "Maru_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "sebastian": [
+      {
+        "before": "Sebastian_love_BeforeMovie",
+        "after": "Sebastian_love_AfterMovie",
+        "taste": 2,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "emote",
+                "value": 32
+              },
+              {
+                "op": "message",
+                "key": "Sebastian_love_DuringMovie_2"
+              },
+              {
+                "op": "speak",
+                "key": "Sebastian_love_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "robin": [
+      {
+        "before": "Robin_like_BeforeMovie",
+        "after": "Robin_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "demetrius": [
+      {
+        "before": "Demetrius_like_BeforeMovie",
+        "after": "Demetrius_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "linus": [
+      {
+        "before": "Linus_dislike_BeforeMovie",
+        "after": "Linus_dislike_AfterMovie",
+        "taste": 0,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "emote",
+                "value": 28
+              },
+              {
+                "op": "message",
+                "key": "Linus_dislike_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "dwarf": [
+      {
+        "before": "Dwarf_love_BeforeMovie",
+        "after": "Dwarf_love_AfterMovie",
+        "taste": 2,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "message",
+                "key": "Dwarf_love_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "marnie": [
+      {
+        "before": "Marnie_like_BeforeMovie",
+        "after": "Marnie_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "shane": [
+      {
+        "before": "Shane_like_BeforeMovie",
+        "after": "Shane_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "jas": [
+      {
+        "before": "Jas_horror_BeforeMovie",
+        "after": "Jas_horror_AfterMovie",
+        "taste": 0,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "shake",
+                "value": 5
+              },
+              {
+                "op": "pause",
+                "value": 10
+              },
+              {
+                "op": "shake",
+                "value": 5
+              },
+              {
+                "op": "pause",
+                "value": 10
+              },
+              {
+                "op": "emote",
+                "value": 28
+              },
+              {
+                "op": "message",
+                "key": "Jas_horror_DuringMovie_2"
+              },
+              {
+                "op": "speak",
+                "key": "Jas_horror_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ],
+    "leah": [
+      {
+        "before": "Leah_love_BeforeMovie",
+        "after": "Leah_love_AfterMovie",
+        "taste": 2
+      }
+    ],
+    "sandy": [
+      {
+        "before": "Sandy_love_BeforeMovie",
+        "after": "Sandy_love_AfterMovie",
+        "taste": 2
+      }
+    ],
+    "elliott": [
+      {
+        "before": "Elliott_love_BeforeMovie",
+        "after": "Elliott_love_AfterMovie",
+        "taste": 2
+      }
+    ],
+    "willy": [
+      {
+        "before": "Willy_like_BeforeMovie",
+        "after": "Willy_like_AfterMovie",
+        "taste": 1
+      }
+    ],
+    "leo": [
+      {
+        "before": "Leo_like_BeforeMovie",
+        "after": "Leo_like_AfterMovie",
+        "taste": 1,
+        "during": [
+          {
+            "actions": [
+              {
+                "op": "pause",
+                "value": 10
+              },
+              {
+                "op": "emote",
+                "value": 32
+              },
+              {
+                "op": "message",
+                "key": "Leo_like_DuringMovie"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "reaction_points": [
+    {
+      "tick": 250,
+      "name": ""
+    },
+    {
+      "tick": 386,
+      "name": ""
+    },
+    {
+      "tick": 598,
+      "name": ""
+    },
+    {
+      "tick": 868,
+      "name": "mysterium_shadow"
+    }
   ]
 }

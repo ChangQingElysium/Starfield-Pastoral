@@ -1,0 +1,246 @@
+{
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "0": "stardewcraft:block/catalogue_cauldron/painted",
+    "particle": "stardewcraft:block/catalogue_cauldron/painted_metal"
+  },
+  "elements": [
+    {
+      "name": "foot_7",
+      "from": [
+        3.7574,
+        0,
+        8.0
+      ],
+      "to": [
+        12.2426,
+        3.3,
+        8.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.4375,
+            0.0,
+            4.9375,
+            0.1875
+          ],
+          "texture": "#0",
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8.0,
+          0,
+          8.0
+        ]
+      }
+    },
+    {
+      "name": "underside_7",
+      "from": [
+        4.5074,
+        0.25,
+        7.6893
+      ],
+      "to": [
+        12.9926,
+        0.25,
+        9.8107
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            8.4375,
+            0.0,
+            8.9375,
+            0.125
+          ],
+          "texture": "#0",
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          8.75,
+          0.25,
+          8.75
+        ]
+      }
+    },
+    {
+      "name": "heel_7",
+      "from": [
+        2.3003,
+        3.25,
+        6.1893
+      ],
+      "to": [
+        12.1997,
+        3.25,
+        8.3107
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            14.5,
+            0.0,
+            15.125,
+            0.125
+          ],
+          "texture": "#0",
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          7.25,
+          3.25,
+          7.25
+        ]
+      }
+    },
+    {
+      "name": "belly_7",
+      "from": [
+        1.5503,
+        3,
+        6.5
+      ],
+      "to": [
+        11.4497,
+        16,
+        6.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.5,
+            1.4375,
+            5.125,
+            2.25
+          ],
+          "texture": "#0",
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          6.5,
+          3,
+          6.5
+        ]
+      }
+    },
+    {
+      "name": "shoulder_7",
+      "from": [
+        2.3003,
+        15.75,
+        6.1893
+      ],
+      "to": [
+        12.1997,
+        15.75,
+        8.3107
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            9.25,
+            1.4375,
+            9.875,
+            1.5625
+          ],
+          "texture": "#0",
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          7.25,
+          15.75,
+          7.25
+        ]
+      }
+    },
+    {
+      "name": "inner_throat_7",
+      "from": [
+        4.7574,
+        6.45,
+        9.0
+      ],
+      "to": [
+        13.2426,
+        19,
+        9.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            1.6875,
+            3.125,
+            2.1875,
+            3.875
+          ],
+          "texture": "#0"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          9.0,
+          7,
+          9.0
+        ]
+      }
+    },
+    {
+      "name": "well_7",
+      "from": [
+        5.5074,
+        6.75,
+        8.6893
+      ],
+      "to": [
+        13.9926,
+        6.75,
+        10.8107
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            5.4375,
+            3.125,
+            5.9375,
+            3.25
+          ],
+          "texture": "#0"
+        }
+      },
+      "rotation": {
+        "angle": 45,
+        "axis": "y",
+        "origin": [
+          9.75,
+          6.75,
+          9.75
+        ]
+      }
+    }
+  ]
+}

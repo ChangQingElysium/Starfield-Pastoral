@@ -1,7 +1,7 @@
-// Upstream-SHA256: 0af72d150f9ba4d8db60264c25189c002e2a8f9fe8d665bfbbfd89b71396f02f
+// Upstream-SHA256: abd319563315c17c487a3f41a01898be42d6c0ea8dc8cf999a03c7bd438cee80
 package com.stardew.craft.blockentity;
 
-
+import com.stardew.craft.StardewCraft;
 import com.stardew.craft.animal.runtime.*;
 import com.stardew.craft.building.runtime.*;
 import com.stardew.craft.block.utility.IncubatorBlock;
@@ -21,7 +21,9 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.neoforged.neoforge.network.PacketDistributor;
+import java.io.UncheckedIOException;
 import java.util.UUID;
+import java.util.concurrent.CompletionException;
 
 /** New-home incubation. The egg's persisted receipt becomes the newborn's stable identity. */
 public class IncubatorBlockEntity extends TimedProductionBlockEntity
@@ -66,7 +68,7 @@ public class IncubatorBlockEntity extends TimedProductionBlockEntity
     private boolean overnightOnly;
     private String legacyIncubationKey = "";
     public record RemainingTime(int days, int hours, int minutes) {}
-    public enum ClaimResult { SUCCESS, NOT_READY, NOT_IN_BUILDING, NOT_OWNER, INVALID_BUILDING, BUILDING_FULL, INVALID_EGG, NAME_DUPLICATE, FAILED }
+    public enum ClaimResult { SUCCESS, NOT_READY, NOT_IN_BUILDING, NOT_OWNER, INVALID_BUILDING, BUILDING_FULL, INVALID_EGG, NAME_DUPLICATE, FAILED, INVALID_NAME }
     public IncubatorBlockEntity(BlockPos pos, BlockState state) { super(ModBlockEntities.INCUBATOR.get(), pos, state); }
     @Override protected boolean readyCheckRequiresProduct() { return false; }
     public boolean isReady() { return ready; }
@@ -80,6 +82,13 @@ public class IncubatorBlockEntity extends TimedProductionBlockEntity
     private long readyAtOnMachineClock() { return legacyClock ? migrateLegacyAbsMinute(readyAtAbsMinute) : readyAtAbsMinute; }
     private static long morningOf(long minute) { return Math.floorDiv(minute, EFFECTIVE_MINUTES_PER_DAY) * EFFECTIVE_MINUTES_PER_DAY; }
     @Override public long getRemainingAbsMinutes() { return input.isEmpty() ? 0 : Math.max(0, readyAtOnMachineClock() - getCurrentAbsMinute()); }
+    public boolean waitingForMorning() {
+        if (!overnightOnly || !isWorking()) return false;
+        long now = getCurrentAbsMinute();
+        long deadline = readyAtOnMachineClock();
+        return morningOf(now) < deadline && deadline <= now;
+    }
+
     @Override protected boolean computeReady() {
         if (input.isEmpty() || readyAtAbsMinute < 0) return false;
         long now = getCurrentAbsMinute();
@@ -111,6 +120,12 @@ public class IncubatorBlockEntity extends TimedProductionBlockEntity
         // Built-in coop incubators start at tier two.
         return home.family().equals(PrefabDefinitions.COOP) && home.tier() < 2 ? null : home;
     }
+    // Keep existing eggs claimable once the residence qualifies again, even in a legacy machine.
+    private BuildingRecord insertionHome(ServerLevel level, ItemStack egg) {
+        var home = home(level, egg);
+        return home != null && ResidenceEquipment.complete(level, LivestockHomes.bounds(home), worldPosition) ? home : null;
+    }
+
     private BuildingRecord oldEggCoop(ServerLevel level) {
         if (!input.is(ModItems.OSTRICH_EGG.get())) return null;
         var coop = FarmFeed.home(level, worldPosition);
@@ -120,13 +135,16 @@ public class IncubatorBlockEntity extends TimedProductionBlockEntity
 
     private BuildingRecord hatchHome(ServerLevel level) {
         var coop = oldEggCoop(level);
-        return coop == null ? home(level, input) : OstrichHousing.availableBarn(level, coop, true, true);
+        var buildings = BuildingWorldData.get(level.getServer());
+        if (coop != null && LivestockHomes.suspended(buildings, coop)) return null;
+        var target = coop == null ? home(level, input) : OstrichHousing.availableBarn(level, coop, true, true);
+        return LivestockHomes.suspended(buildings, target) ? null : target;
     }
 
     public static void serverTick(Level world, BlockPos pos, BlockState state, IncubatorBlockEntity be) {
         if (!(world instanceof ServerLevel level) || level.getGameTime() % 20 != 0) return;
         be.migrateLegacyIncubation(level);
-        if (be.alreadyClaimed(level)) be.clearClaimed(level);
+        if (be.alreadyClaimed(level)) be.clear();
         boolean housed = be.hasInput() && (be.home(level, be.input) != null || be.oldEggCoop(level) != null);
         if (housed && !be.ready && be.refreshReady()) { be.ready = true; be.setChanged(); be.syncToClient(); }
         boolean working = be.isWorking() && housed;
@@ -140,7 +158,7 @@ public class IncubatorBlockEntity extends TimedProductionBlockEntity
     public boolean tryInsert(ItemStack stack, Player player) { return tryInsertWithResult(stack, player).inserted(); }
     public InsertResult tryInsertWithResult(ItemStack stack, Player player) {
         if (!(level instanceof ServerLevel server) || !(player instanceof ServerPlayer actor) || !input.isEmpty()) return InsertResult.fail();
-        var home = home(server, stack);
+        var home = insertionHome(server, stack);
         if (home == null || incubationMinutes(stack)<=0 || !BuildingService.canManage(actor, home)) return InsertResult.fail();
         start(stack, actor.getUUID()); if (!actor.isCreative()) stack.shrink(1); return InsertResult.success();
     }
@@ -151,7 +169,7 @@ public class IncubatorBlockEntity extends TimedProductionBlockEntity
         com.stardew.craft.animal.model.AnimalBuildingType type;
         try{type=com.stardew.craft.animal.model.AnimalBuildingType.of(home.family().getPath(),home.tier());}catch(IllegalArgumentException unavailable){return null;}
         var bounds=LivestockHomes.bounds(home);var residents=LivestockWorldData.get(server.getServer());
-        var members=residents.all().stream().filter(a->a.home().equals(home.id())).map(a->-a.randomId()).collect(java.util.stream.Collectors.toSet());
+        var members=residents.all().stream().filter(a->a.livesIn(home)).map(a->-a.randomId()).collect(java.util.stream.Collectors.toSet());
         var farm=LivestockOutdoors.farm(server.getServer(),home);
         return new com.stardew.craft.animal.model.AnimalBuildingRecord(home.id().toString(),farm==null?"":farm.getOwnerUUID().toString(),type,home.displayName(),home.dimension().toString(),home.manager(),
                 Math.max(bounds.maxExclusive().getX()-bounds.min().getX(),bounds.maxExclusive().getZ()-bounds.min().getZ())/2,
@@ -177,74 +195,161 @@ public class IncubatorBlockEntity extends TimedProductionBlockEntity
         setChanged(); syncToClient();
         syncLoadedState();
     }
-    public boolean offerOstrichHatch(ServerPlayer player) {
-        if (!input.is(ModItems.OSTRICH_EGG.get()) || !refreshReady()) return false;
-        var home = home(player.serverLevel(), input);
-        if (home == null || !BuildingService.canManage(player, home)) return false;
+    public boolean offerHatch(ServerPlayer player, UUID residence) {
+        if (!(level instanceof ServerLevel server) || player.level() != level || !hasInput()) return false;
+        migrateLegacyIncubation(server);
+        if (alreadyClaimed(server)) {
+            clear();
+            return false;
+        }
+        var source = FarmFeed.home(server, worldPosition);
+        if (source == null || !source.id().equals(residence) || hatchHome(server) == null
+                || (!ready && !refreshReady())) return false;
         if (!ready) {
             ready = true;
             setChanged();
             syncToClient();
         }
-        open(player);
+        open(player, true);
         return true;
     }
 
     public void open(ServerPlayer player) {
+        open(player, false);
+    }
+
+    private void open(ServerPlayer player, boolean automatic) {
         if (!(level instanceof ServerLevel server) || !ready) return;
+        migrateLegacyIncubation(server);
+        if (alreadyClaimed(server)) {
+            clear();
+            LivestockService.message(player, "management_changed");
+            return;
+        }
         var home = hatchHome(server);
-        if (home == null && oldEggCoop(server) != null) {
+        if (home == null) {
             LivestockService.message(player, "unavailable");
             return;
         }
-        if (home == null || !BuildingService.canManage(player, home)) { LivestockService.message(player, "permission"); return; }
-        if (input.is(ModItems.OSTRICH_EGG.get()) && LivestockWorldData.get(server.getServer()).occupancy(home.id()) >= LivestockHomes.capacity(server, home)) {
+        if (!BuildingService.canManage(player, home)) { LivestockService.message(player, "permission"); return; }
+        var tag = namingDetails(server, home);
+        if (tag.getInt("Used") >= tag.getInt("Capacity")) {
             com.stardew.craft.network.GlobalHudMessagePayload.sendTo(player, net.minecraft.network.chat.Component.translatable("stardewcraft.ostrich_incubator.full"));
             return;
         }
-        var tag = new CompoundTag(); tag.putString("Kind", "incubator");
-        if (input.is(ModItems.OSTRICH_EGG.get())) tag.putBoolean("OstrichHatch", true);
+        if (receipt == null) { LivestockService.message(player, "management_changed"); return; }
+        tag.putString("Kind", "incubator");
+        tag.putUUID("Receipt", receipt);
+        tag.putString("Dimension", server.dimension().location().toString());
+        var species = LivestockSpecies.parse(resolveAnimalTypeId(input));
+        tag.putBoolean("Automatic", automatic);
+        var definition = species.definition();
+        if (definition != null && (automatic || species == LivestockSpecies.OSTRICH)) {
+            String message = switch (definition.birthText()) {
+                case "Strings/Locations:AnimalHouse_Incubator_Hatch_RegularEgg" -> "stardewcraft.incubator.hatch.regular";
+                case "Strings/Locations:AnimalHouse_Incubator_Hatch_VoidEgg" -> "stardewcraft.incubator.hatch.void";
+                case "Strings/Locations:AnimalHouse_Incubator_Hatch_GoldenEgg" -> "stardewcraft.incubator.hatch.golden";
+                case "Strings/Locations:AnimalHouse_Incubator_Hatch_DuckEgg" -> "stardewcraft.incubator.hatch.duck";
+                case "Strings/Locations:AnimalHouse_Incubator_Hatch_DinosaurEgg" -> "stardewcraft.incubator.hatch.dinosaur";
+                case "Strings/Locations:AnimalHouse_Incubator_Hatch_Ostrich" -> "stardewcraft.ostrich_incubator.hatch";
+                default -> "";
+            };
+            if (!message.isEmpty()) tag.putString("HatchMessage", message);
+        }
         tag.putLong("Position", worldPosition.asLong());
-        com.stardew.craft.animal.runtime.LivestockUiData.describe(tag,LivestockSpecies.parse(resolveAnimalTypeId(input)));tag.putString("BuildingName",home.title().getString());
         PacketDistributor.sendToPlayer(player, new LivestockShopPayload(tag));
     }
+
+    public CompoundTag retryDetails(ServerPlayer player, UUID expected) {
+        if (!(level instanceof ServerLevel server) || player.level() != server || !ready || !expected.equals(receipt))
+            return new CompoundTag();
+        var home = hatchHome(server);
+        return home != null && BuildingService.canManage(player, home) ? namingDetails(server, home) : new CompoundTag();
+    }
+
+    private CompoundTag namingDetails(ServerLevel server, BuildingRecord home) {
+        var tag = new CompoundTag();
+        tag.putInt("Used", LivestockWorldData.get(server.getServer()).occupancy(home));
+        tag.putInt("Capacity", LivestockHomes.capacity(server, home));
+        tag.putString("BuildingName", home.title().getString());
+        LivestockUiData.describe(tag, LivestockSpecies.parse(resolveAnimalTypeId(input)));
+        return tag;
+    }
+
     public ClaimResult claimReadyAnimal(ServerPlayer player, String name) {
+        return claimReadyAnimal(player, name, null);
+    }
+
+    public ClaimResult claimReadyAnimal(ServerPlayer player, String name, UUID expectedReceipt) {
         if (!(level instanceof ServerLevel server) || player.level() != level) return ClaimResult.NOT_OWNER;
         if (player.distanceToSqr(worldPosition.getCenter()) > 64) {
-            var source = home(server, input);
-            if (!(getBlockState().getBlock() instanceof OstrichIncubatorBlock) || source == null
+            var source = FarmFeed.home(server, worldPosition);
+            var occupied = FarmFeed.home(server, player.blockPosition());
+            if (source == null || occupied == null || !source.id().equals(occupied.id())
+                    || !BuildingService.canManage(player, source)
                     || !LivestockHomes.bounds(source).contains(player.blockPosition())) return ClaimResult.NOT_OWNER;
         }
         LivestockService.recover(server.getServer());
         migrateLegacyIncubation(server);
         var data = LivestockWorldData.get(server.getServer());
-        if (alreadyClaimed(server)) { clearClaimed(server); return ClaimResult.SUCCESS; }
+        if (expectedReceipt != null && !expectedReceipt.equals(receipt)) return ClaimResult.NOT_READY;
+        if (alreadyClaimed(server)) {
+            clear();
+            // Internal replay succeeded, but a stale naming dialog did not name a new animal.
+            return expectedReceipt == null ? ClaimResult.SUCCESS : ClaimResult.NOT_READY;
+        }
         if (!ready || receipt == null) return ClaimResult.NOT_READY;
-        var home = hatchHome(server); if (home == null) return ClaimResult.INVALID_BUILDING;
+        var home = hatchHome(server); if (home == null || data.pendingHome(home.id())) return ClaimResult.INVALID_BUILDING;
         if (!BuildingService.canManage(player, home)) return ClaimResult.NOT_OWNER;
-        if (data.occupancy(home.id()) >= LivestockHomes.capacity(server,home)) return ClaimResult.BUILDING_FULL;
+        if (data.occupancy(home) >= LivestockHomes.capacity(server,home)) return ClaimResult.BUILDING_FULL;
         name = name.strip();
-        if (name.isEmpty() || name.length() > 32 || name.codePoints().anyMatch(c -> Character.isISOControl(c) || c == 0xA7)) return ClaimResult.FAILED;
-        if (LivestockHomes.spawn(server, home, LivestockSpecies.parse(resolveAnimalTypeId(input)), true) == null) return ClaimResult.INVALID_BUILDING;
-        // Persist the input receipt before the record, then clear only after the record is durable.
-        server.getChunkSource().save(true);
-        var baby = new LivestockRecord(receipt, owner == null ? player.getUUID() : owner, home.farmId(), home.id(), name, data.allocateRandomId(), StardewTimeManager.get().getAbsoluteDay(), LivestockCare.purchased()).species(LivestockSpecies.parse(resolveAnimalTypeId(input)));
-        if (legacyIncubationKey.isEmpty()) data.put(baby);
-        else data.importLegacyAnimal(legacyIncubationKey, baby, false);
-        if (legacyIncubationKey.isEmpty()) server.getServer().overworld().getDataStorage().save();
-        else LegacyLivestockMigration.checkpointAnimals(server.getServer());
-        clear(); LivestockService.project(server.getServer()); return ClaimResult.SUCCESS;
-    }
-    private boolean alreadyClaimed(ServerLevel level) {
-        var data = LivestockWorldData.get(level.getServer());
-        return receipt != null && data.find(receipt) != null
-                || !legacyIncubationKey.isEmpty() && data.legacyImport(legacyIncubationKey) != null;
-    }
-    private void clearClaimed(ServerLevel level) {
-        // A prior claim may have installed its in-memory receipt before a failed disk write.
-        if (!legacyIncubationKey.isEmpty()) LegacyLivestockMigration.checkpointAnimals(level.getServer());
+        if (name.isEmpty() || name.length() > 32 || name.codePoints().anyMatch(c -> Character.isISOControl(c) || c == 0xA7)) return ClaimResult.INVALID_NAME;
+        if (data.nameTaken(home.farmId(), name, null)) return ClaimResult.NAME_DUPLICATE;
+        var species = LivestockSpecies.parse(resolveAnimalTypeId(input));
+        // Dinosaurs hatch fully grown. Validate the same footprint projection will use.
+        var care = LivestockCare.purchased();
+        if (LivestockHomes.spawn(server, home, species, care.age() < species.matureDays()) == null)
+            return ClaimResult.INVALID_BUILDING;
+        try {
+            if (!saveInput(server)) {
+                StardewCraft.LOGGER.error("Incubator {} did not persist ready egg {}", worldPosition, receipt);
+                return ClaimResult.FAILED;
+            }
+            var baby = new LivestockRecord(receipt, owner == null ? player.getUUID() : owner, home.farmId(), home.id(),
+                    name, data.allocateRandomId(), StardewTimeManager.get().getAbsoluteDay(), care).species(species);
+            data.hatch(server.getServer(), baby, legacyIncubationKey);
+        } catch (UncheckedIOException | CompletionException failure) {
+            StardewCraft.LOGGER.error("Could not save hatch {} at {}", receipt, worldPosition, failure);
+            return ClaimResult.FAILED;
+        }
         clear();
+        LivestockService.project(server.getServer());
+        return ClaimResult.SUCCESS;
     }
+
+    // ChunkMap can report a write failure only in the log. Check the actual input
+    // before committing a resident, including a just-converted legacy receipt.
+    private boolean saveInput(ServerLevel level) {
+        setChanged();
+        var chunks = level.getChunkSource();
+        chunks.save(true);
+        var saved = chunks.chunkMap.read(new net.minecraft.world.level.ChunkPos(worldPosition)).join();
+        if (saved.isEmpty()) return false;
+        for (var entry : saved.get().getList("block_entities", net.minecraft.nbt.Tag.TAG_COMPOUND)) {
+            var tag = (CompoundTag) entry;
+            if (tag.getInt("x") == worldPosition.getX() && tag.getInt("y") == worldPosition.getY()
+                    && tag.getInt("z") == worldPosition.getZ()) {
+                return tag.hasUUID("NewbornReceipt") && receipt.equals(tag.getUUID("NewbornReceipt"))
+                        && tag.getBoolean("Ready") && input.save(level.registryAccess()).equals(tag.get("Input"));
+            }
+        }
+        return false;
+    }
+
+    private boolean alreadyClaimed(ServerLevel level) {
+        return receipt != null && LivestockWorldData.get(level.getServer()).claimedHatch(receipt, legacyIncubationKey);
+    }
+
     private void migrateLegacyIncubation(ServerLevel level) {
         if (!legacyClock || input.isEmpty()) return;
         var home = FarmFeed.home(level, worldPosition);
@@ -272,12 +377,17 @@ public class IncubatorBlockEntity extends TimedProductionBlockEntity
         if (other.is(state.getBlock()) && other.getValue(OstrichIncubatorBlock.LOADED) != hasInput())
             level.setBlock(upper, other.setValue(OstrichIncubatorBlock.LOADED, hasInput()), 3);
     }
-    @Override public ItemStack getAutomationInput() { return input; }
+    @Override public ItemStack getAutomationInput() {
+        // Breaking a stale machine before its first tick must not refund a spent egg.
+        if (level instanceof ServerLevel server && server.getServer().isSameThread() && alreadyClaimed(server))
+            return ItemStack.EMPTY;
+        return input;
+    }
     @Override public ItemStack getAutomationOutput() { return ItemStack.EMPTY; }
     @Override public ItemStack extractAutomation(int amount, boolean simulate) { return ItemStack.EMPTY; }
     @Override public ItemStack insertAutomation(ItemStack stack, boolean simulate) {
         if (!(level instanceof ServerLevel server) || !input.isEmpty()) return stack;
-        var home = home(server, stack); if (home == null || incubationMinutes(stack) <= 0) return stack;
+        var home = insertionHome(server, stack); if (home == null || incubationMinutes(stack) <= 0) return stack;
         var farm = LivestockOutdoors.farm(server.getServer(), home); if (farm == null) return stack;
         if (!simulate) start(stack, farm.getOwnerUUID());
         return AutomationStackHelper.remainderAfterInsert(stack, 1);

@@ -6,6 +6,7 @@
   "preconditions": [{"type": "not_saw_event", "id": "gunther_rusty_key_wake_up"}, {"type": "saw_event", "id": "295672"}, {"type": "not_flag", "id": "HasRustyKey"}, {"type": "time", "min": 600, "max": 700}],
   "commands": [
     {"cmd": "lock_player"},
+    {"cmd": "scene_farm_spawn"},
     {"cmd": "spawn_actor", "actor": "farmer", "npc_id": "player", "anchor": "farm_door_farmer", "target_anchor": "farm_door_guest"},
     {"cmd": "spawn_actor", "actor": "gunther", "npc_id": "gunther", "anchor": "farm_door_guest", "target_anchor": "farm_door_farmer"},
     {"cmd": "camera", "anchor": "farm_door_camera", "target_anchor": "farm_door_focus"},

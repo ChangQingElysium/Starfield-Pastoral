@@ -1,6 +1,3 @@
 {
-  "parent": "stardewcraft:event/leah/painting/frame",
-  "textures": {
-    "picture": "stardewcraft:event/leah/painting/first_painting"
-  }
+  "parent": "stardewcraft:block/decor/first_painting"
 }

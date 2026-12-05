@@ -61,7 +61,7 @@ public record WardrobeActionPayload(BlockPos pos, int action, int index) impleme
     }
 
     private static void storeInventorySlot(ServerPlayer player, WardrobeBlockEntity wardrobe, int slot, int maxCount) {
-        if (slot < 0 || slot >= player.getInventory().getContainerSize()) {
+        if (slot < 0 || slot >= player.getInventory().getContainerSize() || com.stardew.craft.inventory.FarmBackpack.locked(player,slot)) {
             return;
         }
         ItemStack stack = player.getInventory().getItem(slot);
@@ -86,8 +86,10 @@ public record WardrobeActionPayload(BlockPos pos, int action, int index) impleme
             return;
         }
         ItemStack moving = stack.copy();
-        if (player.getInventory().add(moving) && moving.isEmpty()) {
-            wardrobe.removeAt(index);
+        player.getInventory().add(moving);
+        int transferred = stack.getCount() - moving.getCount();
+        if (transferred > 0) {
+            wardrobe.removeCount(index, transferred);
             player.getInventory().setChanged();
             player.inventoryMenu.broadcastChanges();
         }

@@ -21,6 +21,7 @@ public class FollowPlayerGoal extends Goal {
     private final double followSpeed;
     private Player target;
     private int cooldown;
+    private int nextGreeting;
 
     public FollowPlayerGoal(JunimoEntity junimo, double followRange, double followSpeed) {
         this.junimo = junimo;
@@ -31,23 +32,28 @@ public class FollowPlayerGoal extends Goal {
 
     @Override
     public boolean canUse() {
-        target = junimo.level().getNearestPlayer(junimo, followRange);
+        target = junimo.level().getNearestPlayer(junimo.getX(), junimo.getY(), junimo.getZ(), followRange, false);
         if (target == null) return false;
         // Only follow if player is within range but not too close
         double dist = junimo.distanceTo(target);
-        return dist > 3.0 && dist < followRange;
+        return dist > 1.25 && dist < followRange;
     }
 
     @Override
     public boolean canContinueToUse() {
-        if (target == null || !target.isAlive()) return false;
+        if (target == null || !target.isAlive() || target.isSpectator() || target.level() != junimo.level()) return false;
         double dist = junimo.distanceTo(target);
-        return dist > 2.0 && dist < followRange * 1.5;
+        return dist > .9 && dist < followRange;
     }
 
     @Override
     public void start() {
         cooldown = 0;
+        if (junimo.tickCount >= nextGreeting) {
+            nextGreeting = junimo.tickCount + 134;
+            junimo.jumpWithAnimation();
+            junimo.playSound(com.stardew.craft.sound.ModSounds.JUNIMO_MEEP1.get(), 1, 1);
+        }
     }
 
     @Override
@@ -55,6 +61,7 @@ public class FollowPlayerGoal extends Goal {
         if (target == null) return;
         cooldown--;
         if (cooldown <= 0) {
+            if (junimo.onGround() && junimo.getRandom().nextFloat() < .035f) junimo.jumpWithAnimation();
             cooldown = 10; // re-path every 10 ticks
             junimo.getNavigation().moveTo(target, followSpeed);
         }

@@ -122,6 +122,7 @@ public class DecorBlockEntity extends net.minecraft.world.level.block.entity.Blo
             return;
         }
         BlockState current = getBlockState();
+        if (FlooringBlock.isSceneFloor(current)) return;
         DecorationType type = resolveType(current);
         int visual = DecorationStyleRegistry.getVisualIndex(type, styleId);
         BlockState updated = current;

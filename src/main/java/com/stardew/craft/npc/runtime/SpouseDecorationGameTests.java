@@ -43,7 +43,7 @@ public final class SpouseDecorationGameTests {
         return positions.size();
     }
 
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=1600)
+    @GameTest(batch = "spouse_decorates_only_their_own_home", templateNamespace="stardewcraft_farmhouse_exterior", template="empty", timeoutTicks=1600)
     public static void spouseDecoratesOnlyTheirOwnHome(GameTestHelper h) {
         var level=h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var clock=StardewTimeManager.get();

@@ -26,6 +26,7 @@ public enum IncubatorJadeProvider implements IBlockComponentProvider, IServerDat
 
     private static final ResourceLocation UID = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "incubator");
 
+    private static final String NBT_MORNING = "waitingForMorning";
     private static final String NBT_READY = "ready";
     private static final String NBT_INPUT_ITEM = "inputItem";
     private static final String NBT_INPUT_STACK = "inputStack";
@@ -47,6 +48,7 @@ public enum IncubatorJadeProvider implements IBlockComponentProvider, IServerDat
         }
 
         tag.putBoolean(NBT_READY, incubator.isReady());
+        tag.putBoolean(NBT_MORNING, incubator.waitingForMorning());
 
         ItemStack input = incubator.getInput();
         if (!input.isEmpty()) {
@@ -107,6 +109,11 @@ public enum IncubatorJadeProvider implements IBlockComponentProvider, IServerDat
         if (ready) {
             tooltip.add(Component.translatable("stardewcraft.tooltip.incubator.ready")
                 .withStyle(ChatFormatting.GREEN, ChatFormatting.BOLD));
+            return;
+        }
+
+        if (data.getBoolean(NBT_MORNING)) {
+            tooltip.add(Component.translatable("stardewcraft.tooltip.incubator.morning").withStyle(ChatFormatting.GRAY));
             return;
         }
 

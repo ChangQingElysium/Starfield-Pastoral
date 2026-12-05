@@ -6,7 +6,8 @@ allprojects {
             sourceSets.test.java.setSrcDirs([file('compatibility/native-blockbench')])
             sourceSets.test.resources.setSrcDirs([file('compatibility/native-blockbench/fixtures')])
             tasks.named('test') {
-                include 'com/stardew/craft/model/nativebb/**'
+                maxHeapSize = '3g'
+                include 'com/stardew/craft/model/nativebb/**', 'com/stardew/craft/client/cutscene/CeremonyPosesTest.class'
                 inputs.dir('src/main/resources/assets/stardewcraft/geo')
                 inputs.dir('src/main/resources/assets/stardewcraft/animations')
                 reports.junitXml.outputLocation = layout.buildDirectory.dir('test-results/native-blockbench')

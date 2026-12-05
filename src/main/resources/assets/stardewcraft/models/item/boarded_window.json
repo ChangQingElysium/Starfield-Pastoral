@@ -1,0 +1,124 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "textures": {
+    "particle": "minecraft:block/spruce_planks"
+  },
+  "base": {
+    "parent": "stardewcraft:block/decor/boarded_window/boarded_window",
+    "display": {
+      "firstperson_righthand": {
+        "rotation": [
+          0,
+          155,
+          0
+        ],
+        "translation": [
+          -3,
+          4,
+          0
+        ],
+        "scale": [
+          0.34,
+          0.34,
+          0.34
+        ]
+      },
+      "firstperson_lefthand": {
+        "rotation": [
+          0,
+          155,
+          0
+        ],
+        "translation": [
+          -3,
+          4,
+          0
+        ],
+        "scale": [
+          0.34,
+          0.34,
+          0.34
+        ]
+      },
+      "thirdperson_righthand": {
+        "rotation": [
+          0,
+          160,
+          0
+        ],
+        "translation": [
+          0,
+          3,
+          1
+        ],
+        "scale": [
+          0.41,
+          0.41,
+          0.41
+        ]
+      },
+      "thirdperson_lefthand": {
+        "rotation": [
+          0,
+          160,
+          0
+        ],
+        "translation": [
+          0,
+          3,
+          1
+        ],
+        "scale": [
+          0.41,
+          0.41,
+          0.41
+        ]
+      },
+      "ground": {
+        "rotation": [
+          0,
+          145,
+          0
+        ],
+        "translation": [
+          0,
+          2,
+          0
+        ],
+        "scale": [
+          0.36,
+          0.36,
+          0.36
+        ]
+      },
+      "fixed": {
+        "rotation": [
+          0,
+          180,
+          0
+        ],
+        "translation": [
+          0,
+          -2,
+          4
+        ],
+        "scale": [
+          0.67,
+          0.67,
+          0.67
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/boarded_window_frame",
+        "layer1": "stardewcraft:item/furniture/boarded_window_planks"
+      }
+    }
+  },
+  "gui_light": "front"
+}

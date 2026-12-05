@@ -1,17 +1,13 @@
 package com.stardew.craft.communitycenter.cutscene;
 
 import com.mojang.blaze3d.systems.RenderSystem;
+import com.stardew.craft.cutscene.runtime.EventCameraController;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.api.distmarker.OnlyIn;
 
-/**
- * 客户端全屏 overlay 效果：淡入淡出/闪白/辉光。
- * 由 {@link CutscenePayload} 触发，在 HUD 渲染后绘制。
- * <p>
- * 使用方式：在 ModClientEvents 中的 RenderGuiLayerEvent.Post 调用 {@link #render(GuiGraphics)}。
- */
+/** Community Center overlays and the local restoration sequence. */
 @OnlyIn(Dist.CLIENT)
 public final class ScreenFade {
 
@@ -28,7 +24,6 @@ public final class ScreenFade {
     private static final int STALE_EFFECT_TIMEOUT_TICKS = 20 * 15;
 
     // 当前过场状态 (供外部查询)
-    @SuppressWarnings("unused")
     private static byte currentCutsceneType = -1;
     private static byte currentPhase = -1;
     private static int currentAreaId = -1;
@@ -37,8 +32,10 @@ public final class ScreenFade {
      * 收到服务端过场 packet 后的处理。
      */
     public static void onCutscenePacket(CutscenePayload payload) {
+        JunimoNoteReveal.interrupt();
         if (payload.phase() == CutscenePayload.PHASE_END) {
-            clear();
+            if (payload.areaId() < 0) JunimoNoteReveal.reset();
+            clearEffect();
             return;
         }
 
@@ -51,17 +48,29 @@ public final class ScreenFade {
             switch (payload.phase()) {
                 case CutscenePayload.PHASE_FREEZE -> {
                     // Phase 0: 轻微辉光开始
-                    startEffect(Mode.GLOW, 0.15f, 0.01f);
+                    var area = com.stardew.craft.communitycenter.restore.CCAreaRegistry.getArea(currentAreaId);
+                    hall = area == null ? null : com.stardew.craft.communitycenter.junimo.JunimoSpawner.hall(
+                            payload.centerPos().subtract(area.noteOffset()));
+                    restoring = true;
+                    alpha = 0;
+                    startEffect(Mode.GLOW, 0, 0);
                 }
                 case CutscenePayload.PHASE_APPEAR -> {
-                    // Phase 1: Junimo 出现，辉光增强
-                    startEffect(Mode.GLOW, 0.3f, 0.015f);
+                    // Keep the player's chosen camera. The live jump is synchronized
+                    // by ordinary movement, while frame 94 is cosmetic for each viewer.
+                    var farmer = Minecraft.getInstance().player;
+                    if (restoring && farmer != null && farmer.onGround() && !farmer.isPassenger())
+                        farmer.jumpFromGround();
+                    startEffect(Mode.GLOW, 0, 0);
                 }
                 case CutscenePayload.PHASE_GLOW -> {
                     // Phase 2: 辉光渐强
-                    startEffect(Mode.GLOW, 0.5f, 0.02f);
+                    alpha = 0;
+                    startEffect(Mode.GLOW, 1, 1f / AreaRestoreCutscene.GLOW_RISE);
+                    RoomMessage.start();
                 }
                 case CutscenePayload.PHASE_RESTORE -> {
+                    RoomMessage.stop();
                     // Phase 3: 全屏闪白 → 淡出
                     startEffect(Mode.FLASH_WHITE, 1.0f, 0.0f);
                     // Vanilla starts junimoStarSong at the same instant the restored
@@ -74,23 +83,63 @@ public final class ScreenFade {
             }
         }
 
-        // T3.2: Goodbye dance visual effects
         if (payload.cutsceneType() == CutscenePayload.TYPE_GOODBYE_DANCE) {
+            var stage = payload.centerPos();
             switch (payload.phase()) {
                 case CutscenePayload.PHASE_FREEZE -> {
-                    // Junimos appear — gentle glow
-                    startEffect(Mode.GLOW, 0.2f, 0.01f);
+                    farewell = true;
+                    alpha = 0;
+                    startEffect(Mode.FADE_TO_BLACK, 1, .05f);
                 }
                 case CutscenePayload.PHASE_APPEAR -> {
-                    // Dance — warm glow
-                    startEffect(Mode.GLOW, 0.4f, 0.015f);
+                    farewell = true;
+                    // Look at the six-star fireplace first, then pull back to the hut and farmers.
+                    EventCameraController.setPosition(stage.getX() + 7.5, stage.getY() + 2.3,
+                            stage.getZ() + 2.8, 180, 11);
+                    EventCameraController.moveTo(stage.getX() + 1.6, stage.getY() + 2.75,
+                            stage.getZ() + 6.2, 175, 22, 64);
+                    farewellCamera = true;
+                    alpha = 1;
+                    startEffect(Mode.FADE_FROM_BLACK, 0, .025f);
                 }
                 case CutscenePayload.PHASE_RESTORE -> {
-                    // Farewell — bright flash
-                    startEffect(Mode.FLASH_WHITE, 1.0f, 0.0f);
+                    clear();
+                    startFlashWhite();
                 }
             }
         }
+    }
+
+    private static boolean restoring;
+    private static net.minecraft.world.phys.AABB hall;
+
+    public static void poseFarmer(net.minecraft.world.entity.player.Player player,
+                                  net.minecraft.client.model.PlayerModel<?> model, float age) {
+        if (!restoring || currentCutsceneType != CutscenePayload.TYPE_AREA_RESTORE) return;
+        boolean appear = currentPhase == CutscenePayload.PHASE_APPEAR;
+        if (!appear && currentPhase != CutscenePayload.PHASE_GLOW) return;
+        if (hall == null || !hall.contains(player.position())) return;
+        float t = ticksSincePacket + net.minecraft.util.Mth.clamp(age - player.tickCount, 0, 1);
+        if (appear) com.stardew.craft.client.model.FarmerStartle.apply(model, Math.min(1, t / 3));
+        float tremor = net.minecraft.util.Mth.sin(t * 2.4F + player.getId()) * (appear ? .018F : .036F);
+        model.head.yRot += tremor;
+        model.leftArm.zRot += tremor;
+        model.rightArm.zRot += tremor;
+        com.stardew.craft.client.model.PlayerSkinLayers.follow(model);
+    }
+    private static boolean farewell;
+    private static boolean farewellCamera;
+
+    public static boolean inFarewell() {
+        return farewell;
+    }
+
+    public static boolean holdsControls() {
+        return restoring || farewell || JunimoNoteReveal.playing();
+    }
+
+    public static boolean showingFarmers() {
+        return farewellCamera || JunimoNoteReveal.detached();
     }
 
     private static void startEffect(Mode mode, float target, float spd) {
@@ -112,7 +161,8 @@ public final class ScreenFade {
      * 每帧 tick 更新 (在 render 前调用)
      */
     public static void tick() {
-        if (!active) return;
+        JunimoNoteReveal.tick(active || farewell || restoring);
+        if (!active && !farewell && !restoring) return;
 
         ticksSincePacket++;
         if (ticksSincePacket > STALE_EFFECT_TIMEOUT_TICKS) {
@@ -149,6 +199,7 @@ public final class ScreenFade {
      * 在 HUD 渲染后调用，绘制全屏 overlay。
      */
     public static void render(GuiGraphics g) {
+        if (JunimoNoteReveal.playing()) JunimoNoteReveal.render(g);
         if (!active || alpha <= 0.001f) return;
 
         Minecraft mc = Minecraft.getInstance();
@@ -170,12 +221,25 @@ public final class ScreenFade {
         RenderSystem.defaultBlendFunc();
         g.fill(0, 0, w, h, color);
         RenderSystem.disableBlend();
+        if (currentCutsceneType == CutscenePayload.TYPE_AREA_RESTORE && currentPhase == CutscenePayload.PHASE_GLOW)
+            RoomMessage.render(g, ticksSincePacket - AreaRestoreCutscene.GLOW_RISE);
     }
 
     /**
      * 清除当前效果。
      */
     public static void clear() {
+        JunimoNoteReveal.reset();
+        clearEffect();
+    }
+
+    private static void clearEffect() {
+        RoomMessage.stop();
+        restoring = false;
+        hall = null;
+        if (farewellCamera) EventCameraController.release();
+        farewellCamera = false;
+        farewell = false;
         active = false;
         currentMode = Mode.NONE;
         alpha = 0f;

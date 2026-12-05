@@ -1,5 +1,8 @@
 package com.stardew.craft.item;
 
+import com.stardew.craft.block.utility.CushionBlock;
+import com.stardew.craft.block.utility.CushionStyle;
+import java.util.Map;
 import com.stardew.craft.core.ModTags;
 import com.stardew.craft.entity.ModEntities;
 import com.stardew.craft.entity.seat.CushionEntity;
@@ -15,6 +18,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
@@ -30,8 +34,45 @@ import net.minecraft.world.phys.Vec3;
 public final class CushionItem extends StardewBlockItem {
     private static final double COLLISION_SHAPE_RAYCAST_EPSILON = 0.001D;
 
-    public CushionItem(Block block, String itemTypeKey, int sellPrice, Item.Properties properties) {
-        super(block, itemTypeKey, sellPrice, properties);
+    public final CushionStyle style;
+
+    public CushionItem(Block block, CushionStyle style) {
+        super(block, "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999));
+        this.style = style;
+    }
+
+    @Override
+    public void registerBlocks(Map<Block, Item> blockToItemMap, Item item) {
+        if (style == CushionStyle.PLAIN) super.registerBlocks(blockToItemMap, item);
+    }
+
+    @Override
+    public String getDescriptionId() {
+        return style == CushionStyle.PLAIN ? super.getDescriptionId() : style.swatches.get(0).label();
+    }
+
+    @Override
+    public String getDescriptionId(ItemStack stack) {
+        int color = color(stack);
+        if (style != CushionStyle.PLAIN && color >= CushionBlock.ORIGINAL)
+            return style.swatches.get(color - CushionBlock.ORIGINAL).label();
+        return getDescriptionId();
+    }
+
+    public static int color(ItemStack stack) {
+        Integer stored = stack.getOrDefault(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY)
+                .get(CushionBlock.COLOR);
+        return stored == null || !(stack.getItem() instanceof CushionItem item)
+                ? CushionBlock.ORIGINAL : item.style.finish(stored);
+    }
+
+    public static ItemStack packed(CushionStyle style, int color) {
+        color = style.finish(color);
+        ItemStack stack = new ItemStack(style.item());
+        if (color != CushionBlock.ORIGINAL) {
+            stack.set(DataComponents.BLOCK_STATE, BlockItemStateProperties.EMPTY.with(CushionBlock.COLOR, color));
+        }
+        return stack;
     }
 
     @Override
@@ -78,6 +119,8 @@ public final class CushionItem extends StardewBlockItem {
             }
 
             Direction facing = Direction.fromYRot(blockPlaceContext.getRotation());
+            cushion.setStyle(style);
+            cushion.setColor(color(stack));
             cushion.moveTo(entityPos.x, entityPos.y, entityPos.z, facing.toYRot(), 0.0F);
             Component customName = stack.get(DataComponents.CUSTOM_NAME);
             if (customName != null) {

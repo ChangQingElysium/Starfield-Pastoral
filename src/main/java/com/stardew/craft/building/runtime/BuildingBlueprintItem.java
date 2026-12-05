@@ -20,7 +20,7 @@ import net.minecraft.world.phys.HitResult;
 
 import java.util.UUID;
 
-public final class BuildingBlueprintItem extends com.stardew.craft.item.SimpleStardewItem {
+public final class BuildingBlueprintItem extends BuildingDocumentItem {
     public static final String PERMIT = "BuildingPermit";
     private static final String PREVIEW_LEFT = "BlueprintPreviewLeft";
     private static final String PREVIEW_DEPTH = "BlueprintPreviewDepth";
@@ -35,7 +35,7 @@ public final class BuildingBlueprintItem extends com.stardew.craft.item.SimpleSt
     }
     /** Cursor grips the front-left corner; stored anchors remain the template's northwest corner. */
     public static BlockPos gripOffset(net.minecraft.resources.ResourceLocation family, Direction facing) {
-        return new BlockPos(frontLeftX(family),0,PrefabDefinitions.get(family).reservation().maxExclusive().getZ()).rotate(PrefabDefinitions.rotation(facing));
+        return gripOffset(frontLeftX(family), PrefabDefinitions.get(family).reservation().maxExclusive().getZ(), facing);
     }
     private static int frontLeftX(net.minecraft.resources.ResourceLocation family) {
         // Authored cabins are anchored at the door. Older blueprints keep their original cursor pivot.
@@ -57,8 +57,10 @@ public final class BuildingBlueprintItem extends com.stardew.craft.item.SimpleSt
         return targetAnchor(ground, facing, tag.getInt(PREVIEW_LEFT),tag.getInt(PREVIEW_DEPTH));
     }
     private static BlockPos targetAnchor(BlockPos ground, Direction facing, int left, int depth) {
-        var frontCell = new BlockPos(left, 0, depth - 1);
-        return ground.subtract(PrefabDefinitions.rotateCell(frontCell, PrefabDefinitions.rotation(facing)));
+        return ground.subtract(gripOffset(left, depth, facing));
+    }
+    private static BlockPos gripOffset(int left, int depth, Direction facing) {
+        return PrefabDefinitions.rotateCell(new BlockPos(left, 0, depth - 1), PrefabDefinitions.rotation(facing));
     }
     @Override public void inventoryTick(ItemStack stack,Level level,net.minecraft.world.entity.Entity entity,int slot,boolean selected) {
         if (entity instanceof ServerPlayer player) {
@@ -80,9 +82,7 @@ public final class BuildingBlueprintItem extends com.stardew.craft.item.SimpleSt
                 discardMoveDocument(player, stack);
                 return;
             }
-            BuildingWorldData moveData = BuildingWorldData.peek(player.server);
-            if (isMove(stack) && draft(stack).getBoolean("LiftedMove") && moveData != null
-                    && moveData.moveLift(draft(stack).getUUID("MoveBuilding")) == null) {
+            if (isMove(stack) && !validDocument(player, stack)) {
                 discardMoveDocument(player, stack);
                 return;
             }
@@ -139,7 +139,9 @@ public final class BuildingBlueprintItem extends com.stardew.craft.item.SimpleSt
         var stack=player.getItemInHand(hand);
         if (!(stack.getItem() instanceof BuildingBlueprintItem)) return;
         var drafts=BuildingDrafts.get(player.server);drafts.apply(stack);
-        if(endMove && isMove(stack)) { BuildingMoveSession.restoreHeld(player,stack);drafts.consume(stack);stack.shrink(1); }
+        if (endMove && isMove(stack)) {
+            discardMoveDocument(player, stack);
+        }
         else {
             var tag=draft(stack);tag.remove("DraftAnchor");tag.remove("DraftDimension");
             stack.set(DataComponents.CUSTOM_DATA,CustomData.of(tag));drafts.write(stack);
@@ -149,7 +151,7 @@ public final class BuildingBlueprintItem extends com.stardew.craft.item.SimpleSt
 
     private final net.minecraft.resources.ResourceLocation family;
     public net.minecraft.resources.ResourceLocation family() { return family; }
-    public BuildingBlueprintItem(net.minecraft.resources.ResourceLocation family, Properties properties) { super("stardewcraft.type.building", -1, properties.stacksTo(1)); this.family = family; }
+    public BuildingBlueprintItem(net.minecraft.resources.ResourceLocation family, Properties properties) { super(properties); this.family = family; }
     public static void bindMove(ItemStack stack, BuildingRecord record) {
         stack.set(DataComponents.CUSTOM_NAME, net.minecraft.network.chat.Component.translatable("building.stardewcraft.move_building").append(" · ").append(record.title()));
         CompoundTag tag = new CompoundTag(); tag.putUUID("DraftId",UUID.randomUUID()); tag.putUUID("MoveBuilding", record.id()); tag.putLong("MoveRevision", record.revision());
@@ -165,10 +167,21 @@ public final class BuildingBlueprintItem extends com.stardew.craft.item.SimpleSt
         var record = BuildingWorldData.get(level.getServer()).find(tag.getUUID("MoveBuilding"));
         return record != null && record.revision() == tag.getLong("MoveRevision") ? record : null;
     }
+    private static boolean validDocument(ServerPlayer player, ItemStack stack) {
+        var tag = draft(stack);
+        var move = BuildingMoveSession.lift(player.server, tag.getUUID("MoveBuilding"));
+        if (move == null) return !tag.getBoolean("LiftedMove"); // Documents from before move reservations.
+        return move.owner().equals(player.getUUID()) && move.document().equals(BuildingDrafts.id(stack));
+    }
+
     public static boolean isMove(ItemStack stack) { return stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag().hasUUID("MoveBuilding"); }
     private static void discardMoveDocument(ServerPlayer player, ItemStack stack) {
-        BuildingMoveSession.restoreHeld(player,stack);
-        BuildingDrafts.get(player.server).consume(stack);
+        var move = BuildingMoveSession.lift(player.server, draft(stack).getUUID("MoveBuilding"));
+        boolean sameDraft = move != null && move.document().equals(BuildingDrafts.id(stack));
+        boolean owner = sameDraft && move.owner().equals(player.getUUID());
+        if (owner && !BuildingMoveSession.restoreHeld(player, stack)) return;
+        // A copy held by another player must not clear the owner's pinned destination.
+        if (!sameDraft || owner) BuildingDrafts.get(player.server).consume(stack);
         stack.shrink(1);
         player.getInventory().setChanged();
     }
@@ -212,7 +225,7 @@ public final class BuildingBlueprintItem extends com.stardew.craft.item.SimpleSt
         if (player == null) return InteractionResult.PASS;
         if (!(player instanceof ServerPlayer serverPlayer)) return InteractionResult.SUCCESS;
         BuildingDrafts.get(serverPlayer.server).apply(stack);
-        if (isMove(stack) && moving(serverPlayer.serverLevel(), stack) == null) {
+        if (isMove(stack) && (moving(serverPlayer.serverLevel(), stack) == null || !validDocument(serverPlayer, stack))) {
             discardMoveDocument(serverPlayer, stack);
             BuildingPlacementService.message(serverPlayer, "work_stale");
             return InteractionResult.FAIL;

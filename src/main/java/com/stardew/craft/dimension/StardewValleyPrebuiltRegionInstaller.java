@@ -101,7 +101,7 @@ public final class StardewValleyPrebuiltRegionInstaller {
                 return InstallResult.FAILED;
             }
 
-            boolean manifestMatches = manifestHash.equals(markerState.manifestHash());
+            boolean manifestMatches = compatibleInstalledManifest(manifestHash, markerState.manifestHash());
             if (hasMarker
                     && installedVersion >= CURRENT_PREGEN_VERSION
                     && manifestMatches
@@ -134,7 +134,15 @@ public final class StardewValleyPrebuiltRegionInstaller {
                 stageManifestEntries(stagingDir, entriesToCopy);
                 Path stagedTown = stagingDir.resolve("r.0.0.mca");
                 if (Files.isRegularFile(stagedTown)) {
-                    stageSistersSewingRoom(stagedTown);
+                    stageVerifiedChunk(stagedTown, 0, 2, "sisters_sewing_room.chunk",
+                            "aeb951875f79c3689aacc8b85bca101d4b84af5c47fe9f4503899ee613e6656b",
+                            "c8ac53ce875acec857619877f666ac9af8956cf5fd7af79f7ab147d480a41b18");
+                }
+                Path stagedStore = stagingDir.resolve("r.0.-1.mca");
+                if (Files.isRegularFile(stagedStore)) {
+                    stageVerifiedChunk(stagedStore, 1, -2, "pierre_checkout.chunk",
+                            "2c871bc46b2fd2646edd9666007a2bda9d247c37319974fcec55706a436b7a4b",
+                            "8a23882c9a63afb2e3a9f8c3fa294df265af2364dfc09e6cc4323775d1d60609");
                 }
                 Path stagedIsland = stagingDir.resolve("r.0.3.mca");
                 if (Files.isRegularFile(stagedIsland)) {
@@ -263,7 +271,7 @@ public final class StardewValleyPrebuiltRegionInstaller {
             MarkerState state = readMarker(marker);
             return !entries.isEmpty()
                 && state.version() >= CURRENT_PREGEN_VERSION
-                && manifestFingerprint(entries).equals(state.manifestHash())
+                && compatibleInstalledManifest(manifestFingerprint(entries), state.manifestHash())
                 && installedCopyFilesPresent(targetRegionDir, entries);
         } catch (Exception e) {
             StardewCraft.LOGGER.warn("[VALLEY_PREGEN] Failed checking prebuilt state: {}", e.getMessage());
@@ -500,6 +508,14 @@ public final class StardewValleyPrebuiltRegionInstaller {
         }
     }
 
+    // These two v19 manifests differ only in the starting town facades. Existing farms
+    // already receive their own facade view, so leave their saved town edits in place.
+    private static boolean compatibleInstalledManifest(String bundled, String installed) {
+        return bundled.equals(installed)
+                || (bundled.equals("424fd2b7fae6355b1a7f9fafebc5580e9c431c87592a68af6ec9d9339f1bf03a")
+                    && installed.equals("3a1ae8556f7cf340f8f2b47f06a354ed25dfcbc6887e5e95eb67337d36b99a27"));
+    }
+
     static String manifestFingerprint(List<ManifestEntry> entries) throws Exception {
         MessageDigest digest = MessageDigest.getInstance("SHA-256");
         for (ManifestEntry entry : entries) {
@@ -569,27 +585,27 @@ public final class StardewValleyPrebuiltRegionInstaller {
         }
     }
 
-    /** Prepare chunk (0, 2) in the installation copy, before the region is exposed to the world. */
-    private static void stageSistersSewingRoom(Path staged) throws Exception {
+    /** Prepare a verified chunk in the installation copy, before the region is exposed to the world. */
+    private static void stageVerifiedChunk(Path staged, int x, int z, String name, String before, String after) throws Exception {
         try (var region = new java.io.RandomAccessFile(staged.toFile(), "rw");
              var patch = StardewValleyPrebuiltRegionInstaller.class.getResourceAsStream(
-                     "/pregen/stardew_valley/sisters_sewing_room.chunk")) {
-            if (patch == null) throw new IOException("Missing sisters' sewing room chunk");
-            region.seek((2 * 32) * Integer.BYTES);
+                     "/pregen/stardew_valley/" + name)) {
+            if (patch == null) throw new IOException("Missing map chunk " + name);
+            region.seek(((z & 31) * 32 + (x & 31)) * Integer.BYTES);
             int location = region.readInt();
             long offset = (location >>> 8) * 4096L;
             byte[] replacement = patch.readAllBytes();
             if (offset < 8192 || offset + replacement.length > region.length()
                     || replacement.length != (location & 255) * 4096) {
-                throw new IOException("Invalid sewing room sector allocation");
+                throw new IOException("Invalid allocation for " + name);
             }
             byte[] original = new byte[replacement.length];
             region.seek(offset);
             region.readFully(original);
             var sha = MessageDigest.getInstance("SHA-256");
-            if (!HexFormat.of().formatHex(sha.digest(original)).equals("aeb951875f79c3689aacc8b85bca101d4b84af5c47fe9f4503899ee613e6656b")
-                    || !HexFormat.of().formatHex(sha.digest(replacement)).equals("c8ac53ce875acec857619877f666ac9af8956cf5fd7af79f7ab147d480a41b18")) {
-                throw new IOException("Unexpected sewing room chunk contents");
+            if (!HexFormat.of().formatHex(sha.digest(original)).equals(before)
+                    || !HexFormat.of().formatHex(sha.digest(replacement)).equals(after)) {
+                throw new IOException("Unexpected contents for " + name);
             }
             region.seek(offset);
             region.write(replacement);
@@ -623,7 +639,7 @@ public final class StardewValleyPrebuiltRegionInstaller {
             }
         }
         if (!HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(region))
-                .equals("6503af8d9ed571c33621ff992ec73b8435fc9738136e9255490023d3d5c2937d"))
+                .equals("87824174da85c1f1102ac2ff23e370b7aee007a120702eba242ace26e92603a9"))
             throw new IOException("Initial Ginger Island failed verification");
         return region;
     }

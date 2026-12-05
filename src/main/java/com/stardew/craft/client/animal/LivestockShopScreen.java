@@ -167,7 +167,7 @@ public class LivestockShopScreen extends SdvFarmMenuScreen {
             textButton(Component.translatable("livestock.stardewcraft.manage"), sx, sy,
                     Math.min(112, buttonWidth(Component.translatable("livestock.stardewcraft.manage"))), 16,
                     () -> PacketDistributor.sendToServer(new LivestockManagePayload(offer.getUUID("Nonce"),
-                            new UUID(0, 0), new UUID(0, 0), "open", "")));
+                            new UUID(0, 0), new UUID(0, 0), "open", ""))).active = !pending;
     }
 
     @Override
@@ -182,8 +182,29 @@ public class LivestockShopScreen extends SdvFarmMenuScreen {
     }
 
     protected void choose(CompoundTag row) {
-        minecraft.setScreen(new BuildingChoiceScreen(this, homes(row), row,
-                home -> minecraft.setScreen(new LivestockPurchaseScreen(this, offer, row, home))));
+        if (!offer.hasUUID("Nonce") || offer.getBoolean("ClientPending")) return;
+        offer.putBoolean("ClientPending", true);
+        PacketDistributor.sendToServer(new LivestockSelectionPayload(offer.getUUID("Nonce"), row.getString("Species")));
+        relayout();
+    }
+
+    void cancelSelection() {
+        PacketDistributor.sendToServer(new LivestockSelectionPayload(offer.getUUID("Nonce"), ""));
+    }
+
+    private void selected(CompoundTag snapshot) {
+        String failure = snapshot.getString("Result");
+        if (snapshot.hasUUID("Nonce")) refresh(snapshot);
+        relayout();
+        if (!failure.isEmpty()) {
+            var message = Component.translatable("livestock.stardewcraft." + failure);
+            minecraft.setScreen(new com.stardew.craft.client.gui.common.StardewObjectDialogueScreen(List.of(message))
+                    .withAfterClose(() -> minecraft.setScreen(snapshot.hasUUID("Nonce") ? this : null)));
+            return;
+        }
+        var type = snapshot.getCompound("Selected");
+        minecraft.setScreen(BuildingChoiceScreen.purchase(this, homes(type), LivestockPortrait.name(type),
+                this::cancelSelection, home -> minecraft.setScreen(new LivestockPurchaseScreen(this, offer, type, home))));
     }
 
     List<CompoundTag> homes(CompoundTag type) {
@@ -200,6 +221,10 @@ public class LivestockShopScreen extends SdvFarmMenuScreen {
         if (!offer.hasUUID("Nonce") || !snapshot.hasUUID("RequestNonce")
                 || !offer.getUUID("Nonce").equals(snapshot.getUUID("RequestNonce"))) return;
         offer.putBoolean("ClientPending", false);
+        if ("selection".equals(snapshot.getString("Kind"))) {
+            selected(snapshot);
+            return;
+        }
         if (snapshot.getString("Result").isEmpty()) onClose();
         else {
             refresh(snapshot);

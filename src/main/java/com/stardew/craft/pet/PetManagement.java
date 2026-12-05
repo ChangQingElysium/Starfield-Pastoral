@@ -20,7 +20,10 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class PetManagement {
     public static final String ADOPTION_MAIL = "MarniePetAdoption";
     public static final String REJECTED_ADOPTION_FLAG = "MarniePetRejectedAdoption";
-    private record Session(UUID nonce, UUID farm, String kind, UUID removal, long expires, BlockPos bowl, long revision) {}
+    private record PetChoice(String name, BlockPos bowl) {}
+    private record BowlChoice(String style, UUID occupant) {}
+    private record Session(UUID nonce, UUID farm, String kind, UUID removal, long expires, BlockPos bowl, UUID buildingId, long revision,
+                           Map<UUID, PetChoice> pets, Map<BlockPos, BowlChoice> bowls) {}
     private static final Map<UUID, Session> sessions = new HashMap<>();
     private PetManagement() {}
     public static void clear() { sessions.clear(); }
@@ -65,9 +68,14 @@ public final class PetManagement {
     public static void confirmRemoval(ServerPlayer player, PetRecord pet) { show(player, "remove", pet.id, null); }
     private static void show(ServerPlayer player, String kind, UUID selected, UUID reply) { show(player, kind, selected, reply, null); }
     private static void show(ServerPlayer player, String kind, UUID selected, UUID reply, com.stardew.craft.building.runtime.BuildingRecord building) {
+        show(player, kind, selected, reply, building, "");
+    }
+    private static void show(ServerPlayer player, String kind, UUID selected, UUID reply,
+                             com.stardew.craft.building.runtime.BuildingRecord building, String error) {
         var farm = FarmInstanceRegistry.get().getFarmForPlayer(player.getUUID()); if (farm == null) return;
         var data = PetWorldData.get(player.server); var nonce = UUID.randomUUID();
-        sessions.put(player.getUUID(), new Session(nonce, farm.getInstanceId(), kind, kind.equals("remove") ? selected : null, player.server.getTickCount() + 6000L, building == null ? null : building.manager(), building == null ? -1 : building.revision()));
+        var petChoices = new HashMap<UUID, PetChoice>();
+        var bowlChoices = new HashMap<BlockPos, BowlChoice>();
         var tag = new CompoundTag(); tag.putUUID("Nonce", nonce); tag.putString("Kind", kind); if (selected != null) tag.putUUID("Selected", selected); if (reply != null) tag.putUUID("Reply", reply);
         tag.putBoolean("CanChooseInitial", PetInitialAdoption.needed(player));
         if (building != null) { tag.putLong("BowlPosition", building.manager().asLong()); tag.putString("BowlStyle", PetWorldData.get(player.server).bowl(building.manager()).style()); }
@@ -75,6 +83,7 @@ public final class PetManagement {
         tag.putInt("Money", PlayerStardewDataAPI.getMoney(player)); tag.putBoolean("Unlocked", unlocked(player));
         var pets = new ListTag();
         for (var pet : data.forFarm(farm.getInstanceId())) {
+            petChoices.put(pet.id, new PetChoice(pet.name, pet.bowl));
             var row = new CompoundTag(); row.putUUID("Id", pet.id); row.putString("Name", pet.name); row.putString("Variant", pet.variant.id()); row.putInt("Friendship", pet.friendship);
             row.putBoolean("Available", pet.variant.available());
             row.putBoolean("Petted", pet.petted.getOrDefault(player.getUUID(), -1) == StardewTimeManager.get().getAbsoluteDay()); row.putBoolean("HasHat", !pet.hat.isEmpty());
@@ -84,7 +93,13 @@ public final class PetManagement {
         for (var bowl : data.bowls()) if (bowl.farm().equals(farm.getInstanceId())) {
             var row = new CompoundTag(); row.putLong("Position", bowl.position().asLong()); row.putString("Style", bowl.style()); row.putBoolean("Full", bowl.wateredDay() == StardewTimeManager.get().getAbsoluteDay());
             var occupant = data.occupant(bowl.position()); if (occupant != null) row.putUUID("Pet", occupant.id); bowls.add(row);
+            bowlChoices.put(bowl.position(), new BowlChoice(bowl.style(), occupant == null ? null : occupant.id));
         }
+        sessions.put(player.getUUID(), new Session(nonce, farm.getInstanceId(), kind, kind.equals("remove") ? selected : null,
+                player.server.getTickCount() + 6000L, building == null ? null : building.manager(),
+                building == null ? null : building.id(), building == null ? -1 : building.revision(),
+                Map.copyOf(petChoices), Map.copyOf(bowlChoices)));
+        if (!error.isEmpty()) tag.putString("Error", error);
         tag.put("Bowls", bowls); PacketDistributor.sendToPlayer(player, new PetScreenPayload(tag));
     }
     public static void submit(ServerPlayer player, PetActionPayload request) {
@@ -93,7 +108,19 @@ public final class PetManagement {
                 && session.expires() < player.server.getTickCount() && PetService.manages(player, session.farm()) && PetInitialAdoption.needed(player)) {
             PetService.message(player, "expired"); show(player, "initial", null, request.nonce()); return;
         }
-        if (session == null || !session.nonce().equals(request.nonce()) || session.expires() < player.server.getTickCount() || !PetService.manages(player, session.farm())) { PetService.message(player, "expired"); return; }
+        if (session == null || !session.nonce().equals(request.nonce()) || session.expires() < player.server.getTickCount() || !PetService.manages(player, session.farm())) {
+            PetService.message(player, "expired");
+            if (session != null && session.nonce().equals(request.nonce()) && session.kind().equals("manage")
+                    && PetService.manages(player, session.farm())) {
+                show(player, "manage", request.pet(), request.nonce(), null, "changed");
+            } else {
+                var done = new CompoundTag();
+                done.putString("Kind", "expired");
+                done.putUUID("Reply", request.nonce());
+                PacketDistributor.sendToPlayer(player, new PetScreenPayload(done));
+            }
+            return;
+        }
         sessions.remove(player.getUUID());
         if (session.kind().equals("bowl")) { submitBowl(player, session, request); return; }
         String result = apply(player, session, request);
@@ -109,12 +136,12 @@ public final class PetManagement {
             return;
         }
         if (session.kind().equals("remove") && result.isEmpty()) return;
-        show(player, session.kind().equals("adopt") || session.kind().equals("bowls") ? session.kind() : "manage", request.pet(), request.nonce());
+        show(player, session.kind().equals("adopt") || session.kind().equals("bowls") ? session.kind() : "manage", request.pet(), request.nonce(), null, result);
     }
     private static void submitBowl(ServerPlayer player, Session session, PetActionPayload request) {
         var record = PetBowlBuildings.ensure(player.serverLevel(), session.bowl());
         var buildings = com.stardew.craft.building.runtime.BuildingWorldData.get(player.server);
-        boolean valid = record != null && record.revision() == session.revision() && record.farmId().equals(session.farm())
+        boolean valid = record != null && record.id().equals(session.buildingId()) && record.revision() == session.revision() && record.farmId().equals(session.farm())
                 && player.canInteractWithBlock(session.bowl(), 1) && com.stardew.craft.building.runtime.BuildingService.canManage(player, record)
                 && buildings.transfer(record.id()) == null && !com.stardew.craft.building.runtime.BuildingRemovalJournal.get(player.server).contains(record.id());
         if (!valid) { PetService.message(player, "expired"); closeBowl(player, request.nonce()); return; }
@@ -122,6 +149,17 @@ public final class PetManagement {
         if (request.action().equals("bowl_manage")) {
             var occupant = PetWorldData.get(player.server).occupant(session.bowl());
             show(player, "manage", occupant == null ? null : occupant.id, request.nonce()); return;
+        }
+        if (Set.of("bind", "exchange", "rename", "unhat").contains(request.action())) {
+            String error = apply(player, session, request);
+            var current = PetWorldData.get(player.server).occupant(session.bowl());
+            show(player, "bowl", current == null ? null : current.id, request.nonce(), record, error);
+            return;
+        }
+        if (request.action().equals("bowl_demolish") && !sameBowl(PetWorldData.get(player.server), session, session.bowl())) {
+            var current = PetWorldData.get(player.server).occupant(session.bowl());
+            show(player, "bowl", current == null ? null : current.id, request.nonce(), record, "changed");
+            return;
         }
         boolean done = switch (request.action()) {
             case "bowl_move" -> PetBowlBuildings.beginMove(player, session.bowl());
@@ -134,6 +172,13 @@ public final class PetManagement {
         var done = new CompoundTag(); done.putString("Kind", "bowl_done"); done.putUUID("Reply", reply);
         PacketDistributor.sendToPlayer(player, new PetScreenPayload(done));
     }
+    private static boolean sameBowl(PetWorldData data, Session session, BlockPos pos) {
+        var bowl = data.bowl(pos);
+        if (bowl == null || !bowl.farm().equals(session.farm())) return false;
+        var occupant = data.occupant(pos);
+        return new BowlChoice(bowl.style(), occupant == null ? null : occupant.id).equals(session.bowls().get(pos));
+    }
+
     private static String apply(ServerPlayer player, Session session, PetActionPayload request) {
         var data = PetWorldData.get(player.server);
         if (session.kind().equals("initial")) {
@@ -194,13 +239,28 @@ public final class PetManagement {
             PetButterflies.spawn(player.serverLevel(), pet.position);
             PetService.message(player, "goodbye", pet.name); return "";
         }
-        if (!session.kind().equals("manage")) return "expired";
+        if (!session.kind().equals("manage") && !session.kind().equals("bowl")) return "expired";
+        if (!new PetChoice(pet.name, pet.bowl).equals(session.pets().get(pet.id))) return "changed";
         switch (request.action()) {
             case "rename" -> { String name = PetRecord.cleanName(request.value()); if (name.isBlank()) return "name_required"; pet.name = name; }
-            case "bind" -> {
-                var bowl = data.bowl(request.bowl()); var occupant = data.occupant(request.bowl());
-                if (bowl == null || !bowl.farm().equals(pet.farm) || occupant != null && !occupant.id.equals(pet.id)) return "bowl_occupied";
-                pet.bowl = bowl.position();
+            case "bind", "exchange" -> {
+                // Check both ends against the choices the player actually saw before changing either pet.
+                if (!sameBowl(data, session, request.bowl())
+                        || pet.bowl != null && !sameBowl(data, session, pet.bowl)) return "changed";
+                var other = data.occupant(request.bowl());
+                if (other == pet) return "changed";
+                if (other != null) {
+                    if (!request.action().equals("exchange")) return "bowl_occupied";
+                    if (!other.variant.available()) return "unavailable";
+                    if (!other.farm.equals(pet.farm) || !new PetChoice(other.name, other.bowl).equals(session.pets().get(other.id))
+                            || pet.bowl != null && data.occupant(pet.bowl) != pet) return "changed";
+                    other.bowl = pet.bowl;
+                } else if (request.action().equals("exchange")) return "changed";
+                pet.bowl = request.bowl();
+                if (other != null) {
+                    var valley = player.server.getLevel(ModDimensions.STARDEW_VALLEY);
+                    if (valley != null && valley.getEntity(other.id) instanceof PetEntity entity) entity.refresh(other);
+                }
             }
             case "unhat" -> { var hat = ItemStack.parseOptional(player.registryAccess(), pet.hat); pet.hat = new CompoundTag(); if (!hat.isEmpty() && !player.getInventory().add(hat)) player.drop(hat, false); }
             default -> { return "expired"; }

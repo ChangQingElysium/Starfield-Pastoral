@@ -39,6 +39,7 @@ public final class NativeRockCrabRenderer extends EntityRenderer<RockCrabEntity>
     @SubscribeEvent public static void register(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(ModEntities.LAVA_CRAB.get(), NativeRockCrabRenderer::new);
         event.registerEntityRenderer(ModEntities.IRIDIUM_CRAB.get(), NativeRockCrabRenderer::new);
+        event.registerEntityRenderer(ModEntities.TRUFFLE_CRAB.get(), com.stardew.craft.client.animal.TruffleCrabRenderer::new);
         event.registerEntityRenderer(ModEntities.FALSE_MAGMA_CAP.get(), NativeRockCrabRenderer::new);
         event.registerEntityRenderer(ModEntities.STICK_BUG.get(), NativeRockCrabRenderer::new);
         event.registerEntityRenderer(ModEntities.ROCK_CRAB.get(), NativeRockCrabRenderer::new);

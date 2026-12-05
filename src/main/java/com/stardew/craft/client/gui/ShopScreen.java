@@ -1,5 +1,9 @@
 package com.stardew.craft.client.gui;
 
+import com.stardew.craft.inventory.FarmBackpack;
+
+import com.stardew.craft.client.gui.common.BackpackSlotArt;
+
 import com.stardew.craft.client.gui.common.StardewGuiViewport;
 
 import com.mojang.blaze3d.platform.InputConstants;
@@ -153,6 +157,8 @@ public class ShopScreen extends Screen {
         this.playerMoney        = payload.playerMoney();
         this.ownerNpcId         = payload.ownerNpcId();
         this.ownerDialogue      = payload.ownerDialogue();
+        cinemaFoodSheet = com.stardew.craft.communitycenter.CinemaConcessions.SHOP.equals(shopId)
+                && Minecraft.getInstance().getResourceManager().getResource(CINEMA_FOOD_SHEET).isPresent();
         this.acceptedSellTypeKeys = new HashSet<>(payload.acceptedSellTypeKeys());
         for (int i = 0; i < ROWS; i++) rowScales[i] = 1.0f;
     }
@@ -166,14 +172,17 @@ public class ShopScreen extends Screen {
      * Priority: MC ItemStack.getHoverName() (honours resource-pack / lang overrides).
      * Falls back to ShopItemEntry.displayName() if the MC item is unknown.
      */
+    private static final ResourceLocation CINEMA_FOOD_SHEET = ResourceLocation.fromNamespaceAndPath(
+            "stardewcraft", "textures/gui/cinema/concessions.png");
+    private boolean cinemaFoodSheet;
+
     private String resolveItemName(ShopItemEntry entry) {
         String itemId = entry.itemId();
+        if (com.stardew.craft.communitycenter.CinemaConcessions.SHOP.equals(shopId))
+            return com.stardew.craft.communitycenter.CinemaMenu.name(itemId, entry.displayName()).getString();
         // Decoration unlock entries: "壁纸 #42" / "Wallpaper #42" etc.
         if (itemId.startsWith("wallpaper:") || itemId.startsWith("flooring:")) {
-            boolean isWp = itemId.startsWith("wallpaper:");
-            String styleId = itemId.substring(isWp ? "wallpaper:".length() : "flooring:".length());
-            String typeKey = isWp ? "stardewcraft.shop.wallpaper_unlock" : "stardewcraft.shop.flooring_unlock";
-            return net.minecraft.client.resources.language.I18n.get(typeKey) + " #" + styleId;
+            return decorationStyleName(itemId);
         }
         boolean isRecipe = itemId.startsWith("recipe:");
         if (isRecipe) itemId = itemId.substring("recipe:".length());
@@ -646,6 +655,11 @@ public class ShopScreen extends Screen {
                 int sx = inventoryX(col);
                 int sy = inventoryY(row);
                 boolean hov = isIn(mouseX, mouseY, sx, sy, sz, sz);
+                if (FarmBackpack.locked(mc.player,mcSlot)) {
+                    if (!isQiGemShop()) CommonGuiTextures.drawMenuTile(g,sx,sy,sz,sz,10);
+                    BackpackSlotArt.draw(g, mcSlot, sx, sy, sz);
+                    continue;
+                }
                 if (hov) hoveredInvSlot = mcSlot;
 
                 ItemStack stack = mc.player.getInventory().getItem(mcSlot);
@@ -908,6 +922,16 @@ public class ShopScreen extends Screen {
 
     private void drawItemIconAt(GuiGraphics g, String itemId,
                                  int x, int y, float s4, float alpha, boolean isRecipe) {
+        if (cinemaFoodSheet) {
+            int slot = com.stardew.craft.communitycenter.CinemaMenu.slot(itemId);
+            if (slot >= 0) {
+                int size = CommonGuiTextures.itemSize(s4);
+                g.setColor(1, 1, 1, alpha);
+                g.blit(CINEMA_FOOD_SHEET, x, y, size, size, (slot % 8) * 16, (slot / 8) * 16, 16, 16, 128, 48);
+                g.setColor(1, 1, 1, 1);
+                return;
+            }
+        }
         // Decoration unlock entries: draw style sample sprite from DecorationStyleRegistry
         if (itemId.startsWith("wallpaper:") || itemId.startsWith("flooring:")) {
             drawDecorationStyleIcon(g, itemId, x, y, alpha);
@@ -944,13 +968,20 @@ public class ShopScreen extends Screen {
         } catch (Exception ignored) {}
     }
 
+    static String decorationStyleName(String itemId) {
+        boolean isWp = itemId.startsWith("wallpaper:");
+        String styleId = itemId.substring(isWp ? "wallpaper:".length() : "flooring:".length());
+        String typeKey = isWp ? "stardewcraft.shop.wallpaper_unlock" : "stardewcraft.shop.flooring_unlock";
+        return net.minecraft.client.resources.language.I18n.get(typeKey) + " #" + styleId;
+    }
+
     /**
      * Renders a wallpaper/flooring style icon in the shop icon slot — 1:1 同
      * {@link com.stardew.craft.client.gui.DecorationSelectionScreen} 的"小图标"画法：
      * 外层从 mouse_cursors2 采样容器框 (39,31,16,16) / (55,31,16,16)，内层从
      * walls_and_floors 采样小预览（壁纸 8×14 / 地板 14×13），居中叠在框内。
      */
-    private void drawDecorationStyleIcon(GuiGraphics g, String itemId, int x, int y, float alpha) {
+    static void drawDecorationStyleIcon(GuiGraphics g, String itemId, int x, int y, float alpha) {
         boolean isWp = itemId.startsWith("wallpaper:");
         String styleId = itemId.substring(isWp ? "wallpaper:".length() : "flooring:".length());
         com.stardew.craft.deco.DecorationType type = isWp
@@ -994,7 +1025,11 @@ public class ShopScreen extends Screen {
         List<Component> lines = new ArrayList<>();
 
         // --- MC 原生 tooltip 内容（名称、模组说明、耦魔等）---
-        if (!stack.isEmpty()) {
+        if (cinemaFoodSheet) {
+            lines.add(Component.literal(resolveItemName(item)).withStyle(ChatFormatting.BOLD));
+            if (net.minecraft.client.resources.language.I18n.exists(item.description()))
+                lines.add(Component.translatable(item.description()).withStyle(ChatFormatting.GRAY));
+        } else if (!stack.isEmpty()) {
             List<Component> vanillaLines = stack.getTooltipLines(
                 net.minecraft.world.item.Item.TooltipContext.EMPTY,
                 mc.player,
@@ -1446,6 +1481,7 @@ public class ShopScreen extends Screen {
     private void onInventorySlotClicked(int slot,int button) {
         Minecraft mc=Minecraft.getInstance();
         if (mc.player==null) return;
+        if (FarmBackpack.locked(mc.player,slot)) return;
         if (!heldItem.isEmpty()) { placeHeldItemToSlot(slot); return; }
         if (sellPending) return;
         ItemStack stack=mc.player.getInventory().getItem(slot);

@@ -227,7 +227,9 @@ public final class OstrichIncubatorHomeGameTests {
             put(level, placed, manager.east(offset), ModBlocks.FEED_TROUGH.get().defaultBlockState());
             if (targetTier == 2) put(level, placed, manager.west(offset), ModBlocks.FEED_TROUGH.get().defaultBlockState());
         }
-        put(level, placed, manager.north(2), ModBlocks.HAY_HOPPER.get().defaultBlockState());
+        placed.add(manager.north(2));
+        placed.add(manager.north(2).above());
+        ResidenceFixtures.place(level, manager.north(2), ModBlocks.HAY_HOPPER.get());
         if (targetTier == 2) {
             BlockPos ordinaryPos = manager.west(4).north();
             var ordinary = (IncubatorBlock) ModBlocks.INCUBATOR.get();

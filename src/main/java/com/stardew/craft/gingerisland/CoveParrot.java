@@ -2,6 +2,8 @@ package com.stardew.craft.gingerisland;
 
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.entity.ModEntities;
+import com.stardew.craft.entity.passive.PerchFlightPath;
+import com.stardew.craft.entity.passive.PerchingEntity;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -17,7 +19,7 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /** PerchingBirds in IslandSouthEastCave: three birds share five exclusive landing places. */
-public final class CoveParrot extends Entity {
+public final class CoveParrot extends PerchingEntity {
     private record Perch(BlockPos support, String block, Vec3 feet) {
         boolean available(ServerLevel level) {
             if (!level.isPositionEntityTicking(support)) return false;
@@ -64,15 +66,10 @@ public final class CoveParrot extends Entity {
     public enum Motion { PERCHED, TAKEOFF, FLAP, GLIDE, LAND }
     private static final Motion[] MOTIONS = Motion.values();
     private int perch, waitFrames, lookFrames, retryTick;
-    private List<Leg> flight = List.of();
-    private int segment;
-    private double distance, speed, travelled, total;
     private static final double STARTLE = 200.0 / 64;
 
     public CoveParrot(EntityType<? extends CoveParrot> type, Level level) {
         super(type, level);
-        noPhysics = true;
-        setNoGravity(true);
     }
 
     @Override protected void defineSynchedData(SynchedEntityData.Builder b) {
@@ -137,32 +134,22 @@ public final class CoveParrot extends Entity {
         return false;
     }
 
-    private Vec3 clientTarget;
-    private float clientYaw;
-    private int lerpTicks;
-
-    @Override public void lerpTo(double x, double y, double z, float yaw, float pitch, int steps) {
-        if (!level().isClientSide() || position().distanceToSqr(x, y, z) > 9) {
-            super.lerpTo(x, y, z, yaw, pitch, steps);
-            clientTarget = null;
-            return;
-        }
-        clientTarget = new Vec3(x, y, z);
-        clientYaw = yaw;
-        lerpTicks = Math.clamp(steps, 1, 3);
+    @Override protected void flightMotion(FlightMotion action) {
+        motion(switch (action) {
+            case TAKEOFF -> Motion.TAKEOFF;
+            case FLAP -> Motion.FLAP;
+            case GLIDE -> Motion.GLIDE;
+            case LAND -> Motion.LAND;
+        });
     }
 
-    @Override public void tick() {
-        super.tick();
-        if (!(level() instanceof ServerLevel level)) {
-            if (clientTarget != null) {
-                setPos(position().lerp(clientTarget, 1.0 / lerpTicks));
-                setYRot(net.minecraft.util.Mth.rotLerp(1.0F / lerpTicks, getYRot(), clientYaw));
-                if (--lerpTicks == 0) clientTarget = null;
-            }
-            return;
-        }
-        if (!flight.isEmpty()) { fly(level); return; }
+    @Override protected void landed() {
+        motion(Motion.PERCHED);
+        facePerch();
+        waitFrames = 350 + random.nextInt(150) + (random.nextFloat()<.75F ? 200+random.nextInt(100) : 0);
+    }
+
+    @Override protected void perchedTick(ServerLevel level) {
         if (tickCount % 10 == 0) {
             var site = perchAt(level,perch);
             if (!site.available(level) || position().distanceToSqr(site.feet) > 1e-6) { discard(); return; }
@@ -179,14 +166,10 @@ public final class CoveParrot extends Entity {
             var free = freePerches(level,level.getEntitiesOfClass(CoveParrot.class,ROOM),true);
             while (!free.isEmpty()) {
                 int next = free.remove(random.nextInt(free.size()));
-                var path = route(level, position(), perchAt(level,next).feet);
+                var path = PerchFlightPath.route(position(), perchAt(level,next).feet, CORRIDOR, p -> clear(level, p));
                 if (path.isEmpty()) continue;
                 perch = next; // Reserve on departure, before another bird receives its tick.
-                flight = path;
-                segment = 0;
-                distance = speed = travelled = 0;
-                total = flight.stream().mapToDouble(Leg::length).sum();
-                motion(Motion.TAKEOFF);
+                takeOff(path);
                 return;
             }
             waitFrames = 800 + random.nextInt(400);
@@ -194,84 +177,11 @@ public final class CoveParrot extends Entity {
         }
     }
 
-    private record Leg(Vec3 start, Vec3 end, double length, double arc) {
-        Vec3 point(double t) {
-            return start.lerp(end,t).add(0, Math.sin(t*Math.PI)*arc, 0);
-        }
-    }
     private static boolean clear(ServerLevel level, Vec3 p) {
         if (!level.hasChunkAt(BlockPos.containing(p))) return false;
         var bounds = new AABB(p.x-.42,p.y+.015,p.z-.42,p.x+.42,p.y+1.065,p.z+.42);
         return !level.getBlockCollisions(null,bounds).iterator().hasNext();
     }
 
-    private static Leg span(ServerLevel level, Vec3 from, Vec3 to) {
-        double length = from.distanceTo(to);
-        int steps = (int)Math.ceil(length*4);
-        double high = length >= 7 ? 200./64 : length >= 5 ? 150./64 : 20./64;
-        for (double arc : new double[]{high,high*.4,0}) {
-            var leg = new Leg(from,to,length,arc);
-            boolean open = true;
-            for (int i=1; i<=steps; i++) {
-                if (!clear(level,leg.point((double)i/steps))) { open=false; break; }
-            }
-            if (open) return leg;
-        }
-        return null;
-    }
-
-    // Breadth-first over the handful of authored bends. A direct, roof-safe arc is tried first.
-    private static List<Leg> route(ServerLevel level, Vec3 start, Vec3 end) {
-        var nodes = new ArrayList<Vec3>();
-        nodes.add(start); nodes.add(end); nodes.addAll(CORRIDOR);
-        var seen = new boolean[nodes.size()];
-        var queue = new java.util.ArrayDeque<Integer>();
-        var pred = new int[nodes.size()];
-        var incoming = new Leg[nodes.size()];
-        queue.add(0); seen[0]=true;
-        while (!queue.isEmpty()) {
-            int i = queue.remove();
-            for (int j=1; j<nodes.size(); j++) {
-                if (seen[j]) continue;
-                var leg = span(level,nodes.get(i),nodes.get(j));
-                if (leg==null) continue;
-                seen[j]=true; pred[j]=i; incoming[j]=leg;
-                if (j==1) {
-                    var path = new ArrayList<Leg>();
-                    for (int k=j; k!=0; k=pred[k]) path.addFirst(incoming[k]);
-                    return path;
-                }
-                queue.add(j);
-            }
-        }
-        return List.of();
-    }
-
-    private void fly(ServerLevel level) {
-        var leg=flight.get(segment);
-        boolean last = segment+1==flight.size();
-        double remaining = total-travelled;
-        // Three source frames per server tick, accelerating to five display pixels per frame.
-        for (int i=0; i<3 && remaining>0; i++) {
-            speed = remaining>20./64 ? Math.min(5./64,speed+.5/64)
-                    : Math.max(1./64,Math.min(remaining*.25,speed));
-            double advance=Math.min(speed,leg.length-distance);
-            distance+=advance; travelled+=advance; remaining=total-travelled;
-            if (distance>=leg.length-1e-7) break;
-        }
-        var p=leg.point(Math.min(1,distance/leg.length));
-        if (!clear(level,p)) { discard(); return; }
-        if (leg.start.x!=leg.end.x || leg.start.z!=leg.end.z)
-            setYRot((float)Math.toDegrees(Math.atan2(leg.start.x-leg.end.x,leg.end.z-leg.start.z)));
-        setPos(p);
-        if (distance>=leg.length-1e-7) {
-            if (!last) { segment++; distance=0; }
-            else {
-                flight=List.of(); motion(Motion.PERCHED); facePerch();
-                waitFrames=350+random.nextInt(150)+(random.nextFloat()<.75F ? 200+random.nextInt(100) : 0);
-            }
-        } else if (last && remaining < 1.05) motion(Motion.LAND);
-        else if (motion()!=Motion.TAKEOFF || level.getGameTime()-since()>=5)
-            motion(travelled/total>.75 ? Motion.GLIDE : Motion.FLAP);
-    }
+    @Override protected boolean flightClear(ServerLevel level, Vec3 pos) { return clear(level,pos); }
 }

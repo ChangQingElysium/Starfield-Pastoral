@@ -57,6 +57,10 @@ public record MarkEventSeenPayload(String eventId, long sessionId, boolean skipp
                 com.stardew.craft.cutscene.server.ServerCutsceneTracker.failActiveEvent(player, "unfinished bedroom invitation");
                 return;
             }
+            if (com.stardew.craft.cutscene.server.HouseholdFarmVisit.COMMUNITY_TOUR.equals(payload.eventId)) {
+                com.stardew.craft.cutscene.server.ServerCutsceneTracker.markServerMovedPlayer(player);
+                com.stardew.craft.event.InteriorPortalInteractionEvents.returnOutsideCommunityCenter(player);
+            }
             // Cutscene ended client-side: release server-side action lock
             if (com.stardew.craft.npc.runtime.NpcMarriage.CEREMONY.equals(payload.eventId)) {
                 com.stardew.craft.cutscene.server.WeddingProcession.finish(player);

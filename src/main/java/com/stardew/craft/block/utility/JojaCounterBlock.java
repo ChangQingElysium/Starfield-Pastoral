@@ -1,5 +1,7 @@
 package com.stardew.craft.block.utility;
 
+import com.stardew.craft.block.decor.PaintedCounterPropBlock;
+import com.stardew.craft.block.decor.BookPileBlock;
 import com.stardew.craft.blockentity.TableDisplayBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -9,6 +11,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.ItemInteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -105,6 +108,8 @@ public final class JojaCounterBlock extends Block implements EntityBlock {
         // Native tabletop props occupy the space above the worktop, rather than a miniature display slot.
         if (stack.is(com.stardew.craft.item.ModItems.DESK_STATIONERY.get())
                 || stack.is(com.stardew.craft.item.ModItems.COMPUTER.get())
+                || (stack.getItem() instanceof BlockItem item && (item.getBlock() instanceof PaintedCounterPropBlock
+                    || item.getBlock() instanceof BookPileBlock))
                 || stack.is(com.stardew.craft.item.ModItems.WHITE_TEACUP.get())) {
             return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
         }

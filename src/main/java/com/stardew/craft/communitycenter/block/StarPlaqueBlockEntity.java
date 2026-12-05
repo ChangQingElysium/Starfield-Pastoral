@@ -80,11 +80,11 @@ public class StarPlaqueBlockEntity extends BlockEntity {
         be.syncTimer++;
         if (be.syncTimer >= SYNC_INTERVAL) {
             be.syncTimer = 0;
-            CommunityCenterSavedData data = CommunityCenterSavedData.get();
             // 找到这个 StarPlaque 所在的 CC 属于哪个玩家
             java.util.UUID owner = null;
             if (level instanceof net.minecraft.server.level.ServerLevel sl) {
                 owner = be.progressOwner(sl);
+                if (com.stardew.craft.communitycenter.cutscene.AreaRestoreCutscene.hasQueuedRestore(sl, owner)) return;
             }
             // Only the center whose Junimo is carrying a star waits for the placement animation.
             var pending = placementSuppressUntil.get(level.getServer());
@@ -93,11 +93,7 @@ public class StarPlaqueBlockEntity extends BlockEntity {
                 if (level.getGameTime() < suppressedUntil) return;
                 pending.remove(owner);
             }
-            int completed = 0;
-            for (int i = 0; i <= 5; i++) {
-                if (owner != null && data.isAreaComplete(owner, i)) completed++;
-            }
-            be.setNumberOfStars(completed);
+            be.setNumberOfStars(com.stardew.craft.communitycenter.state.RoomRestoration.starCount(owner));
         }
     }
 

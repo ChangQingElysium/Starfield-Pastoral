@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "source_name": "Truffle Crab",
+  "family": "rock_crab",
+  "health": 30,
+  "damage": 5,
+  "resilience": 1,
+  "miss_chance": 0,
+  "experience": 4,
+  "mine_monster": true,
+  "drops": [
+    { "item": "stardewcraft:truffle", "chance": 0.999 },
+    { "item": "stardewcraft:truffle", "chance": 0.5 },
+    { "item": "stardewcraft:truffle", "chance": 0.1 },
+    { "item": "stardewcraft:crab", "chance": 0.25 },
+    { "item": "stardewcraft:truffle_oil", "chance": 0.1 }
+  ]
+}

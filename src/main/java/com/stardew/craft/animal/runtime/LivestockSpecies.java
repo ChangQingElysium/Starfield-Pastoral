@@ -102,7 +102,7 @@ public final class LivestockSpecies {
         Map.entry("rabbit", CoopAnimalVariant.RABBIT),
         Map.entry("dinosaur", CoopAnimalVariant.DINOSAUR),
         Map.entry("white_cow", CoopAnimalVariant.COW),
-        Map.entry("brown_cow", CoopAnimalVariant.COW),
+        Map.entry("brown_cow", CoopAnimalVariant.BROWN_COW),
         Map.entry("goat", CoopAnimalVariant.GOAT),
         Map.entry("sheep", CoopAnimalVariant.SHEEP),
         Map.entry("pig", CoopAnimalVariant.PIG),

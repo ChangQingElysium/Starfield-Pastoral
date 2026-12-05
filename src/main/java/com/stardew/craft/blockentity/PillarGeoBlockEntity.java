@@ -1,5 +1,7 @@
 package com.stardew.craft.blockentity;
 
+import com.stardew.craft.block.decor.FurniturePillarBlock;
+import net.minecraft.world.level.block.Block;
 import com.stardew.craft.model.AnimatedModel;
 import com.stardew.craft.model.ModelAnimation;
 import net.minecraft.core.BlockPos;
@@ -10,6 +12,22 @@ public class PillarGeoBlockEntity extends net.minecraft.world.level.block.entity
 
     public PillarGeoBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.PILLAR_GEO.get(), pos, state);
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        BlockState root = getBlockState();
+        if (level == null || level.isClientSide || !(root.getBlock() instanceof FurniturePillarBlock.Gold gold)) return;
+        for (int height = 1; height <= 2; height++) {
+            BlockPos pos = worldPosition.above(height);
+            BlockState old = level.getBlockState(pos);
+            if (!old.is(gold) || old.getValue(FurniturePillarBlock.PART) != FurniturePillarBlock.Part.EXTENSION
+                    || old.getValue(FurniturePillarBlock.FACING) != root.getValue(FurniturePillarBlock.FACING)) break;
+            if (old.getValue(FurniturePillarBlock.HEIGHT_INDEX) == 0) {
+                level.setBlock(pos, gold.displayStateAt(root, pos.subtract(worldPosition)), Block.UPDATE_CLIENTS);
+            }
+        }
     }
 
     @Override

@@ -68,7 +68,7 @@ public record RequestAnimalOverviewPayload() implements CustomPacketPayload {
             String sourceType = definition == null ? animalTypeId : definition.sourceKey();
             String baseType = sourceBaseType(sourceType);
             Visual visual = resolveVisual(animal, definition);
-            int petStatus = animal.care().petted() ? 2 : animal.care().autoPetted() ? 1 : 0;
+            int petStatus = animal.care().petStatus();
             rows.add(new SyncAnimalOverviewPayload.Entry(
                     animal.randomId(),
                     animalTypeId,

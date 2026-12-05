@@ -1,0 +1,17 @@
+{
+  "loader": "neoforge:composite",
+  "textures": {
+    "particle": "stardewcraft:block/cinema/marquee/purple_enamel"
+  },
+  "children": {
+    "counter": {
+      "parent": "stardewcraft:block/cinema/concession_cabinet/return_stand"
+    },
+    "trays": {
+      "parent": "stardewcraft:block/cinema/snack_rack_extension_trays",
+      "textures": {
+        "rack": "stardewcraft:block/cinema/snack_rack_joja"
+      }
+    }
+  }
+}

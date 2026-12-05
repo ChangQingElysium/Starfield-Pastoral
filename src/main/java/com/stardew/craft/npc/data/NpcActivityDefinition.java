@@ -6,7 +6,12 @@ import java.util.Set;
 public record NpcActivityDefinition(String id, Set<String> actors, Set<String> aliases, String asset,
                                     String enterClip, String playClip, String exitClip,
                                     int enterTicks, int exitTicks, String support, String transition,
-                                    String dialogue) {
+                                    String dialogue, boolean keepDuringDialogue) {
+    public NpcActivityDefinition(String id, Set<String> actors, Set<String> aliases, String asset,
+                                 String enterClip, String playClip, String exitClip,
+                                 int enterTicks, int exitTicks, String support, String transition, String dialogue) {
+        this(id, actors, aliases, asset, enterClip, playClip, exitClip, enterTicks, exitTicks, support, transition, dialogue, false);
+    }
     public NpcActivityDefinition(String id, Set<String> actors, Set<String> aliases, String asset,
                                  String enterClip, String playClip, String exitClip,
                                  int enterTicks, int exitTicks, String support, String transition) {

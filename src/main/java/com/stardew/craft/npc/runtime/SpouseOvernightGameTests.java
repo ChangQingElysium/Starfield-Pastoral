@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.farm.FarmhouseExteriorGameTests;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.decor.BedDecorBlock;
@@ -30,7 +31,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("stardewcraft_farmhouse_exterior")
 @PrefixGameTestTemplate(false)
 public final class SpouseOvernightGameTests {
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=12000)
+    @GameTest(batch = "spouse_walks_from_saloon_to_moved_bed_and_wakes", templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=12000)
     public static void spouseWalksFromSaloonToMovedBedAndWakes(GameTestHelper h) {
         var level=h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var owner=MarriageHouseholdGameTests.recordingPlayer(level,UUID.randomUUID(),"NightHost",ignored -> {});
@@ -49,7 +50,7 @@ public final class SpouseOvernightGameTests {
         var chunks=new HashSet<ChunkPos>();
         for(var center:new BlockPos[]{home.position(16,1,8),farm.getOrigin().offset(199,26,88)})
             ChunkPos.rangeClosed(new ChunkPos(center.offset(-35,0,-30)),new ChunkPos(center.offset(46,0,27))).forEach(chunks::add);
-        h.startSequence().thenWaitUntil(()->h.assertTrue(FarmhouseRenovation.prepareSite(level,chunks),"Load farmhouse"))
+        h.startSequence().thenWaitUntil(()->FarmhouseExteriorGameTests.awaitChunkWork(h, FarmhouseRenovation.prepareSite(level,chunks),"Load farmhouse"))
                 .thenExecute(()->{
             try {
                 clock.setCurrentYear(2); clock.setCurrentSeason(1); clock.setCurrentDay(1);

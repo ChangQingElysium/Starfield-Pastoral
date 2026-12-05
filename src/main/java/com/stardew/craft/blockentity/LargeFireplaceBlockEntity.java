@@ -19,6 +19,7 @@ public class LargeFireplaceBlockEntity extends net.minecraft.world.level.block.e
 
     @SuppressWarnings("null")
     public AABB getRenderBoundingBox() {
-        return new AABB(worldPosition).inflate(1.0);
+        // The chimney reaches 49 model pixels; include the mantle overhang in every facing.
+        return new AABB(worldPosition).inflate(1.5, 0, 1.5).expandTowards(0, 2.5, 0);
     }
 }

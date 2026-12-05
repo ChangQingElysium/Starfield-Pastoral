@@ -3,12 +3,11 @@ package com.stardew.craft.client.gui;
 import com.stardew.craft.network.payload.*;
 
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Public-API purchase / incubator naming step on the PurchaseAnimalsMenu naming dialog. */
+/** Public-API purchase naming step on the PurchaseAnimalsMenu naming dialog. */
 public final class AnimalPurchaseBuildingScreen extends SdvAnimalNamingScreen {
     private final OpenAnimalPurchaseScreenPayload source;
     private final OpenAnimalPurchaseScreenPayload.AnimalOption animal;
@@ -22,7 +21,7 @@ public final class AnimalPurchaseBuildingScreen extends SdvAnimalNamingScreen {
 
     public AnimalPurchaseBuildingScreen(Screen parent, OpenAnimalPurchaseScreenPayload source,
                                         OpenAnimalPurchaseScreenPayload.AnimalOption animal, CompoundTag home) {
-        super(ui(source.incubatorMode() ? "newborn" : "purchase_name"), parent);
+        super(ui("purchase_name"), parent);
         this.source = source;
         this.animal = animal;
         this.home = home;
@@ -40,12 +39,12 @@ public final class AnimalPurchaseBuildingScreen extends SdvAnimalNamingScreen {
 
     @Override
     protected int price() {
-        return source.incubatorMode() ? -1 : animal.price();
+        return animal.price();
     }
 
     @Override
     protected int money() {
-        return source.incubatorMode() ? -1 : source.playerMoney();
+        return source.playerMoney();
     }
 
     @Override
@@ -60,7 +59,7 @@ public final class AnimalPurchaseBuildingScreen extends SdvAnimalNamingScreen {
 
     @Override
     protected Component confirmLabel() {
-        return source.incubatorMode() ? Component.translatable("gui.done") : ui("purchase");
+        return ui("purchase");
     }
 
     @Override
@@ -81,11 +80,7 @@ public final class AnimalPurchaseBuildingScreen extends SdvAnimalNamingScreen {
     protected void submit() {
         pending = true;
         update();
-        if (source.incubatorMode()) {
-            PacketDistributor.sendToServer(new IncubatorClaimSubmitPayload(BlockPos.of(source.contextBlockPos()), name));
-            onClose();
-        } else
-            PacketDistributor.sendToServer(new AnimalPurchaseSubmitPayload(animal.animalTypeId(), home.getString("StableId"), name));
+        PacketDistributor.sendToServer(new AnimalPurchaseSubmitPayload(animal.animalTypeId(), home.getString("StableId"), name));
     }
 
     public void handlePurchaseFailure(String key) {

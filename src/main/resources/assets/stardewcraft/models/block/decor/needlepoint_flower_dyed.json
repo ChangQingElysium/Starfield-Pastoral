@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/needlepoint_flower",
+  "textures": {
+    "haft": "stardewcraft:block/decor/needlepoint_flower_paint"
+  }
+}

@@ -1,0 +1,485 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "snack": "stardewcraft:block/cinema/nachos",
+    "particle": "stardewcraft:block/cinema/nacho_paper"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        4,
+        5
+      ],
+      "to": [
+        13,
+        9,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            2.5,
+            1.25
+          ],
+          "texture": "#snack"
+        },
+        "south": {
+          "uv": [
+            2.5,
+            0.0,
+            5.0,
+            1.25
+          ],
+          "texture": "#snack"
+        },
+        "east": {
+          "uv": [
+            5.0,
+            0.0,
+            6.5,
+            1.25
+          ],
+          "texture": "#snack"
+        },
+        "west": {
+          "uv": [
+            6.5,
+            0.0,
+            8.0,
+            1.25
+          ],
+          "texture": "#snack"
+        },
+        "up": {
+          "uv": [
+            8.0,
+            0.0,
+            10.5,
+            1.5
+          ],
+          "texture": "#snack"
+        },
+        "down": {
+          "uv": [
+            10.5,
+            0.0,
+            13.0,
+            1.5
+          ],
+          "texture": "#snack"
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        3,
+        6
+      ],
+      "to": [
+        12,
+        4,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.0,
+            0.0,
+            15.0,
+            0.25
+          ],
+          "texture": "#snack"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            1.5,
+            2.0,
+            1.75
+          ],
+          "texture": "#snack"
+        },
+        "east": {
+          "uv": [
+            2.0,
+            1.5,
+            3.0,
+            1.75
+          ],
+          "texture": "#snack"
+        },
+        "west": {
+          "uv": [
+            3.0,
+            1.5,
+            4.0,
+            1.75
+          ],
+          "texture": "#snack"
+        },
+        "down": {
+          "uv": [
+            4.0,
+            1.5,
+            6.0,
+            2.5
+          ],
+          "texture": "#snack"
+        }
+      }
+    },
+    {
+      "from": [
+        7,
+        8,
+        9
+      ],
+      "to": [
+        12,
+        13,
+        10
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.0,
+            1.5,
+            7.25,
+            2.75
+          ],
+          "texture": "#snack"
+        },
+        "south": {
+          "uv": [
+            7.25,
+            1.5,
+            8.5,
+            2.75
+          ],
+          "texture": "#snack"
+        },
+        "east": {
+          "uv": [
+            8.5,
+            1.5,
+            8.75,
+            2.75
+          ],
+          "texture": "#snack"
+        },
+        "west": {
+          "uv": [
+            8.75,
+            1.5,
+            9.0,
+            2.75
+          ],
+          "texture": "#snack"
+        },
+        "up": {
+          "uv": [
+            9.0,
+            1.5,
+            10.25,
+            1.75
+          ],
+          "texture": "#snack"
+        },
+        "down": {
+          "uv": [
+            10.25,
+            1.5,
+            11.5,
+            1.75
+          ],
+          "texture": "#snack"
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "angle": 45,
+        "origin": [
+          9.5,
+          10.5,
+          9.5
+        ]
+      }
+    },
+    {
+      "from": [
+        4,
+        8,
+        7.5
+      ],
+      "to": [
+        8,
+        12,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.5,
+            1.5,
+            12.5,
+            2.5
+          ],
+          "texture": "#snack"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            1.5,
+            13.5,
+            2.5
+          ],
+          "texture": "#snack"
+        },
+        "east": {
+          "uv": [
+            13.5,
+            1.5,
+            13.75,
+            2.5
+          ],
+          "texture": "#snack"
+        },
+        "west": {
+          "uv": [
+            13.75,
+            1.5,
+            14.0,
+            2.5
+          ],
+          "texture": "#snack"
+        },
+        "up": {
+          "uv": [
+            14.0,
+            1.5,
+            15.0,
+            1.75
+          ],
+          "texture": "#snack"
+        },
+        "down": {
+          "uv": [
+            15.0,
+            1.5,
+            16.0,
+            1.75
+          ],
+          "texture": "#snack"
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "angle": 22.5,
+        "origin": [
+          6,
+          10,
+          8
+        ]
+      }
+    },
+    {
+      "from": [
+        7,
+        7.8,
+        6
+      ],
+      "to": [
+        11,
+        11.8,
+        7
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            2.75,
+            1.0,
+            3.75
+          ],
+          "texture": "#snack"
+        },
+        "south": {
+          "uv": [
+            1.0,
+            2.75,
+            2.0,
+            3.75
+          ],
+          "texture": "#snack"
+        },
+        "east": {
+          "uv": [
+            2.0,
+            2.75,
+            2.25,
+            3.75
+          ],
+          "texture": "#snack"
+        },
+        "west": {
+          "uv": [
+            2.25,
+            2.75,
+            2.5,
+            3.75
+          ],
+          "texture": "#snack"
+        },
+        "up": {
+          "uv": [
+            2.5,
+            2.75,
+            3.5,
+            3.0
+          ],
+          "texture": "#snack"
+        },
+        "down": {
+          "uv": [
+            3.5,
+            2.75,
+            4.5,
+            3.0
+          ],
+          "texture": "#snack"
+        }
+      },
+      "rotation": {
+        "axis": "z",
+        "angle": -45,
+        "origin": [
+          9,
+          9.8,
+          6.5
+        ]
+      }
+    },
+    {
+      "from": [
+        3,
+        9,
+        5
+      ],
+      "to": [
+        13,
+        10,
+        6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.5,
+            2.75,
+            7.0,
+            3.0
+          ],
+          "texture": "#snack"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            2.75,
+            9.5,
+            3.0
+          ],
+          "texture": "#snack"
+        },
+        "east": {
+          "uv": [
+            9.5,
+            2.75,
+            9.75,
+            3.0
+          ],
+          "texture": "#snack"
+        },
+        "west": {
+          "uv": [
+            9.75,
+            2.75,
+            10.0,
+            3.0
+          ],
+          "texture": "#snack"
+        },
+        "up": {
+          "uv": [
+            10.0,
+            2.75,
+            12.5,
+            3.0
+          ],
+          "texture": "#snack"
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        9,
+        10
+      ],
+      "to": [
+        13,
+        10,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            12.5,
+            2.75,
+            15.0,
+            3.0
+          ],
+          "texture": "#snack"
+        },
+        "south": {
+          "uv": [
+            0.0,
+            3.75,
+            2.5,
+            4.0
+          ],
+          "texture": "#snack"
+        },
+        "east": {
+          "uv": [
+            2.5,
+            3.75,
+            2.75,
+            4.0
+          ],
+          "texture": "#snack"
+        },
+        "west": {
+          "uv": [
+            2.75,
+            3.75,
+            3.0,
+            4.0
+          ],
+          "texture": "#snack"
+        },
+        "up": {
+          "uv": [
+            3.0,
+            3.75,
+            5.5,
+            4.0
+          ],
+          "texture": "#snack"
+        }
+      }
+    }
+  ]
+}

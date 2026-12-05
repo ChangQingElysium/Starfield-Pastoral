@@ -1,0 +1,15 @@
+{
+  "parent": "stardewcraft:block/crystal_ball/finish_16",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/crystal_ball/finish_16"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/crystal_ball_16"
+      }
+    }
+  }
+}

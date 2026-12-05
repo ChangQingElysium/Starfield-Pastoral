@@ -210,7 +210,7 @@ public final class CommunityBulletinBoardBlock extends Block implements EntityBl
         return super.playerWillDestroy(level,pos,state,player);
     }
     @Override protected InteractionResult useWithoutItem(BlockState state,Level level,BlockPos pos,Player player,BlockHitResult hit) {
-        if(player.isShiftKeyDown()||!player.getMainHandItem().isEmpty())return InteractionResult.PASS;
+        if(player.isShiftKeyDown())return InteractionResult.PASS;
         var root=findMainPos(level,pos,state);if(root==null||state.getValue(PHASE)!=Phase.TASK)return InteractionResult.PASS;
         if(level instanceof ServerLevel sl) {
             UUID owner=owner(sl,root);

@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:decor/carpet/carpet_15",
+  "textures": {
+    "cloth": "stardewcraft:block/decor/carpet/carpet_15_dyed",
+    "particle": "stardewcraft:block/decor/carpet/carpet_15_dyed_particle"
+  }
+}

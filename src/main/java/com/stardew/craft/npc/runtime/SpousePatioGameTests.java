@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.farm.FarmhouseExteriorGameTests;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.block.ModBlocks;
@@ -25,7 +26,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("stardewcraft_farmhouse_exterior")
 @PrefixGameTestTemplate(false)
 public final class SpousePatioGameTests {
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=2000)
+    @GameTest(batch = "spouses_use_their_saturday_patio", templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=2000)
     public static void spousesUseTheirSaturdayPatio(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var registry = FarmInstanceRegistry.get(level.getServer());
@@ -47,7 +48,7 @@ public final class SpousePatioGameTests {
             net.minecraft.world.level.ChunkPos.rangeClosed(new net.minecraft.world.level.ChunkPos(center.offset(-35,0,-30)),
                     new net.minecraft.world.level.ChunkPos(center.offset(46,0,27))).forEach(chunks::add);
         }
-        h.startSequence().thenWaitUntil(() -> h.assertTrue(FarmhouseRenovation.prepareSite(level,chunks),"Waiting for farm occupants"))
+        h.startSequence().thenWaitUntil(() -> FarmhouseExteriorGameTests.awaitChunkWork(h, FarmhouseRenovation.prepareSite(level,chunks),"Waiting for farm occupants"))
                 .thenExecute(() -> {
             try {
                 var upgrades = FarmhouseUpgrades.get(level.getServer());
@@ -220,6 +221,8 @@ public final class SpousePatioGameTests {
                         var activity = new com.stardew.craft.npc.animation.NpcScheduleActivity(actor);
                         for (int tick=0; tick<64 && actor.getScheduleActivityEvent().isEmpty(); tick++) activity.tick();
                         h.assertTrue(actor.continuesActivityDuringConversation(),"Start patio activity "+npc+" "+actor.getScheduleActivityEvent());
+                        // An earlier spouse can hand the farmer breakfast. Greet this spouse empty-handed.
+                        owner.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,ItemStack.EMPTY);
                         lines.clear();
                         NpcInteractionService.onInteract(owner,actor,net.minecraft.world.InteractionHand.MAIN_HAND);
                         line = lines.isEmpty() ? null : lines.getLast();

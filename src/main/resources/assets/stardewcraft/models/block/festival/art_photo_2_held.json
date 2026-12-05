@@ -1,0 +1,285 @@
+{
+  "ambientocclusion": false,
+  "textures": {
+    "print": "stardewcraft:block/festival/art_photo_2",
+    "particle": "stardewcraft:block/festival/photo_paper_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        3,
+        2.5,
+        7.5
+      ],
+      "to": [
+        13,
+        13.5,
+        8.5
+      ],
+      "faces": {
+        "east": {
+          "texture": "#print",
+          "uv": [
+            5.5,
+            0.0,
+            6.0,
+            5.5
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#print",
+          "uv": [
+            6.5,
+            0.0,
+            11.5,
+            5.5
+          ]
+        },
+        "west": {
+          "texture": "#print",
+          "uv": [
+            12.0,
+            0.0,
+            12.5,
+            5.5
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#print",
+          "uv": [
+            0.0,
+            6.0,
+            5.0,
+            6.5
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#print",
+          "uv": [
+            5.5,
+            6.0,
+            10.5,
+            6.5
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        12.5,
+        7.5
+      ],
+      "to": [
+        13,
+        13.5,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#print",
+          "uv": [
+            0.0,
+            0.0,
+            5.0,
+            0.5
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        12,
+        4.5,
+        7.5
+      ],
+      "to": [
+        13,
+        12.5,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#print",
+          "uv": [
+            0.0,
+            0.5,
+            0.5,
+            4.5
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        4.5,
+        7.5
+      ],
+      "to": [
+        4,
+        12.5,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#print",
+          "uv": [
+            4.5,
+            0.5,
+            5.0,
+            4.5
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        4.5,
+        7.5
+      ],
+      "to": [
+        12,
+        12.5,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#print",
+          "uv": [
+            0.5,
+            0.5,
+            4.5,
+            4.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        3,
+        2.5,
+        7.5
+      ],
+      "to": [
+        13,
+        4.5,
+        7.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#print",
+          "uv": [
+            0.0,
+            4.5,
+            5.0,
+            5.5
+          ],
+          "tintindex": 1
+        }
+      }
+    }
+  ],
+  "display": {
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        -1,
+        3,
+        0
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        1,
+        1,
+        1
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        -1,
+        3,
+        0
+      ],
+      "scale": [
+        0.6,
+        0.6,
+        0.6
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        1,
+        1,
+        1
+      ],
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        0.75,
+        0.75,
+        0.75
+      ]
+    }
+  }
+}

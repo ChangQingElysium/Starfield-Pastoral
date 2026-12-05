@@ -1,1 +1,26 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"stardewcraft:item/winter_star/winter_banner"}}
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/winter_star/winter_banner/held"
+  },
+  "textures": {
+    "particle": "stardewcraft:block/winter_star/winter_banner_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/winter_star/winter_banner"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/winter_banner_dyed"
+    }
+  ]
+}

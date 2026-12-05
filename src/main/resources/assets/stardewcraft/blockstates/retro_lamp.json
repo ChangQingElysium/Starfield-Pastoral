@@ -1,0 +1,180 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "cell": "0",
+    "daylight": "true",
+    "facing": "north"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/retro_lamp/off_0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "daylight": "true",
+    "facing": "east"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/retro_lamp/off_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "daylight": "true",
+    "facing": "south"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/retro_lamp/off_0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "daylight": "true",
+    "facing": "west"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/retro_lamp/off_0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "daylight": "false",
+    "facing": "north"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/retro_lamp/on_0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "daylight": "false",
+    "facing": "east"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/retro_lamp/on_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "daylight": "false",
+    "facing": "south"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/retro_lamp/on_0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "0",
+    "daylight": "false",
+    "facing": "west"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/retro_lamp/on_0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "daylight": "true",
+    "facing": "north"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/retro_lamp/off_1",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "daylight": "true",
+    "facing": "east"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/retro_lamp/off_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "daylight": "true",
+    "facing": "south"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/retro_lamp/off_1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "daylight": "true",
+    "facing": "west"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/retro_lamp/off_1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "daylight": "false",
+    "facing": "north"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/retro_lamp/on_1",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "daylight": "false",
+    "facing": "east"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/retro_lamp/on_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "daylight": "false",
+    "facing": "south"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/retro_lamp/on_1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "cell": "1",
+    "daylight": "false",
+    "facing": "west"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/retro_lamp/on_1",
+    "y": 270
+   }
+  }
+ ]
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/spouse_portraits/frame",
+  "textures": {
+    "portrait": "stardewcraft:block/decor/spouse_portraits/elliott"
+  }
+}

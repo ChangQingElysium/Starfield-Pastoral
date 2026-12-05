@@ -127,7 +127,9 @@ class ItemBoundsReader:
 
     @lru_cache(None)
     def inherited(self, model_id):
-        model = self.raw(model_id)
+        return self.resolve(self.raw(model_id))
+
+    def resolve(self, model):
         parent = self.inherited(model["parent"]) if model.get("parent") else {}
         out = {**parent, **model}
         out["display"] = {**parent.get("display", {}), **model.get("display", {})}
@@ -149,6 +151,9 @@ class ItemBoundsReader:
 
     def model(self, model_id):
         model = self.inherited(model_id)
+        while model.get("loader") == "neoforge:separate_transforms":
+            perspective = model.get("perspectives", {}).get("gui", model["base"])
+            model = self.resolve(perspective)
         gui = model.get("display", {}).get("gui", {})
         generated = bool(model.get("generated"))
         points = [(x, y, z) for x, y, z in itertools.product((0, 16), (0, 16), (7.5, 8.5))] if generated else self.vertices(model)

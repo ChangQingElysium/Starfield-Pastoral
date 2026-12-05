@@ -14,9 +14,16 @@ public final class HorseNamingScreen extends SdvNamingScreen {
         Minecraft.getInstance().setScreen(new HorseNamingScreen(horse));
     }
 
+    private static String initialName(int horse) {
+        var level = Minecraft.getInstance().level;
+        var mount = level == null ? null : level.getEntity(horse);
+        return mount != null && mount.hasCustomName() ? mount.getName().getString()
+                : Component.translatable("stardewcraft.horse.default_name").getString();
+    }
+
     private HorseNamingScreen(int horse) {
         super(null, Component.translatable("stardewcraft.horse.name_prompt"),
-                Component.translatable("stardewcraft.horse.default_name").getString(), FarmAnimalNames::next,
+                initialName(horse), FarmAnimalNames::next,
                 false, AnimalNameRules.MAX_LENGTH, null);
         this.horse = horse;
     }

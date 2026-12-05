@@ -8,6 +8,11 @@ final class ActorWalkPace {
 
     private ActorWalkPace() {}
 
+    // Stardew event speed is pixels per 60 Hz update, with 64 pixels per tile.
+    static double sourceSpeed(int pixelsPerFrame) {
+        return pixelsPerFrame * 60.0 / (64 * 20);
+    }
+
     static double normalSpeed(double previewBlocksPerSecond, double stride, double requested) {
         double normal = Double.isFinite(previewBlocksPerSecond) && previewBlocksPerSecond > 0
                 ? previewBlocksPerSecond / 20.0

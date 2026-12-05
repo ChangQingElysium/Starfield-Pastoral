@@ -1,0 +1,356 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "facing": "south",
+        "part": "main",
+        "working": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_empty_lower_solid",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "main",
+        "working": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_empty_lower_solid",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "main",
+        "working": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_empty_lower_solid",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "main",
+        "working": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_empty_lower_solid",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "main",
+        "working": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_empty_lower_glass",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "main",
+        "working": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_empty_lower_glass",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "main",
+        "working": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_empty_lower_glass",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "main",
+        "working": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_empty_lower_glass",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "extension",
+        "working": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_empty_upper_solid",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "extension",
+        "working": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_empty_upper_solid",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "extension",
+        "working": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_empty_upper_solid",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "extension",
+        "working": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_empty_upper_solid",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "extension",
+        "working": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_empty_upper_glass",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "extension",
+        "working": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_empty_upper_glass",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "extension",
+        "working": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_empty_upper_glass",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "extension",
+        "working": "false"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_empty_upper_glass",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "main",
+        "working": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_loaded_lower_solid",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "main",
+        "working": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_loaded_lower_solid",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "main",
+        "working": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_loaded_lower_solid",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "main",
+        "working": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_loaded_lower_solid",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "main",
+        "working": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_loaded_lower_glass",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "main",
+        "working": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_loaded_lower_glass",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "main",
+        "working": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_loaded_lower_glass",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "main",
+        "working": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_loaded_lower_glass",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "extension",
+        "working": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_loaded_upper_solid",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "extension",
+        "working": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_loaded_upper_solid",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "extension",
+        "working": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_loaded_upper_solid",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "extension",
+        "working": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_loaded_upper_solid",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "extension",
+        "working": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_loaded_upper_glass",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "extension",
+        "working": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_loaded_upper_glass",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "extension",
+        "working": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_loaded_upper_glass",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "extension",
+        "working": "true"
+      },
+      "apply": {
+        "model": "stardewcraft:block/slime_incubator_loaded_upper_glass",
+        "y": 270
+      }
+    }
+  ]
+}

@@ -26,6 +26,10 @@ public abstract class EventCameraMixin {
     @Inject(method = "isDetached", at = @At("HEAD"), cancellable = true)
     private void stardewcraft$showLuauFarmer(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> cir) {
         if (!EventCameraController.isActive()) return;
+        if (com.stardew.craft.communitycenter.cutscene.ScreenFade.showingFarmers()) {
+            cir.setReturnValue(true);
+            return;
+        }
         var scene = com.stardew.craft.cutscene.runtime.EventPlayer.get().currentEvent();
         if (scene != null && scene.id().startsWith("luau_main_event")) cir.setReturnValue(true);
     }

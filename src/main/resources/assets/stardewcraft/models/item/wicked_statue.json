@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/original_bc_83",
+    "particle": "stardewcraft:block/building/wicked_statue_particle"
+  }
+}

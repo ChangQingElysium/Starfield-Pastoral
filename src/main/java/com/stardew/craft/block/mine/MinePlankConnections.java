@@ -20,7 +20,7 @@ public final class MinePlankConnections {
 
     public static int[] themeMasks(BlockGetter level, BlockPos pos, BlockState state) {
         int[] masks = new int[MineBuildingTheme.values().length];
-        if (!(state.getBlock() instanceof MineSoilBlock || state.is(ModBlocks.DIRT.get())) || !open(level, pos)) return masks;
+        if (!(state.getBlock() instanceof MineSoilBlock || state.getBlock() instanceof QuarryFloorBlock || state.is(ModBlocks.DIRT.get())) || !open(level, pos)) return masks;
         int mask = 0;
         for (int i = 0; i < OFFSETS.length; i++) {
             BlockPos neighbor = pos.offset(OFFSETS[i][0], 0, OFFSETS[i][1]);

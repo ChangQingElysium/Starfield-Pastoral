@@ -1,0 +1,1 @@
+{"ambientocclusion":false,"render_type":"minecraft:translucent","textures":{"sheet":"stardewcraft:greenhouse/glazing","particle":"stardewcraft:block/wood/oak_planks"},"elements":[{"from":[6.0,5.0,-3.0],"to":[6.0,23.0,20.0],"faces":{"east":{"uv":[7.125,10.8125,7.484375,11.375],"texture":"#sheet"},"west":{"uv":[7.484375,10.8125,7.125,11.375],"texture":"#sheet"}},"shade":false}]}

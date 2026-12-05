@@ -1,0 +1,139 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "art": "stardewcraft:block/museum/bobo_statue/painted",
+    "particle": "stardewcraft:block/museum/bobo_statue/particle"
+  },
+  "elements": [
+    {
+      "name": "head",
+      "from": [
+        -4,
+        -2,
+        4
+      ],
+      "to": [
+        4,
+        7,
+        12.5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            12.875,
+            3.3125,
+            13.375,
+            3.875
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            13.4375,
+            3.3125,
+            13.9375,
+            3.875
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            14.0,
+            3.3125,
+            14.5,
+            3.875
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            14.5625,
+            3.3125,
+            15.0625,
+            3.875
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            15.125,
+            3.3125,
+            15.625,
+            3.8125
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            0.0,
+            3.9375,
+            0.5,
+            4.4375
+          ]
+        }
+      }
+    },
+    {
+      "name": "crown",
+      "from": [
+        -3,
+        7,
+        5
+      ],
+      "to": [
+        3,
+        8,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            0.5625,
+            3.9375,
+            0.9375,
+            4.0
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            1.0,
+            3.9375,
+            1.375,
+            4.0
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            1.4375,
+            3.9375,
+            1.875,
+            4.0
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            1.9375,
+            3.9375,
+            2.375,
+            4.0
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            2.4375,
+            3.9375,
+            2.8125,
+            4.375
+          ]
+        }
+      }
+    }
+  ]
+}

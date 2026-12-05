@@ -82,7 +82,7 @@ public final class TrashCanService {
     /** Trashes a server inventory slot used by a screen whose cursor stack is only a client-side view. */
     public static TrashResult trashInventorySlot(ServerPlayer player, int slotIndex, boolean takeOne,
                                                  Item expectedItem, int expectedSourceCount) {
-        if (slotIndex < 0 || slotIndex >= player.getInventory().getContainerSize()
+        if (slotIndex < 0 || slotIndex >= player.getInventory().getContainerSize() || FarmBackpack.locked(player, slotIndex)
                 || expectedItem == null || expectedSourceCount <= 0) {
             return new TrashResult(false, 0, SharedMoneyService.getMoney(player));
         }

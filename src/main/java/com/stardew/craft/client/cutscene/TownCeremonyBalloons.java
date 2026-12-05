@@ -142,28 +142,35 @@ public record TownCeremonyBalloons(boolean joja) implements EventCommand {
                 null, mc.getModelManager().getModel(model), 1, 1, 1, light, OverlayTexture.NO_OVERLAY);
     }
 
+    /** Closing dialogue and clicking empty sky must leave the ceremony pointer in place. */
+    public static boolean usesFreeCursor() {
+        if (session == 0) return false;
+        var mc = Minecraft.getInstance();
+        return mc.player != null && mc.level != null
+                && inTown(EventPlayer.get(), mc.gameRenderer.getMainCamera().getPosition());
+    }
+
     @SubscribeEvent public static void cursor(ClientTickEvent.Post event) {
         var mc = Minecraft.getInstance();
-        var story = EventPlayer.get();
-        boolean active = mc.player != null && mc.screen == null && mc.isWindowActive()
-                && inTown(story, mc.gameRenderer.getMainCamera().getPosition())
-                && balloons.stream().anyMatch(b -> !b.tethered && b.visible(story.presentationTick() - startTick));
-        if (active && mc.mouseHandler.isMouseGrabbed()) {
-            mc.mouseHandler.releaseMouse();
+        if (usesFreeCursor()) {
             ownsCursor = true;
-        } else if (!active && ownsCursor) {
-            if (mc.player != null && mc.screen == null && mc.isWindowActive()) mc.mouseHandler.grabMouse();
+            if (mc.screen == null && mc.isWindowActive() && mc.mouseHandler.isMouseGrabbed())
+                mc.mouseHandler.releaseMouse();
+        } else if (ownsCursor) {
             ownsCursor = false;
+            if (mc.player != null && mc.screen == null && mc.isWindowActive()) mc.mouseHandler.grabMouse();
         }
     }
 
     @SubscribeEvent public static void click(InputEvent.MouseButton.Pre event) {
         var mc = Minecraft.getInstance();
+        if (mc.screen != null || mc.getOverlay() != null || !mc.isWindowActive()
+                || event.getAction() != GLFW.GLFW_PRESS || !usesFreeCursor()) return;
+        event.setCanceled(true);
+        if (event.getButton() != GLFW.GLFW_MOUSE_BUTTON_LEFT) return;
         var camera = mc.gameRenderer.getMainCamera();
         var eye = camera.getPosition();
         var player = EventPlayer.get();
-        if (event.getAction() != GLFW.GLFW_PRESS || event.getButton() != GLFW.GLFW_MOUSE_BUTTON_LEFT
-                || mc.screen != null || mc.player == null || !inTown(player, eye)) return;
         var window = mc.getWindow();
         double x = 2 * mc.mouseHandler.xpos() / window.getScreenWidth() - 1;
         double y = 1 - 2 * mc.mouseHandler.ypos() / window.getScreenHeight();
@@ -193,7 +200,6 @@ public record TownCeremonyBalloons(boolean joja) implements EventCommand {
             for (int i = 0; i < 3; i++)
                 mc.level.addParticle(bits, knot.x, knot.y + .4, knot.z, (i-1)*.06, .13, (1-i)*.04);
             mc.level.playLocalSound(knot.x, knot.y, knot.z, ModSounds.COIN.get(), SoundSource.NEUTRAL, .8f, 1, false);
-            event.setCanceled(true);
         }
     }
 }

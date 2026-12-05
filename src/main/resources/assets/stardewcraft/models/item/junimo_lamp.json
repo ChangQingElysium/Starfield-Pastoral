@@ -1,0 +1,18 @@
+{
+ "parent": "stardewcraft:block/decor/junimo_lamp/held",
+ "loader": "neoforge:separate_transforms",
+ "base": {
+  "parent": "stardewcraft:block/decor/junimo_lamp/held"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "minecraft:item/generated",
+   "loader": "neoforge:item_layers",
+   "textures": {
+    "layer0": "stardewcraft:item/furniture/junimo_lamp_base",
+    "layer1": "stardewcraft:item/furniture/junimo_lamp_shade"
+   }
+  }
+ },
+ "gui_light": "front"
+}

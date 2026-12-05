@@ -17,6 +17,7 @@
       "transition": "blend"
     },
     "exercise": {
+      "keep_during_dialogue": true,
       "actors": [
         "jodi"
       ],

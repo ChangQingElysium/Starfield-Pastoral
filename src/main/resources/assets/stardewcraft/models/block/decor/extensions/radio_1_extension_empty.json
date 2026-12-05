@@ -1,5 +1,7 @@
 {
   "parent": "minecraft:block/block",
-  "textures": { "particle": "stardewcraft:block/deco/misc/common/radio_1" },
+  "textures": {
+    "particle": "stardewcraft:block/retro_radio/case"
+  },
   "elements": []
 }

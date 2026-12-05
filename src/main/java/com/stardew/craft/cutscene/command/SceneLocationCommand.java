@@ -48,6 +48,7 @@ public final class SceneLocationCommand implements EventCommand {
     public void tick(EventPlayer player) {
         var mc = Minecraft.getInstance();
         if (mc.player != null && mc.level != null
+                && (!"scene_farm_spawn".equals(action) || mc.level.dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY)
                 && (!"scene_sam_show".equals(action) || mc.level.dimension() == com.stardew.craft.cutscene.server.SamConcert.VENUE)
                 && mc.player.position().distanceToSqr(feet) < 2) {
             var cell = BlockPos.containing(feet);

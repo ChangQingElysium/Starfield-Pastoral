@@ -47,6 +47,11 @@ public abstract class SdvAnimalNamingScreen extends SdvFarmMenuScreen {
         return false;
     }
 
+    protected final boolean nameFailure() {
+        return "livestock.stardewcraft.name_taken".equals(failure)
+                || "livestock.stardewcraft.name_required".equals(failure);
+    }
+
     private int failureHeight() {
         return failure.isEmpty() ? 0 : wrappedHeight(Component.translatable(failure), WIDTH - 24) + 4;
     }
@@ -70,6 +75,8 @@ public abstract class SdvAnimalNamingScreen extends SdvFarmMenuScreen {
     protected void layout() {
         input = field(Component.translatable("livestock.stardewcraft.name_required"), name, x + 56, y + 44, 112, 32);
         input.setResponder(s -> {
+            // Keep the active field and its caret in place while the player edits.
+            if (nameFailure() && !name.strip().equals(s.strip())) failure = "";
             name = s;
             update();
         });
@@ -86,6 +93,9 @@ public abstract class SdvAnimalNamingScreen extends SdvFarmMenuScreen {
 
     private Component homeLabel() {
         var home = home();
+        if (home.contains("X")) return BuildingChoiceScreen.homeTitle(home)
+                .append(" · " + BuildingChoiceScreen.position(home))
+                .append("  " + home.getInt("Used") + "/" + home.getInt("Capacity"));
         return BuildingChoiceScreen.homeName(home).append(" (")
                 .append(Component.translatable("livestock.stardewcraft.occupancy", home.getInt("Used"), home.getInt("Capacity")))
                 .append(")");

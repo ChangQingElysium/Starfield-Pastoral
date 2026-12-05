@@ -63,7 +63,7 @@ public record ShopSellPayload(
             return;
         }
 
-        if (slot < 0 || slot >= player.getInventory().getContainerSize()) {
+        if (slot < 0 || slot >= player.getInventory().getContainerSize() || com.stardew.craft.inventory.FarmBackpack.locked(player,slot)) {
             sendResult(player, false, slot, 0, 0);
             return;
         }

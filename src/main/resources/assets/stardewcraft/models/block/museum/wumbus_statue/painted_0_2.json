@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "art": "stardewcraft:block/museum/wumbus_statue/painted",
+    "particle": "stardewcraft:block/museum/wumbus_statue/particle"
+  },
+  "elements": []
+}

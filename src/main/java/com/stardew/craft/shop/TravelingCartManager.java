@@ -43,9 +43,7 @@ public final class TravelingCartManager extends SavedData {
         if (visitsUntilY1Guarantee != UNINITIALIZED_GUARANTEE) {
             return;
         }
-        if (currentYear == 1 && level.getGameRules().getBoolean(com.stardew.craft.core.ModGameRules.RULE_STARDEW_YEAR_ONE_COMPLETABLE)
-                && com.stardew.craft.communitycenter.data.BundleDataManager.getAllBundles().stream()
-                    .flatMap(bundle -> bundle.ingredients().stream()).anyMatch(slot -> "266".equals(slot.sdvId()))) {
+        if (currentYear == 1 && level.getGameRules().getBoolean(com.stardew.craft.core.ModGameRules.RULE_STARDEW_YEAR_ONE_COMPLETABLE)) {
             long seed = level.getServer().overworld().getSeed();
             visitsUntilY1Guarantee = com.stardew.craft.util.StardewDeterministicRandom
                     .createFromDoubles((double) seed * 12, 0, 0, 0, 0).nextInt(29) + 2;

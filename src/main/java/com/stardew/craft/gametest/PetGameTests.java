@@ -23,6 +23,56 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class PetGameTests {
     @GameTest(templateNamespace = "stardewcraft_pets", template = "empty")
+    public static void bowlExchangeChecksBothPlayersViewsAndKeepsWaterWithBowl(GameTestHelper h) throws Exception {
+        var level = h.getLevel();
+        var registry = FarmInstanceRegistry.get(level.getServer());
+        var owner = UUID.randomUUID();
+        var member = UUID.randomUUID();
+        var farm = registry.createFarm(owner, "Bowls", "Bowls", FarmType.STANDARD);
+        h.assertTrue(registry.addMember(owner, member), "Could not join the shared farm");
+        var first = FakePlayerFactory.get(level, new GameProfile(owner, "BowlOwner"));
+        var second = FakePlayerFactory.get(level, new GameProfile(member, "BowlMember"));
+        var data = PetWorldData.get(level.getServer());
+        var id = farm.getInstanceId();
+        try {
+            var a = farm.getOrigin().above(4);
+            var b = a.east(4);
+            var c = b.east(4);
+            data.bowl(new PetWorldData.Bowl(id, a, "wood", 7));
+            data.bowl(new PetWorldData.Bowl(id, b, "stone", -1));
+            data.bowl(new PetWorldData.Bowl(id, c, "hay", -1));
+            var cat = new PetRecord(UUID.randomUUID(), id, PetVariant.CAT0, "Cat", 1);
+            var dog = new PetRecord(UUID.randomUUID(), id, PetVariant.DOG2, "Dog", 1);
+            cat.bowl = a;
+            dog.bowl = b;
+            data.put(cat);
+            data.put(dog);
+            PetManagement.open(first, cat.id);
+            PetManagement.open(second, dog.id);
+            var stale = new PetActionPayload(nonce(second), dog.id, "bind", "", c);
+            PetManagement.submit(first, new PetActionPayload(nonce(first), cat.id, "bind", "", b));
+            h.assertTrue(a.equals(cat.bowl) && b.equals(dog.bowl), "Ordinary assignment displaced another pet");
+            var exchange = new PetActionPayload(nonce(first), cat.id, "exchange", "", b);
+            PetManagement.submit(first, exchange);
+            PetManagement.submit(first, exchange);
+            h.assertTrue(b.equals(cat.bowl) && a.equals(dog.bowl), "Exchange failed or replay reversed it");
+            PetManagement.submit(second, stale);
+            h.assertTrue(a.equals(dog.bowl), "An old selection overwrote a newer assignment");
+            PetManagement.submit(second, new PetActionPayload(nonce(second), dog.id, "bind", "", c));
+            h.assertTrue(c.equals(dog.bowl) && data.occupant(a) == null, "Fresh selection did not release old bowl");
+            var saved = PetWorldData.load(data.save(new CompoundTag(), level.registryAccess()), level.registryAccess());
+            h.assertTrue(saved.occupant(c).id.equals(dog.id) && saved.occupant(b).id.equals(cat.id)
+                    && saved.bowl(a).wateredDay() == 7 && saved.bowl(b).wateredDay() == -1, "Reload changed owners or water");
+        } finally {
+            PetManagement.clear(owner);
+            PetManagement.clear(member);
+            data.removeFarm(id);
+            registry.deleteFarm(owner);
+        }
+        h.succeed();
+    }
+
+    @GameTest(templateNamespace = "stardewcraft_pets", template = "empty")
     public static void identityCareAndBowlAssignmentsSurviveRoundTrip(GameTestHelper h) {
         var data = new PetWorldData(); var farm = UUID.randomUUID(); var caretaker = UUID.randomUUID(); int i = 0;
         h.assertTrue(data.chooseInitial(farm) && !data.chooseInitial(farm), "Initial selection replay was accepted");

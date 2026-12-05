@@ -1,12 +1,132 @@
 {
-  "variants": {
-    "facing=north,part=main": {"model": "stardewcraft:block/decor/penny/ceiling_flags"},
-    "facing=north,part=extension": {"model": "stardewcraft:block/decor/extensions/furniture_extension_empty"},
-    "facing=east,part=main": {"model": "stardewcraft:block/decor/penny/ceiling_flags", "y": 90},
-    "facing=east,part=extension": {"model": "stardewcraft:block/decor/extensions/furniture_extension_empty"},
-    "facing=south,part=main": {"model": "stardewcraft:block/decor/penny/ceiling_flags", "y": 180},
-    "facing=south,part=extension": {"model": "stardewcraft:block/decor/extensions/furniture_extension_empty"},
-    "facing=west,part=main": {"model": "stardewcraft:block/decor/penny/ceiling_flags", "y": 270},
-    "facing=west,part=extension": {"model": "stardewcraft:block/decor/extensions/furniture_extension_empty"}
-  }
+  "multipart": [
+    {
+      "when": {
+        "facing": "north",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/ceiling_flags_extension",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/ceiling_flags",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "north",
+        "part": "main",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/ceiling_flags_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/ceiling_flags_extension",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/ceiling_flags",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "east",
+        "part": "main",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/ceiling_flags_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/ceiling_flags_extension",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/ceiling_flags",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "south",
+        "part": "main",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/ceiling_flags_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "extension"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/ceiling_flags_extension",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "main",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/ceiling_flags",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "facing": "west",
+        "part": "main",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/penny/ceiling_flags_dyed",
+        "y": 270
+      }
+    }
+  ]
 }

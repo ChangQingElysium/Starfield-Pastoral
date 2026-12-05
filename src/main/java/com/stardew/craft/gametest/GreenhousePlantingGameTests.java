@@ -34,6 +34,45 @@ import java.util.concurrent.atomic.AtomicBoolean;
 public final class GreenhousePlantingGameTests {
     private GreenhousePlantingGameTests() {}
 
+    @GameTest(templateNamespace = "stardewcraft_greenhouse_planting", template = "construction_site")
+    public static void rainWatersOutdoorSoilButNotGreenhouseBeds(GameTestHelper h) {
+        var level = java.util.Objects.requireNonNull(h.getLevel().getServer().getLevel(
+                com.stardew.craft.core.ModDimensions.STARDEW_VALLEY));
+        var inside = GreenhouseManager.INTERIOR_ORIGIN.offset(8, 0, 8);
+        var outside = inside.west(24);
+        var dry = ModBlocks.FARMLAND.get().defaultBlockState();
+        var wet = dry.setValue(BlockStateProperties.MOISTURE, 7);
+        var previousInside = level.getBlockState(inside);
+        var previousOutside = level.getBlockState(outside);
+        var weather = com.stardew.craft.weather.WeatherManager.getCurrentWeather(level);
+        try {
+            for (String rain : java.util.List.of("Rain", "Storm", "GreenRain")) {
+                com.stardew.craft.weather.WeatherManager.setWeather(level, rain);
+                for (boolean randomTick : new boolean[]{false, true}) {
+                    for (var soil : java.util.List.of(inside, outside)) {
+                        level.setBlock(soil, dry, Block.UPDATE_CLIENTS);
+                        h.assertTrue(level.getBlockState(soil).equals(dry), "Could not prepare dry soil at " + soil);
+                        if (randomTick) dry.randomTick(level, soil, level.random);
+                        else com.stardew.craft.event.FarmlandMoistureHandler.waterFromRain(level, soil, dry);
+                    }
+                    h.assertTrue(level.getBlockState(inside).equals(dry) && level.getBlockState(outside).equals(wet),
+                            "Incorrect soil moisture at the greenhouse boundary in " + rain + ", randomTick=" + randomTick
+                                    + ": inside=" + level.getBlockState(inside) + ", outside=" + level.getBlockState(outside)
+                                    + ", outsideRain=" + com.stardew.craft.weather.WeatherManager.isRaining(level, outside)
+                                    + ", outsideShelter=" + GreenhouseManager.sheltersFromRain(level, outside));
+                    level.setBlock(inside, wet, Block.UPDATE_CLIENTS);
+                    wet.randomTick(level, inside, level.random);
+                    h.assertTrue(level.getBlockState(inside).equals(wet), "Rain protection undid irrigation");
+                }
+            }
+        } finally {
+            com.stardew.craft.weather.WeatherManager.setWeather(level, weather);
+            level.setBlock(inside, previousInside, Block.UPDATE_CLIENTS);
+            level.setBlock(outside, previousOutside, Block.UPDATE_CLIENTS);
+        }
+        h.succeed();
+    }
+
     @GameTest(templateNamespace = "stardewcraft_greenhouse_planting", template = "construction_site", timeoutTicks = 400)
     public static void everySeedPlantsAcrossTheActualBedWithoutBreakingAdjacentCrops(GameTestHelper h) {
         var level = h.getLevel();

@@ -25,7 +25,9 @@ public final class ChestMenuActions {
     public static void fillStacks(Container chest, int capacity, Container inventory) {
         List<ItemStack> kinds = new ArrayList<>();
         for (int i = 0; i < capacity; i++) if (!chest.getItem(i).isEmpty()) kinds.add(chest.getItem(i).copy());
-        for (int source = 0; source < Math.min(36, inventory.getContainerSize()); source++) {
+        int usable = inventory instanceof net.minecraft.world.entity.player.Inventory playerInventory
+                ? FarmBackpack.capacity(playerInventory.player) : Math.min(36, inventory.getContainerSize());
+        for (int source = 0; source < usable; source++) {
             ItemStack stack = inventory.getItem(source);
             if (stack.isEmpty() || !stack.isStackable() || kinds.stream().noneMatch(k -> ItemStack.isSameItemSameComponents(k, stack))) continue;
             for (int i = 0; i < capacity && !stack.isEmpty(); i++) {

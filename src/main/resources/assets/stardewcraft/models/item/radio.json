@@ -1,4 +1,24 @@
 {
-  "parent": "stardewcraft:decor/common/radio_1",
-  "textures": { "particle": "stardewcraft:block/deco/misc/common/radio_1" }
+  "parent": "stardewcraft:block/retro_radio/original",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/retro_radio/original"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/retro_radio"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/radio_painted"
+    }
+  ]
 }

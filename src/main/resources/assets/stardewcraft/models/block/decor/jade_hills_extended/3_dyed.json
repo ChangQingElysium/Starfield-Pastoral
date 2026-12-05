@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/jade_hills_extended/3",
+  "textures": {
+    "haft": "stardewcraft:block/decor/jade_hills_extended_paint"
+  }
+}

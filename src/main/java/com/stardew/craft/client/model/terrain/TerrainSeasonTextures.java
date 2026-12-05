@@ -70,6 +70,7 @@ public final class TerrainSeasonTextures {
     public static boolean updateSeason(int season) {
         if (currentSeason == season) return false;
         currentSeason = season;
+        com.stardew.craft.block.decor.ParkFountainSeasons.updateClientSeason(textureSet(season));
         return true;
     }
 

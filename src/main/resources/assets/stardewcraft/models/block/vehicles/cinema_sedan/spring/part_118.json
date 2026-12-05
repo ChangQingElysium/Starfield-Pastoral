@@ -1,0 +1,78 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "2": "stardewcraft:block/joja/cinema_purple_vehicle/cinema_vehicle_body",
+    "particle": "stardewcraft:block/joja/cinema_purple_vehicle/cinema_vehicle_steel_particle"
+  },
+  "render_type": "minecraft:solid",
+  "elements": [
+    {
+      "from": [
+        -2,
+        8,
+        14
+      ],
+      "to": [
+        3,
+        9,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            15.46875,
+            4.28125,
+            15.625,
+            4.3125
+          ],
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            15.65625,
+            4.28125,
+            15.6875,
+            4.3125
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            15.71875,
+            4.28125,
+            15.875,
+            4.3125
+          ],
+          "texture": "#2"
+        },
+        "west": {
+          "uv": [
+            15.90625,
+            4.28125,
+            15.9375,
+            4.3125
+          ],
+          "texture": "#2"
+        },
+        "up": {
+          "uv": [
+            0.03125,
+            4.6875,
+            0.1875,
+            4.71875
+          ],
+          "texture": "#2"
+        },
+        "down": {
+          "uv": [
+            0.21875,
+            4.6875,
+            0.375,
+            4.71875
+          ],
+          "texture": "#2"
+        }
+      }
+    }
+  ]
+}

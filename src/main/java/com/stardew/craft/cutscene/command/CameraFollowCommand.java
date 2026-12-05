@@ -18,10 +18,12 @@ public class CameraFollowCommand implements EventCommand {
     private final double dx, dy, dz;
     private final float yaw, pitch;
     private final int durationTicks;
+    private final boolean followHeight;
+    private double initialY;
     private int elapsed = 0;
 
     public CameraFollowCommand(String actorTag, double dx, double dy, double dz,
-                                float yaw, float pitch, int durationTicks) {
+                                float yaw, float pitch, int durationTicks, boolean followHeight) {
         this.actorTag = actorTag;
         this.dx = dx;
         this.dy = dy;
@@ -29,29 +31,26 @@ public class CameraFollowCommand implements EventCommand {
         this.yaw = yaw;
         this.pitch = pitch;
         this.durationTicks = durationTicks;
+        this.followHeight = followHeight;
     }
 
     @Override
     public void start(EventPlayer player) {
         elapsed = 0;
-        updateCamera(player);
+        Mob actor = player.getActor(actorTag);
+        if (actor == null) return;
+        initialY = actor.getY();
+        EventCameraController.setPosition(actor.getX() + dx, initialY + dy, actor.getZ() + dz, yaw, pitch);
     }
 
     @Override
     public void tick(EventPlayer player) {
         elapsed++;
-        updateCamera(player);
-    }
 
-    private void updateCamera(EventPlayer player) {
         Mob actor = player.getActor(actorTag);
         if (actor != null) {
-            EventCameraController.setPosition(
-                    actor.getX() + dx,
-                    actor.getY() + dy,
-                    actor.getZ() + dz,
-                    yaw, pitch
-            );
+            EventCameraController.trackPosition(actor.getX() + dx,
+                    (followHeight ? actor.getY() : initialY) + dy, actor.getZ() + dz);
         }
     }
 

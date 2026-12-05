@@ -1,5 +1,7 @@
 package com.stardew.craft.client.gui.common;
 
+import com.stardew.craft.block.utility.CushionBlock;
+import com.stardew.craft.block.utility.CushionStyle;
 import com.stardew.craft.block.utility.WoodenChestColorPalette;
 import com.stardew.craft.client.gui.overnight.StardewGuiUtil;
 import net.minecraft.client.gui.GuiGraphics;
@@ -31,12 +33,23 @@ public final class SdvColorPicker {
     private final List<Component> labels = new ArrayList<>();
 
     private final int columns;
+    private final CushionStyle cushion;
 
     public SdvColorPicker() { this(false); }
 
-    public SdvColorPicker(boolean sofa) {
+    public SdvColorPicker(boolean sofa) { this(sofa, null); }
+
+    public SdvColorPicker(boolean sofa, CushionStyle cushion) {
+        this.cushion = cushion;
         ids.add(-1);
         labels.add(Component.translatable("stardewcraft.color_wheel.original"));
+        if (cushion != null) {
+            // The reset swatch already restores this pattern’s first source colour.
+            for (int i = 1; i < cushion.swatches.size(); i++) {
+                ids.add(CushionBlock.ORIGINAL + i);
+                labels.add(Component.translatable(cushion.swatches.get(i).label()));
+            }
+        }
         for (ChestColorWheel.Option option : ChestColorWheel.chestOptions()) {
             ids.add(option.id());
             labels.add(option.label());
@@ -91,6 +104,8 @@ public final class SdvColorPicker {
                 boolean framed = i >= columns;
                 int color = framed ? id - WoodenChestColorPalette.DARK_SOFA_OFFSET : id;
                 int rgb = color == WoodenChestColorPalette.SOFA_BROWN ? WoodenChestColorPalette.SOFA_BROWN_RGB : WoodenChestColorPalette.rgbAt(color);
+                if (cushion != null && color > CushionBlock.ORIGINAL)
+                    rgb = cushion.swatches.get(color - CushionBlock.ORIGINAL).rgb();
                 if (framed) g.fill(sx, sy, sx + SWATCH, sy + SWATCH, 0xFF000000 | WoodenChestColorPalette.DARK_SOFA_FRAME_RGB);
                 int edge = framed ? 1 : 0;
                 g.fill(sx + edge, sy + edge, sx + SWATCH - edge, sy + SWATCH - edge, 0xFF000000 | rgb);

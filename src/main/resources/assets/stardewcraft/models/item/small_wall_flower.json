@@ -1,7 +1,26 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/festival/small_wall_flower_held"
+  },
   "textures": {
-    "layer0": "stardewcraft:item/small_wall_flower",
-    "particle": "stardewcraft:item/small_wall_flower"
-  }
+    "particle": "stardewcraft:block/decor/festival/small_wall_flower_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/small_wall_flower"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/small_wall_flower_dyed"
+    }
+  ]
 }

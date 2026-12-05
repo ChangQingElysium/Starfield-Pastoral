@@ -1,0 +1,26 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/carpet/woodcut_rug"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/woodcut_rug"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/decor/carpet/woodcut_rug_particle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/woodcut_rug_dyed"
+    }
+  ]
+}

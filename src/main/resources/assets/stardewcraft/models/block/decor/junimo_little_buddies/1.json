@@ -1,0 +1,134 @@
+{
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "hardware": "stardewcraft:block/decor/junimo_little_buddies",
+    "haft": "stardewcraft:block/decor/junimo_little_buddies",
+    "particle": "stardewcraft:block/decor/junimo_hut_painting_wood"
+  },
+  "elements": [
+    {
+      "name": "rim_north_5_28",
+      "from": [
+        0,
+        1,
+        13
+      ],
+      "to": [
+        16,
+        4,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            1.375,
+            0.0,
+            3.375,
+            0.375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "art_north_6_7",
+      "from": [
+        0,
+        4,
+        14
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            3.75,
+            3.5,
+            5.75,
+            5.0
+          ]
+        }
+      }
+    },
+    {
+      "name": "back_south_4_5",
+      "from": [
+        0,
+        1,
+        15
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            1.5,
+            6.5,
+            3.5,
+            8.375
+          ]
+        }
+      }
+    },
+    {
+      "name": "lip_up_5_28",
+      "from": [
+        0,
+        3,
+        13
+      ],
+      "to": [
+        16,
+        4,
+        14
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            9.0,
+            10.875,
+            11.0,
+            11.0
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_down_4_30",
+      "from": [
+        0,
+        1,
+        13
+      ],
+      "to": [
+        16,
+        2,
+        16
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            1.5,
+            11.375,
+            3.5,
+            11.75
+          ],
+          "tintindex": 1
+        }
+      }
+    }
+  ]
+}

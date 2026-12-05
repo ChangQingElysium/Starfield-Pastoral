@@ -18,5 +18,139 @@
         0.98
       ]
     }
-  }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "stardewcraft:item/cinema_jasmine_tea"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "stardewcraft:item/cinema_theater_cola"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "stardewcraft:item/cinema_sour_slimes"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 5
+      },
+      "model": "stardewcraft:item/cinema_nachos"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 6
+      },
+      "model": "stardewcraft:item/cinema_salmon_burger"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 7
+      },
+      "model": "stardewcraft:item/cinema_ice_cream_sandwich"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 9
+      },
+      "model": "stardewcraft:item/cinema_fries"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 10
+      },
+      "model": "stardewcraft:item/cinema_chocolate_popcorn"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 11
+      },
+      "model": "stardewcraft:item/cinema_black_licorice"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 12
+      },
+      "model": "stardewcraft:item/cinema_star_cookie"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 13
+      },
+      "model": "stardewcraft:item/cinema_jawbreaker"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 14
+      },
+      "model": "stardewcraft:item/cinema_salted_peanuts"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 15
+      },
+      "model": "stardewcraft:item/cinema_hummus"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 16
+      },
+      "model": "stardewcraft:item/cinema_kale_smoothie"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 17
+      },
+      "model": "stardewcraft:item/cinema_apple_slices"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 18
+      },
+      "model": "stardewcraft:item/cinema_panzanella"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 19
+      },
+      "model": "stardewcraft:item/cinema_truffle_popcorn"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 20
+      },
+      "model": "stardewcraft:item/cinema_mousse_cake"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 21
+      },
+      "model": "stardewcraft:item/cinema_joja_popcorn"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 22
+      },
+      "model": "stardewcraft:item/cinema_stardrop_sorbet"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 23
+      },
+      "model": "stardewcraft:item/cinema_rock_candy"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 24
+      },
+      "model": "stardewcraft:item/cinema_cotton_candy"
+    }
+  ]
 }

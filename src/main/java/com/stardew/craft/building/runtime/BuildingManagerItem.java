@@ -29,9 +29,9 @@ public final class BuildingManagerItem extends StardewBlockItem {
             if (old == null || old.phase() != BuildingRecord.Phase.MISSING || !old.family().equals(family) || !old.farmId().equals(probe.farm().getInstanceId()) || !BuildingService.canManage(player, old)) {
                 BuildingPlacementService.message(player, "work_stale"); return InteractionResult.FAIL;
             }
-            if (data.restoreSelf(old,pos,facing,probe.claim()) != BuildingWorldData.Result.SUCCESS) return InteractionResult.FAIL;
-            var result = super.place(context);
-            if (!result.consumesAction()) data.detachSelf(old.id()); else BuildingManagerInteraction.open(player,pos);
+            var result = BuildingService.restoreManager(player.serverLevel(), old, pos, facing, probe.claim(),
+                    () -> super.place(context));
+            if (result.consumesAction()) BuildingManagerInteraction.open(player,pos);
             return result;
         }
         var admission = BuildingService.register(player, family, BuildingRecord.Mode.SELF_BUILT,

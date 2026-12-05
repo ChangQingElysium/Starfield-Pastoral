@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/penny/carved_window/0",
+  "textures": {
+    "wood": "stardewcraft:block/decor/penny/carved_window_paint"
+  }
+}

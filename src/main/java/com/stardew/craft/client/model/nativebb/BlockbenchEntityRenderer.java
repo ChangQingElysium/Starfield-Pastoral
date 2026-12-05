@@ -24,6 +24,7 @@ public class BlockbenchEntityRenderer<T extends Entity & AnimatedModel> extends 
     public int getRenderColor(T entity,float partialTick,int light) {return 0xFFFFFFFF;}
     /** Only NPC renderers opt into missing-action idle fallback; other model contracts stay strict. */
     protected String npcAnimationId(T entity) {return null;}
+    protected void poseExtras(T entity,BlockbenchFrame frame,float partialTick) {}
     protected void renderExtras(T entity,BlockbenchFrame frame,PoseStack stack,MultiBufferSource buffers,float partialTick,int light,int overlay) {}
     @Override public void render(T entity,float yaw,float partialTick,PoseStack stack,MultiBufferSource buffers,int light) {
         if(!entity.isInvisible()) {
@@ -38,6 +39,7 @@ public class BlockbenchEntityRenderer<T extends Entity & AnimatedModel> extends 
             var pose=npcId==null ? player.sample(request,now,entity.modelTransitionTicks())
                     : player.sampleNpc(npcId,request,now,net.minecraft.Util.getNanos()*1.0E-9,entity.modelTransitionTicks());
             model.pose(entity,pose,partialTick);var frame=new BlockbenchFrame(asset,pose);
+            poseExtras(entity,frame,partialTick);
             stack.pushPose();
             float bodyYaw=entity instanceof LivingEntity living
                     ? Mth.rotLerp(partialTick,living.yBodyRotO,living.yBodyRot)

@@ -55,6 +55,8 @@ public final class CinemaCrane {
             case CraneMotion.FARM_TOTEMS -> new ItemStack(ModItems.WARP_TOTEM_FARM.get(),5);
             case CraneMotion.MEGA_BOMBS -> new ItemStack(ModItems.MEGA_BOMB.get(),5);
             case CraneMotion.BONUS_TICKET -> ModItems.MOVIE_TICKET.toStack();
+            case CraneMotion.WUMBUS_STATUE -> ModItems.WUMBUS_STATUE.toStack();
+            case CraneMotion.BOBO_STATUE -> ModItems.BOBO_STATUE.toStack();
             case CraneMotion.LARGE_BEAR -> ModItems.BLUE_BEAR_PLUSHIE.toStack();
             case 1 -> ModItems.PLUSH_BUNNY.toStack();
             case 2 -> ModItems.JUNIMO_PLUSH.toStack();
@@ -146,16 +148,18 @@ public final class CinemaCrane {
         tell(p,"across",row.getInt("Tries"));
     }
     public static void use(ServerPlayer p,BlockPos root,BlockHitResult hit) {
-        var venue=root.equals(CinemaAdmission.CENTER.craneOrigin()) ? CinemaAdmission.CENTER : CinemaAdmission.STORE;
-        if (!root.equals(venue.craneOrigin()) || !venue.inside(p) || !p.canInteractWithBlock(hit.getBlockPos(),0)
+        var venue=root.equals(CinemaAdmission.CENTER.craneOrigin(p.level())) ? CinemaAdmission.CENTER : CinemaAdmission.STORE;
+        if (!root.equals(venue.craneOrigin(p.level())) || !venue.inside(p) || !p.canInteractWithBlock(hit.getBlockPos(),0)
                 || !CinemaAuditorium.admitted(p,venue)) return;
         var m=machine(p,venue);
         var round=rounds.get(m);
         long now=p.level().getGameTime();
         var row=wallet(p);
         var point=hit.getLocation().subtract(root.getX(),root.getY(),root.getZ()).scale(16);
-        boolean front=p.getZ()<root.getZ()+.15 && point.z<8;
-        boolean hatch=front && point.x>=19 && point.x<=28 && point.y>=4 && point.y<13;
+        boolean south = venue.serviceLayout(p.level());
+        if (south) point = new net.minecraft.world.phys.Vec3(16-point.x, point.y, 16-point.z);
+        boolean front = point.z < 8 && (south ? p.getZ() > root.getZ()+.85 : p.getZ() < root.getZ()+.15);
+        boolean hatch=front && point.x>=5.5 && point.x<=13.75 && point.y>=3.75 && point.y<=10.5;
         boolean moving=round!=null && round.owner.equals(p.getUUID()) && round.motion.stage()==CraneMotion.LOWER;
         if (hatch && !moving && collect(p,row)) return;
         if (round!=null && !round.owner.equals(p.getUUID())) { tell(p,"busy"); return; }
@@ -167,7 +171,7 @@ public final class CinemaCrane {
         if (round==null) {
             if (row.getInt("Tries")<=0) {
                 var quote=quotes.get(p);
-                boolean slot=front && point.x>=5 && point.x<=13 && point.y>=4 && point.y<12;
+                boolean slot=front && point.x>=18.25 && point.x<=25 && point.y>=5.25 && point.y<=9;
                 if (!slot || quote==null || now>quote.until || !quote.machine.equals(m)) {
                     quotes.put(p,new Quote(m,now+400));
                     tell(p,"price");
@@ -195,7 +199,7 @@ public final class CinemaCrane {
                 rounds.put(m,new Round(round.owner,new CraneMotion(CraneMotion.DEPTH,now,pose.x(),pose.z(),-1,motion.bed())));
                 tell(p,"depth");
             } else {
-                int slot=motion.catchAt(pose.x(),pose.z());
+                int slot=motion.catchAt(pose.x(),pose.z(),now-motion.start());
                 // Commit the result and unused credit together before playing the mechanical sequence.
                 row.putInt("Tries",row.getInt("Tries")-1);
                 if (slot>=0) {
@@ -230,6 +234,8 @@ public final class CinemaCrane {
         if (!(event.getEntity() instanceof ServerPlayer p) || p.tickCount%4!=0) return;
         CinemaAdmission venue=null;
         for (var v:CinemaAdmission.values()) if (v.inside(p) && CinemaAuditorium.admitted(p,v)) { venue=v; break; }
+        CinemaFoyerAttendant.show(p, venue);
+        CinemaWaitingVisitors.show(p, venue);
         var current=venue==null ? null : machine(p,venue);
         rounds.entrySet().removeIf(e->e.getValue().owner.equals(p.getUUID()) && !e.getKey().equals(current));
         if (venue==null) {
@@ -247,7 +253,7 @@ public final class CinemaCrane {
                 if (row.getInt("Tries")>0) across(p,current,row,now);
                 else rounds.remove(current);
                 tell(p,round.motion.target()>=0 ? "won" : "miss",row.getInt("Tries"));
-            } else if (age>1200 || !p.canInteractWithBlock(venue.craneOrigin(),1)) rounds.remove(current);
+            } else if (age>1200 || !p.canInteractWithBlock(venue.craneOrigin(p.level()),1)) rounds.remove(current);
         }
         round=rounds.get(current);
         sync(p,venue,round==null ? CraneMotion.REST : round.motion);

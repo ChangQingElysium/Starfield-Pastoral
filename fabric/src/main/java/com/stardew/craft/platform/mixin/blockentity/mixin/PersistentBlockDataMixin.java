@@ -24,7 +24,8 @@ public abstract class PersistentBlockDataMixin implements BlockData {
         stardewcraft$persistent.load(data);
     }
 
-    @ModifyReturnValue(method = "saveCustomOnly", at = @At("RETURN"))
+    // Chunk saves and custom-only snapshots call saveAdditional independently.
+    @ModifyReturnValue(method = {"saveWithoutMetadata", "saveCustomOnly"}, at = @At("RETURN"))
     private CompoundTag stardewcraft$save(CompoundTag data) {
         stardewcraft$persistent.save(data);
         return data;

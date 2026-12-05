@@ -253,6 +253,7 @@ public final class ModSounds {
 
     // Totem sounds
     public static final DeferredHolder<SoundEvent, SoundEvent> WARRIOR = register("warrior");
+    public static final DeferredHolder<SoundEvent, SoundEvent> COMMUNITY_WIND = register("community_wind");
     public static final DeferredHolder<SoundEvent, SoundEvent> WAND = register("wand");
     public static final DeferredHolder<SoundEvent, SoundEvent> RAIN_SOUND = register("rain_sound");
     public static final DeferredHolder<SoundEvent, SoundEvent> ROOSTER = register("rooster");

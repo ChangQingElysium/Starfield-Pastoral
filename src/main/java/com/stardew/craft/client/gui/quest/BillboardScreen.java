@@ -69,7 +69,7 @@ public class BillboardScreen extends Screen {
     private static final int MONEY_COLOR = 0xFF2C6E0F;
 
     // ─── 状态 ───
-    public enum Mode { CALENDAR, DAILY_QUEST }
+    public enum Mode { CALENDAR, HOME_CALENDAR, DAILY_QUEST }
 
     private final Mode mode;
     private Map<Integer, List<Component>> weddings = Map.of();
@@ -93,7 +93,7 @@ public class BillboardScreen extends Screen {
     private int acceptX, acceptY, acceptW2, acceptH2;
 
     public BillboardScreen(Mode mode) {
-        super(Component.translatable("gui.stardewcraft.billboard"));
+        super(Component.translatable(mode == Mode.HOME_CALENDAR ? "gui.stardewcraft.billboard.calendar" : "gui.stardewcraft.billboard"));
         this.mode = mode;
         // SDV parity Billboard.cs:171 Game1.playSound("bigSelect")
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
@@ -124,7 +124,7 @@ public class BillboardScreen extends Screen {
     }
 
     private void recalcLayout() {
-        if (mode == Mode.CALENDAR) {
+        if (mode != Mode.DAILY_QUEST) {
             // Calendar: 301×198 → 4×
             windowW = Math.round(CAL_W * s4);
             windowH = Math.round(CAL_H * s4);
@@ -161,7 +161,7 @@ public class BillboardScreen extends Screen {
     public void render(@NotNull GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
 
-        if (mode == Mode.CALENDAR) {
+        if (mode != Mode.DAILY_QUEST) {
             renderCalendar(g, mouseX, mouseY);
         } else {
             renderDailyQuest(g, mouseX, mouseY);
@@ -174,6 +174,8 @@ public class BillboardScreen extends Screen {
         int cdx = closeX + closeW2 / 2 - Math.round(CLOSE_W * cs / 2);
         int cdy = closeY + closeH2 / 2 - Math.round(CLOSE_H * cs / 2);
         CommonGuiTextures.drawCloseButton(g, cdx, cdy, cs);
+
+        if (mode == Mode.HOME_CALENDAR) return;
 
         Component hint = Component.translatable(mode == Mode.CALENDAR
             ? "gui.stardewcraft.billboard.hint.right_for_quests"
@@ -453,6 +455,10 @@ public class BillboardScreen extends Screen {
         // ── 背景 ──
         drawFull(g, LocalizedGuiAssets.texture("billboard/daily_quest_background.png"),
                 windowX, windowY, QUEST_W, QUEST_H, s4);
+        if (CCStoryFlags.finishedCommunityCenter(ClientPlayerDataCache::hasMailFlag)) {
+            drawFull(g, LocalizedGuiAssets.texture("billboard/restored_notice.png"),
+                    windowX + Math.round(290 * s4), windowY + Math.round(59 * s4), 39, 54, s4);
+        }
 
         StardewQuest daily = ClientQuestData.getDailyQuest();
 

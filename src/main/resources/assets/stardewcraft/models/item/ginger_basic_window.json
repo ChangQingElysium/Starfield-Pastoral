@@ -1,16 +1,124 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/ginger_island/basic_window",
+    "display": {
+      "firstperson_righthand": {
+        "rotation": [
+          0,
+          155,
+          0
+        ],
+        "translation": [
+          -3,
+          4,
+          0
+        ],
+        "scale": [
+          0.29,
+          0.29,
+          0.29
+        ]
+      },
+      "firstperson_lefthand": {
+        "rotation": [
+          0,
+          155,
+          0
+        ],
+        "translation": [
+          -3,
+          4,
+          0
+        ],
+        "scale": [
+          0.29,
+          0.29,
+          0.29
+        ]
+      },
+      "thirdperson_righthand": {
+        "rotation": [
+          0,
+          160,
+          0
+        ],
+        "translation": [
+          0,
+          2,
+          1
+        ],
+        "scale": [
+          0.38,
+          0.38,
+          0.38
+        ]
+      },
+      "thirdperson_lefthand": {
+        "rotation": [
+          0,
+          160,
+          0
+        ],
+        "translation": [
+          0,
+          2,
+          1
+        ],
+        "scale": [
+          0.38,
+          0.38,
+          0.38
+        ]
+      },
+      "fixed": {
+        "rotation": [
+          0,
+          180,
+          0
+        ],
+        "translation": [
+          0,
+          -3,
+          3
+        ],
+        "scale": [
+          0.5,
+          0.5,
+          0.5
+        ]
+      },
+      "ground": {
+        "rotation": [
+          0,
+          145,
+          0
+        ],
+        "translation": [
+          0,
+          1,
+          0
+        ],
+        "scale": [
+          0.3,
+          0.3,
+          0.3
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/basic_window_glass",
+        "layer1": "stardewcraft:item/furniture/basic_window_frame"
+      }
+    }
+  },
   "textures": {
-    "layer0": "stardewcraft:item/ginger_island/original_f_1614",
     "particle": "stardewcraft:block/ginger_island/basic_window_particle"
   },
-  "display": {
-    "gui": {
-      "scale": [
-        1.0,
-        1.0,
-        1
-      ]
-    }
-  }
+  "gui_light": "front"
 }

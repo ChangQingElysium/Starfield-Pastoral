@@ -1,0 +1,168 @@
+{
+  "render_type": "minecraft:translucent",
+  "textures": {
+    "0": "stardewcraft:block/building/hutch_tank_shoulder",
+    "particle": "stardewcraft:block/building/hutch_tank_glass_particle"
+  },
+  "elements": [
+    {
+      "name": "rear",
+      "from": [
+        8,
+        0,
+        4
+      ],
+      "to": [
+        16,
+        12,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#0",
+          "uv": [
+            6.5,
+            0.0,
+            7.5,
+            1.5
+          ]
+        },
+        "west": {
+          "texture": "#0",
+          "uv": [
+            8.25,
+            0.0,
+            8.75,
+            1.5
+          ]
+        },
+        "up": {
+          "texture": "#0",
+          "uv": [
+            8.875,
+            0.0,
+            9.875,
+            0.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "left",
+      "from": [
+        4,
+        0,
+        8
+      ],
+      "to": [
+        8,
+        12,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#0",
+          "uv": [
+            11.0,
+            0.0,
+            11.5,
+            1.5
+          ]
+        },
+        "west": {
+          "texture": "#0",
+          "uv": [
+            12.25,
+            0.0,
+            13.25,
+            1.5
+          ]
+        },
+        "up": {
+          "texture": "#0",
+          "uv": [
+            14.375,
+            0.0,
+            14.875,
+            1.0
+          ]
+        }
+      }
+    },
+    {
+      "name": "lip_rear",
+      "from": [
+        8,
+        12,
+        8
+      ],
+      "to": [
+        16,
+        16,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#0",
+          "uv": [
+            9.875,
+            2.125,
+            10.875,
+            2.625
+          ]
+        },
+        "west": {
+          "texture": "#0",
+          "uv": [
+            11.625,
+            2.125,
+            12.125,
+            2.625
+          ]
+        },
+        "up": {
+          "texture": "#0",
+          "uv": [
+            12.25,
+            2.125,
+            13.25,
+            2.625
+          ]
+        }
+      }
+    },
+    {
+      "name": "lip_left",
+      "from": [
+        8,
+        12,
+        12
+      ],
+      "to": [
+        12,
+        16,
+        16
+      ],
+      "faces": {
+        "west": {
+          "texture": "#0",
+          "uv": [
+            14.375,
+            2.125,
+            14.875,
+            2.625
+          ]
+        },
+        "up": {
+          "texture": "#0",
+          "uv": [
+            15.5,
+            2.125,
+            16.0,
+            2.625
+          ]
+        }
+      }
+    }
+  ]
+}

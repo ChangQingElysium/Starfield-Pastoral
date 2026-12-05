@@ -1,0 +1,50 @@
+{
+  "textures": {
+    "0": "stardewcraft:block/building/hutch_jamb_east2",
+    "particle": "stardewcraft:block/building/violet_course_south"
+  },
+  "elements": [
+    {
+      "name": "stone",
+      "from": [
+        5,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        8
+      ],
+      "faces": {
+        "east": {
+          "texture": "#0",
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            4.0
+          ]
+        },
+        "south": {
+          "texture": "#0",
+          "uv": [
+            2.25,
+            0.0,
+            5.0,
+            4.0
+          ]
+        },
+        "west": {
+          "texture": "#0",
+          "uv": [
+            5.25,
+            0.0,
+            7.25,
+            4.0
+          ]
+        }
+      }
+    }
+  ]
+}

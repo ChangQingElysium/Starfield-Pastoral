@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/generated","textures":{"layer0":"stardewcraft:item/winter_star/decorative_axe"}}
+{"loader":"neoforge:separate_transforms","base":{"parent":"stardewcraft:block/winter_star/decorative_axe/whole"},"textures":{"particle":"minecraft:block/spruce_planks"},"perspectives":{"gui":{"parent":"minecraft:item/generated","loader":"neoforge:item_layers","textures":{"layer0":"stardewcraft:item/winter_star/decorative_axe"}}},"overrides":[{"predicate":{"stardewcraft:upholstery":1},"model":"stardewcraft:item/decorative_axe_dyed"}]}

@@ -243,6 +243,14 @@
       "mail_flag": "Gil_Dinos"
     },
     {
+      "item": "stardewcraft:decorative_sword",
+      "price": 10000
+    },
+    {
+      "item": "stardewcraft:guild_wall_sword",
+      "price": 2000
+    },
+    {
       "item": "stardewcraft:napalm_ring",
       "price": 30000,
       "mail_flag": "Gil_Serpents"

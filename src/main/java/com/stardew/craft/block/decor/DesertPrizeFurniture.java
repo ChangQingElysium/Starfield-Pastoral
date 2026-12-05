@@ -195,7 +195,7 @@ public class DesertPrizeFurniture extends MapDecorStaticBlock {
     }
 
     /** Zero is off. The four fire frames advance once for the entire hearth. */
-    public static final class Light extends DesertPrizeFurniture {
+    public static class Light extends DesertPrizeFurniture {
         public static final IntegerProperty FLAME=IntegerProperty.create("flame",0,4);
         private final boolean fireplace;
 

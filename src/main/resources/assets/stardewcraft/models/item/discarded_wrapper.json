@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/trash/discarded_wrapper",
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0
+      },
+      "model": "stardewcraft:item/trash/discarded_wrapper"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/trash/discarded_wrapper_dyed"
+    }
+  ]
+}

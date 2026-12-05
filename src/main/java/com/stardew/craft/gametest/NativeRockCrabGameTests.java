@@ -17,6 +17,55 @@ import net.neoforged.neoforge.gametest.*;
 @PrefixGameTestTemplate(false)
 @SuppressWarnings("null")
 public final class NativeRockCrabGameTests {
+    @GameTest(templateNamespace="stardewcraft_crab",template="ring_utilities",batch="farm_crab")
+    public static void truffleRevealsAtOneTileAndKeepsItsRoll(GameTestHelper h) {
+        var level = h.getLevel();
+        var origin = h.absolutePos(new BlockPos(8, 2, 8));
+        for (var floor : BlockPos.betweenClosed(origin.offset(-6,-1,-2), origin.offset(4,-1,2))) {
+            level.setBlockAndUpdate(floor, Blocks.STONE.defaultBlockState());
+            level.setBlockAndUpdate(floor.above(), Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(floor.above(2), Blocks.AIR.defaultBlockState());
+        }
+        var crab = (RockCrabEntity) MineMonsterSpawnHandler.spawnConfiguredMonster(level, "truffle_crab",
+                Vec3.atBottomCenterOf(origin), 0, 1);
+        h.assertTrue(crab != null && !crab.waiter() && !crab.getTags().contains("sd_mob_crab"),
+                "Farm crab must not count toward mine crab eradication");
+        var player = new net.neoforged.neoforge.common.util.FakePlayer(level,
+                new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "TruffleTest"));
+        player.setGameMode(net.minecraft.world.level.GameType.SURVIVAL);
+        player.setPos(Vec3.atBottomCenterOf(origin.east(2)));
+        level.addNewPlayer(player);
+        h.runAtTickTime(5, () -> {
+            h.assertTrue(crab.disguised() && crab.blockPosition().equals(origin), "Revealed at two tiles");
+            player.setPos(Vec3.atBottomCenterOf(origin.east()));
+        });
+        h.runAtTickTime(12, () -> {
+            h.assertTrue(crab.shellGone() && crab.getX() < origin.getX() + .5, "Did not flee away from player");
+            var tag = new CompoundTag();
+            crab.addAdditionalSaveData(tag);
+            var copy = com.stardew.craft.entity.ModEntities.TRUFFLE_CRAB.get().create(level);
+            copy.readAdditionalSaveData(tag);
+            h.assertTrue(copy.shellGone() && copy.monsterState().bornDrops().equals(crab.monsterState().bornDrops()),
+                    "Reload hid the crab or rerolled its drops");
+            copy.discard();
+            var bounds = crab.getBoundingBox().inflate(3);
+            var rolled = crab.monsterState().bornDrops();
+            crab.hurt(level.damageSources().genericKill(), 10000);
+            crab.hurt(level.damageSources().genericKill(), 10000);
+            var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, bounds);
+            for (String item : java.util.List.of("stardewcraft:truffle", "stardewcraft:crab", "stardewcraft:truffle_oil")) {
+                long expected = rolled.stream().filter(item::equals).count();
+                int actual = drops.stream().map(net.minecraft.world.entity.item.ItemEntity::getItem)
+                        .filter(stack -> net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(item))
+                        .mapToInt(net.minecraft.world.item.ItemStack::getCount).sum();
+                h.assertTrue(actual == expected, "Wrong final drop count for " + item);
+            }
+            crab.discard();
+            player.discard();
+            h.succeed();
+        });
+    }
+
     @GameTest(templateNamespace="stardewcraft_crab",template="ring_utilities")
     public static void stickBugDisguisePursuitAndCurrencyLoot(GameTestHelper h) {
         var level = h.getLevel();

@@ -30,12 +30,13 @@ public class MineFloorData {
     private int generationVersion;
     private int difficulty;
     public int difficulty() { return difficulty; }
+    public boolean quarry() { return encounter==MineFloorEncounter.QUARRY; }
     public boolean usesLightHoeDirt(int floor) {
         return floor > 120 && floor != 77377 && encounter != MineFloorEncounter.PREHISTORIC;
     }
 
     public boolean usesColdHoeDirt(int floor) {
-        if (encounter == MineFloorEncounter.SLIMES) return false;
+        if (quarry() || encounter == MineFloorEncounter.SLIMES) return false;
         if (difficulty > 0) return floor < 40 || (floor >= 70 && floor < 80);
         return floor >= 40 && floor < 80;
     }
@@ -113,7 +114,7 @@ public class MineFloorData {
     }
     
     public boolean isMonsterArea() {
-        return encounter!=MineFloorEncounter.STANDARD;
+        return !quarry() && encounter!=MineFloorEncounter.STANDARD;
     }
 
     public int getGenerationVersion() {
@@ -171,7 +172,7 @@ public class MineFloorData {
         }
         tag.putInt("enemyCount", enemyCount);
         tag.putBoolean("isMonsterArea", isMonsterArea());
-        if (isMonsterArea()) tag.putString("encounter",encounter.name());
+        if (encounter!=MineFloorEncounter.STANDARD) tag.putString("encounter",encounter.name());
         tag.putInt("generationVersion", generationVersion);
         if (difficulty > 0) tag.putInt("difficulty", difficulty);
         tag.putUUID("generationId", generationId);

@@ -27,7 +27,7 @@ public final class CabinDoorViews {
     static void update(ServerPlayer player, List<TownDoorNetwork.DoorState> doors) {
         var position = player.position();
         var centers = doors.stream()
-                .filter(door -> TownDoorDefinitions.isCabin(door.id()))
+                .filter(door -> TownDoorDefinitions.usesRemoteView(door.id()))
                 .sorted(java.util.Comparator.comparingDouble(door -> Math.min(position.distanceToSqr(door.connection().outside()),
                         position.distanceToSqr(door.connection().inside()))))
                 .map(door -> destination(position,door))

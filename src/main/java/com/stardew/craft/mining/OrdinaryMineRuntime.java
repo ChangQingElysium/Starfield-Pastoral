@@ -78,6 +78,9 @@ public final class OrdinaryMineRuntime {
     }
     @SubscribeEvent public static void login(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
         if(!(event.getEntity() instanceof ServerPlayer p))return;
+        QuarryInstallation.recoverLogin(p);
+        if (QuarryMineGround.inside(p.level(),p.blockPosition()))
+            QuarryMine.get(p.serverLevel()).ensurePopulation(p.serverLevel());
         var mine=p.getServer().getLevel(ModMiningDimensions.STARDEW_MINING);
         if(mine==null)return;
         OrdinaryMineProgress.get(mine).reconnect(p.getUUID());
@@ -142,7 +145,7 @@ public final class OrdinaryMineRuntime {
         var bounds=(previousBounds==null?templateBounds:templateBounds.minmax(previousBounds)).inflate(2);
         var data=new MineFloorData();data.setLayoutName(layout.name);data.setDifficulty(difficulty);
         data.setTreasureRoom(floor>120 && (layout.name.equals("desert_10") || layout.name.startsWith("desert_reward_")));
-        data.setEncounter(MineFloorEncounter.choose(level,address,layout,data));
+        data.setEncounter(MineFloorEncounter.choose(level,address,layout,data,entrant));
         REBUILDING.set(true);
         try {
             if(previousBounds!=null) {
@@ -167,10 +170,12 @@ public final class OrdinaryMineRuntime {
                 // Actual floor 30 reuses map 10, but loads the dark earth tilesheet.
                 var before=level.getBlockState(p);
                 var state=floor==30?darkEarthRewardState(before):before;
-                if(groundMaterial!=null) state=roomGroundState(state,theme,groundMaterial,layout,origin,p);
+                if(data.quarry()) state=QuarryMineGround.roomState(state,theme,layout,origin,p);
+                else if(groundMaterial!=null) state=roomGroundState(state,theme,groundMaterial,layout,origin,p);
                 if(state!=before) level.setBlock(p,state,Block.UPDATE_CLIENTS|Block.UPDATE_KNOWN_SHAPE);
                 if(!state.isAir()) data.markArchitecture(architectureIndex(layout,origin,p));
             }
+            if (data.quarry()) QuarryMineGround.relief(level,address,layout);
             if (groundMaterial == MineGroundMaterial.PREHISTORIC) {
                 placeMissingPrehistoricVines(level, address, layout, data);
                 placePrehistoricCanopy(level,address,layout,data);
@@ -213,6 +218,7 @@ public final class OrdinaryMineRuntime {
         StardewCraft.LOGGER.info("[MINE] Approved {} floor {} ({}): {} stones, {} monsters",layout.name,floor,data.encounter(),data.getStonesLeft(),data.getEnemyCount());
     }
     static MineGroundMaterial roomGround(MineBuildingTheme theme,MineFloorData data,int floor) {
+        if(data.quarry()) return null;
         if(floor>120 && data.encounter()==MineFloorEncounter.PREHISTORIC) return MineGroundMaterial.PREHISTORIC;
         if(data.difficulty()==0 || floor<=0 || floor>=40 || data.encounter()==MineFloorEncounter.SLIMES) return null;
         return theme==MineBuildingTheme.EARTH_DARK || floor>=30 ?
@@ -334,6 +340,7 @@ public final class OrdinaryMineRuntime {
 
     private static void refreshRoomAppearance(ServerLevel level, MineFloorAddress address, MineFloorData data) {
         int floor = address.number();
+        if(data.quarry()) return;
         boolean prehistoric = floor > 120 && data.encounter() == MineFloorEncounter.PREHISTORIC;
         if (prehistoric) {
             if (data.prehistoricAppearanceRevision() >= MineFloorData.PREHISTORIC_CANOPY_REVISION) return;
@@ -515,7 +522,8 @@ public final class OrdinaryMineRuntime {
     }
     @SubscribeEvent public static void protectArchitectureClick(net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock event) {
         if (event.getEntity() instanceof ServerPlayer player && !player.isCreative()
-                && isArchitecture(player.serverLevel(), event.getPos())) {
+                && (isArchitecture(player.serverLevel(), event.getPos())
+                    || QuarryMineGround.isLoose(player.serverLevel(), event.getPos()))) {
             event.setCanceled(true);
             if (event.getAction() == net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickBlock.Action.START)
                 DiggableMineSoilBlock.flatten(player, event.getPos());
@@ -537,8 +545,8 @@ public final class OrdinaryMineRuntime {
         var floorState=level.getBlockState(support);
         var theme=themeForLayout(level,floor);
         var material=roomGround(theme,data,floor.number());
-        if(theme.rank(floorState)<1 && (material==null || material.rank(floorState)<1)) return false;
-        var state=ModBlocks.MINE_LADDER.get().defaultBlockState().setValue(MineLadderBlock.THEME,MineLadderBlock.Theme.valueOf(theme.name()));
+        if(!QuarryMineGround.quarrySurface(floorState) && theme.rank(floorState)<1 && (material==null || material.rank(floorState)<1)) return false;
+        var state=ModBlocks.MINE_LADDER.get().defaultBlockState().setValue(MineLadderBlock.THEME,data.quarry()?MineLadderBlock.Theme.EARTH:MineLadderBlock.Theme.valueOf(theme.name()));
         if(floor.number()>120 && !data.isMonsterArea()) state=state.setValue(MineLadderBlock.SHAFT,level.random.nextDouble()<.2);
         if(!level.setBlock(support,state,3)) return false;
         if(fromStone) data.setStoneLadderSpawned(true);

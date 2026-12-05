@@ -2,6 +2,7 @@ package com.stardew.craft.gametest;
 
 import com.mojang.authlib.GameProfile;
 import com.stardew.craft.block.ModBlocks;
+import com.stardew.craft.communitycenter.state.CCStoryFlags;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.api.v1.communitycenter.StardewCommunityCenterActions;
 import com.stardew.craft.communitycenter.block.CommunityRewardsChestBlock;
@@ -77,6 +78,7 @@ public final class CommunityRewardBagGameTests {
     @GameTest(templateNamespace="stardewcraft_cc_rewards", template="ring_utilities", timeoutTicks=100)
     public static void completeOneOrdinaryBundleAndClaimOnce(GameTestHelper h) {
         var farmer = player(h, h.absolutePos(new BlockPos(2, 1, 2)));
+        CCStoryFlags.addFlag(farmer, CCStoryFlags.CAN_READ_JUNIMO);
         var spring = BundleDataManager.getBundle(0);
         var menu = new BundleMenu(1, farmer.getInventory(), spring.areaId());
         farmer.containerMenu = menu;
@@ -109,6 +111,9 @@ public final class CommunityRewardBagGameTests {
         QualityHelper.setQuality(iridium, QualityHelper.IRIDIUM);
         farmer.getInventory().setItem(0, iridium.copy());
         menu.setCarried(gold.copy());
+        h.assertTrue(!menu.handlePartialDeposit(farmer, 3, 0, 2, menu.getCarried())
+                && menu.getCarried().getCount() == 2 && !menu.hasPartialDonation(), "Unreadable note took a partial stack");
+        CCStoryFlags.addFlag(farmer, CCStoryFlags.CAN_READ_JUNIMO);
         h.assertTrue(menu.handlePartialDeposit(farmer, 3, 0, 2, menu.getCarried()), "First donation rejected");
         menu.setCarried(farmer.getInventory().removeItem(0, 1));
         h.assertTrue(menu.handlePartialDeposit(farmer, 3, 0, 1, menu.getCarried()), "Second quality rejected");
@@ -143,6 +148,8 @@ public final class CommunityRewardBagGameTests {
         for(int i=0;i<all.getRewardSlotCount();i++)if(all.getSlot(i).hasItem())shown++;
         h.assertTrue(expected>9&&expected<=54&&shown==expected,"Missed rewards truncated completed areas");
         var q=player(h,p.blockPosition());var def=stackReward();grant(h,q.getUUID(),def,true);
+        com.stardew.craft.player.PlayerDataManager.getPlayerData(q).addMailFlag(
+                com.stardew.craft.communitycenter.state.CCStoryFlags.CAN_READ_JUNIMO);
         var original=MissedRewardsService.rewardStack(q,def);var data=CommunityCenterSavedData.get(h.getLevel());
         data.storeRewardRemainder(q.getUUID(),def.bundleId(),original.copyWithCount(2),h.getLevel().registryAccess());
         q.containerMenu=new com.stardew.craft.communitycenter.menu.BundleMenu(2,q.getInventory(),def.areaId(),true);
@@ -208,6 +215,9 @@ public final class CommunityRewardBagGameTests {
         h.assertTrue(!departing.stillValid(member) && departing.quickMoveStack(member, 0).isEmpty(),
                 "Departed member still collected from the previous farm");
         owner.containerMenu = new BundleMenu(7, owner.getInventory(), def.areaId());
+        h.assertTrue(StardewCommunityCenterActions.claimReward(owner, def.bundleId()) != StardewCommunityCenterActions.Result.SUCCESS,
+                "Unreadable note issued a reward");
+        CCStoryFlags.addFlag(owner, CCStoryFlags.CAN_READ_JUNIMO);
         h.assertTrue(StardewCommunityCenterActions.claimReward(owner, def.bundleId()) == StardewCommunityCenterActions.Result.SUCCESS,
                 "Direct claim failed");
         otherViewer.broadcastChanges();

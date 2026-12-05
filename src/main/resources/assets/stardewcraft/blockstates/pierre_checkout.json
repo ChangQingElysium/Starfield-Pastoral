@@ -1,0 +1,40 @@
+{
+  "variants": {
+    "part=0": {
+      "model": "stardewcraft:block/pierre/counter_0"
+    },
+    "part=1": {
+      "model": "stardewcraft:block/pierre/counter_1"
+    },
+    "part=2": {
+      "model": "stardewcraft:block/pierre/counter_2"
+    },
+    "part=3": {
+      "model": "stardewcraft:block/pierre/counter_3"
+    },
+    "part=4": {
+      "model": "stardewcraft:block/pierre/counter_4"
+    },
+    "part=5": {
+      "model": "stardewcraft:block/pierre/counter_5"
+    },
+    "part=6": {
+      "model": "stardewcraft:block/pierre/counter_6"
+    },
+    "part=7": {
+      "model": "stardewcraft:block/pierre/counter_7"
+    },
+    "part=8": {
+      "model": "stardewcraft:block/pierre/hitbox"
+    },
+    "part=9": {
+      "model": "stardewcraft:block/pierre/hitbox"
+    },
+    "part=10": {
+      "model": "stardewcraft:block/pierre/hitbox"
+    },
+    "part=11": {
+      "model": "stardewcraft:block/pierre/hitbox"
+    }
+  }
+}

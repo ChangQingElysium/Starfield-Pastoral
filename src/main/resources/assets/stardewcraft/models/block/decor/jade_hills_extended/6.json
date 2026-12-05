@@ -1,0 +1,259 @@
+{
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "hardware": "stardewcraft:block/decor/jade_hills_extended",
+    "haft": "stardewcraft:block/decor/jade_hills_extended",
+    "particle": "stardewcraft:block/wood_dressers/oak/oak_particle"
+  },
+  "elements": [
+    {
+      "name": "picture_north_14_-20_7",
+      "from": [
+        0,
+        0,
+        14.0
+      ],
+      "to": [
+        16,
+        11.0,
+        15.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#hardware",
+          "uv": [
+            0.75,
+            0.0625,
+            1.75,
+            0.75
+          ]
+        }
+      }
+    },
+    {
+      "name": "reverse_south_16_-20_7",
+      "from": [
+        0,
+        0,
+        15.0
+      ],
+      "to": [
+        16,
+        11.0,
+        16.0
+      ],
+      "faces": {
+        "south": {
+          "texture": "#hardware",
+          "uv": [
+            5.3125,
+            0.0625,
+            6.3125,
+            0.75
+          ]
+        }
+      }
+    },
+    {
+      "name": "rim_t_north_13_-20_27",
+      "from": [
+        0,
+        11.0,
+        13.0
+      ],
+      "to": [
+        16,
+        12.0,
+        14.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            8.25,
+            0.0625,
+            9.25,
+            0.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_t_north_13_-22_29",
+      "from": [
+        0,
+        13.0,
+        13.0
+      ],
+      "to": [
+        16,
+        14.0,
+        14.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            11.875,
+            0.0625,
+            12.875,
+            0.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_t_up_30_-22_13",
+      "from": [
+        0,
+        13.0,
+        13.0
+      ],
+      "to": [
+        16,
+        14.0,
+        16.0
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            1.9375,
+            1.375,
+            2.9375,
+            1.5625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_t_south_16_-20_27",
+      "from": [
+        0,
+        11.0,
+        15.0
+      ],
+      "to": [
+        16,
+        14.0,
+        16.0
+      ],
+      "faces": {
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            6.0625,
+            1.375,
+            7.0625,
+            1.5625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_t_north_12_-21_28",
+      "from": [
+        0,
+        12.0,
+        12.0
+      ],
+      "to": [
+        16,
+        13.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            9.8125,
+            1.375,
+            10.8125,
+            1.4375
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_t_up_29_-22_12",
+      "from": [
+        0,
+        12.0,
+        12.0
+      ],
+      "to": [
+        16,
+        13.0,
+        13.0
+      ],
+      "faces": {
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            1.9375,
+            2.5625,
+            2.9375,
+            2.625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_t_down_28_-21_12",
+      "from": [
+        0,
+        12.0,
+        12.0
+      ],
+      "to": [
+        16,
+        13.0,
+        13.0
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            5.875,
+            2.5625,
+            6.875,
+            2.625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "rim_t_down_27_-20_13",
+      "from": [
+        0,
+        11.0,
+        13.0
+      ],
+      "to": [
+        16,
+        12.0,
+        14.0
+      ],
+      "faces": {
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            9.3125,
+            3.75,
+            10.3125,
+            3.8125
+          ],
+          "tintindex": 1
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,268 @@
+{
+ "multipart": [
+  {
+   "when": {
+    "facing": "north",
+    "daylight": "true",
+    "cell": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/off_0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "daylight": "false",
+    "cell": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/on_0",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "daylight": "true",
+    "cell": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/off_1",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "daylight": "false",
+    "cell": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/on_1",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "daylight": "true",
+    "cell": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/off_2",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "facing": "north",
+    "daylight": "false",
+    "cell": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/on_2",
+    "y": 0
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "daylight": "true",
+    "cell": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/off_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "daylight": "false",
+    "cell": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/on_0",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "daylight": "true",
+    "cell": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/off_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "daylight": "false",
+    "cell": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/on_1",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "daylight": "true",
+    "cell": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/off_2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "east",
+    "daylight": "false",
+    "cell": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/on_2",
+    "y": 90
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "daylight": "true",
+    "cell": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/off_0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "daylight": "false",
+    "cell": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/on_0",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "daylight": "true",
+    "cell": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/off_1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "daylight": "false",
+    "cell": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/on_1",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "daylight": "true",
+    "cell": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/off_2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "south",
+    "daylight": "false",
+    "cell": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/on_2",
+    "y": 180
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "daylight": "true",
+    "cell": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/off_0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "daylight": "false",
+    "cell": "0"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/on_0",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "daylight": "true",
+    "cell": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/off_1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "daylight": "false",
+    "cell": "1"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/on_1",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "daylight": "true",
+    "cell": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/off_2",
+    "y": 270
+   }
+  },
+  {
+   "when": {
+    "facing": "west",
+    "daylight": "false",
+    "cell": "2"
+   },
+   "apply": {
+    "model": "stardewcraft:block/decor/joja_lamp/on_2",
+    "y": 270
+   }
+  }
+ ]
+}

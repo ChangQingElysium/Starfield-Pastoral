@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/blue_pinstripe_bed",
+  "textures": {
+    "quilt": "stardewcraft:block/decor/blue_pinstripe_bed_quilt"
+  }
+}

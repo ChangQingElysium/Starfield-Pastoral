@@ -1,5 +1,7 @@
 package com.stardew.craft.network.payload;
 
+import com.stardew.craft.inventory.FarmBackpack;
+
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.utility.CookingPotBlock;
@@ -213,7 +215,7 @@ public record CookingPotCookSubmitPayload(String recipeItemId, int craftCount) i
 
     private static int countMatching(Inventory inventory, Predicate<ItemStack> matcher) {
         int total = 0;
-        for (ItemStack stack : inventory.items) {
+        for (ItemStack stack : FarmBackpack.availableItems(inventory)) {
             if (matcher.test(stack)) {
                 total += stack.getCount();
             }
@@ -223,7 +225,7 @@ public record CookingPotCookSubmitPayload(String recipeItemId, int craftCount) i
 
     private static int consumeMatching(Inventory inventory, Predicate<ItemStack> matcher, int amount) {
         int remain = amount;
-        for (int slot = inventory.items.size() - 1; slot >= 0; slot--) {
+        for (int slot = FarmBackpack.capacity(inventory.player) - 1; slot >= 0; slot--) {
             ItemStack stack = inventory.items.get(slot);
             if (remain <= 0) {
                 break;

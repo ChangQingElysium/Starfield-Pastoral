@@ -137,6 +137,7 @@ import com.stardew.craft.item.tree.TreeSeedItem;
 import com.stardew.craft.item.block.WaterLanternItem;
 import com.stardew.craft.item.block.ShadowFootprintBlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.item.Tiers;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -148,6 +149,9 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 @SuppressWarnings("null")
 public class ModItems {
     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(StardewCraft.MODID);
+
+    public static final DeferredItem<Item> BACKPACK_UPGRADE = ITEMS.register("backpack_upgrade",
+            () -> new SimpleStardewItem("stardewcraft.type.hidden", -1, new Item.Properties().stacksTo(1)));
 
     public static final DeferredItem<LegacyMapFixtureItem> LEGACY_MAP_FIXTURE =
             ITEMS.register("legacy_map_fixture", LegacyMapFixtureItem::new);
@@ -266,6 +270,18 @@ public class ModItems {
         public static final DeferredItem<Item> PARK_FOUNTAIN = ITEMS.register("park_fountain",
                         () -> new StardewBlockItem(ModBlocks.PARK_FOUNTAIN.get(), "stardewcraft.type.building", -1,
                                         new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> BIRD_HOUSE = ITEMS.register("bird_house",
+                        () -> new StardewBlockItem(ModBlocks.BIRD_HOUSE.get(), "stardewcraft.type.furniture", -1,
+                                        new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> FOOD_PET_BOWL = ITEMS.register("food_pet_bowl",
+                        () -> new StardewBlockItem(ModBlocks.FOOD_PET_BOWL.get(), "stardewcraft.type.furniture", -1,
+                                        new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> WATER_PET_BOWL = ITEMS.register("water_pet_bowl",
+                        () -> new StardewBlockItem(ModBlocks.WATER_PET_BOWL.get(), "stardewcraft.type.furniture", -1,
+                                        new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> CAT_TREE = ITEMS.register("cat_tree",
+                        () -> new StardewBlockItem(ModBlocks.CAT_TREE.get(), "stardewcraft.type.furniture", -1,
+                                        new Item.Properties().stacksTo(999)));
         public static final DeferredItem<Item> DOG_HOUSE = ITEMS.register("dog_house",
                         () -> new StardewBlockItem(ModBlocks.DOG_HOUSE.get(), "stardewcraft.type.building", -1,
                                         new Item.Properties().stacksTo(999)));
@@ -291,6 +307,18 @@ public class ModItems {
             () -> new StardewBlockItem(ModBlocks.COMMUNITY_FISH_TANK.get(), "stardewcraft.type.furniture", -1,
                 "block.stardewcraft.community_fish_tank.desc", new Item.Properties().stacksTo(1)));
 
+        public static final DeferredItem<Item> MODERN_FISH_TANK = ITEMS.register("modern_fish_tank",
+                        () -> new StardewBlockItem(ModBlocks.MODERN_FISH_TANK.get(), "stardewcraft.type.furniture", -1,
+                                "stardewcraft.modern_fish_tank.description", new Item.Properties().stacksTo(1)));
+
+        public static final DeferredItem<Item> JUNGLE_FISH_TANK = ITEMS.register("jungle_fish_tank",
+                        () -> new StardewBlockItem(ModBlocks.JUNGLE_FISH_TANK.get(), "stardewcraft.type.furniture", -1,
+                                "stardewcraft.jungle_fish_tank.description", new Item.Properties().stacksTo(1)));
+
+        public static final DeferredItem<Item> SMALL_FISH_TANK = ITEMS.register("small_fish_tank",
+                        () -> new StardewBlockItem(ModBlocks.SMALL_FISH_TANK.get(), "stardewcraft.type.furniture", -1,
+                                "stardewcraft.small_fish_tank.description", new Item.Properties().stacksTo(1)));
+
         public static final DeferredItem<Item> LARGE_FISH_TANK = ITEMS.register("large_fish_tank",
                         () -> new StardewBlockItem(ModBlocks.LARGE_FISH_TANK.get(), "stardewcraft.type.furniture", -1,
                                 "stardewcraft.aquarium.description", new Item.Properties().stacksTo(1)));
@@ -301,6 +329,14 @@ public class ModItems {
 
         public static final DeferredItem<Item> TROPICAL_SINGLE_BED = ITEMS.register("tropical_single_bed",
                         () -> new com.stardew.craft.gingerisland.GingerIslandDecorBlockItem(ModBlocks.TROPICAL_SINGLE_BED.get(), "stardewcraft.type.furniture", -1,
+                                new Item.Properties().stacksTo(1)));
+
+        public static final DeferredItem<Item> MIDNIGHT_BEACH_BED = ITEMS.register("midnight_beach_bed",
+                        () -> new StardewBlockItem(ModBlocks.MIDNIGHT_BEACH_BED.get(), "stardewcraft.type.furniture", -1,
+                                new Item.Properties().stacksTo(1)));
+
+        public static final DeferredItem<Item> MIDNIGHT_BEACH_DOUBLE_BED = ITEMS.register("midnight_beach_double_bed",
+                        () -> new StardewBlockItem(ModBlocks.MIDNIGHT_BEACH_DOUBLE_BED.get(), "stardewcraft.type.furniture", -1,
                                 new Item.Properties().stacksTo(1)));
 
         public static final DeferredItem<Item> BLUE_PINSTRIPE_BED = ITEMS.register("blue_pinstripe_bed",
@@ -321,6 +357,22 @@ public class ModItems {
 
         public static final DeferredItem<Item> FISHER_DOUBLE_BED = ITEMS.register("fisher_double_bed",
                         () -> new StardewBlockItem(ModBlocks.FISHER_DOUBLE_BED.get(), "stardewcraft.type.furniture", -1,
+                                new Item.Properties().stacksTo(1)));
+
+        public static final DeferredItem<Item> WIZARD_BED = ITEMS.register("wizard_bed",
+                        () -> new StardewBlockItem(ModBlocks.WIZARD_BED.get(), "stardewcraft.type.furniture", -1,
+                                new Item.Properties().stacksTo(1)));
+
+        public static final DeferredItem<Item> RETRO_BED = ITEMS.register("retro_bed",
+                        () -> new StardewBlockItem(ModBlocks.RETRO_BED.get(), "stardewcraft.type.furniture", -1,
+                                new Item.Properties().stacksTo(1)));
+
+        public static final DeferredItem<Item> JUNIMO_BED = ITEMS.register("junimo_bed",
+                        () -> new StardewBlockItem(ModBlocks.JUNIMO_BED.get(), "stardewcraft.type.furniture", -1,
+                                new Item.Properties().stacksTo(1)));
+
+        public static final DeferredItem<Item> JOJA_BED = ITEMS.register("joja_bed",
+                        () -> new StardewBlockItem(ModBlocks.JOJA_BED.get(), "stardewcraft.type.furniture", -1,
                                 new Item.Properties().stacksTo(1)));
 
         public static final DeferredItem<Item> WILD_DOUBLE_BED = ITEMS.register("wild_double_bed",
@@ -563,6 +615,20 @@ public class ModItems {
                         () -> new StardewBlockItem(ModBlocks.BLUE_GLASS_DOOR.get(), "stardewcraft.type.building", -1, new Item.Properties().stacksTo(999)));
         public static final DeferredItem<Item> GRAY_METAL_SIDING = ITEMS.register("gray_metal_siding",
                         () -> new StardewBlockItem(ModBlocks.GRAY_METAL_SIDING.get(), "stardewcraft.type.building", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> JOJA_WAREHOUSE_SIDING = ITEMS.register("joja_warehouse_siding",
+                        () -> new StardewBlockItem(ModBlocks.JOJA_WAREHOUSE_SIDING.get(), "stardewcraft.type.building", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> JOJA_MART_WALL = ITEMS.register("joja_mart_wall",
+                        () -> new StardewBlockItem(ModBlocks.JOJA_MART_WALL.get(), "stardewcraft.type.building", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> VIOLET_ASHLAR = ITEMS.register("violet_ashlar",
+                        () -> new StardewBlockItem(ModBlocks.VIOLET_ASHLAR.get(), "stardewcraft.type.building", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> VIOLET_COPING = ITEMS.register("violet_coping",
+                        () -> new StardewBlockItem(ModBlocks.VIOLET_COPING.get(), "stardewcraft.type.building", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> VIOLET_COPING_SLAB = ITEMS.register("violet_coping_slab",
+                        () -> new StardewBlockItem(ModBlocks.VIOLET_COPING_SLAB.get(), "stardewcraft.type.building", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> VIOLET_COURSE = ITEMS.register("violet_course",
+                        () -> new StardewBlockItem(ModBlocks.VIOLET_COURSE.get(), "stardewcraft.type.building", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> VIOLET_PAVING = ITEMS.register("violet_paving",
+                        () -> new StardewBlockItem(ModBlocks.VIOLET_PAVING.get(), "stardewcraft.type.building", -1, new Item.Properties().stacksTo(999)));
         public static final DeferredItem<Item> GRAY_BROWN_BRICKS = ITEMS.register("gray_brown_bricks",
                         () -> new StardewBlockItem(ModBlocks.GRAY_BROWN_BRICKS.get(), "stardewcraft.type.building", -1, new Item.Properties().stacksTo(999)));
         public static final DeferredItem<Item> CHESTNUT_ROOF_TILES = ITEMS.register("chestnut_roof_tiles",
@@ -599,7 +665,7 @@ public class ModItems {
         public static final DeferredItem<Item> RED_BROWN_DOOR = ITEMS.register("red_brown_door",
                         () -> new StardewBlockItem(ModBlocks.RED_BROWN_DOOR.get(), "stardewcraft.type.building", -1, new Item.Properties().stacksTo(999)));
         public static final DeferredItem<Item> PIERRE_SIGN = ITEMS.register("pierre_sign",
-                        () -> new StardewBlockItem(ModBlocks.PIERRE_SIGN.get(), "stardewcraft.type.building", -1, new Item.Properties().stacksTo(999)));
+                        () -> new StardewBlockItem(ModBlocks.PIERRE_SIGN.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
         public static final DeferredItem<Item> SALOON_SIGN = ITEMS.register("saloon_sign",
                         () -> new StardewBlockItem(ModBlocks.SALOON_SIGN.get(), "stardewcraft.type.building", -1, new Item.Properties().stacksTo(999)));
         public static final DeferredItem<Item> FOOD_SPIRITS_SIGN = ITEMS.register("food_spirits_sign",
@@ -1065,6 +1131,12 @@ public class ModItems {
                 public static final DeferredItem<Item> MAYONNAISE_MACHINE = ITEMS.register("mayonnaise_machine",
                                                                                 () -> new StardewBlockItem(ModBlocks.MAYONNAISE_MACHINE.get(), "stardewcraft.type.utility", -1, new Item.Properties().stacksTo(999)));
 
+        public static final DeferredItem<Item> WICKED_STATUE = ITEMS.register("wicked_statue",
+                        () -> new StardewBlockItem(ModBlocks.WICKED_STATUE.get(), "stardewcraft.type.utility", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> SLIME_EGG_PRESS = ITEMS.register("slime_egg_press",
+                        () -> new StardewBlockItem(ModBlocks.SLIME_EGG_PRESS.get(), "stardewcraft.type.utility", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> SLIME_INCUBATOR = ITEMS.register("slime_incubator",
+                        () -> new StardewBlockItem(ModBlocks.SLIME_INCUBATOR.get(), "stardewcraft.type.utility", -1, new Item.Properties().stacksTo(999)));
         public static final DeferredItem<Item> INCUBATOR = ITEMS.register("incubator",
                         () -> new StardewBlockItem(ModBlocks.INCUBATOR.get(), "stardewcraft.type.utility", -1, new Item.Properties().stacksTo(999)));
 
@@ -1145,6 +1217,10 @@ public class ModItems {
                         () -> new com.stardew.craft.building.runtime.BuildingBlueprintItem(com.stardew.craft.building.runtime.UtilityBuildings.STABLE, new Item.Properties()));
         public static final DeferredItem<Item> STABLE_MANAGER = ITEMS.register("stable_manager",
                         () -> new com.stardew.craft.building.runtime.BuildingManagerItem(com.stardew.craft.building.runtime.UtilityBuildings.STABLE, new Item.Properties()));
+        public static final DeferredItem<Item> SLIME_HUTCH_BLUEPRINT = ITEMS.register("slime_hutch_blueprint",
+                        () -> new com.stardew.craft.building.runtime.BuildingBlueprintItem(com.stardew.craft.building.runtime.UtilityBuildings.SLIME_HUTCH, new Item.Properties()));
+        public static final DeferredItem<Item> SLIME_HUTCH_MANAGER = ITEMS.register("slime_hutch_manager",
+                        () -> new com.stardew.craft.building.runtime.BuildingManagerItem(com.stardew.craft.building.runtime.UtilityBuildings.SLIME_HUTCH, new Item.Properties()));
         public static final DeferredItem<Item> FISH_POND_BLUEPRINT = ITEMS.register("fish_pond_blueprint",
                         () -> new com.stardew.craft.building.runtime.BuildingBlueprintItem(com.stardew.craft.building.runtime.FishPondPrefabs.FAMILY, new Item.Properties()));
         public static final DeferredItem<Item> GREENHOUSE_BLUEPRINT = ITEMS.register("greenhouse_blueprint",
@@ -1203,6 +1279,10 @@ public class ModItems {
 
         public static final DeferredItem<Item> UPRIGHT_PIANO = ITEMS.register("upright_piano",
                         () -> new StardewBlockItem(ModBlocks.UPRIGHT_PIANO.get(), "stardewcraft.type.special_furniture", 999,
+                                        new Item.Properties().stacksTo(999)));
+
+        public static final DeferredItem<Item> DARK_PIANO = ITEMS.register("dark_piano",
+                        () -> new StardewBlockItem(ModBlocks.DARK_PIANO.get(), "stardewcraft.type.special_furniture", 999,
                                         new Item.Properties().stacksTo(999)));
 
         public static final DeferredItem<Item> JUNIMO_PLUSH = ITEMS.register("junimo_plush",
@@ -1272,12 +1352,37 @@ public class ModItems {
                         () -> new StardewBlockItem(ModBlocks.CHAIR_3.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
         public static final DeferredItem<Item> COUNTRY_LAMP = ITEMS.register("country_lamp",
                         () -> new StardewBlockItem(ModBlocks.COUNTRY_LAMP.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> BOX_LAMP = ITEMS.register("box_lamp",
+                        () -> new StardewBlockItem(ModBlocks.BOX_LAMP.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> JOJA_LAMP = ITEMS.register("joja_lamp",
+                        () -> new StardewBlockItem(ModBlocks.JOJA_LAMP.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> JUNIMO_LAMP = ITEMS.register("junimo_lamp",
+                        () -> new StardewBlockItem(ModBlocks.JUNIMO_LAMP.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> WIZARD_LAMP = ITEMS.register("wizard_lamp",
+                        () -> new StardewBlockItem(ModBlocks.WIZARD_LAMP.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> RETRO_LAMP = ITEMS.register("retro_lamp",
+                        () -> new StardewBlockItem(ModBlocks.RETRO_LAMP.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> MODERN_LAMP = ITEMS.register("modern_lamp",
+                        () -> new StardewBlockItem(ModBlocks.MODERN_LAMP.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
 
         public static final DeferredItem<Item> ORNATE_LAMP = ITEMS.register("ornate_lamp",
                         () -> new StardewBlockItem(ModBlocks.ORNATE_LAMP.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
 
         public static final DeferredItem<Item> CANDLE_LAMP = ITEMS.register("candle_lamp",
                         () -> new StardewBlockItem(ModBlocks.CANDLE_LAMP.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+
+        public static final DeferredItem<Item> RETRO_FIREPLACE = ITEMS.register("retro_fireplace",
+                        () -> new StardewBlockItem(ModBlocks.RETRO_FIREPLACE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> JUNIMO_FIREPLACE = ITEMS.register("junimo_fireplace",
+                        () -> new StardewBlockItem(ModBlocks.JUNIMO_FIREPLACE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> WIZARD_FIREPLACE = ITEMS.register("wizard_fireplace",
+                        () -> new StardewBlockItem(ModBlocks.WIZARD_FIREPLACE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> JOJA_FIREPLACE = ITEMS.register("joja_fireplace",
+                        () -> new StardewBlockItem(ModBlocks.JOJA_FIREPLACE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> MONSTER_FIREPLACE = ITEMS.register("monster_fireplace",
+                        () -> new StardewBlockItem(ModBlocks.MONSTER_FIREPLACE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> STONE_FIREPLACE = ITEMS.register("stone_fireplace",
+                        () -> new StardewBlockItem(ModBlocks.STONE_FIREPLACE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
 
         public static final DeferredItem<Item> ELEGANT_FIREPLACE = ITEMS.register("elegant_fireplace",
                         () -> new StardewBlockItem(ModBlocks.ELEGANT_FIREPLACE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
@@ -1335,6 +1440,9 @@ public class ModItems {
         public static final DeferredItem<Item> LIGHT_2 = ITEMS.register("light_2",
                         () -> new StardewBlockItem(ModBlocks.LIGHT_2.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
 
+        public static final DeferredItem<Item> J_LIGHT = ITEMS.register("j_light",
+                        () -> new StardewBlockItem(ModBlocks.J_LIGHT.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+
         public static final DeferredItem<Item> LIGHT_3 = ITEMS.register("light_3",
                         () -> new StardewBlockItem(ModBlocks.LIGHT_3.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
 
@@ -1357,7 +1465,15 @@ public class ModItems {
                         () -> new StardewBlockItem(ModBlocks.LIGHT_9.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
 
         public static final DeferredItem<Item> CUSHION = ITEMS.register("cushion",
-                        () -> new CushionItem(ModBlocks.CUSHION.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+                        () -> new CushionItem(ModBlocks.CUSHION.get(), com.stardew.craft.block.utility.CushionStyle.PLAIN));
+        public static final DeferredItem<Item> JOJA_CUSHION = ITEMS.register("joja_cushion",
+                        () -> new CushionItem(ModBlocks.CUSHION.get(), com.stardew.craft.block.utility.CushionStyle.JOJA));
+        public static final DeferredItem<Item> RETRO_CUSHION = ITEMS.register("retro_cushion",
+                        () -> new CushionItem(ModBlocks.CUSHION.get(), com.stardew.craft.block.utility.CushionStyle.RETRO));
+        public static final DeferredItem<Item> JUNIMO_CUSHION = ITEMS.register("junimo_cushion",
+                        () -> new CushionItem(ModBlocks.CUSHION.get(), com.stardew.craft.block.utility.CushionStyle.JUNIMO));
+        public static final DeferredItem<Item> WIZARD_CUSHION = ITEMS.register("wizard_cushion",
+                        () -> new CushionItem(ModBlocks.CUSHION.get(), com.stardew.craft.block.utility.CushionStyle.WIZARD));
 
         public static final DeferredItem<Item> OFFICE_STOOL = ITEMS.register("office_stool",
                         () -> new StardewBlockItem(ModBlocks.OFFICE_STOOL.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
@@ -1395,6 +1511,9 @@ public class ModItems {
         public static final DeferredItem<Item> PHOTO_FRAME = ITEMS.register("photo_frame",
                         () -> new StardewBlockItem(ModBlocks.PHOTO_FRAME.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
 
+        public static final DeferredItem<Item> BUDGET_TV = ITEMS.register("budget_tv",
+                        () -> new StardewBlockItem(ModBlocks.BUDGET_TV.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+
         public static final DeferredItem<Item> TV_1 = ITEMS.register("tv_1",
                         () -> new StardewBlockItem(ModBlocks.TV_1.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
 
@@ -1428,8 +1547,11 @@ public class ModItems {
         public static final DeferredItem<Item> COLORFUL_SET = ITEMS.register("colorful_set",
                         () -> new StardewBlockItem(ModBlocks.COLORFUL_SET.get(), "stardewcraft.type.furniture", 250, new Item.Properties().stacksTo(999)));
 
+        public static final DeferredItem<Item> PLAIN_TORCH = ITEMS.register("plain_torch",
+                        () -> new StardewBlockItem(ModBlocks.PLAIN_TORCH.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+
         public static final DeferredItem<Item> STUMP_TORCH = ITEMS.register("stump_torch",
-                        () -> new StardewBlockItem(ModBlocks.STUMP_TORCH.get(), "stardewcraft.type.festival_decoration", -1, new Item.Properties().stacksTo(999)));
+                        () -> new StardewBlockItem(ModBlocks.STUMP_TORCH.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
 
         public static final DeferredItem<Item> CLOUDS_BANNER = ITEMS.register("clouds_banner",
                         () -> new StardewBlockItem(ModBlocks.CLOUDS_BANNER.get(), "stardewcraft.type.festival_decoration", -1, new Item.Properties().stacksTo(999)));
@@ -1684,6 +1806,10 @@ public class ModItems {
                         () -> new StardewBlockItem(ModBlocks.CARPET_6.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
         public static final DeferredItem<Item> CARPET_7 = ITEMS.register("carpet_7",
                         () -> new StardewBlockItem(ModBlocks.CARPET_7.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> WIZARD_STONE_FLOORING = ITEMS.register("wizard_stone_flooring",
+                        () -> new StardewBlockItem(ModBlocks.WIZARD_STONE_FLOORING.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> WOODCUT_RUG = ITEMS.register("woodcut_rug",
+                        () -> new StardewBlockItem(ModBlocks.WOODCUT_RUG.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
         public static final DeferredItem<Item> CARPET_8 = ITEMS.register("carpet_8",
                         () -> new StardewBlockItem(ModBlocks.CARPET_8.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
         public static final DeferredItem<Item> CARPET_9 = ITEMS.register("carpet_9",
@@ -1765,6 +1891,74 @@ public class ModItems {
                         () -> new StardewBlockItem(ModBlocks.DECORATIVE_LANTERN.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
         public static final DeferredItem<Item> SMALL_CRYSTAL = ITEMS.register("small_crystal",
                         () -> new StardewBlockItem(ModBlocks.SMALL_CRYSTAL.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> MINERS_CREST = ITEMS.register("miners_crest",
+                        () -> new StardewBlockItem(ModBlocks.MINERS_CREST.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> HANGING_SHIELD = ITEMS.register("hanging_shield",
+                        () -> new StardewBlockItem(ModBlocks.HANGING_SHIELD.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> NEEDLEPOINT_FLOWER = ITEMS.register("needlepoint_flower",
+                        () -> new StardewBlockItem(ModBlocks.NEEDLEPOINT_FLOWER.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> LITTLE_PHOTOS = ITEMS.register("little_photos",
+                        () -> new StardewBlockItem(ModBlocks.LITTLE_PHOTOS.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> A_NIGHT_ON_ECO_HILL = ITEMS.register("a_night_on_eco_hill",
+                        () -> new StardewBlockItem(ModBlocks.A_NIGHT_ON_ECO_HILL.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> PIG_PAINTING = ITEMS.register("pig_painting",
+                        () -> new StardewBlockItem(ModBlocks.PIG_PAINTING.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> WITCH_BROOM = ITEMS.register("witch_broom",
+                        () -> new StardewBlockItem(ModBlocks.WITCH_BROOM.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> HANGING_FISH = ITEMS.register("hanging_fish",
+                        () -> new StardewBlockItem(ModBlocks.HANGING_FISH.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> JADE_HILLS = ITEMS.register("jade_hills",
+                        () -> new StardewBlockItem(ModBlocks.JADE_HILLS.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> BURNT_OFFERING = ITEMS.register("burnt_offering",
+                        () -> new StardewBlockItem(ModBlocks.BURNT_OFFERING.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> PRIMAL_MOTION = ITEMS.register("primal_motion",
+                        () -> new StardewBlockItem(ModBlocks.PRIMAL_MOTION.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> HIGHWAY_89 = ITEMS.register("highway_89",
+                        () -> new StardewBlockItem(ModBlocks.HIGHWAY_89.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> SPIRES = ITEMS.register("spires",
+                        () -> new StardewBlockItem(ModBlocks.SPIRES.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> SUN_44 = ITEMS.register("sun_44",
+                        () -> new StardewBlockItem(ModBlocks.SUN_44.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> SUN_45 = ITEMS.register("sun_45",
+                        () -> new StardewBlockItem(ModBlocks.SUN_45.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> LITTLE_TREE = ITEMS.register("little_tree",
+                        () -> new StardewBlockItem(ModBlocks.LITTLE_TREE.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> THE_MUZZAMAROO = ITEMS.register("the_muzzamaroo",
+                        () -> new StardewBlockItem(ModBlocks.THE_MUZZAMAROO.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> PATHWAYS = ITEMS.register("pathways",
+                        () -> new StardewBlockItem(ModBlocks.PATHWAYS.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> VANILLA_VILLA = ITEMS.register("vanilla_villa",
+                        () -> new StardewBlockItem(ModBlocks.VANILLA_VILLA.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> KITEMASTER_95 = ITEMS.register("kitemaster_95",
+                        () -> new StardewBlockItem(ModBlocks.KITEMASTER_95.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> DANCING_GRASS = ITEMS.register("dancing_grass",
+                        () -> new StardewBlockItem(ModBlocks.DANCING_GRASS.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> VGA_PARADISE = ITEMS.register("vga_paradise",
+                        () -> new StardewBlockItem(ModBlocks.VGA_PARADISE.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> WALLFLOWER_PAL = ITEMS.register("wallflower_pal",
+                        () -> new StardewBlockItem(ModBlocks.WALLFLOWER_PAL.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> CALICO_FALLS = ITEMS.register("calico_falls",
+                        () -> new StardewBlockItem(ModBlocks.CALICO_FALLS.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> SKULL_POSTER = ITEMS.register("skull_poster",
+                        () -> new StardewBlockItem(ModBlocks.SKULL_POSTER.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> JOJA_COLA_LIGHT = ITEMS.register("joja_cola_light",
+                        () -> new StardewBlockItem(ModBlocks.JOJA_COLA_LIGHT.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> BOAT_PAINTING = ITEMS.register("boat_painting",
+                        () -> new StardewBlockItem(ModBlocks.BOAT_PAINTING.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> VISTA_PAINTING = ITEMS.register("vista_painting",
+                        () -> new StardewBlockItem(ModBlocks.VISTA_PAINTING.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> WALL_CACTUS = ITEMS.register("wall_cactus",
+                        () -> new StardewBlockItem(ModBlocks.WALL_CACTUS.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> WALL_BASKET = ITEMS.register("wall_basket",
+                        () -> new StardewBlockItem(ModBlocks.WALL_BASKET.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> PYRAMID_DECAL = ITEMS.register("pyramid_decal",
+                        () -> new StardewBlockItem(ModBlocks.PYRAMID_DECAL.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> BLUEBERRIES_PAINTING = ITEMS.register("blueberries_painting",
+                        () -> new StardewBlockItem(ModBlocks.BLUEBERRIES_PAINTING.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> MONSTER_DANGLERS = ITEMS.register("monster_danglers",
+                        () -> new StardewBlockItem(ModBlocks.MONSTER_DANGLERS.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> WORLD_MAP = ITEMS.register("world_map",
+                        () -> new StardewBlockItem(ModBlocks.WORLD_MAP.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
         public static final DeferredItem<Item> BLUE_CITY = ITEMS.register("blue_city",
                         () -> new StardewBlockItem(ModBlocks.BLUE_CITY.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
         public static final DeferredItem<Item> RED_EAGLE = nightMarketPainting("red_eagle", ModBlocks.RED_EAGLE);
@@ -1787,7 +1981,17 @@ public class ModItems {
         public static final DeferredItem<Item> SHOP_WINDOW_2 = ITEMS.register("shop_window_2",
                         () -> new StardewBlockItem(ModBlocks.SHOP_WINDOW_2.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
         public static final DeferredItem<Item> FIREPLACE_LARGE = ITEMS.register("fireplace_large",
-                        () -> new StardewBlockItem(ModBlocks.FIREPLACE_LARGE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+                        () -> new StardewBlockItem(ModBlocks.BRICK_FIREPLACE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)) {
+                                @Override public void registerBlocks(java.util.Map<Block, Item> byBlock, Item item) {
+                                        super.registerBlocks(byBlock, item);
+                                        byBlock.put(ModBlocks.FIREPLACE_LARGE.get(), item);
+                                }
+
+                                @Override public void removeFromBlockToItemMap(java.util.Map<Block, Item> byBlock, Item item) {
+                                        super.removeFromBlockToItemMap(byBlock, item);
+                                        byBlock.remove(ModBlocks.FIREPLACE_LARGE.get(), item);
+                                }
+                        });
         public static final DeferredItem<Item> COMMUNITY_REWARDS_CHEST = ITEMS.register("community_rewards_chest",
                 () -> new StardewBlockItem(ModBlocks.COMMUNITY_REWARDS_CHEST.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
         public static final DeferredItem<Item> COMMUNITY_BULLETIN_BOARD = ITEMS.register("community_bulletin_board",
@@ -1895,6 +2099,137 @@ public class ModItems {
                         () -> new StardewBlockItem(ModBlocks.SCARECROW_9.get(), "stardewcraft.type.scarecrow", -1, new Item.Properties().stacksTo(999)));
         public static final DeferredItem<Item> JUNIMO_HUT_DECOR = ITEMS.register("junimo_hut_decor",
                         () -> new StardewBlockItem(ModBlocks.JUNIMO_HUT_DECOR.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> INDUSTRIAL_PIPE = ITEMS.register("industrial_pipe",
+                        () -> new StardewBlockItem(ModBlocks.INDUSTRIAL_PIPE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> TOPIARY_TREE = ITEMS.register("topiary_tree",
+                        () -> new StardewBlockItem(ModBlocks.TOPIARY_TREE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> OBSIDIAN_VASE = ITEMS.register("obsidian_vase",
+                        () -> new StardewBlockItem(ModBlocks.OBSIDIAN_VASE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> SINGING_STONE = ITEMS.register("singing_stone",
+                        () -> new StardewBlockItem(ModBlocks.SINGING_STONE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> SLOTH_SKELETON_LEFT = ITEMS.register("sloth_skeleton_left",
+                        () -> new StardewBlockItem(ModBlocks.SLOTH_SKELETON_LEFT.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> SLOTH_SKELETON_MIDDLE = ITEMS.register("sloth_skeleton_middle",
+                        () -> new StardewBlockItem(ModBlocks.SLOTH_SKELETON_MIDDLE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> SLOTH_SKELETON_RIGHT = ITEMS.register("sloth_skeleton_right",
+                        () -> new StardewBlockItem(ModBlocks.SLOTH_SKELETON_RIGHT.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> SKELETON_DISPLAY = ITEMS.register("skeleton_display",
+                        () -> new StardewBlockItem(ModBlocks.SKELETON_DISPLAY.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> JOJA_CRATE = ITEMS.register("joja_crate",
+            () -> new StardewBlockItem(ModBlocks.JOJA_CRATE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> STACKED_JOJA_CRATES = ITEMS.register("stacked_joja_crates",
+            () -> new StardewBlockItem(ModBlocks.STACKED_JOJA_CRATES.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JOJA_VAULT = ITEMS.register("joja_vault",
+            () -> new StardewBlockItem(ModBlocks.JOJA_VAULT.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JOJA_COLA_TEA_TABLE = ITEMS.register("joja_cola_tea_table",
+            () -> new StardewBlockItem(ModBlocks.JOJA_COLA_TEA_TABLE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> LARGE_JOJA_CRATE = ITEMS.register("large_joja_crate",
+            () -> new StardewBlockItem(ModBlocks.LARGE_JOJA_CRATE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JOJA_SHOPPING_CART = ITEMS.register("joja_shopping_cart",
+            () -> new StardewBlockItem(ModBlocks.JOJA_SHOPPING_CART.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> CASH_REGISTER = ITEMS.register("cash_register",
+            () -> new StardewBlockItem(ModBlocks.CASH_REGISTER.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JOJA_COLA_CANS = ITEMS.register("joja_cola_cans",
+            () -> new StardewBlockItem(ModBlocks.JOJA_COLA_CANS.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JOJA_COLA_FRIDGE = ITEMS.register("joja_cola_fridge",
+            () -> new StardewBlockItem(ModBlocks.JOJA_COLA_FRIDGE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> CATALOGUE_CAULDRON = ITEMS.register("catalogue_cauldron",
+            () -> new StardewBlockItem(ModBlocks.CATALOGUE_CAULDRON.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> WIZARD_STUDY = ITEMS.register("wizard_study",
+            () -> new StardewBlockItem(ModBlocks.WIZARD_STUDY.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> WIZARD_TEA_TABLE = ITEMS.register("wizard_tea_table",
+            () -> new StardewBlockItem(ModBlocks.WIZARD_TEA_TABLE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> SMALL_BOOK_STACK = ITEMS.register("small_book_stack",
+            () -> new StardewBlockItem(ModBlocks.SMALL_BOOK_STACK.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> BOOK_STACK = ITEMS.register("book_stack",
+            () -> new StardewBlockItem(ModBlocks.BOOK_STACK.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> LARGE_BOOK_STACK = ITEMS.register("large_book_stack",
+            () -> new StardewBlockItem(ModBlocks.LARGE_BOOK_STACK.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> SMALL_BOOK_PILE = ITEMS.register("small_book_pile",
+            () -> new StardewBlockItem(ModBlocks.SMALL_BOOK_PILE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> BOOK_PILE = ITEMS.register("book_pile",
+            () -> new StardewBlockItem(ModBlocks.BOOK_PILE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> LARGE_BOOK_PILE = ITEMS.register("large_book_pile",
+            () -> new StardewBlockItem(ModBlocks.LARGE_BOOK_PILE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> COUPLE_ELIXIRS = ITEMS.register("couple_elixirs",
+            () -> new StardewBlockItem(ModBlocks.COUPLE_ELIXIRS.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> ELIXIR_BUNDLE = ITEMS.register("elixir_bundle",
+            () -> new StardewBlockItem(ModBlocks.ELIXIR_BUNDLE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> ELIXIR_TABLE = ITEMS.register("elixir_table",
+            () -> new StardewBlockItem(ModBlocks.ELIXIR_TABLE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> LONG_ELIXIR_TABLE = ITEMS.register("long_elixir_table",
+            () -> new StardewBlockItem(ModBlocks.LONG_ELIXIR_TABLE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> CRYSTAL_BALL = ITEMS.register("crystal_ball",
+            () -> new StardewBlockItem(ModBlocks.CRYSTAL_BALL.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> WIZARD_BOOK = ITEMS.register("wizard_book",
+            () -> new StardewBlockItem(ModBlocks.WIZARD_BOOK.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> FALLEN_WIZARD_BOOK = ITEMS.register("fallen_wizard_book",
+            () -> new StardewBlockItem(ModBlocks.FALLEN_WIZARD_BOOK.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> SLEEPING_JUNIMO = ITEMS.register("sleeping_junimo",
+            () -> new StardewBlockItem(ModBlocks.SLEEPING_JUNIMO.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> LARGE_JUNIMO_HUT = ITEMS.register("large_junimo_hut",
+            () -> new StardewBlockItem(ModBlocks.LARGE_JUNIMO_HUT.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> SMALL_JUNIMO_HUT = ITEMS.register("small_junimo_hut",
+            () -> new StardewBlockItem(ModBlocks.SMALL_JUNIMO_HUT.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JUNIMO_POT = ITEMS.register("junimo_pot",
+            () -> new StardewBlockItem(ModBlocks.JUNIMO_POT.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> SMALL_JUNIMO_POT = ITEMS.register("small_junimo_pot",
+            () -> new StardewBlockItem(ModBlocks.SMALL_JUNIMO_POT.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JUNIMO_BAG = ITEMS.register("junimo_bag",
+            () -> new StardewBlockItem(ModBlocks.JUNIMO_BAG.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JUNIMO_BUNDLE_DECOR = ITEMS.register("junimo_bundle_decor",
+            () -> new StardewBlockItem(ModBlocks.JUNIMO_BUNDLE_DECOR.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JUNIMO_TEA_TABLE = ITEMS.register("junimo_tea_table",
+            () -> new StardewBlockItem(ModBlocks.JUNIMO_TEA_TABLE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JUNIMO_PLAQUE = ITEMS.register("junimo_plaque",
+            () -> new StardewBlockItem(ModBlocks.JUNIMO_PLAQUE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> RETRO_TEA_TABLE = ITEMS.register("retro_tea_table",
+            () -> new StardewBlockItem(ModBlocks.RETRO_TEA_TABLE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> GUILD_WALL_SWORD = ITEMS.register("guild_wall_sword",
+            () -> new StardewBlockItem(ModBlocks.GUILD_WALL_SWORD.get(), "stardewcraft.type.furniture_painting", -1,
+                    new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> DECORATIVE_HATCH = ITEMS.register("decorative_hatch",
+            () -> new StardewBlockItem(ModBlocks.DECORATIVE_HATCH.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> IRIDIUM_KROBUS = ITEMS.register("iridium_krobus",
+                        () -> new StardewBlockItem(ModBlocks.IRIDIUM_KROBUS.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> WUMBUS_STATUE = ITEMS.register("wumbus_statue",
+                        () -> new StardewBlockItem(ModBlocks.WUMBUS_STATUE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> BOBO_STATUE = ITEMS.register("bobo_statue",
+                        () -> new StardewBlockItem(ModBlocks.BOBO_STATUE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> BEAR_STATUE = ITEMS.register("bear_statue",
+                        () -> new StardewBlockItem(ModBlocks.BEAR_STATUE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> CHICKEN_DISPLAY = ITEMS.register("chicken_display",
+                        () -> new StardewBlockItem(ModBlocks.CHICKEN_DISPLAY.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> SMALL_PLANT = ITEMS.register("small_plant",
+                        () -> new StardewBlockItem(ModBlocks.SMALL_PLANT.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> DECORATIVE_BOWL = ITEMS.register("decorative_bowl",
+                        () -> new StardewBlockItem(ModBlocks.DECORATIVE_BOWL.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> AMBER_LEAF_PLANT = ITEMS.register("amber_leaf_plant",
+                        () -> new StardewBlockItem(ModBlocks.AMBER_LEAF_PLANT.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> ORANGE_BUD_PLANT = ITEMS.register("orange_bud_plant",
+                        () -> new StardewBlockItem(ModBlocks.ORANGE_BUD_PLANT.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> WALL_CATALOGUE = ITEMS.register("wall_catalogue",
+                        () -> new StardewBlockItem(ModBlocks.WALL_CATALOGUE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> CLOTHESLINE = ITEMS.register("clothesline",
+                        () -> new LocationFurnitureItem(ModBlocks.CLOTHESLINE.get(), false, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> DECORATIVE_SWORD = ITEMS.register("decorative_sword",
+                        () -> new StardewBlockItem(ModBlocks.DECORATIVE_SWORD.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> WINE_TABLE = ITEMS.register("wine_table",
+                        () -> new StardewBlockItem(ModBlocks.WINE_TABLE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> SPIRITS_TABLE = ITEMS.register("spirits_table",
+                        () -> new StardewBlockItem(ModBlocks.SPIRITS_TABLE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> PLASTIC_LAWN_END_TABLE = ITEMS.register("plastic_lawn_end_table",
+                        () -> new StardewBlockItem(ModBlocks.PLASTIC_LAWN_END_TABLE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> TREE_COLUMN = ITEMS.register("tree_column",
+                        () -> new StardewBlockItem(ModBlocks.TREE_COLUMN.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> ELEGANT_VASE = ITEMS.register("elegant_vase",
+                        () -> new StardewBlockItem(ModBlocks.ELEGANT_VASE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> COAT_STAND = ITEMS.register("coat_stand",
+                        () -> new LocationFurnitureItem(ModBlocks.COAT_STAND.get(), true, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> STANDING_GEODE = ITEMS.register("standing_geode",
+                        () -> new StardewBlockItem(ModBlocks.STANDING_GEODE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> CERAMIC_PILLAR = ITEMS.register("ceramic_pillar",
+                        () -> new StardewBlockItem(ModBlocks.CERAMIC_PILLAR.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
         public static final DeferredItem<Item> PILLAR = ITEMS.register("pillar",
                         () -> new StardewBlockItem(ModBlocks.PILLAR.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
         public static final DeferredItem<Item> RADIO = ITEMS.register("radio",
@@ -1948,9 +2283,6 @@ public class ModItems {
                     () -> new PointPlanWandItem(
                             new Item.Properties().stacksTo(1),
                             PointPlanWandItem.EditorKind.MAP_INTERACTION));
-
-    public static final DeferredItem<Item> MINE_TOTEM = ITEMS.register("mine_totem",
-            () -> new com.stardew.craft.item.tool.MineTotemItem(new Item.Properties().stacksTo(1)));
 
     // Decoration icons are standalone items for shop/catalog usage.
     // They are intentionally hidden from creative tab population by using a non-listed type key.
@@ -4196,8 +4528,18 @@ public class ModItems {
             () -> new StardewBlockItem(ModBlocks.SMALL_PINE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
     public static final DeferredItem<Item> PORTHOLE = ITEMS.register("porthole",
             () -> new StardewBlockItem(ModBlocks.PORTHOLE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> BOARDED_WINDOW = ITEMS.register("boarded_window",
+            () -> new StardewBlockItem(ModBlocks.BOARDED_WINDOW.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+
+    public static final DeferredItem<Item> SMALL_WINDOW = ITEMS.register("small_window",
+            () -> new StardewBlockItem(ModBlocks.SMALL_WINDOW.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+
+    public static final DeferredItem<Item> TRIANGLE_WINDOW = ITEMS.register("triangle_window",
+            () -> new StardewBlockItem(ModBlocks.TRIANGLE_WINDOW.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
     public static final DeferredItem<Item> CARVED_WINDOW = ITEMS.register("carved_window",
             () -> new StardewBlockItem(ModBlocks.CARVED_WINDOW.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> METAL_WINDOW = ITEMS.register("metal_window",
+            () -> new StardewBlockItem(ModBlocks.METAL_WINDOW.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
     public static final DeferredItem<Item> ORNATE_WINDOW = ITEMS.register("ornate_window",
             () -> new StardewBlockItem(ModBlocks.ORNATE_WINDOW.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
     public static final DeferredItem<Item> WINTER_HOLLY_PLANTER = ITEMS.register("winter_holly_planter",
@@ -4284,7 +4626,128 @@ public class ModItems {
     public static final DeferredItem<Item> DESERT_FLAGS = ITEMS.register("desert_flags",
             () -> new StardewBlockItem(ModBlocks.DESERT_FLAGS.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
     public static final DeferredItem<Item> SAMS_SKATEBOARD = ITEMS.register("sams_skateboard",
-            () -> new StardewBlockItem(ModBlocks.SAMS_SKATEBOARD.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+            () -> new StardewBlockItem(ModBlocks.SAMS_SKATEBOARD.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JOJA_COLA_PAINTING = ITEMS.register("joja_cola_painting",
+            () -> new StardewBlockItem(ModBlocks.JOJA_COLA_PAINTING.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> MORRIS_PORTRAIT = ITEMS.register("morris_portrait",
+            () -> new StardewBlockItem(ModBlocks.MORRIS_PORTRAIT.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JOJA_HQ_PAINTING = ITEMS.register("joja_hq_painting",
+            () -> new StardewBlockItem(ModBlocks.JOJA_HQ_PAINTING.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> SMALL_ELIXIR_SHELF = ITEMS.register("small_elixir_shelf",
+            () -> new StardewBlockItem(ModBlocks.SMALL_ELIXIR_SHELF.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> ELIXIR_SHELF = ITEMS.register("elixir_shelf",
+            () -> new StardewBlockItem(ModBlocks.ELIXIR_SHELF.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> SMALL_STACKED_ELIXIR_SHELF = ITEMS.register("small_stacked_elixir_shelf",
+            () -> new StardewBlockItem(ModBlocks.SMALL_STACKED_ELIXIR_SHELF.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> STACKED_ELIXIR_SHELF = ITEMS.register("stacked_elixir_shelf",
+            () -> new StardewBlockItem(ModBlocks.STACKED_ELIXIR_SHELF.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> RUNES_PAINTING = ITEMS.register("runes_painting",
+            () -> new StardewBlockItem(ModBlocks.RUNES_PAINTING.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> WIZARD_TOWER_PAINTING = ITEMS.register("wizard_tower_painting",
+            () -> new StardewBlockItem(ModBlocks.WIZARD_TOWER_PAINTING.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> VOID_SWIRLS = ITEMS.register("void_swirls",
+            () -> new StardewBlockItem(ModBlocks.VOID_SWIRLS.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> WIZARD_WALL_BOOKSHELF = ITEMS.register("wizard_wall_bookshelf",
+            () -> new StardewBlockItem(ModBlocks.WIZARD_WALL_BOOKSHELF.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> WIZARD_GLYPH = ITEMS.register("wizard_glyph",
+            () -> new StardewBlockItem(ModBlocks.WIZARD_GLYPH.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JUNIMO_HUT_PAINTING = ITEMS.register("junimo_hut_painting",
+            () -> new StardewBlockItem(ModBlocks.JUNIMO_HUT_PAINTING.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JUNIMO_STARDROP_PAINTING = ITEMS.register("junimo_stardrop_painting",
+            () -> new StardewBlockItem(ModBlocks.JUNIMO_STARDROP_PAINTING.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JUNIMO_LITTLE_BUDDIES = ITEMS.register("junimo_little_buddies",
+            () -> new StardewBlockItem(ModBlocks.JUNIMO_LITTLE_BUDDIES.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JADE_HILLS_EXTENDED = ITEMS.register("jade_hills_extended",
+            () -> new StardewBlockItem(ModBlocks.JADE_HILLS_EXTENDED.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JUNIMO_COMMUNITY_CENTER = ITEMS.register("junimo_community_center",
+            () -> new StardewBlockItem(ModBlocks.JUNIMO_COMMUNITY_CENTER.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JUNIMO_WALL_PLAQUE = ITEMS.register("junimo_wall_plaque",
+            () -> new StardewBlockItem(ModBlocks.JUNIMO_WALL_PLAQUE.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> ABIGAIL_PORTRAIT = ITEMS.register("abigail_portrait",
+            () -> new StardewBlockItem(ModBlocks.ABIGAIL_PORTRAIT.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> EMILY_PORTRAIT = ITEMS.register("emily_portrait",
+            () -> new StardewBlockItem(ModBlocks.EMILY_PORTRAIT.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> HALEY_PORTRAIT = ITEMS.register("haley_portrait",
+            () -> new StardewBlockItem(ModBlocks.HALEY_PORTRAIT.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> LEAH_PORTRAIT = ITEMS.register("leah_portrait",
+            () -> new StardewBlockItem(ModBlocks.LEAH_PORTRAIT.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> MARU_PORTRAIT = ITEMS.register("maru_portrait",
+            () -> new StardewBlockItem(ModBlocks.MARU_PORTRAIT.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> PENNY_PORTRAIT = ITEMS.register("penny_portrait",
+            () -> new StardewBlockItem(ModBlocks.PENNY_PORTRAIT.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> ALEX_PORTRAIT = ITEMS.register("alex_portrait",
+            () -> new StardewBlockItem(ModBlocks.ALEX_PORTRAIT.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> ELLIOTT_PORTRAIT = ITEMS.register("elliott_portrait",
+            () -> new StardewBlockItem(ModBlocks.ELLIOTT_PORTRAIT.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> HARVEY_PORTRAIT = ITEMS.register("harvey_portrait",
+            () -> new StardewBlockItem(ModBlocks.HARVEY_PORTRAIT.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> SAM_PORTRAIT = ITEMS.register("sam_portrait",
+            () -> new StardewBlockItem(ModBlocks.SAM_PORTRAIT.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> SEBASTIAN_PORTRAIT = ITEMS.register("sebastian_portrait",
+            () -> new StardewBlockItem(ModBlocks.SEBASTIAN_PORTRAIT.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> SHANE_PORTRAIT = ITEMS.register("shane_portrait",
+            () -> new StardewBlockItem(ModBlocks.SHANE_PORTRAIT.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> KROBUS_PORTRAIT = ITEMS.register("krobus_portrait",
+            () -> new StardewBlockItem(ModBlocks.KROBUS_PORTRAIT.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JUNIMO_WALL_STAR = ITEMS.register("junimo_wall_star",
+            () -> new StardewBlockItem(ModBlocks.JUNIMO_WALL_STAR.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JUNIMO_BULLETIN_BOARD = ITEMS.register("junimo_bulletin_board",
+            () -> new StardewBlockItem(ModBlocks.JUNIMO_BULLETIN_BOARD.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> LEAFY_WALL_PANEL = ITEMS.register("leafy_wall_panel",
+            () -> new StardewBlockItem(ModBlocks.LEAFY_WALL_PANEL.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> LIGHT_LEAFY_WALL_PANEL = ITEMS.register("light_leafy_wall_panel",
+            () -> new StardewBlockItem(ModBlocks.LIGHT_LEAFY_WALL_PANEL.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> DARK_LEAFY_WALL_PANEL = ITEMS.register("dark_leafy_wall_panel",
+            () -> new StardewBlockItem(ModBlocks.DARK_LEAFY_WALL_PANEL.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> RETRO_BANNER = ITEMS.register("retro_banner",
+            () -> new StardewBlockItem(ModBlocks.RETRO_BANNER.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> GROOVY_PAINTING = ITEMS.register("groovy_painting",
+            () -> new StardewBlockItem(ModBlocks.GROOVY_PAINTING.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> ABSTRACT_PAINTING = ITEMS.register("abstract_painting",
+            () -> new StardewBlockItem(ModBlocks.ABSTRACT_PAINTING.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> STARSHIP_PAINTING = ITEMS.register("starship_painting",
+            () -> new StardewBlockItem(ModBlocks.STARSHIP_PAINTING.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> BINARY_PAINTING = ITEMS.register("binary_painting",
+            () -> new StardewBlockItem(ModBlocks.BINARY_PAINTING.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> CHECKERS_PAINTING = ITEMS.register("checkers_painting",
+            () -> new StardewBlockItem(ModBlocks.CHECKERS_PAINTING.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> UFO_PAINTING = ITEMS.register("ufo_painting",
+            () -> new StardewBlockItem(ModBlocks.UFO_PAINTING.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JOJA_J_PAINTING = ITEMS.register("joja_j_painting",
+            () -> new StardewBlockItem(ModBlocks.JOJA_J_PAINTING.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JOJA_COLA_ORNAMENT = ITEMS.register("joja_cola_ornament",
+            () -> new StardewBlockItem(ModBlocks.JOJA_COLA_ORNAMENT.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> DECORATIVE_WIZARD_DOOR = ITEMS.register("decorative_wizard_door",
+            () -> new StardewBlockItem(ModBlocks.DECORATIVE_WIZARD_DOOR.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> DECORATIVE_JUNIMO_DOOR = ITEMS.register("decorative_junimo_door",
+            () -> new StardewBlockItem(ModBlocks.DECORATIVE_JUNIMO_DOOR.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> DECORATIVE_RETRO_DOOR = ITEMS.register("decorative_retro_door",
+            () -> new StardewBlockItem(ModBlocks.DECORATIVE_RETRO_DOOR.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> DECORATIVE_DOOR_1 = ITEMS.register("decorative_door_1",
+            () -> new StardewBlockItem(ModBlocks.DECORATIVE_DOOR_1.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> DECORATIVE_DOOR_2 = ITEMS.register("decorative_door_2",
+            () -> new StardewBlockItem(ModBlocks.DECORATIVE_DOOR_2.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> DECORATIVE_DOOR_3 = ITEMS.register("decorative_door_3",
+            () -> new StardewBlockItem(ModBlocks.DECORATIVE_DOOR_3.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> DECORATIVE_DOOR_4 = ITEMS.register("decorative_door_4",
+            () -> new StardewBlockItem(ModBlocks.DECORATIVE_DOOR_4.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> DECORATIVE_DOOR_5 = ITEMS.register("decorative_door_5",
+            () -> new StardewBlockItem(ModBlocks.DECORATIVE_DOOR_5.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> DECORATIVE_DOOR_6 = ITEMS.register("decorative_door_6",
+            () -> new StardewBlockItem(ModBlocks.DECORATIVE_DOOR_6.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> DECORATIVE_LADDER = ITEMS.register("decorative_ladder",
+            () -> new StyledFurnitureBlockItem(ModBlocks.DECORATIVE_LADDER.get(), "stardewcraft.type.furniture_painting", -1,
+                    new Item.Properties().stacksTo(999), "oak", "walnut"));
+    public static final DeferredItem<Item> WALL_CLOCK = ITEMS.register("wall_clock",
+            () -> new StardewBlockItem(ModBlocks.WALL_CLOCK.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> DECORATIVE_SHOVEL = ITEMS.register("decorative_shovel",
+            () -> new StardewBlockItem(ModBlocks.DECORATIVE_SHOVEL.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> DECORATIVE_JOJA_DOOR = ITEMS.register("decorative_joja_door",
+            () -> new StardewBlockItem(ModBlocks.DECORATIVE_JOJA_DOOR.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JOJA_WALL_J = ITEMS.register("joja_wall_j",
+            () -> new StardewBlockItem(ModBlocks.JOJA_WALL_J.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> COW_DECAL = ITEMS.register("cow_decal",
+            () -> new StardewBlockItem(ModBlocks.COW_DECAL.get(), "stardewcraft.type.furniture_painting", -1, new Item.Properties().stacksTo(999)));
     public static final DeferredItem<Item> CHICKEN_DECAL = ITEMS.register("chicken_decal",
             () -> new StardewBlockItem(ModBlocks.CHICKEN_DECAL.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
     public static final DeferredItem<Item> EXOTIC_PALACE = ITEMS.register("exotic_palace",
@@ -4324,13 +4787,37 @@ public class ModItems {
     public static final DeferredItem<Item> SPRING_WALL_BASKET = ITEMS.register("spring_wall_basket",
             () -> new StardewBlockItem(ModBlocks.SPRING_WALL_BASKET.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
     public static final DeferredItem<Item> FRAMED_MOVIE_POSTER = ITEMS.register("framed_movie_poster",
-            () -> new StardewBlockItem(ModBlocks.FRAMED_MOVIE_POSTER.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)) {
-                @Override public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
-                    int film = com.stardew.craft.block.decor.FramedMoviePosterBlock.film(stack);
-                    return net.minecraft.network.chat.Component.translatable("item.stardewcraft.framed_movie_poster",
-                            net.minecraft.network.chat.Component.translatable("stardewcraft.cinema.poster." + film + ".title"));
-                }
-            });
+            () -> moviePosterItem(ModBlocks.FRAMED_MOVIE_POSTER.get(), "stardewcraft.type.furniture", "item.stardewcraft.framed_movie_poster"));
+    public static final DeferredItem<Item> CINEMA_SEDAN = ITEMS.register("cinema_sedan",
+            () -> new StardewBlockItem(ModBlocks.CINEMA_SEDAN.get(), "stardewcraft.type.building", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> CINEMA_TICKET_PLAQUE = ITEMS.register("cinema_ticket_plaque",
+            () -> new StardewBlockItem(ModBlocks.CINEMA_TICKET_PLAQUE.get(), "stardewcraft.type.building", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JOJA_CLOSED_NOTICE = ITEMS.register("joja_closed_notice",
+            () -> new StardewBlockItem(ModBlocks.JOJA_CLOSED_NOTICE.get(), "stardewcraft.type.building", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> CINEMA_TRAFFIC_CONE = ITEMS.register("cinema_traffic_cone",
+            () -> new StardewBlockItem(ModBlocks.CINEMA_TRAFFIC_CONE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JOJA_FACADE_VENT = ITEMS.register("joja_facade_vent",
+            () -> new StardewBlockItem(ModBlocks.JOJA_FACADE_VENT.get(), "stardewcraft.type.building", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JOJA_WAREHOUSE_PLAQUE = ITEMS.register("joja_warehouse_plaque",
+            () -> new StardewBlockItem(ModBlocks.JOJA_WAREHOUSE_PLAQUE.get(), "stardewcraft.type.building", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> COMMUNITY_TOWN_PLAQUE = ITEMS.register("community_town_plaque",
+            () -> new StardewBlockItem(ModBlocks.COMMUNITY_TOWN_PLAQUE.get(), "stardewcraft.type.building", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> JOJA_WAREHOUSE_LOUVER = ITEMS.register("joja_warehouse_louver",
+            () -> new StardewBlockItem(ModBlocks.JOJA_WAREHOUSE_LOUVER.get(), "stardewcraft.type.building", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> CINEMA_BILLBOARD = ITEMS.register("cinema_billboard",
+            () -> new StardewBlockItem(ModBlocks.CINEMA_BILLBOARD.get(), "stardewcraft.type.building", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> CINEMA_WALL_POSTER = ITEMS.register("cinema_wall_poster",
+            () -> new StardewBlockItem(ModBlocks.CINEMA_WALL_POSTER.get(), "stardewcraft.type.building", -1, new Item.Properties().stacksTo(999)));
+
+    private static Item moviePosterItem(com.stardew.craft.block.decor.FramedMoviePosterBlock block, String type, String name) {
+        return new StardewBlockItem(block, type, -1, new Item.Properties().stacksTo(999)) {
+            @Override public net.minecraft.network.chat.Component getName(net.minecraft.world.item.ItemStack stack) {
+                int film = com.stardew.craft.block.decor.FramedMoviePosterBlock.film(stack);
+                return net.minecraft.network.chat.Component.translatable(name,
+                        net.minecraft.network.chat.Component.translatable("stardewcraft.cinema.poster." + film + ".title"));
+            }
+        };
+    }
     public static final DeferredItem<Item> WINTER_TREE_DECAL = ITEMS.register("winter_tree_decal",
             () -> new StardewBlockItem(ModBlocks.WINTER_TREE_DECAL.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
     public static final DeferredItem<Item> CINEMA_HOUSE_PLANT = ITEMS.register("cinema_house_plant",
@@ -4358,6 +4845,14 @@ public class ModItems {
             () -> new StardewBlockItem(ModBlocks.LEAH_STUDIO_RUG.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
     public static final DeferredItem<Item> ELLIOTT_BOOKCASE = ITEMS.register("elliott_bookcase",
             () -> new StardewBlockItem(ModBlocks.ELLIOTT_BOOKCASE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> BUTTERFLY_HUTCH = ITEMS.register("butterfly_hutch",
+            () -> new StardewBlockItem(ModBlocks.BUTTERFLY_HUTCH.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> BROCHURE_CABINET = ITEMS.register("brochure_cabinet",
+            () -> new StardewBlockItem(ModBlocks.BROCHURE_CABINET.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> RETRO_CABINET = ITEMS.register("retro_cabinet",
+            () -> new StardewBlockItem(ModBlocks.RETRO_CABINET.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> CHINA_CABINET = ITEMS.register("china_cabinet",
+            () -> new StardewBlockItem(ModBlocks.CHINA_CABINET.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
     public static final DeferredItem<Item> ARTIST_BOOKCASE = ITEMS.register("artist_bookcase",
             () -> new StardewBlockItem(ModBlocks.ARTIST_BOOKCASE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
     public static final DeferredItem<Item> MODERN_BOOKCASE = ITEMS.register("modern_bookcase",
@@ -4736,6 +5231,34 @@ public class ModItems {
 
     public static final DeferredItem<Item> PLASTIC_LAWN_CHAIR = ITEMS.register("plastic_lawn_chair",
             () -> new StardewBlockItem(ModBlocks.PLASTIC_LAWN_CHAIR.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> SIX_PACK_RINGS = ITEMS.register("six_pack_rings",
+            () -> new StardewBlockItem(ModBlocks.SIX_PACK_RINGS.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> DISCARDED_BOTTLE = ITEMS.register("discarded_bottle",
+            () -> new StardewBlockItem(ModBlocks.DISCARDED_BOTTLE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)) {
+                @Override public String getDescriptionId(net.minecraft.world.item.ItemStack stack) {
+                    return com.stardew.craft.block.decor.DiscardedBottleBlock.itemName(stack);
+                }
+            });
+    public static final DeferredItem<Item> DECORATIVE_TRASH_CAN = ITEMS.register("decorative_trash_can",
+            () -> new StardewBlockItem(ModBlocks.DECORATIVE_TRASH_CAN.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> ALUMINUM_CAN = ITEMS.register("aluminum_can",
+            () -> new StardewBlockItem(ModBlocks.ALUMINUM_CAN.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> SPILLED_BEVERAGE = ITEMS.register("spilled_beverage",
+            () -> new StardewBlockItem(ModBlocks.SPILLED_BEVERAGE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> DISCARDED_WRAPPER = ITEMS.register("discarded_wrapper",
+            () -> new StardewBlockItem(ModBlocks.DISCARDED_WRAPPER.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> MESSY_SHIRT = ITEMS.register("messy_shirt",
+            () -> new StardewBlockItem(ModBlocks.MESSY_SHIRT.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> MESSY_SHORTS = ITEMS.register("messy_shorts",
+            () -> new StardewBlockItem(ModBlocks.MESSY_SHORTS.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> PLASTIC_BAG = ITEMS.register("plastic_bag",
+            () -> new StardewBlockItem(ModBlocks.PLASTIC_BAG.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> TIRE = ITEMS.register("tire",
+            () -> new StardewBlockItem(ModBlocks.TIRE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> BURIED_TIRE = ITEMS.register("buried_tire",
+            () -> new StardewBlockItem(ModBlocks.BURIED_TIRE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+    public static final DeferredItem<Item> BROKEN_TELEVISION = ITEMS.register("broken_television",
+            () -> new StardewBlockItem(ModBlocks.BROKEN_TELEVISION.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
     public static final DeferredItem<Item> TRASH_CATALOGUE = ITEMS.register("trash_catalogue",
             () -> new StardewBlockItem(ModBlocks.TRASH_CATALOGUE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
 
@@ -4783,6 +5306,10 @@ public class ModItems {
     // 家具目录 (SDV Furniture Catalogue, ID 1226)
     public static final DeferredItem<Item> FURNITURE_CATALOGUE = ITEMS.register("furniture_catalogue",
             () -> new StardewBlockItem(com.stardew.craft.block.ModBlocks.FURNITURE_CATALOGUE.get(), "stardewcraft.type.furniture", -1, new Item.Properties().stacksTo(999)));
+
+    public static final DeferredItem<Item> WALL_CALENDAR = ITEMS.register("wall_calendar",
+            () -> new StardewBlockItem(ModBlocks.WALL_CALENDAR.get(), "stardewcraft.type.furniture", -1,
+                    "item.stardewcraft.wall_calendar.desc", new Item.Properties().stacksTo(999)));
 
     // 公告栏 (SDV Bulletin Board)
     public static final DeferredItem<Item> BULLETIN_BOARD = ITEMS.register("bulletin_board",

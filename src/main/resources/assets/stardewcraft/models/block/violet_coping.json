@@ -1,0 +1,88 @@
+{
+  "textures": {
+    "particle": "#0",
+    "0": "stardewcraft:block/building/violet_coping_south",
+    "1": "stardewcraft:block/building/violet_coping_east",
+    "2": "stardewcraft:block/building/violet_coping_north",
+    "3": "stardewcraft:block/building/violet_coping_west",
+    "4": "stardewcraft:block/building/violet_coping_up",
+    "5": "stardewcraft:block/building/violet_coping_down"
+  },
+  "elements": [
+    {
+      "name": "violet_coping",
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "south": {
+          "texture": "#0",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "south"
+        },
+        "east": {
+          "texture": "#1",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "east"
+        },
+        "north": {
+          "texture": "#2",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "north"
+        },
+        "west": {
+          "texture": "#3",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "west"
+        },
+        "up": {
+          "texture": "#4",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "up"
+        },
+        "down": {
+          "texture": "#5",
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "cullface": "down"
+        }
+      }
+    }
+  ]
+}

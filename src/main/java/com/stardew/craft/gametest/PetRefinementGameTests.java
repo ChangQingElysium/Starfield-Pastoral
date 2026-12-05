@@ -15,6 +15,7 @@ import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
@@ -163,6 +164,45 @@ public final class PetRefinementGameTests {
         h.succeed();
     }
 
+    @GameTest(templateNamespace = "stardewcraft_pet_refinement", template = "empty")
+    public static void bowlPlacementChecksActorAndEntirePadBeforeRegistration(GameTestHelper h) {
+        var level = java.util.Objects.requireNonNull(h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY));
+        var registry = FarmInstanceRegistry.get(level.getServer());
+        var owner = UUID.randomUUID();
+        var farm = registry.createFarm(owner, "Bowl site", "Bowl site", FarmType.STANDARD);
+        farm.markInitialized();
+        var products = com.stardew.craft.animal.runtime.LivestockWorldData.get(level.getServer());
+        var receipt = UUID.randomUUID();
+        try {
+            var source = PetHomes.authoredBowl(farm);
+            clear(level, source);
+            var block = ModBlocks.PET_BOWL_WOOD.get();
+            level.setBlock(source, block.defaultBlockState(), 3);
+            var home = PetBowlBuildings.ensure(level, source);
+            var target = source.east(5);
+            var hit = new net.minecraft.world.phys.BlockHitResult(Vec3.atBottomCenterOf(target), Direction.UP, target.below(), false);
+            var farmer = FakePlayerFactory.get(level, new GameProfile(owner, "BowlFarmer"));
+            var visitor = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "BowlVisitor"));
+            var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
+            var item = new ItemStack(block);
+            var allowed = new net.minecraft.world.item.context.BlockPlaceContext(farmer, hand, item, hit);
+            var denied = new net.minecraft.world.item.context.BlockPlaceContext(visitor, hand, item, hit);
+            h.assertTrue(block.getStateForPlacement(allowed) != null && block.getStateForPlacement(denied) == null,
+                    "Bowl placement did not use the acting player's building permission");
+            var corner = target.east().south();
+            products.product(new com.stardew.craft.animal.runtime.LivestockWorldData.Product(receipt, UUID.randomUUID(),
+                    home.id(), false, 0, "truffle", 1, corner));
+            h.assertTrue(block.getStateForPlacement(allowed) == null && products.egg(receipt) != null
+                    && PetWorldData.get(level.getServer()).bowl(target) == null, "Bowl pad covered the far corner pickup");
+            products.collect(receipt);
+            h.assertTrue(block.getStateForPlacement(allowed) != null, "Collecting the find did not release the pad");
+        } finally {
+            products.collect(receipt);
+            registry.deleteFarm(owner);
+        }
+        h.succeed();
+    }
+
     @GameTest(templateNamespace = "stardewcraft_pet_refinement", template = "empty", timeoutTicks = 200)
     public static void bowlMoveDocumentUsesBuildingConfirmFlow(GameTestHelper h) throws Exception {
         var level = java.util.Objects.requireNonNull(h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY));
@@ -187,6 +227,21 @@ public final class PetRefinementGameTests {
             player.getInventory().selected = slot;
             var document = player.getMainHandItem();
             var item = (BuildingBlueprintItem) document.getItem();
+            item.inventoryTick(document, level, player, slot, true);
+            h.assertTrue(!document.isEmpty(), "Inventory tick discarded a newly issued bowl move");
+            var moves = BuildingWorldData.get(level.getServer());
+            var move = moves.moveLift(before.id());
+            h.assertTrue(move != null && !move.hidden() && !move.save().contains("Snapshot"),
+                    "New preview must leave the live bowl in place without a rollback copy");
+            var saved = BuildingMoveLift.load(move.save(), level.registryAccess());
+            h.assertTrue(!saved.hidden() && saved.before().equals(before) && saved.document().equals(move.document()),
+                    "In-place preview did not survive serialization");
+            player.getInventory().setItem(slot, ItemStack.EMPTY);
+            player.containerMenu.setCarried(document);
+            BuildingMoveSession.recoverAbandoned(player.server);
+            h.assertTrue(moves.moveLift(before.id()) != null, "Sorting the document on the cursor cancelled the move");
+            player.containerMenu.setCarried(ItemStack.EMPTY);
+            player.getInventory().setItem(slot, document);
             player.moveTo(target.getX() + .5, target.getY() + 1, target.getZ() - .5);
             player.lookAt(net.minecraft.commands.arguments.EntityAnchorArgument.Anchor.EYES,
                     new Vec3(target.getX() + .5, target.getY(), target.getZ() + .5));
@@ -204,7 +259,8 @@ public final class PetRefinementGameTests {
             var probe = BuildingPlacementService.probe(level, player, target, BuildingBlueprintItem.facing(document),
                     before.mode() == BuildingRecord.Mode.SELF_BUILT, before.family(), before);
             h.assertTrue(probe.valid(), "Bowl destination rejected: " + probe.issue() + " at " + probe.problem());
-            item.use(level, player, net.minecraft.world.InteractionHand.MAIN_HAND);
+            var hit = BuildingBlueprintItem.target(player);
+            player.gameMode.useItemOn(player, level, document, net.minecraft.world.InteractionHand.MAIN_HAND, hit);
             var after = BuildingWorldData.get(level.getServer()).find(before.id());
             h.assertTrue(level.isEmptyBlock(source) && level.getBlockState(target).is(block),
                     "Confirmed bowl move left the source or missed the destination");
@@ -256,7 +312,10 @@ public final class PetRefinementGameTests {
                 PetBowlBuildings.beginMove(player, source); PetBowlBuildings.beginMove(player, source);
                 var documents = player.getInventory().items.stream().filter(BuildingBlueprintItem::isMove).toList();
                 h.assertTrue(documents.size() == 1, "Move documents count="+documents.size()+" style="+style);
-                var record = BuildingBlueprintItem.moving(level, documents.getFirst());
+                var document = documents.getFirst();
+                document.getItem().inventoryTick(document, level, player, player.getInventory().items.indexOf(document), false);
+                h.assertTrue(!document.isEmpty(), "Unselected move document disappeared for " + style);
+                var record = BuildingBlueprintItem.moving(level, document);
                 h.assertTrue(record != null && record.claim().maxExclusive().subtract(record.claim().min()).equals(new BlockPos(2, 1, 2)), "Bowl did not claim its 2x2 pad");
                 var target = source.east(6);
                 level.setBlock(target, Blocks.STONE.defaultBlockState(), 3);

@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/runes_painting",
+  "textures": {
+    "haft": "stardewcraft:block/decor/runes_painting_paint"
+  }
+}

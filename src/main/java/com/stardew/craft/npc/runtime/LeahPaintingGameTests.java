@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.farm.FarmhouseExteriorGameTests;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.cutscene.CutsceneSystem;
 import com.stardew.craft.cutscene.data.EventRegistry;
@@ -33,7 +34,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 public final class LeahPaintingGameTests {
     private static final String INVITE = "leah_painting_invitation";
 
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=1500)
+    @GameTest(batch = "leah_invites_at_each_residents_door", templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=1500)
     public static void leahInvitesAtEachResidentsDoor(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var clock = StardewTimeManager.get();
@@ -49,7 +50,7 @@ public final class LeahPaintingGameTests {
                 .collect(java.util.stream.Collectors.toSet());
         var interior = SpouseResidence.main(farm).position(16,1,8);
         ChunkPos.rangeClosed(new ChunkPos(interior.offset(-35,0,-30)),new ChunkPos(interior.offset(46,0,27))).forEach(chunks::add);
-        h.startSequence().thenWaitUntil(() -> h.assertTrue(FarmhouseRenovation.prepareSite(level,chunks),"Loading farm"))
+        h.startSequence().thenWaitUntil(() -> FarmhouseExteriorGameTests.awaitChunkWork(h, FarmhouseRenovation.prepareSite(level,chunks),"Loading farm"))
                 .thenExecute(() -> {
             var friends = NpcFriendshipDataManager.get(level);
             try {
@@ -99,8 +100,10 @@ public final class LeahPaintingGameTests {
                     FarmArrivalScene.crossedFarmhouseExit(spouse,door);
                     spouse.tickCount=0;
                     CutsceneSystem.onPlayerTick(new PlayerTickEvent.Post(spouse));
-                    var start=messages.stream().filter(TriggerEventPayload.class::isInstance).map(TriggerEventPayload.class::cast)
-                            .filter(p -> INVITE.equals(p.eventId())).findFirst().orElseThrow();
+                    var invitation=messages.stream().filter(TriggerEventPayload.class::isInstance).map(TriggerEventPayload.class::cast)
+                            .filter(p -> INVITE.equals(p.eventId())).findFirst();
+                    h.assertTrue(invitation.isPresent(), "Crossing the farmhouse exit starts Leah's painting invitation");
+                    var start=invitation.orElseThrow();
                     h.assertTrue(messages.stream().anyMatch(p -> p instanceof CutsceneAnchorPayload anchor
                             && anchor.name().equals("spouse_exterior_door") && BlockPos.containing(anchor.x(),anchor.y(),anchor.z()).equals(door)),"Own physical door");
                     var context=MarriageRecoveryGameTests.context(spouse);

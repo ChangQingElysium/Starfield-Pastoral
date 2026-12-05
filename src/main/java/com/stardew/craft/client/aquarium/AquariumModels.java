@@ -53,18 +53,30 @@ public final class AquariumModels {
                         .createCompositeState(false));
     }
     public static void render(String name, boolean transparent, PoseStack pose, MultiBufferSource buffers, int light) {
+        render(name, transparent, pose, buffers, light, -1);
+    }
+
+    static void renderTank(String name, int finish, boolean transparent, PoseStack pose, MultiBufferSource buffers, int light) {
+        int tint = finish == 0 ? -1 : 0xff000000 | com.stardew.craft.block.utility.WoodenChestColorPalette.tintRgbAt(
+                finish - 1, com.stardew.craft.block.utility.WoodenChestColorPalette.TintMaterial.DINING_CHAIR);
+        render(finish == 0 ? name : name + "_dyed", transparent, pose, buffers, light, tint);
+    }
+
+    private static void render(String name, boolean transparent, PoseStack pose, MultiBufferSource buffers, int light, int tint) {
         Model model = models.get(name); if (model == null) return;
         var matrices = model.pose().matrices();
         var vertex = new Vector3f(); var normal = new Vector3f(); var normalMatrix = new Matrix3f();
         var consumer = buffers.getBuffer(transparent ? model.glass() : model.solid());
         for (var quad : model.data().quads()) {
             if (quad.translucent() != transparent) continue;
+            String part = quad.sourcePart();
+            int color = tint != -1 && (part.startsWith("wood_") || part.startsWith("shell_") || part.startsWith("rim_")) ? tint : -1;
             normal.set(quad.normal());
             if (quad.bone() >= 0) matrices[quad.bone()].normal(normalMatrix).transform(normal).normalize();
             for (var v : quad.vertices()) {
                 vertex.set(v[0], v[1], v[2]);
                 if (quad.bone() >= 0) matrices[quad.bone()].transformPosition(vertex);
-                consumer.addVertex(pose.last().pose(), vertex.x, vertex.y, vertex.z).setColor(255,255,255,255)
+                consumer.addVertex(pose.last().pose(), vertex.x, vertex.y, vertex.z).setColor(color)
                         .setUv(v[3],v[4]).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
                         .setNormal(pose.last(), normal.x,normal.y,normal.z);
             }

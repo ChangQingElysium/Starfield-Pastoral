@@ -1,0 +1,22 @@
+{
+ "loader": "neoforge:separate_transforms",
+ "base": {
+  "parent": "stardewcraft:block/festival/sams_skateboard_held",
+  "textures": {
+   "deck": "stardewcraft:block/festival/sams_skateboard_paint"
+  }
+ },
+ "textures": {
+  "particle": "stardewcraft:block/festival/sams_skateboard_grip"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "minecraft:item/generated",
+   "loader": "neoforge:item_layers",
+   "textures": {
+    "layer0": "stardewcraft:item/desert_festival/sams_skateboard_fixed",
+    "layer1": "stardewcraft:item/desert_festival/sams_skateboard_face"
+   }
+  }
+ }
+}

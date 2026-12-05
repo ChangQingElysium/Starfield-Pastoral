@@ -1,0 +1,535 @@
+{
+  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "textures": {
+    "layer0": "stardewcraft:item/furniture/discarded_wrapper",
+    "particle": "stardewcraft:block/trash/discarded_wrapper_particle"
+  },
+  "base": {
+    "parent": "minecraft:block/block",
+    "ambientocclusion": false,
+    "textures": {
+      "paper": "stardewcraft:block/trash/discarded_wrapper",
+      "particle": "stardewcraft:block/trash/discarded_wrapper_particle"
+    },
+    "elements": [
+      {
+        "from": [
+          6,
+          7.5,
+          6
+        ],
+        "to": [
+          12,
+          8.5,
+          10
+        ],
+        "faces": {
+          "down": {
+            "uv": [
+              0.0,
+              2.5,
+              3.0,
+              4.5
+            ],
+            "texture": "#paper"
+          },
+          "east": {
+            "uv": [
+              0.0,
+              7.25,
+              2.0,
+              7.75
+            ],
+            "texture": "#paper"
+          },
+          "west": {
+            "uv": [
+              0.0,
+              6.5,
+              2.0,
+              7.0
+            ],
+            "texture": "#paper"
+          },
+          "north": {
+            "uv": [
+              0.0,
+              5.75,
+              3.0,
+              6.25
+            ],
+            "texture": "#paper"
+          },
+          "south": {
+            "uv": [
+              0.0,
+              5.0,
+              3.0,
+              5.5
+            ],
+            "texture": "#paper"
+          }
+        },
+        "rotation": {
+          "origin": [
+            8,
+            7.5,
+            8
+          ],
+          "axis": "y",
+          "angle": 45
+        }
+      },
+      {
+        "from": [
+          6.0,
+          8.5,
+          6.0
+        ],
+        "to": [
+          8.0,
+          8.5,
+          10.0
+        ],
+        "faces": {
+          "up": {
+            "uv": [
+              0.0,
+              0.0,
+              1.0,
+              2.0
+            ],
+            "texture": "#paper"
+          }
+        },
+        "rotation": {
+          "origin": [
+            8,
+            7.5,
+            8
+          ],
+          "axis": "y",
+          "angle": 45
+        }
+      },
+      {
+        "from": [
+          10.0,
+          8.5,
+          6.0
+        ],
+        "to": [
+          12.0,
+          8.5,
+          10.0
+        ],
+        "faces": {
+          "up": {
+            "uv": [
+              2.0,
+              0.0,
+              3.0,
+              2.0
+            ],
+            "texture": "#paper"
+          }
+        },
+        "rotation": {
+          "origin": [
+            8,
+            7.5,
+            8
+          ],
+          "axis": "y",
+          "angle": 45
+        }
+      },
+      {
+        "from": [
+          8.0,
+          8.5,
+          6.0
+        ],
+        "to": [
+          10.0,
+          8.5,
+          7.0
+        ],
+        "faces": {
+          "up": {
+            "uv": [
+              1.0,
+              0.0,
+              2.0,
+              0.5
+            ],
+            "texture": "#paper"
+          }
+        },
+        "rotation": {
+          "origin": [
+            8,
+            7.5,
+            8
+          ],
+          "axis": "y",
+          "angle": 45
+        }
+      },
+      {
+        "from": [
+          8.0,
+          8.5,
+          7.0
+        ],
+        "to": [
+          10.0,
+          8.5,
+          8.5
+        ],
+        "faces": {
+          "up": {
+            "uv": [
+              1.0,
+              0.5,
+              2.0,
+              1.25
+            ],
+            "texture": "#paper"
+          }
+        },
+        "rotation": {
+          "origin": [
+            8,
+            7.5,
+            8
+          ],
+          "axis": "y",
+          "angle": 45
+        }
+      },
+      {
+        "from": [
+          8.0,
+          8.5,
+          8.5
+        ],
+        "to": [
+          10.0,
+          8.5,
+          10.0
+        ],
+        "faces": {
+          "up": {
+            "uv": [
+              1.0,
+              1.25,
+              2.0,
+              2.0
+            ],
+            "texture": "#paper"
+          }
+        },
+        "rotation": {
+          "origin": [
+            8,
+            7.5,
+            8
+          ],
+          "axis": "y",
+          "angle": 45
+        }
+      },
+      {
+        "from": [
+          4.5,
+          7.5,
+          6.25
+        ],
+        "to": [
+          6,
+          8.0,
+          7.25
+        ],
+        "faces": {
+          "up": {
+            "uv": [
+              4.5,
+              0.0,
+              5.25,
+              0.5
+            ],
+            "texture": "#paper"
+          },
+          "down": {
+            "uv": [
+              4.5,
+              3.5,
+              5.25,
+              4.0
+            ],
+            "texture": "#paper"
+          },
+          "west": {
+            "uv": [
+              4.0,
+              4.5,
+              4.5,
+              4.75
+            ],
+            "texture": "#paper"
+          },
+          "north": {
+            "uv": [
+              4.0,
+              5.0,
+              4.75,
+              5.25
+            ],
+            "texture": "#paper"
+          }
+        },
+        "rotation": {
+          "origin": [
+            8,
+            7.5,
+            8
+          ],
+          "axis": "y",
+          "angle": 45
+        }
+      },
+      {
+        "from": [
+          3.5,
+          7.5,
+          7.25
+        ],
+        "to": [
+          6,
+          8.0,
+          8.75
+        ],
+        "faces": {
+          "up": {
+            "uv": [
+              4.0,
+              0.5,
+              5.25,
+              1.25
+            ],
+            "texture": "#paper"
+          },
+          "down": {
+            "uv": [
+              4.0,
+              2.75,
+              5.25,
+              3.5
+            ],
+            "texture": "#paper"
+          },
+          "west": {
+            "uv": [
+              4.5,
+              4.5,
+              5.25,
+              4.75
+            ],
+            "texture": "#paper"
+          },
+          "north": {
+            "uv": [
+              4.75,
+              5.0,
+              5.25,
+              5.25
+            ],
+            "texture": "#paper"
+          },
+          "south": {
+            "uv": [
+              4.0,
+              5.5,
+              4.25,
+              5.75
+            ],
+            "texture": "#paper"
+          }
+        },
+        "rotation": {
+          "origin": [
+            8,
+            7.5,
+            8
+          ],
+          "axis": "y",
+          "angle": 45
+        }
+      },
+      {
+        "from": [
+          4.0,
+          7.5,
+          8.75
+        ],
+        "to": [
+          6,
+          8.0,
+          9.75
+        ],
+        "faces": {
+          "up": {
+            "uv": [
+              4.25,
+              1.25,
+              5.25,
+              1.75
+            ],
+            "texture": "#paper"
+          },
+          "down": {
+            "uv": [
+              4.25,
+              2.25,
+              5.25,
+              2.75
+            ],
+            "texture": "#paper"
+          },
+          "west": {
+            "uv": [
+              5.25,
+              4.5,
+              5.75,
+              4.75
+            ],
+            "texture": "#paper"
+          },
+          "south": {
+            "uv": [
+              4.25,
+              5.5,
+              5.25,
+              5.75
+            ],
+            "texture": "#paper"
+          }
+        },
+        "rotation": {
+          "origin": [
+            8,
+            7.5,
+            8
+          ],
+          "axis": "y",
+          "angle": 45
+        }
+      },
+      {
+        "from": [
+          12,
+          7.5,
+          6
+        ],
+        "to": [
+          13,
+          8.0,
+          10
+        ],
+        "faces": {
+          "up": {
+            "uv": [
+              6.0,
+              0.0,
+              6.5,
+              2.0
+            ],
+            "texture": "#paper"
+          },
+          "down": {
+            "uv": [
+              6.0,
+              2.5,
+              6.5,
+              4.5
+            ],
+            "texture": "#paper"
+          },
+          "east": {
+            "uv": [
+              6.0,
+              5.0,
+              8.0,
+              5.25
+            ],
+            "texture": "#paper"
+          },
+          "north": {
+            "uv": [
+              6.0,
+              5.5,
+              6.5,
+              5.75
+            ],
+            "texture": "#paper"
+          },
+          "south": {
+            "uv": [
+              6.0,
+              6.0,
+              6.5,
+              6.25
+            ],
+            "texture": "#paper"
+          }
+        },
+        "rotation": {
+          "origin": [
+            8,
+            7.5,
+            8
+          ],
+          "axis": "y",
+          "angle": 45
+        }
+      }
+    ]
+  },
+  "perspectives": {
+    "gui": {
+      "gui_light": "front",
+      "textures": {
+        "icon": "stardewcraft:item/furniture/discarded_wrapper",
+        "particle": "stardewcraft:block/trash/discarded_wrapper_particle"
+      },
+      "elements": [
+        {
+          "from": [
+            0,
+            0,
+            8
+          ],
+          "to": [
+            16,
+            16,
+            8
+          ],
+          "shade": false,
+          "faces": {
+            "south": {
+              "uv": [
+                0,
+                0,
+                16,
+                16
+              ],
+              "texture": "#icon"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/void_swirls",
+  "textures": {
+    "haft": "stardewcraft:block/decor/void_swirls_paint"
+  }
+}

@@ -1,0 +1,522 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/wizard_study/painted",
+    "particle": "stardewcraft:block/wizard_tables/wizard_table/particle_dyed"
+  },
+  "elements": [
+    {
+      "name": "east upright",
+      "from": [
+        4,
+        0,
+        10
+      ],
+      "to": [
+        7,
+        8,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            3.8125,
+            0.0625,
+            4.0,
+            0.5625
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            4.0625,
+            0.0625,
+            4.25,
+            0.5625
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            4.3125,
+            0.0625,
+            4.625,
+            0.5625
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            4.6875,
+            0.0625,
+            5.0,
+            0.5625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "east capital",
+      "from": [
+        3,
+        6,
+        9
+      ],
+      "to": [
+        8,
+        8,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            5.0625,
+            0.0625,
+            5.375,
+            0.1875
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            5.4375,
+            0.0625,
+            5.75,
+            0.1875
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            5.8125,
+            0.0625,
+            5.875,
+            0.1875
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            5.9375,
+            0.0625,
+            6.0,
+            0.1875
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            6.0625,
+            0.0625,
+            6.375,
+            0.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "sill",
+      "from": [
+        0,
+        8,
+        7
+      ],
+      "to": [
+        9,
+        10,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            5.4375,
+            1.0625,
+            6.0,
+            1.1875
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            9.1875,
+            1.0625,
+            9.75,
+            1.1875
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            10.4375,
+            1.0625,
+            11.0,
+            1.1875
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            12.625,
+            1.0625,
+            13.1875,
+            1.625
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            14.8125,
+            1.0625,
+            15.375,
+            1.625
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "panel",
+      "from": [
+        0,
+        10,
+        15
+      ],
+      "to": [
+        7,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            0.0625,
+            2.625,
+            0.5,
+            3.0
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            3.4375,
+            2.625,
+            3.875,
+            3.0
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "east stile",
+      "from": [
+        7,
+        10,
+        7
+      ],
+      "to": [
+        9,
+        16,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            5.5625,
+            2.625,
+            5.6875,
+            3.0
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            5.75,
+            2.625,
+            5.875,
+            3.0
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            5.9375,
+            2.625,
+            6.5,
+            3.0
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            6.5625,
+            2.625,
+            7.125,
+            3.0
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "vermilion2",
+      "from": [
+        0,
+        10,
+        9
+      ],
+      "to": [
+        3,
+        15,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            5.625,
+            4.375,
+            5.8125,
+            4.6875
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            6.375,
+            4.375,
+            6.75,
+            4.6875
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            6.875,
+            4.375,
+            7.0625,
+            4.75
+          ]
+        }
+      }
+    },
+    {
+      "name": "vermilion3",
+      "from": [
+        3,
+        10,
+        10
+      ],
+      "to": [
+        5,
+        16,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            7.125,
+            4.375,
+            7.25,
+            4.75
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            7.3125,
+            4.375,
+            7.625,
+            4.75
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            7.6875,
+            4.375,
+            8.0,
+            4.75
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            8.0625,
+            4.375,
+            8.1875,
+            4.6875
+          ]
+        }
+      }
+    },
+    {
+      "name": "vermilion4",
+      "from": [
+        5,
+        10,
+        10
+      ],
+      "to": [
+        7,
+        15,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            8.25,
+            4.375,
+            8.375,
+            4.6875
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            8.4375,
+            4.375,
+            8.5625,
+            4.6875
+          ]
+        }
+      }
+    },
+    {
+      "name": "green tome",
+      "from": [
+        0,
+        0,
+        6
+      ],
+      "to": [
+        3,
+        3,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            3.875,
+            5.0625,
+            4.0625,
+            5.25
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            4.125,
+            5.0625,
+            4.3125,
+            5.25
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            4.375,
+            5.0625,
+            4.6875,
+            5.25
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            4.75,
+            5.0625,
+            4.9375,
+            5.375
+          ]
+        }
+      }
+    },
+    {
+      "name": "ochre tome",
+      "from": [
+        3,
+        0,
+        6
+      ],
+      "to": [
+        4,
+        4,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            5.0,
+            5.0625,
+            5.0625,
+            5.3125
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            5.125,
+            5.0625,
+            5.1875,
+            5.3125
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            5.25,
+            5.0625,
+            5.5625,
+            5.3125
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            5.625,
+            5.0625,
+            5.9375,
+            5.3125
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            6.0,
+            5.0625,
+            6.0625,
+            5.375
+          ]
+        }
+      }
+    }
+  ]
+}

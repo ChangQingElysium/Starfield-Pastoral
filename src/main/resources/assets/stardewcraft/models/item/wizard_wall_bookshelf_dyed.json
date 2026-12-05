@@ -1,0 +1,22 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/wizard_wall_bookshelf_held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/wizard_wall_bookshelf_paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/wizard_tables/wizard_table/particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/wizard_wall_bookshelf_hardware",
+        "layer1": "stardewcraft:item/furniture/wizard_wall_bookshelf_haft"
+      }
+    }
+  }
+}

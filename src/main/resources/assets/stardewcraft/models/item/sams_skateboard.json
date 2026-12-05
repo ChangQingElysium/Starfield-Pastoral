@@ -1,6 +1,26 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
+ "loader": "neoforge:separate_transforms",
+ "base": {
+  "parent": "stardewcraft:block/festival/sams_skateboard_held"
+ },
+ "textures": {
+  "particle": "stardewcraft:block/festival/sams_skateboard_grip"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "minecraft:item/generated",
+   "loader": "neoforge:item_layers",
+   "textures": {
     "layer0": "stardewcraft:item/desert_festival/sams_skateboard"
+   }
   }
+ },
+ "overrides": [
+  {
+   "predicate": {
+    "stardewcraft:upholstery": 1
+   },
+   "model": "stardewcraft:item/sams_skateboard_dyed"
+  }
+ ]
 }

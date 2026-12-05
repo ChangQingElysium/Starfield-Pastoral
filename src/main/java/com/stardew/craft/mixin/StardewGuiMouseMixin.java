@@ -3,6 +3,9 @@ package com.stardew.craft.mixin;
 import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.stardew.craft.client.gui.common.GuiLayoutMath;
+import com.stardew.craft.client.cutscene.TownCeremonyBalloons;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.objectweb.asm.Opcodes;
 import org.spongepowered.asm.mixin.Unique;
@@ -15,6 +18,11 @@ import org.spongepowered.asm.mixin.Mixin;
 /** MouseHandler converts window coordinates before both NeoForge events and screen callbacks. */
 @Mixin(MouseHandler.class)
 public abstract class StardewGuiMouseMixin {
+    @Inject(method = "grabMouse", at = @At("HEAD"), cancellable = true)
+    private void stardewcraft$keepCeremonyCursor(CallbackInfo callback) {
+        if (TownCeremonyBalloons.usesFreeCursor()) callback.cancel();
+    }
+
     @WrapMethod(method = "onPress")
     private void stardewcraft$press(long window, int button, int action, int modifiers, Operation<Void> original) {
         var previous = stardewcraft$enter();

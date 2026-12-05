@@ -125,6 +125,7 @@ public final class StardewMusicManager {
 
     private static int tickCounter = CHECK_INTERVAL - 1; // evaluate on first tick
     private static int sewerAmbientCooldown = 0;
+    private static boolean inQuarryMine;
     private static MineFloorAddress mineRoom;
     private static MineAtmosphere mineAtmosphere;
     private static SoundEvent mineCue;
@@ -358,6 +359,12 @@ public final class StardewMusicManager {
         // Only manage music in Stardew dimensions
         boolean inStardew = mc.level.dimension() == ModDimensions.STARDEW_VALLEY;
         boolean inMine = mc.level.dimension() == ModMiningDimensions.STARDEW_MINING;
+        boolean quarry = inStardew && mc.player != null
+                && com.stardew.craft.mining.QuarryMineGround.inside(mc.level,mc.player.blockPosition());
+        if (quarry != inQuarryMine) {
+            inQuarryMine = quarry;
+            tickCounter = CHECK_INTERVAL;
+        }
         tickMineAudio(mc, inMine);
         if (mc.level.dimension() == com.stardew.craft.cutscene.server.SamConcert.VENUE) {
             stopAll();
@@ -592,6 +599,7 @@ public final class StardewMusicManager {
         if (inMine) {
             return pickMineTrack(mc);
         }
+        if (inQuarryMine) return ModSounds.MUSIC_UPPER_AMBIENT.get();
         if (islandScene != IslandMusicScene.NONE) return pickIslandTrack(mc);
         // The client can tick before the first per-player location packet arrives after login.
         if (!receivedLocationMusic || mc.level.dimension() == ModDimensions.STARDEW_VALLEY
@@ -772,6 +780,7 @@ public final class StardewMusicManager {
     private static SoundEvent mineAmbient(MineAtmosphere profile) {
         int floor = profile.floor();
         if (floor == 120) return null;
+        if (profile.quarry()) return ModSounds.MUSIC_UPPER_AMBIENT.get();
         if (profile.jungleAmbience()) return ModSounds.MUSIC_JUNGLE_AMBIENCE.get();
         if (floor < FROST_MINE_START || floor >= SKULL_CAVERN_FIRST_FLOOR) return ModSounds.MUSIC_UPPER_AMBIENT.get();
         if (floor < LAVA_MINE_START) return ModSounds.MUSIC_FROST_AMBIENT.get();
@@ -1138,6 +1147,7 @@ public final class StardewMusicManager {
         @Override
         public float getVolume() {
             float duckScale = musicDuckTicks > 0 ? MUSIC_DUCK_VOLUME : 1.0F;
+            float volume = sound == null ? this.volume : super.getVolume();
             // 唱片机模式：根据与玩家距离衰减音量
             if (!this.relative) {
                 Minecraft mc = Minecraft.getInstance();
@@ -1151,10 +1161,10 @@ public final class StardewMusicManager {
                         return 0.0f;
                     }
                     float distFactor = 1.0f - (float)(dist / maxDist);
-                    return this.volume * this.fadeVolume * duckScale * distFactor;
+                    return volume * this.fadeVolume * duckScale * distFactor;
                 }
             }
-            return this.volume * this.fadeVolume * duckScale;
+            return volume * this.fadeVolume * duckScale;
         }
 
         @Override

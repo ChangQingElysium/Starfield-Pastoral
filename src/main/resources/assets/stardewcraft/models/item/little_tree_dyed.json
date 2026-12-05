@@ -1,0 +1,22 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/decor/little_tree_held",
+    "textures": {
+      "haft": "stardewcraft:block/decor/little_tree_paint"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/wood_dressers/oak/oak_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/little_tree_fixed",
+        "layer1": "stardewcraft:item/furniture/little_tree_tint"
+      }
+    }
+  }
+}

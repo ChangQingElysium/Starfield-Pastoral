@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/skull_poster",
+  "textures": {
+    "haft": "stardewcraft:block/decor/skull_poster_paint"
+  }
+}

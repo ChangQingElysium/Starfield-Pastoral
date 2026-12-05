@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "stardewcraft:block/decor/night_market/clouds_banner_cloth"
+  },
+  "elements": []
+}

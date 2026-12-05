@@ -70,7 +70,7 @@ final class BlockbenchElementRenderer {
         pose.popPose();
     }
 
-    private static void renderHeadDisplay(ResourceLocation modelLocation, PoseStack poseStack, MultiBufferSource buffer,
+    static void renderHeadDisplay(ResourceLocation modelLocation, PoseStack poseStack, MultiBufferSource buffer,
                                   int packedLight, int packedOverlay, int color) {
         Model model = CACHE.computeIfAbsent(modelLocation, BlockbenchElementRenderer::load).orElse(null);
         if (model == null) {

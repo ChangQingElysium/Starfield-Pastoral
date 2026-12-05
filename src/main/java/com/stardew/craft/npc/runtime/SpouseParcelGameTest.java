@@ -30,7 +30,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("stardewcraft_farmhouse_exterior")
 @PrefixGameTestTemplate(false)
 public final class SpouseParcelGameTest {
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=2000)
+    @GameTest(batch = "marriage_parcels_follow_each_resident", templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=2000)
     public static void marriageParcelsFollowEachResident(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var farms = FarmInstanceRegistry.get(level.getServer());

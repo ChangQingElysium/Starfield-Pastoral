@@ -133,6 +133,8 @@ public final class UtilityAutomationCapabilities {
             ModBlocks.HEAVY_FURNACE.get(),
             ModBlocks.CHARCOAL_KILN.get(),
             ModBlocks.MAYONNAISE_MACHINE.get(),
+            ModBlocks.SLIME_EGG_PRESS.get(),
+            ModBlocks.SLIME_INCUBATOR.get(),
             ModBlocks.INCUBATOR.get(),
             com.stardew.craft.gingerisland.GingerIslandBlocks.get("ginger_ostrich_incubator_empty"),
             ModBlocks.CRYSTALARIUM.get(),

@@ -33,7 +33,7 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("stardewcraft_farmhouse_exterior")
 @PrefixGameTestTemplate(false)
 public final class FarmerRingGameTests {
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior", template="empty")
+    @GameTest(batch = "farmer_offers_ring_to_another_farmer", templateNamespace="stardewcraft_farmhouse_exterior", template="empty")
     @SuppressWarnings("unchecked")
     public static void farmerOffersRingToAnotherFarmer(GameTestHelper h) throws ReflectiveOperationException {
         var level = h.getLevel();

@@ -29,8 +29,8 @@ public record CraneBoard(List<Integer> slots) {
     };
     private static final float MODEL_SCALE = .60f;
     // Stagger the rows so the back toys remain visible from the controls. Two sit behind the return pocket.
-    private static final float[] X = {0,6.2f,2.8f,8.9f,0,6.3f,3.05f,12.85f,.65f,7.95f,15.05f};
-    private static final float[] Z = {3.15f,3.55f,6.4f,7.0f,9.25f,9.95f,12.35f,12.85f,15.25f,15.05f,15.45f};
+    private static final float[] X = {11,16,13.5f,9.4f,16,11.9f,5,1,8.5f,12.3f,16};
+    private static final float[] Z = {1.1f,1.2f,4.3f,5.4f,6.8f,7.7f,13,13,13.6f,13.5f,13.3f};
 
     public CraneBoard {
         slots = List.copyOf(slots);
@@ -60,7 +60,7 @@ public record CraneBoard(List<Integer> slots) {
                 case 10 -> switch (season) {
                     case 0 -> SPRING_PRIZES[random.nextInt(SPRING_PRIZES.length)];
                     case 1 -> {
-                        if (film == 3) yield EMPTY;
+                        if (film == 3) yield random.nextBoolean() ? CraneMotion.WUMBUS_STATUE : CraneMotion.BOBO_STATUE;
                         yield random.nextBoolean() ? CraneMotion.LONG_PALM : CraneMotion.LONG_CACTUS;
                     }
                     case 2 -> FALL_PRIZES[random.nextInt(FALL_PRIZES.length)];
@@ -114,17 +114,20 @@ public record CraneBoard(List<Integer> slots) {
     public int prize(int slot) { return slot < 0 ? EMPTY : slots.get(slot); }
     public float scale() { return slots.size() == LEGACY_SIZE ? 1 : MODEL_SCALE; }
     public float x(int slot) {
-        if (slot == REGULAR_SLOTS) return prize(slot) == CraneMotion.BONUS_TICKET ? 9.6f : -.25f;
-        return slots.size() == LEGACY_SIZE ? CraneMotion.grip(prize(slot)).bedX() : X[slot];
+        if (slot == REGULAR_SLOTS) return 8;
+        if (slots.size() != LEGACY_SIZE) return X[slot];
+        return switch(slot) {case 0 -> 12.5f; case 1 -> -.5f; case 2 -> 15.5f; default -> 8;};
     }
     public float z(int slot) {
-        if (slot == REGULAR_SLOTS) return prize(slot) == CraneMotion.BONUS_TICKET ? 2.6f : 12.4f;
-        return slots.size() == LEGACY_SIZE ? CraneMotion.grip(prize(slot)).bedZ() : Z[slot];
+        if (slot == REGULAR_SLOTS) return 2.4f;
+        if (slots.size() != LEGACY_SIZE) return Z[slot];
+        return switch(slot) {case 0 -> 3.1f; case 1,2 -> 13; default -> 7.5f;};
     }
-
+    public boolean onBelt(int slot) {
+        return slots.size()==LEGACY_SIZE ? slot==1 || slot==2 : slot>=6 && slot<REGULAR_SLOTS;
+    }
     public CraneMotion.Grip grip(int slot) {
-        var base = CraneMotion.grip(prize(slot));
-        if (slot < 0 || slots.size() == LEGACY_SIZE) return base;
-        return base.atScale(MODEL_SCALE, x(slot), z(slot));
+        if (slot<0) return CraneMotion.grip(EMPTY);
+        return CraneMotion.grip(prize(slot)).atScale(scale(),x(slot),z(slot),prize(slot)==CraneMotion.LARGE_BEAR);
     }
 }

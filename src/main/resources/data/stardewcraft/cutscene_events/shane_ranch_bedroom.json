@@ -112,7 +112,7 @@
     {"cmd": "pause", "ticks": 10},
     {"cmd": "shake_actor", "actor": "jas", "ticks": 22, "amplitude": 0.033, "background": true},
     {"cmd": "text_above_head", "actor": "jas", "text": "event.shane.ranch.sob", "ticks": 37, "background": true},
-    {"cmd": "actor_async", "motion": {"cmd": "move_actor", "actor": "jas", "x": -76.5, "y": 34, "z": 24.24, "ticks": 49, "relative": false}},
+    {"cmd": "actor_async", "motion": {"cmd": "move_actor", "actor": "jas", "x": -76.5, "y": 34, "z": 24.24, "source_speed": 4, "relative": false}},
     {"cmd": "face_actor", "actor": "marnie", "yaw": 0},
     {"cmd": "emote", "actor": "marnie", "emote": "sad"},
     {"cmd": "face_actor", "actor": "farmer", "yaw": 90},

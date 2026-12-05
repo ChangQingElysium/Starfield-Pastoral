@@ -11,11 +11,16 @@ import net.minecraft.client.renderer.LightTexture;
 /** The eight 40 ms frames from Junimo.placeStar, drifting up to the fireplace. */
 public final class JunimoPlaqueStar extends TextureSheetParticle {
     private final SpriteSet frames;
+    private final double stepX, stepY, stepZ;
 
-    public JunimoPlaqueStar(ClientLevel level, double x, double y, double z, SpriteSet frames) {
+    public JunimoPlaqueStar(ClientLevel level, double x, double y, double z,
+                            double dx, double dy, double dz, SpriteSet frames) {
         super(level, x, y, z);
         this.frames = frames;
         lifetime = 64;
+        stepX = dx / lifetime;
+        stepY = dy / lifetime;
+        stepZ = dz / lifetime;
         quadSize = 19F / 32;
         hasPhysics = false;
         setSprite(frames.get(0, 7));
@@ -26,7 +31,7 @@ public final class JunimoPlaqueStar extends TextureSheetParticle {
         yo = y;
         zo = z;
         if (++age >= lifetime) remove();
-        else move(.52 / lifetime, (3.6 - 1.8 * age / lifetime) / lifetime, -.48 / lifetime);
+        else move(stepX, stepY + .9 * (1 - (2.0 * age - 1) / lifetime) / lifetime, stepZ);
     }
 
     @Override public void render(VertexConsumer buffer, Camera camera, float partial) {

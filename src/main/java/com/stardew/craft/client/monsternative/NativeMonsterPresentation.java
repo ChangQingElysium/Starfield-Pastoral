@@ -47,6 +47,20 @@ public final class NativeMonsterPresentation {
     public static float groundLift(NativeNpcModel model, Matrix4f[] bones, Matrix4f body, float scale) {
         return groundLift(model, bones, body, scale, 2);
     }
+    /** GreenSlime.draw overlays cyan on the gel alone. Keep the original antenna and rim. */
+    public static int frostTint(int body, float glow) {
+        if (glow <= 0) return body;
+        return Math.round((body >> 16 & 255) * (1 - glow)) << 16
+                | Math.round(net.minecraft.util.Mth.lerp(glow, body >> 8 & 255, 255)) << 8
+                | Math.round(net.minecraft.util.Mth.lerp(glow, body & 255, 255));
+    }
+    public static int slimePartColor(String part, int antenna, int gel, int appendage, int outline) {
+        if (part.startsWith("gel_")) return part.endsWith("_outline") ? outline : gel;
+        boolean tinted = part.startsWith("male_") || part.startsWith("flower_")
+                || (part.startsWith("antenna_") && antenna == 1);
+        if (!tinted) return 0xffffff;
+        return part.endsWith("_outline") ? outline : appendage;
+    }
     public static boolean slimePartVisible(String part, int antenna) {
         if (part.startsWith("antenna_")) return antenna != 0;
         if (part.startsWith("male_") || part.startsWith("flower_")) return antenna == 1;

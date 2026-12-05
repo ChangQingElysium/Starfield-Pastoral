@@ -275,13 +275,13 @@ public class InteriorPortalInteractionEvents {
 
         // 温室入口
         if ("greenhouse_enter".equals(targetId)) {
-            handleGreenhouseEntry(player);
+            com.stardew.craft.interior.door.TownDoorRuntime.handleLegacyInteraction(player, "greenhouse_enter");
             return;
         }
 
         // 温室出口
         if ("greenhouse_exit".equals(targetId)) {
-            handleGreenhouseExit(player);
+            com.stardew.craft.interior.door.TownDoorRuntime.handleLegacyInteraction(player, "greenhouse_exit");
             return;
         }
 
@@ -769,6 +769,12 @@ public class InteriorPortalInteractionEvents {
         long last = player.getPersistentData().getLong(PLAYER_LAST_PORTAL_TICK);
         if (now - last < PORTAL_COOLDOWN_TICKS) return;
 
+        returnOutsideCommunityCenter(player);
+    }
+
+    /** Town event 611439 ends outside the public door, even when skipped during the interior scene. */
+    public static void returnOutsideCommunityCenter(ServerPlayer player) {
+        long now = player.serverLevel().getGameTime();
         net.minecraft.core.BlockPos exitPos = InteriorSubspaceManager.CC_OUTDOOR_EXIT_POS;
 
         player.closeContainer();
@@ -779,54 +785,6 @@ public class InteriorPortalInteractionEvents {
             0.0F, 0.0F);   // 原版出门落在镇上门口、面朝南
         player.getPersistentData().putLong(PLAYER_LAST_PORTAL_TICK, now);
         applyInteriorFlag(player, InteriorPortalRegistry.PortalMode.EXIT);
-    }
-
-    @SubscribeEvent
-    public static void onGreenhouseDoor(PlayerInteractEvent.RightClickBlock event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || event.getHand() != InteractionHand.MAIN_HAND
-                || player.level().dimension() != ModDimensions.STARDEW_VALLEY) return;
-        var farm = com.stardew.craft.farm.FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
-        if (farm == null) return;
-        var record = com.stardew.craft.greenhouse.GreenhouseBuildings.findForFarm(player.serverLevel(), farm.getInstanceId());
-        if (record == null || record.phase() != com.stardew.craft.building.runtime.BuildingRecord.Phase.READY) return;
-        BlockPos door = com.stardew.craft.greenhouse.GreenhouseBuildings.door(record);
-        if ((!event.getPos().equals(door) && !event.getPos().equals(door.above()))
-                || !player.level().getBlockState(event.getPos()).is(net.minecraft.world.level.block.Blocks.OAK_DOOR)) return;
-        handleGreenhouseEntry(player);
-        event.setCanceled(true);
-        event.setCancellationResult(net.minecraft.world.InteractionResult.SUCCESS);
-    }
-
-    private static void handleGreenhouseEntry(ServerPlayer player) {
-        long now = player.serverLevel().getGameTime();
-        long last = player.getPersistentData().getLong(PLAYER_LAST_PORTAL_TICK);
-        if (now - last < PORTAL_COOLDOWN_TICKS) return;
-
-        ServerLevel level = player.serverLevel();
-        var farm = com.stardew.craft.farm.FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
-        if (farm == null) return;
-        var record = com.stardew.craft.greenhouse.GreenhouseBuildings.findForFarm(level, farm.getInstanceId());
-        if (record == null || record.phase() != com.stardew.craft.building.runtime.BuildingRecord.Phase.READY
-                || !com.stardew.craft.greenhouse.GreenhouseBuildings.portal(record).closerToCenterThan(player.position(), 6))
-            return;
-        InteriorSubspaceManager.ensureLoaded(level, "greenhouse_entry");
-
-        PlayerInteriorAllocator alloc = PlayerInteriorAllocator.get(level);
-        var owner = farm.getOwnerUUID();
-        BlockPos ghOrigin = alloc.ensureGreenhouseLoaded(level, owner);
-        if (!alloc.getPlayersWithGreenhouse().contains(owner)) return;
-        net.minecraft.core.BlockPos spawnPos = ghOrigin.offset(InteriorSubspaceManager.GREENHOUSE_INDOOR_SPAWN_OFFSET);
-
-        player.closeContainer();
-        player.stopUsingItem();
-
-        player.teleportTo(level,
-            spawnPos.getX() + 0.5D, spawnPos.getY(), spawnPos.getZ() + 0.5D,
-            -90.0F, 0.0F);
-        com.stardew.craft.manager.FertilizerManager.get(level).syncAllFertilizersToPlayer(player);
-        player.getPersistentData().putLong(PLAYER_LAST_PORTAL_TICK, now);
-        applyInteriorFlag(player, InteriorPortalRegistry.PortalMode.ENTRANCE);
-
     }
 
     // ════════════════════════════════════════════════════════════════
@@ -883,27 +841,4 @@ public class InteriorPortalInteractionEvents {
         player.getPersistentData().putLong(PLAYER_LAST_PORTAL_TICK, now);
     }
 
-    private static void handleGreenhouseExit(ServerPlayer player) {
-        long now = player.serverLevel().getGameTime();
-        long last = player.getPersistentData().getLong(PLAYER_LAST_PORTAL_TICK);
-        if (now - last < PORTAL_COOLDOWN_TICKS) return;
-
-        player.closeContainer();
-        player.stopUsingItem();
-
-        net.minecraft.core.BlockPos exitPos = com.stardew.craft.greenhouse.GreenhouseManager.getExitPosForPlayer(player);
-        if (exitPos == null) {
-            ObjectDialogueService.show(player, net.minecraft.network.chat.Component.translatable("stardewcraft.farm.create_first"));
-            StardewCraft.LOGGER.warn("[GREENHOUSE] Refused greenhouse exit for {}: no personal farm",
-                    player.getName().getString());
-            return;
-        }
-
-        player.teleportTo(player.serverLevel(),
-            exitPos.getX() + 0.5D, exitPos.getY(), exitPos.getZ() + 0.5D,
-            com.stardew.craft.greenhouse.GreenhouseManager.getExitYawForPlayer(player), 0.0F);
-        com.stardew.craft.manager.FertilizerManager.get(player.serverLevel()).syncAllFertilizersToPlayer(player);
-        player.getPersistentData().putLong(PLAYER_LAST_PORTAL_TICK, now);
-        applyInteriorFlag(player, InteriorPortalRegistry.PortalMode.EXIT);
-    }
 }

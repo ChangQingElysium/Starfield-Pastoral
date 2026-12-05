@@ -1,5 +1,7 @@
 package com.stardew.craft.client.gui;
 
+import com.stardew.craft.client.gui.common.BackpackSlotArt;
+
 import com.stardew.craft.client.font.StardewFonts;
 
 import com.stardew.craft.StardewCraft;
@@ -619,6 +621,7 @@ public class MiniForgeScreen extends AbstractContainerScreen<MiniForgeMenu> {
                 int y = topPos + ui(INV_Y + row * (SDV_SLOT + SDV_SLOT_GAP));
                 int size = ui(SDV_SLOT);
                 CommonGuiTextures.drawItemSlot18(guiGraphics, x, y, size / 18.0f);
+                if (BackpackSlotArt.draw(guiGraphics, slot.getContainerSlot(), x, y, size)) continue;
                 if (isInside(mouseX, mouseY, x, y, size, size)) {
                     guiGraphics.fill(x, y, x + size, y + size, 0x40FFFFFF);
                 }

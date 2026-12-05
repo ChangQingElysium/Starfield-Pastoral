@@ -28,15 +28,19 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.List;
 
 /** Freestanding aquariums with one shared inventory across all occupied cells. */
-public final class LargeFishTankBlock extends MapDecorStaticBlock implements EntityBlock {
+public class LargeFishTankBlock extends MapDecorStaticBlock implements EntityBlock {
     public enum Design {
-        LARGE("large_fish_tank", 4, 40), DELUXE("deluxe_fish_tank", 5, 40), SANCTUARY("aquatic_sanctuary", 7, 41);
+        JUNGLE("jungle_fish_tank", 4, 40, 2), MODERN("modern_fish_tank", 2, 38, 1), SMALL("small_fish_tank", 2, 32, 1), LARGE("large_fish_tank", 4, 40, 2),
+        DELUXE("deluxe_fish_tank", 5, 40, 2), SANCTUARY("aquatic_sanctuary", 7, 41, 2);
 
         public final String model;
         public final int width;
         public final int height;
 
-        Design(String model, int width, int height) {
+        public final int depth;
+
+        Design(String model, int width, int height, int depth) {
+            this.depth = depth;
             this.model = model;
             this.width = width;
             this.height = height;
@@ -50,12 +54,13 @@ public final class LargeFishTankBlock extends MapDecorStaticBlock implements Ent
         this.design = design;
     }
     @Override public BlockState getStateForPlacement(BlockPlaceContext context) {
-        // This authored model's viewing pane faces +Z, opposite the shared decor convention.
-        var facing = context.getHorizontalDirection();
+        // The modern porthole faces north in the model. The older tanks present their south face.
+        var facing = design == Design.MODERN ? context.getHorizontalDirection().getOpposite()
+                : context.getHorizontalDirection();
         return canPlaceAtFacing(context.getLevel(), context.getClickedPos(), facing, context)
                 ? defaultBlockState().setValue(PART, Part.MAIN).setValue(FACING, facing) : null;
     }
-    @Override protected VoxelShape canonicalShape() { return Block.box(0, 0, 0, design.width * 16, design.height, 32); }
+    @Override protected VoxelShape canonicalShape() { return Block.box(0, 0, 0, design.width * 16, design.height, design.depth * 16); }
     @Override protected boolean canPlaceAtFacing(Level level, BlockPos pos, Direction facing, BlockPlaceContext context) {
         if (!super.canPlaceAtFacing(level, pos, facing, context)) return false;
         for (CellOffset cell : occupiedOffsets(facing)) {
@@ -91,8 +96,8 @@ public final class LargeFishTankBlock extends MapDecorStaticBlock implements Ent
             } else player.displayClientMessage(Component.translatable("stardewcraft.aquarium.full"), true);
         } else player.openMenu(tank);
     }
-    private ItemStack packed(AquariumBlockEntity tank) {
-        var stack = new ItemStack(this);
+    protected ItemStack packed(AquariumBlockEntity tank) {
+        var stack = this instanceof PaintedFurniture painted ? painted.packed(tank.getBlockState()) : new ItemStack(this);
         if (!tank.isEmpty()) {
             // BlockItem restores these components on placement; no custom packet or item-ID conversion.
             var data = tank.saveCustomOnly(tank.getLevel().registryAccess());

@@ -8,7 +8,7 @@
   ],
   "textures": {
     "0": "stardewcraft:block/deco/misc/common/fireplace_1",
-    "particle": "stardewcraft:block/deco/misc/common/fireplace_1"
+    "particle": "stardewcraft:block/communitycenter/cc_fireplace_particle"
   },
   "elements": [],
   "stardewcraft:collision": {

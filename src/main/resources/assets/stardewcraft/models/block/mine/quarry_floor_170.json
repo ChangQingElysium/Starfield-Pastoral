@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "stardewcraft:block/mine/quarry_floor_170",
+    "bottom": "stardewcraft:block/mine/quarry_floor_side",
+    "side": "stardewcraft:block/mine/quarry_floor_side",
+    "particle": "stardewcraft:block/mine/quarry_floor_170"
+  }
+}

@@ -1,5 +1,8 @@
 package com.stardew.craft.communitycenter.menu;
 
+import com.stardew.craft.communitycenter.block.CommunityBulletinBoardBlock;
+import com.stardew.craft.communitycenter.block.JunimoNoteBlock;
+import com.stardew.craft.communitycenter.state.CommunityCenterProgress;
 import com.stardew.craft.communitycenter.data.BundleDefinition;
 import com.stardew.craft.communitycenter.state.CommunityCenterSavedData;
 import com.stardew.craft.communitycenter.state.CommunityCenterOwnership;
@@ -174,6 +177,24 @@ public class BundleRewardMenu extends AbstractContainerMenu {
     public void broadcastChanges() {
         if (serverPlayer != null) refreshFarmRewards(serverPlayer);
         super.broadcastChanges();
+    }
+
+    public static final int EXIT_REWARDS = 1;
+
+    // JunimoNoteMenu.openRewardsMenu installs either reOpenThisMenu or restoreAreaOnExit.
+    // Only a normal player exit returns to a scroll. Disconnects and forced closes never reopen it.
+    @Override
+    public boolean clickMenuButton(@NotNull Player player, int button) {
+        if (button != EXIT_REWARDS || !(player instanceof ServerPlayer sp) || sp.containerMenu != this) return false;
+        if (areaId >= 0 && areaId < 6 && stillValid(sp) && sp.isAlive()) {
+            UUID owner = CommunityBulletinBoardBlock.owner(sp.serverLevel(), sp.blockPosition());
+            if (CommunityCenterOwnership.shares(sp.getUUID(), owner)
+                    && CommunityCenterProgress.shouldNoteAppearInArea(areaId, sp.getUUID())) {
+                JunimoNoteBlock.openBundle(sp.serverLevel(), sp, areaId);
+            }
+        }
+        if (sp.containerMenu == this) sp.closeContainer();
+        return true;
     }
 
     public int getRows() { return rewardSlots / 9; }

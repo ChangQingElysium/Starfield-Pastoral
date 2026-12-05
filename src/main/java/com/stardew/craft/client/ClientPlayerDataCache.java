@@ -27,6 +27,7 @@ public class ClientPlayerDataCache {
     private static boolean exhausted = false;
     private static long totalMoneyEarned;
     private static int money = 500;  // 默认500金币
+    public static int backpackTier;
     private static int trashCanLevel = 0;
     private static int[] experience = new int[5];
     private static int[] skillLevels = new int[5];
@@ -75,10 +76,8 @@ public class ClientPlayerDataCache {
     private static ItemStack equippedRightRing = ItemStack.EMPTY;
     private static ItemStack equippedBoots = ItemStack.EMPTY;
     private static ItemStack equippedTrinket = ItemStack.EMPTY;
-    private static ItemStack equippedHat = ItemStack.EMPTY;
-    private static ItemStack equippedShirt = ItemStack.EMPTY;
-    private static ItemStack equippedPants = ItemStack.EMPTY;
     private static final Map<UUID, CosmeticAppearance> cosmeticAppearances = new HashMap<>();
+    private static final Map<UUID, CosmeticAppearance> portraitPreviews = new HashMap<>();
 
     /**
      * True after the server has sent at least one PlayerDataSyncPacket for this session.
@@ -112,6 +111,7 @@ public class ClientPlayerDataCache {
         exhausted = nbt.getBoolean("Exhausted");
         money = nbt.getInt("Money");
         totalMoneyEarned = nbt.getLong("TotalMoneyEarned");
+        backpackTier = Math.clamp(nbt.getInt("BackpackTier"), 0, 3);
         trashCanLevel = com.stardew.craft.inventory.TrashCanTier.clampLevel(
                 nbt.contains("TrashCanLevel") ? nbt.getInt("TrashCanLevel") : 0);
         maxMineFloorReached = nbt.contains("MaxMineFloorReached") ? Math.max(0, nbt.getInt("MaxMineFloorReached")) : 0;
@@ -643,30 +643,42 @@ public class ClientPlayerDataCache {
     public static ItemStack getEquippedRightRingStack() { return equippedRightRing.copy(); }
     public static ItemStack getEquippedBootsStack() { return equippedBoots.copy(); }
     public static ItemStack getEquippedTrinket() { return equippedTrinket.copy(); }
-    public static String getEquippedHat() { return equipmentStorageId(equippedHat); }
-    public static ItemStack getEquippedHatStack() { return equippedHat.copy(); }
-    public static String getEquippedShirt() { return equipmentStorageId(equippedShirt); }
-    public static ItemStack getEquippedShirtStack() { return equippedShirt.copy(); }
-    public static String getEquippedPants() { return equipmentStorageId(equippedPants); }
-    public static ItemStack getEquippedPantsStack() { return equippedPants.copy(); }
-    public static boolean hasCosmeticAppearance(UUID playerId) { return cosmeticAppearances.containsKey(playerId); }
+
+    private static CosmeticAppearance localEquipment() {
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        return player == null ? CosmeticAppearance.EMPTY : cosmeticAppearances.getOrDefault(player.getUUID(), CosmeticAppearance.EMPTY);
+    }
+
+    public static String getEquippedHat() { return equipmentStorageId(localEquipment().hat()); }
+    public static ItemStack getEquippedHatStack() { return localEquipment().hat().copy(); }
+    public static String getEquippedShirt() { return equipmentStorageId(localEquipment().shirt()); }
+    public static ItemStack getEquippedShirtStack() { return localEquipment().shirt().copy(); }
+    public static String getEquippedPants() { return equipmentStorageId(localEquipment().pants()); }
+    public static ItemStack getEquippedPantsStack() { return localEquipment().pants().copy(); }
+
+    private static CosmeticAppearance renderedEquipment(UUID id) {
+        var preview = portraitPreviews.get(id);
+        return preview != null ? preview : cosmeticAppearances.get(id);
+    }
+
+    public static boolean hasCosmeticAppearance(UUID playerId) { return renderedEquipment(playerId) != null; }
     public static ItemStack getEquippedShirtStack(UUID playerId) {
-        CosmeticAppearance appearance = cosmeticAppearances.get(playerId);
+        CosmeticAppearance appearance = renderedEquipment(playerId);
         return appearance == null ? ItemStack.EMPTY : appearance.shirt();
     }
     public static ItemStack getEquippedPantsStack(UUID playerId) {
-        CosmeticAppearance appearance = cosmeticAppearances.get(playerId);
+        CosmeticAppearance appearance = renderedEquipment(playerId);
         return appearance == null ? ItemStack.EMPTY : appearance.pants();
     }
     public static String getEquippedPants(UUID playerId) {
-        CosmeticAppearance appearance = cosmeticAppearances.get(playerId);
+        CosmeticAppearance appearance = renderedEquipment(playerId);
         return appearance == null ? "" : equipmentStorageId(appearance.pants());
     }
     public static String getEquippedHat(UUID playerId) {
         if (playerId == null) {
             return "";
         }
-        CosmeticAppearance appearance = cosmeticAppearances.get(playerId);
+        CosmeticAppearance appearance = renderedEquipment(playerId);
         return appearance == null ? "" : equipmentStorageId(appearance.hat());
     }
     public static void setEquippedLeftRing(String id) { equippedLeftRing = equipmentStackFromStorageId(id); }
@@ -678,24 +690,20 @@ public class ClientPlayerDataCache {
     public static void setEquippedTrinket(ItemStack stack) {
         equippedTrinket = stack == null ? ItemStack.EMPTY : stack.copy();
     }
-    public static void setEquippedHat(String id) { equippedHat = equipmentStackFromStorageId(id); }
-    public static void setEquippedHatStack(ItemStack stack) { equippedHat = singleEquipmentStack(stack); }
-    public static void setEquippedShirt(String id) { equippedShirt = equipmentStackFromStorageId(id); }
-    public static void setEquippedShirtStack(ItemStack stack) { equippedShirt = singleEquipmentStack(stack); }
-    public static void setEquippedPants(String id) { equippedPants = equipmentStackFromStorageId(id); }
-    public static void setEquippedPantsStack(ItemStack stack) { equippedPants = singleEquipmentStack(stack); }
     /** Scope a try-on to the portrait render. Local equipment and network state remain authoritative. */
     public static void renderDyePreview(UUID id, ItemStack shirt, ItemStack pants, Runnable draw) {
-        renderPortraitEquipment(id,equippedHat,shirt.isEmpty() ? equippedShirt : shirt,pants.isEmpty() ? equippedPants : pants,draw);
+        var equipment = cosmeticAppearances.getOrDefault(id, CosmeticAppearance.EMPTY);
+        renderPortraitEquipment(id, equipment.hat(), shirt.isEmpty() ? equipment.shirt() : shirt,
+                pants.isEmpty() ? equipment.pants() : pants, draw);
     }
 
     public static void renderPortraitEquipment(UUID id, ItemStack hat, ItemStack shirt, ItemStack pants, Runnable draw) {
-        var previous = cosmeticAppearances.put(id, new CosmeticAppearance(hat,shirt,pants));
+        var previous = portraitPreviews.put(id, new CosmeticAppearance(hat, shirt, pants));
         try {
             draw.run();
         } finally {
-            if (previous == null) cosmeticAppearances.remove(id);
-            else cosmeticAppearances.put(id, previous);
+            if (previous == null) portraitPreviews.remove(id);
+            else portraitPreviews.put(id, previous);
         }
     }
 
@@ -707,12 +715,6 @@ public class ClientPlayerDataCache {
         ItemStack safeShirt = singleEquipmentStack(shirt);
         ItemStack safePants = singleEquipmentStack(pants);
         cosmeticAppearances.put(playerId, new CosmeticAppearance(safeHat, safeShirt, safePants));
-        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-        if (mc.player != null && playerId.equals(mc.player.getUUID())) {
-            equippedHat = safeHat;
-            equippedShirt = safeShirt;
-            equippedPants = safePants;
-        }
     }
 
     /**
@@ -727,6 +729,7 @@ public class ClientPlayerDataCache {
         exhausted = false;
         money = 0;
         totalMoneyEarned = 0;
+        backpackTier = 0;
         trashCanLevel = 0;
         experience = new int[5];
         skillLevels = new int[5];
@@ -764,11 +767,9 @@ public class ClientPlayerDataCache {
         equippedRightRing = ItemStack.EMPTY;
         equippedBoots = ItemStack.EMPTY;
         equippedTrinket = ItemStack.EMPTY;
-        equippedHat = ItemStack.EMPTY;
-        equippedShirt = ItemStack.EMPTY;
-        equippedPants = ItemStack.EMPTY;
         WizardPlayerSkins.clear();
         cosmeticAppearances.clear();
+        portraitPreviews.clear();
         syncedFromServer = false;
         NpcFriendshipClientCache.reset();
     }
@@ -815,6 +816,7 @@ public class ClientPlayerDataCache {
     }
 
     private record CosmeticAppearance(ItemStack hat, ItemStack shirt, ItemStack pants) {
+        private static final CosmeticAppearance EMPTY = new CosmeticAppearance(ItemStack.EMPTY, ItemStack.EMPTY, ItemStack.EMPTY);
     }
 
     public record LostBookMarker(

@@ -1,5 +1,9 @@
 package com.stardew.craft.client.gui;
 
+import com.stardew.craft.inventory.FarmBackpack;
+
+import com.stardew.craft.client.gui.common.BackpackSlotArt;
+
 import com.stardew.craft.client.font.StardewFonts;
 
 import com.stardew.craft.client.gui.common.StardewGuiViewport;
@@ -241,6 +245,7 @@ public class WardrobeScreen extends Screen {
                 boolean hovered = contains(mouseX, mouseY, x, y, slotSize, slotSize);
 
                 CommonGuiTextures.drawMenuTile(graphics, x, y, slotSize, slotSize, 10);
+                if (BackpackSlotArt.draw(graphics, invSlot, x, y, slotSize)) continue;
                 if (hovered) {
                     graphics.fill(x, y, x + slotSize, y + slotSize, 0x35FFFFFF);
                 }
@@ -464,7 +469,8 @@ public class WardrobeScreen extends Screen {
                 int x = invGridX + col * (slotSize + gap);
                 int y = invGridY + row * (slotSize + gap);
                 if (contains(mouseX, mouseY, x, y, slotSize, slotSize)) {
-                    return row == 3 ? col : 9 + row * INV_COLS + col;
+                    int slot = row == 3 ? col : 9 + row * INV_COLS + col;
+                    return FarmBackpack.locked(minecraft.player, slot) ? -1 : slot;
                 }
             }
         }
@@ -584,7 +590,7 @@ public class WardrobeScreen extends Screen {
         }
         int remaining = stack.getCount();
         var inventory = Minecraft.getInstance().player.getInventory();
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+        for (int slot = 0; slot < FarmBackpack.capacity(inventory.player); slot++) {
             ItemStack inSlot = inventory.getItem(slot);
             if (inSlot.isEmpty()) {
                 remaining -= Math.min(stack.getMaxStackSize(), remaining);

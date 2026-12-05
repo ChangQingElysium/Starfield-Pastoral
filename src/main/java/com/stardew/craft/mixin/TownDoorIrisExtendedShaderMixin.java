@@ -17,7 +17,7 @@ public abstract class TownDoorIrisExtendedShaderMixin {
     @Unique private int[] stardewcraft$clipLocations;
     @Unique private final TownDoorForegroundUniforms.Program stardewcraft$foregroundUniforms = new TownDoorForegroundUniforms.Program();
 
-    @Inject(method = "apply", at = @At("RETURN"), require = 1)
+    @Inject(method = {"apply()V", "method_34586()V"}, at = @At("RETURN"), require = 1)
     private void stardewcraft$clipGeometry(CallbackInfo ci) {
         if (stardewcraft$clipLocations == null) stardewcraft$clipLocations = TownDoorClipping.findIrisUniforms();
         TownDoorClipping.uploadIrisUniforms(stardewcraft$clipLocations);

@@ -7,7 +7,7 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Naming step of the livestock purchase; nonce, revision and capacity checks are unchanged. */
+/** The server selects the animal before housing. The catalog entry still determines the price. */
 public final class LivestockPurchaseScreen extends SdvAnimalNamingScreen {
     private final CompoundTag offer, type;
     private CompoundTag home;
@@ -53,15 +53,23 @@ public final class LivestockPurchaseScreen extends SdvAnimalNamingScreen {
 
     @Override
     protected void chooseHome() {
-        minecraft.setScreen(new BuildingChoiceScreen(this, ((LivestockShopScreen) parent).homes(type), type, r -> {
+        minecraft.setScreen(BuildingChoiceScreen.purchase(this, ((LivestockShopScreen) parent).homes(type), animalName(), null, r -> {
             home = r;
+            if (!nameFailure()) failure = "";
             relayout();
-        }));
+        }).withSelection(home.getUUID("Id").toString()));
+    }
+
+    @Override
+    public void onClose() {
+        if (pending) return;
+        ((LivestockShopScreen) parent).cancelSelection();
+        super.onClose();
     }
 
     @Override
     protected boolean ready() {
-        return FarmRenameScreen.valid(name) && home.getInt("Used") < home.getInt("Capacity")
+        return FarmRenameScreen.valid(name) && BuildingChoiceScreen.selectable(home)
                 && offer.getInt("Money") >= type.getInt("Price");
     }
 
@@ -73,7 +81,7 @@ public final class LivestockPurchaseScreen extends SdvAnimalNamingScreen {
         offer.putBoolean("ClientPending", true);
         update();
         PacketDistributor.sendToServer(new LivestockPurchasePayload(offer.getUUID("Nonce"), home.getUUID("Id"),
-                home.getLong("Revision"), name, type.getString("Species")));
+                home.getLong("Revision"), name, type.getString("Entry")));
     }
 
     public void result(CompoundTag snapshot) {
@@ -100,6 +108,11 @@ public final class LivestockPurchaseScreen extends SdvAnimalNamingScreen {
             return;
         }
         failure = "livestock.stardewcraft." + code;
+        if (!snapshot.hasUUID("Nonce")) {
+            if (minecraft.player != null) minecraft.player.displayClientMessage(Component.translatable(failure), false);
+            minecraft.setScreen(null);
+            return;
+        }
         relayout();
     }
 }

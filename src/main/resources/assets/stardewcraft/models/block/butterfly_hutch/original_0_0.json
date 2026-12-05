@@ -1,0 +1,372 @@
+{
+  "parent": "minecraft:block/block",
+  "loader": "neoforge:composite",
+  "textures": {
+    "art": "stardewcraft:block/butterfly_hutch/original",
+    "particle": "stardewcraft:block/butterfly_hutch/original_particle"
+  },
+  "children": {
+    "cutout": {
+      "parent": "minecraft:block/block",
+      "ambientocclusion": false,
+      "textures": {
+        "art": "stardewcraft:block/butterfly_hutch/original",
+        "particle": "stardewcraft:block/butterfly_hutch/original_particle"
+      },
+      "render_type": "minecraft:cutout",
+      "elements": [
+        {
+          "name": "leg1_1",
+          "faces": {
+            "north": {
+              "texture": "#art",
+              "uv": [
+                0.0,
+                4.625,
+                0.375,
+                5.75
+              ],
+              "tintindex": 1
+            },
+            "south": {
+              "texture": "#art",
+              "uv": [
+                0.5,
+                4.625,
+                0.875,
+                5.75
+              ],
+              "tintindex": 1
+            },
+            "east": {
+              "texture": "#art",
+              "uv": [
+                1.0,
+                4.625,
+                1.375,
+                5.75
+              ],
+              "tintindex": 1
+            },
+            "west": {
+              "texture": "#art",
+              "uv": [
+                1.5,
+                4.625,
+                1.875,
+                5.75
+              ],
+              "tintindex": 1
+            },
+            "down": {
+              "texture": "#art",
+              "uv": [
+                4.5,
+                7.75,
+                4.875,
+                8.125
+              ],
+              "tintindex": 1
+            }
+          },
+          "from": [
+            1,
+            0,
+            1
+          ],
+          "to": [
+            4,
+            9,
+            4
+          ]
+        },
+        {
+          "name": "leg1_12",
+          "faces": {
+            "north": {
+              "texture": "#art",
+              "uv": [
+                2.0,
+                4.625,
+                2.375,
+                5.75
+              ],
+              "tintindex": 1
+            },
+            "south": {
+              "texture": "#art",
+              "uv": [
+                2.5,
+                4.625,
+                2.875,
+                5.75
+              ],
+              "tintindex": 1
+            },
+            "east": {
+              "texture": "#art",
+              "uv": [
+                3.0,
+                4.625,
+                3.375,
+                5.75
+              ],
+              "tintindex": 1
+            },
+            "west": {
+              "texture": "#art",
+              "uv": [
+                3.5,
+                4.625,
+                3.875,
+                5.75
+              ],
+              "tintindex": 1
+            },
+            "down": {
+              "texture": "#art",
+              "uv": [
+                5.0,
+                7.75,
+                5.375,
+                8.125
+              ],
+              "tintindex": 1
+            }
+          },
+          "from": [
+            1,
+            0,
+            12
+          ],
+          "to": [
+            4,
+            9,
+            15
+          ]
+        },
+        {
+          "name": "brace4_1.5",
+          "faces": {
+            "north": {
+              "texture": "#art",
+              "uv": [
+                14.25,
+                7.75,
+                14.5,
+                7.875
+              ],
+              "tintindex": 1
+            },
+            "south": {
+              "texture": "#art",
+              "uv": [
+                14.625,
+                7.75,
+                14.875,
+                7.875
+              ],
+              "tintindex": 1
+            },
+            "east": {
+              "texture": "#art",
+              "uv": [
+                15.0,
+                7.75,
+                15.25,
+                7.875
+              ],
+              "tintindex": 1
+            },
+            "down": {
+              "texture": "#art",
+              "uv": [
+                9.625,
+                7.75,
+                9.875,
+                8.0
+              ],
+              "tintindex": 1
+            }
+          },
+          "from": [
+            4,
+            2,
+            1.5
+          ],
+          "to": [
+            6,
+            3,
+            3.5
+          ]
+        },
+        {
+          "name": "brace4_12.5",
+          "faces": {
+            "north": {
+              "texture": "#art",
+              "uv": [
+                0.375,
+                8.375,
+                0.625,
+                8.5
+              ],
+              "tintindex": 1
+            },
+            "south": {
+              "texture": "#art",
+              "uv": [
+                0.75,
+                8.375,
+                1.0,
+                8.5
+              ],
+              "tintindex": 1
+            },
+            "east": {
+              "texture": "#art",
+              "uv": [
+                1.125,
+                8.375,
+                1.375,
+                8.5
+              ],
+              "tintindex": 1
+            },
+            "down": {
+              "texture": "#art",
+              "uv": [
+                13.5,
+                7.75,
+                13.75,
+                8.0
+              ],
+              "tintindex": 1
+            }
+          },
+          "from": [
+            4,
+            2,
+            12.5
+          ],
+          "to": [
+            6,
+            3,
+            14.5
+          ]
+        },
+        {
+          "name": "end1.5",
+          "faces": {
+            "east": {
+              "texture": "#art",
+              "uv": [
+                0.0,
+                7.75,
+                1.0,
+                8.25
+              ],
+              "tintindex": 1
+            },
+            "west": {
+              "texture": "#art",
+              "uv": [
+                1.125,
+                7.75,
+                2.125,
+                8.25
+              ],
+              "tintindex": 1
+            },
+            "down": {
+              "texture": "#art",
+              "uv": [
+                11.75,
+                4.625,
+                12.0,
+                5.625
+              ],
+              "tintindex": 1
+            }
+          },
+          "from": [
+            1.5,
+            5,
+            4
+          ],
+          "to": [
+            3.5,
+            9,
+            12
+          ]
+        },
+        {
+          "name": "mint",
+          "faces": {
+            "north": {
+              "texture": "#art",
+              "uv": [
+                7.75,
+                5.875,
+                8.75,
+                6.75
+              ]
+            },
+            "south": {
+              "texture": "#art",
+              "uv": [
+                8.875,
+                5.875,
+                9.875,
+                6.75
+              ]
+            }
+          },
+          "from": [
+            4,
+            11,
+            5
+          ],
+          "to": [
+            12,
+            18,
+            5
+          ]
+        },
+        {
+          "name": "sprig",
+          "faces": {
+            "east": {
+              "texture": "#art",
+              "uv": [
+                10.0,
+                5.875,
+                10.75,
+                6.75
+              ]
+            },
+            "west": {
+              "texture": "#art",
+              "uv": [
+                10.875,
+                5.875,
+                11.625,
+                6.75
+              ]
+            }
+          },
+          "from": [
+            7,
+            11,
+            6
+          ],
+          "to": [
+            7,
+            18,
+            12
+          ]
+        }
+      ]
+    }
+  }
+}

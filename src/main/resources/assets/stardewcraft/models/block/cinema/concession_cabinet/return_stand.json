@@ -1,0 +1,126 @@
+{
+  "textures": {
+    "cabinet": "stardewcraft:block/cinema/concession_cabinet/run",
+    "particle": "stardewcraft:block/cinema/concession_cabinet/particle"
+  },
+  "elements": [
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        6,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#cabinet",
+          "uv": [
+            0.0,
+            2.125,
+            2.0,
+            2.875
+          ]
+        },
+        "east": {
+          "texture": "#cabinet",
+          "uv": [
+            0.0,
+            2.125,
+            2.0,
+            2.875
+          ]
+        },
+        "south": {
+          "texture": "#cabinet",
+          "uv": [
+            0.0,
+            2.125,
+            2.0,
+            2.875
+          ]
+        },
+        "west": {
+          "texture": "#cabinet",
+          "uv": [
+            0.0,
+            2.125,
+            2.0,
+            2.875
+          ]
+        },
+        "down": {
+          "texture": "#cabinet",
+          "uv": [
+            4.25,
+            0.0,
+            6.25,
+            1.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        6,
+        0
+      ],
+      "to": [
+        16,
+        8,
+        16
+      ],
+      "faces": {
+        "up": {
+          "texture": "#cabinet",
+          "uv": [
+            10.625,
+            0.0,
+            12.625,
+            2.0
+          ]
+        },
+        "north": {
+          "texture": "#cabinet",
+          "uv": [
+            6.375,
+            0.0,
+            8.375,
+            0.25
+          ]
+        },
+        "east": {
+          "texture": "#cabinet",
+          "uv": [
+            6.375,
+            0.0,
+            8.375,
+            0.25
+          ]
+        },
+        "south": {
+          "texture": "#cabinet",
+          "uv": [
+            8.5,
+            0.0,
+            10.5,
+            0.25
+          ]
+        },
+        "west": {
+          "texture": "#cabinet",
+          "uv": [
+            6.375,
+            0.0,
+            8.375,
+            0.25
+          ]
+        }
+      }
+    }
+  ]
+}

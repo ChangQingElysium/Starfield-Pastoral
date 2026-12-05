@@ -22,8 +22,9 @@ public final class MonsterExtraLoot {
     public static List<ItemStack> roll(LivingEntity monster, ServerPlayer player, RandomSource random) {
         var result = new ArrayList<ItemStack>();
         var tags = monster.getTags();
-        if (tags.contains("sd_mob_prismatic_slime") && player != null
-                && SpecialOrderManager.hasActiveIncompleteOrder(player.serverLevel(), "Wizard2")) {
+        // GreenSlime.getExtraDropItems checks the non-null Where enumerable itself.
+        // The order gates conversion, even a later kill still returns the jelly.
+        if (tags.contains("sd_mob_prismatic_slime")) {
             result.add(new ItemStack(ModItems.PRISMATIC_JELLY.get()));
             return result;
         }
@@ -31,12 +32,18 @@ public final class MonsterExtraLoot {
                 && random.nextDouble() < (tags.contains("sd_mob_dust_sprite") ? 0.02 : 0.05)) {
             result.add(com.stardew.craft.specialorder.QiChallengeBeans.beanStack(player, 1));
         }
-        if (monster instanceof GreenSlimeEntity slime && slime.variant() == com.stardew.craft.entity.monster.SlimeVariant.TIGER) {
-            if (player != null && slime.specialNumber() == 1) {
-                var farm = com.stardew.craft.farm.FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
-                var host = farm == null ? player.getUUID() : farm.getOwnerUUID();
-                if (PlayerDataManager.getPlayerData(host).hasMailFlag("slimeHutchBuilt")) add(result,"857",1);
+        if (monster instanceof GreenSlimeEntity slime && slime.specialNumber() == 1) {
+            var farm = slime.eggFarm(player);
+            if (farm != null && farm.slimeHutchBuilt()) {
+                switch (slime.variant()) {
+                    case GREEN -> add(result, "stardewcraft:green_slime_egg", 1);
+                    case FROST -> add(result, "stardewcraft:blue_slime_egg", 1);
+                    case TIGER -> add(result, "stardewcraft:tiger_slime_egg", 1);
+                    case SLUDGE -> { }
+                }
             }
+        }
+        if (monster instanceof GreenSlimeEntity slime && slime.variant() == com.stardew.craft.entity.monster.SlimeVariant.TIGER) {
             if (random.nextDouble() < .001) add(result,"stardewcraft:tiger_hat",1);
             if (random.nextDouble() < .1) addTigerSeeds(result,"831",random);
             else if (random.nextDouble() < .1) add(result,"829",1);
@@ -44,7 +51,12 @@ public final class MonsterExtraLoot {
             else if (random.nextDouble() < .006) add(result,"835",1);
         } else if (monster instanceof GreenSlimeEntity slime) {
             double x = slime.getX(), z = slime.getZ();
-            if (MonsterFactory.ownedFloor(slime) != null) {
+            var room = slime.level() instanceof net.minecraft.server.level.ServerLevel level
+                    ? com.stardew.craft.farm.SlimeHutchRoom.at(level, slime.blockPosition()) : null;
+            if (room != null) {
+                x -= room.origin().getX() + .5;
+                z -= room.origin().getZ() - 3 + .5;
+            } else if (MonsterFactory.ownedFloor(slime) != null) {
                 var layout = OrdinaryMineLayout.load((net.minecraft.server.level.ServerLevel) slime.level(), slime.monsterState().context().address());
                 var origin = layout.origin(slime.monsterState().context().address()); x -= origin.getX() + layout.tileX + .5; z -= origin.getZ() + layout.tileZ + .5;
             }

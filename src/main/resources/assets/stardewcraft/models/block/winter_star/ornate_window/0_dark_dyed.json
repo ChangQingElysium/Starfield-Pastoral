@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/winter_star/ornate_window/0",
+  "textures": {
+    "art": "stardewcraft:block/winter_star/ornate_window_dark",
+    "cloth": "stardewcraft:block/winter_star/ornate_window_cloth"
+  }
+}

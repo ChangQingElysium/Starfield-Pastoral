@@ -4,11 +4,11 @@ import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.internal.farm.StardewFarmLayoutRegistry;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.decor.BedDecorBlock;
-import com.stardew.craft.block.decor.DesertPrizeFurniture;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
 import com.stardew.craft.block.utility.WallpaperBlock;
 import com.stardew.craft.building.runtime.BuildingProtection;
 import com.stardew.craft.building.runtime.PrefabDefinitions;
+import com.stardew.craft.world.StructureLighting;
 import java.io.IOException;
 import java.util.*;
 import net.minecraft.core.BlockPos;
@@ -458,10 +458,36 @@ final class FarmhouseFloorPlan {
 
     private static Map<BlockPos, Cell> withStarterFurniture(ServerLevel level, FarmInstance farm, Map<BlockPos, Cell> layout) {
         var farmType = farm.getFarmLayoutId();
+        if (farmType.equals(StardewFarmLayoutRegistry.builtinId(FarmType.FOREST))) {
+            var decorated = new LinkedHashMap<>(layout);
+            // Source (3,1), west of the string lights on the north wall.
+            addStarterDecoration(level, farm, decorated, new BlockPos(9, 2, 1), ModBlocks.CARVED_WINDOW.get(), true);
+            // (6,1) in the source house. The south-facing garland spans the wall over the table.
+            addStarterWallDecoration(level, farm, decorated, new BlockPos(12, 3, 1), ModBlocks.LARGE_LIGHT_STRING.get());
+            return decorated;
+        }
         if (farmType.equals(StardewFarmLayoutRegistry.builtinId(FarmType.HILLTOP))) {
             // Source (5,10), on the south side of the starter living room, east of the entry.
             var decorated = new LinkedHashMap<>(layout);
             addStarterDecoration(level,farm,decorated,new BlockPos(11,1,7),ModBlocks.CANDLE_LAMP.get(),true);
+            // Hill-top north wall, original furniture 1749 at (3,1).
+            addStarterDecoration(level, farm, decorated, new BlockPos(9, 2, 1), ModBlocks.METAL_WINDOW.get(), true);
+            // The two-wide crest at source (5,1) hangs east of the steel sash.
+            addStarterWallDecoration(level, farm, decorated, new BlockPos(12, 2, 1), ModBlocks.MINERS_CREST.get());
+            return decorated;
+        }
+        if (farmType.equals(StardewFarmLayoutRegistry.builtinId(FarmType.RIVERLAND))) {
+            var decorated = new LinkedHashMap<>(layout);
+            // Riverland starts with two portholes, a chart and an anchor on the north wall.
+            addStarterDecoration(level, farm, decorated, new BlockPos(7, 2, 1), ModBlocks.PORTHOLE.get(), false);
+            var window = new BlockPos(9, 2, 1);
+            if (level.isEmptyBlock(FarmhouseInterior.position(farm, window))
+                    && level.isEmptyBlock(FarmhouseInterior.position(farm, window.above()))) {
+                decorated.put(window.above(), AIR);
+                addStarterDecoration(level, farm, decorated, window, ModBlocks.PORTHOLE.get(), false);
+            }
+            addStarterWallDecoration(level, farm, decorated, new BlockPos(12, 3, 1), ModBlocks.WORLD_MAP.get());
+            addStarterDecoration(level, farm, decorated, new BlockPos(16, 2, 1), ModBlocks.CC_SHIP_ANCHOR.get(), true);
             return decorated;
         }
         boolean wilderness = farmType.equals(StardewFarmLayoutRegistry.builtinId(FarmType.WILDERNESS));
@@ -471,9 +497,28 @@ final class FarmhouseFloorPlan {
         addStarterDecoration(level,farm,decorated,new BlockPos(16,1,2),
                 wilderness ? ModBlocks.BLUE_GLAZE_CACTUS.get() : ModBlocks.RED_BOWL_HOUSE_PLANT.get(),wilderness);
         // Wilderness tile (1,10), just north of the template's southwest bonsai.
-        if (wilderness) addStarterDecoration(level,farm,decorated,new BlockPos(7,1,6),ModBlocks.ORNATE_LAMP.get(),true);
-        else addStarterDecoration(level,farm,decorated,new BlockPos(7,1,5),ModBlocks.OCHRE_POTTED_TREE.get(),true); // Four Corners (1,9).
+        if (wilderness) {
+            addStarterDecoration(level,farm,decorated,new BlockPos(7,1,6),ModBlocks.ORNATE_LAMP.get(),true);
+            // Source (1,1), above the dresser on the north wall of the starter house.
+            addStarterDecoration(level,farm,decorated,new BlockPos(7,2,1),ModBlocks.BOARDED_WINDOW.get(),true);
+            // Source (10,1), on the other side of the north wall.
+            addStarterDecoration(level, farm, decorated, new BlockPos(16, 2, 1), ModBlocks.ORNATE_WINDOW.get(), true);
+            // Wilderness starter wall shield at source (6,1), between the windows.
+            addStarterWallDecoration(level, farm, decorated, new BlockPos(12, 3, 1), ModBlocks.HANGING_SHIELD.get());
+            addStarterWallDecoration(level, farm, decorated, new BlockPos(10, 3, 1), ModBlocks.MONSTER_DANGLERS.get());
+        } else {
+            addStarterDecoration(level,farm,decorated,new BlockPos(7,1,5),ModBlocks.OCHRE_POTTED_TREE.get(),true); // Four Corners (1,9).
+        }
         return decorated;
+    }
+
+    private static void addStarterWallDecoration(ServerLevel level, FarmInstance farm, Map<BlockPos, Cell> layout,
+                                                 BlockPos root, net.minecraft.world.level.block.Block block) {
+        var hanging = (MapDecorStaticBlock) block;
+        var state = hanging.defaultBlockState().setValue(MapDecorStaticBlock.FACING, Direction.SOUTH);
+        var cells = hanging.placementPositions(root, Direction.SOUTH);
+        if (cells.stream().anyMatch(cell -> !level.isEmptyBlock(FarmhouseInterior.position(farm, cell)))) return;
+        for (var cell : cells) layout.put(cell, new Cell(hanging.displayStateAt(state, cell.subtract(root)), new CompoundTag()));
     }
 
     private static void addStarterDecoration(ServerLevel level, FarmInstance farm, Map<BlockPos,Cell> layout,
@@ -482,8 +527,10 @@ final class FarmhouseFloorPlan {
         if (!level.isEmptyBlock(root) || (tall && !level.isEmptyBlock(root.above()))) return;
         var state = block.defaultBlockState().setValue(MapDecorStaticBlock.FACING,Direction.SOUTH);
         layout.put(local,new Cell(state,new CompoundTag()));
-        if (tall) layout.put(local.above(),new Cell(state.setValue(MapDecorStaticBlock.PART,MapDecorStaticBlock.Part.EXTENSION)
-                .setValue(DesertPrizeFurniture.CELL,1),new CompoundTag()));
+        if (tall) {
+            var upper = ((MapDecorStaticBlock) block).displayStateAt(state, BlockPos.ZERO.above());
+            layout.put(local.above(),new Cell(upper,new CompoundTag()));
+        }
     }
 
     static void updateLegacyCrib(ServerLevel level, FarmInstance farm, int tier) {
@@ -724,6 +771,9 @@ final class FarmhouseFloorPlan {
             }
             if (actual==after.state()) continue;
             if (!mayReplace(level,pos,before)) {
+                // An expansion can retire a wall or fitting without removing the resident's
+                // replacement. A required new fixture still needs its actual placement cell.
+                if (from >= 0 && to > from && !migrating && after.state().isAir()) continue;
                 StardewCraft.LOGGER.debug("Farmhouse change blocked at {} (local {}), expected {}, found {}", pos, local, before.state(), actual);
                 return false;
             }
@@ -758,6 +808,7 @@ final class FarmhouseFloorPlan {
                 if (!completed[0]) for (var saved : undo.reversed()) placeCell(level,saved);
             }
         });
+        StructureLighting.afterPlacement(level, edits.stream().map(edit -> new ChunkPos(edit.pos())));
         if (completed[0]) {
             if (cabin == null) homes.rememberRemovedFittings(farm.getInstanceId(),missing);
             else missing.forEach((pos,block) -> buildings.rememberCabinDecoration(cabin,Long.toString(pos),block));
@@ -792,6 +843,7 @@ final class FarmhouseFloorPlan {
                 throw ex;
             }
         });
+        StructureLighting.afterPlacement(level, edits.stream().map(edit -> new ChunkPos(edit.pos())));
         return true;
     }
 

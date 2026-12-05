@@ -17,50 +17,163 @@
         16
       ],
       "faces": {
-        "north": {
-          "uv": [
-            0.0,
-            0.0,
-            5.0,
-            5.0
-          ],
-          "texture": "#print"
-        },
         "east": {
+          "texture": "#print",
           "uv": [
             5.5,
             0.0,
             6.0,
             5.0
           ],
-          "texture": "#print"
+          "tintindex": 1
         },
         "south": {
+          "texture": "#print",
           "uv": [
             6.5,
             0.0,
             11.5,
             5.0
-          ],
-          "texture": "#print"
+          ]
         },
         "west": {
+          "texture": "#print",
           "uv": [
             12.0,
             0.0,
             12.5,
             5.0
           ],
-          "texture": "#print"
+          "tintindex": 1
         },
         "up": {
+          "texture": "#print",
           "uv": [
             0.0,
             6.0,
             5.0,
             6.5
           ],
-          "texture": "#print"
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        9,
+        15
+      ],
+      "to": [
+        14,
+        10,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#print",
+          "uv": [
+            0.0,
+            0.0,
+            5.0,
+            0.5
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        1,
+        15
+      ],
+      "to": [
+        14,
+        9,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#print",
+          "uv": [
+            0.0,
+            0.5,
+            0.5,
+            4.5
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        1,
+        15
+      ],
+      "to": [
+        5,
+        9,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#print",
+          "uv": [
+            4.5,
+            0.5,
+            5.0,
+            4.5
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "from": [
+        5,
+        1,
+        15
+      ],
+      "to": [
+        13,
+        9,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#print",
+          "uv": [
+            0.5,
+            0.5,
+            4.5,
+            4.5
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        4,
+        0,
+        15
+      ],
+      "to": [
+        14,
+        1,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#print",
+          "uv": [
+            0.0,
+            4.5,
+            5.0,
+            5.0
+          ],
+          "tintindex": 1
         }
       }
     }

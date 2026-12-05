@@ -23,12 +23,24 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 public final class BuildingRuntimeEvents {
     private static final java.util.Map<java.util.UUID, String> PROJECTED = new java.util.HashMap<>();
     private BuildingRuntimeEvents() {}
-    @SubscribeEvent public static void started(ServerStartedEvent event) { BuildingWorldData.get(event.getServer()); }
+    @SubscribeEvent public static void started(ServerStartedEvent event) {
+        var server = event.getServer();
+        com.stardew.craft.horse.StableHorses.get(server).reconcile(server, BuildingWorldData.get(server));
+    }
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) { BuildingWorldData.unload(event.getServer()); BuildingProtection.clearMasks(); BuildingPreviewService.clear(); PROJECTED.clear(); BuildingLedgerService.clear(); }
 
     @SubscribeEvent public static void logout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
         BuildingPreviewService.forget(event.getEntity().getUUID());
-        if(event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)BuildingMoveSession.restoreOwner(player);
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player) {
+            BuildingMoveSession.restoreOwner(player);
+            com.stardew.craft.farm.SlimeHutchRoom.rememberLogout(player);
+        }
+    }
+
+    @SubscribeEvent(priority = EventPriority.LOWEST)
+    public static void login(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent event) {
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player)
+            com.stardew.craft.farm.SlimeHutchRoom.recoverRemovedRoom(player);
     }
 
     public static void onNewDay(ServerLevel level) {
@@ -42,9 +54,14 @@ public final class BuildingRuntimeEvents {
     }
 
     @SubscribeEvent public static void tick(ServerTickEvent.Post event) {
+        if (event.getServer().getTickCount() % 20 == 0)
+            com.stardew.craft.horse.StableHorses.get(event.getServer()).retryLoads(event.getServer());
         for(var level:event.getServer().getAllLevels()) RisingConstruction.tick(level);
         if(event.getServer().getTickCount()%20==0) {BuildingRemovalJournal.get(event.getServer()).recover(event.getServer());BuildingMoveSession.recoverAbandoned(event.getServer());}
         if(event.getServer().getTickCount()%20==0) for(var player:event.getServer().getPlayerList().getPlayers()) BuildingDrafts.get(event.getServer()).synchronize(player);
+        if (event.getServer().getTickCount() % 20 == 0)
+            for (var player : event.getServer().getPlayerList().getPlayers())
+                com.stardew.craft.farm.MarlonSlimeVisit.deliverOverflow(player);
         if (event.getServer().getTickCount() % 100 != 0) return;
         ServerLevel level = event.getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         if (level != null) onNewDay(level);
@@ -76,7 +93,7 @@ public final class BuildingRuntimeEvents {
         var data = BuildingWorldData.get(level.getServer());
         for (var record : data.all()) {
             if (!record.dimension().equals(level.dimension().location()) || !UtilityBuildings.managed(record.family()) || !UtilityBuildings.supported(record.family())&&!PrefabDefinitions.available(record)) continue;
-            if(data.moveLift(record.id())!=null){PROJECTED.remove(record.id());continue;}
+            if(data.hiddenForMove(record.id())){PROJECTED.remove(record.id());continue;}
             var transfer = data.transfer(record.id());
             if (transfer != null) {
                 for (var bounds : java.util.List.of(transfer.before().claim(), transfer.after().claim())) {
@@ -91,12 +108,23 @@ public final class BuildingRuntimeEvents {
                 else UtilityBuildings.refresh(level, record);
                 continue;
             }
+            if (HutchManagerPlacement.legacy(record)) {
+                if (!HutchManagerPlacement.migrate(level, data, record)) continue;
+                PROJECTED.remove(record.id());
+                record = data.find(record.id());
+            }
             var order = data.order(record.id());
             if (order == null) {
                 if (record.phase() == BuildingRecord.Phase.READY) {
+                    if (UtilityBuildings.SLIME_HUTCH.equals(record.family())) {
+                        com.stardew.craft.farm.SlimeHutchRoom.prepare(level, data, record);
+                        com.stardew.craft.farm.SlimeHutchRoom.recordCompletion(level, record);
+                    }
                     com.stardew.craft.horse.StableHorses.ensurePresent(level, record);
                     if (!level.hasChunksAt(record.claim().min(), record.claim().maxInclusive())) PROJECTED.remove(record.id());
-                    else if (!PROJECTED.getOrDefault(record.id(), "").equals("ready:" + record.revision())) {
+                    else if (!PROJECTED.getOrDefault(record.id(), "").equals("ready:" + record.revision())
+                            || (UtilityBuildings.SLIME_HUTCH.equals(record.family())
+                            && com.stardew.craft.farm.SlimeHutchRoom.missingDoorBacking(level, record))) {
                         BuildingPlacementService.reconcileCompleted(level, record);
                         if (UtilityBuildings.supported(record.family())) {
                             UtilityBuildings.refresh(level, data.find(record.id()));

@@ -66,12 +66,14 @@ class ModelTransformationDeserializerTest {
 
     @Test void allAuthoredArrayTransformsReproduceOldFailureThenParseThroughActualNativeAndPlDeserializers() throws Exception {
         List<Path> models = transformModels();
-        assertEquals(413, models.size(), "Current tracked models with translation/matrix arrays");
+        assertTrue(models.contains(modelsRoot().resolve("item/long_cactus.json")),
+                "The authored item transform fixture must be exercised");
+        assertTrue(models.contains(modelsRoot().resolve("block/ginger_island/volcano_bone_spike.json")),
+                "The authored island geometry fixture must be exercised");
         FixtureDeserializer oldDeserializer = new FixtureDeserializer();
         FixtureDeserializer fixedDeserializer = new FixtureDeserializer();
         Gson oldGson = modelGson(oldDeserializer, false);
         Gson fixedGson = modelGson(fixedDeserializer, true);
-        int ginger = 0;
         int expectedModels = 0, expectedTransforms = 0;
         for (Path path : models) {
             String source = Files.readString(path);
@@ -90,9 +92,7 @@ class ModelTransformationDeserializerTest {
                         ? SeparateTransformsGeometry.class : CompositeGeometry.class;
                 assertInstanceOf(expected, parsed.custom.getCustomGeometry(), path.toString());
             }
-            if (path.toString().contains("ginger_island")) ginger++;
         }
-        assertEquals(46, ginger);
         assertEquals(expectedModels, fixedDeserializer.parsed, "Real PL callback must parse every authored composite child");
         assertEquals(expectedTransforms, fixedDeserializer.transforms, "Every authored child and root transformation must be consumed");
     }

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "stardewcraft:cinema/foyer_tiles/joja/163",
+    "particle": "stardewcraft:cinema/foyer_tiles/joja/163",
+    "bottom": "stardewcraft:block/deco/flooring/cinema_66",
+    "side": "stardewcraft:block/deco/flooring/cinema_66"
+  }
+}

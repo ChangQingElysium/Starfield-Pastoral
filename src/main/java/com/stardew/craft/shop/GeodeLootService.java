@@ -1,5 +1,7 @@
 package com.stardew.craft.shop;
 
+import com.stardew.craft.inventory.FarmBackpack;
+
 import com.stardew.craft.farm.FarmInstanceRegistry;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.mining.GoldenWalnutData;
@@ -31,7 +33,7 @@ public class GeodeLootService {
 
     public static void handleGeodeCrack(ServerPlayer player, int slot) {
         if (pendingTreasure.containsKey(player.getUUID())) return;
-        if (slot < 0 || slot >= player.getInventory().getContainerSize()) return;
+        if (slot < 0 || slot >= FarmBackpack.capacity(player)) return;
 
         ItemStack geodeStack = player.getInventory().getItem(slot);
         if (geodeStack.isEmpty()) return;
@@ -208,7 +210,7 @@ public class GeodeLootService {
 
     private static int countFreeSlots(ServerPlayer player) {
         int count = 0;
-        for (int i = 0; i < 36; i++) {
+        for (int i = 0; i < FarmBackpack.capacity(player); i++) {
             if (player.getInventory().getItem(i).isEmpty()) count++;
         }
         return count;

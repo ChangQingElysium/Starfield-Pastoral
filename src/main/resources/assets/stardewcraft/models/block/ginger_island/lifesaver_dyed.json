@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/ginger_island/lifesaver",
+  "textures": {
+    "tube": "stardewcraft:block/ginger_island/lifesaver_primer"
+  }
+}

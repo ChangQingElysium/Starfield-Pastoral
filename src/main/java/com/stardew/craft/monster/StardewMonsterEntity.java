@@ -31,6 +31,9 @@ public abstract class StardewMonsterEntity extends Monster {
         xpReward = 0;
     }
     protected abstract ResourceLocation definitionId();
+    protected boolean acceptsSavedDefinition(MonsterState saved) {
+        return saved.identity().equals(definitionId());
+    }
     protected abstract void configureSpawn(MonsterDefinition definition, MonsterSpawnContext context);
     public final MonsterState monsterState() { return monsterState; }
     public final boolean initialized() { return monsterState != null; }
@@ -128,6 +131,10 @@ public abstract class StardewMonsterEntity extends Monster {
     }
 
     @Override public void tick() {
+        if (!level().isClientSide && com.stardew.craft.mining.QuarryPopulation.expired(this)) {
+            discard();
+            return;
+        }
         if (level() instanceof net.minecraft.server.level.ServerLevel level && getPersistentData().contains("VolcanoSpawnDay")) {
             var tag = getPersistentData();
             int floor = tag.contains("VolcanoFloor") ? tag.getInt("VolcanoFloor")
@@ -232,8 +239,9 @@ public abstract class StardewMonsterEntity extends Monster {
     @Override public void readAdditionalSaveData(CompoundTag tag) {
         super.readAdditionalSaveData(tag);
         if (tag.contains("MonsterRuntime")) {
-            monsterState = MonsterState.load(tag.getCompound("MonsterRuntime"));
-            if (!monsterState.identity().equals(definitionId())) throw new IllegalArgumentException("Monster identity/type mismatch");
+            var saved = MonsterState.load(tag.getCompound("MonsterRuntime"));
+            if (!acceptsSavedDefinition(saved)) throw new IllegalArgumentException("Monster identity/type mismatch");
+            monsterState = saved;
             replaceCombatStats(monsterState.stats());
         }
         sourceHitRecoveryTicks = Math.max(0, tag.getInt("SourceHitRecoveryTicks"));

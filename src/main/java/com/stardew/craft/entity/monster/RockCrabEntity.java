@@ -33,6 +33,7 @@ public final class RockCrabEntity extends StardewMonsterEntity {
     private static final EntityDataAccessor<Boolean> SHELL_GONE = SynchedEntityData.defineId(RockCrabEntity.class,EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Boolean> MOVING = SynchedEntityData.defineId(RockCrabEntity.class,EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Long> HIT_START = SynchedEntityData.defineId(RockCrabEntity.class,EntityDataSerializers.LONG);
+    private static final EntityDataAccessor<Long> MOVE_START = SynchedEntityData.defineId(RockCrabEntity.class,EntityDataSerializers.LONG);
     private final String variant;
     private final SourceGroundMovement movement;
     private boolean waiter;
@@ -44,10 +45,12 @@ public final class RockCrabEntity extends StardewMonsterEntity {
     public RockCrabEntity(EntityType<? extends RockCrabEntity> type, Level level, String variant) {
         super(type, level);
         this.variant = variant;
-        movement = new SourceGroundMovement(this, variant.equals("rock_crab") || stickBug() ? 2 : 3, 2);
+        movement = new SourceGroundMovement(this, variant.equals("rock_crab") || truffle() || stickBug() ? 2 : 3, 2);
         if (stickBug()) addTag("sd_mob_stick_bug");
-        else if (!magmaCap()) addTag("sd_mob_crab");
+        else if (!magmaCap() && !truffle()) addTag("sd_mob_crab");
     }
+    public boolean truffle() { return "truffle_crab".equals(variant); }
+    @Override protected boolean shouldDespawnInPeaceful() { return !truffle() && super.shouldDespawnInPeaceful(); }
     public boolean magmaCap() { return "false_magma_cap".equals(variant); }
     public boolean stickBug() { return "stick_bug".equals(variant); }
     public String variant() { return variant; }
@@ -73,14 +76,15 @@ public final class RockCrabEntity extends StardewMonsterEntity {
         }
         var resolved=MonsterStatResolver.base(definition,context,random);
         setInitialHealth(resolved.initialHealth());replaceCombatStats(resolved.combat());
-        waiter=random.nextDouble()<.4 && !magmaCap();
+        waiter=random.nextDouble()<.4 && !magmaCap() && !truffle();
         if(variant.equals("iridium_crab"))waiter=true;
     }
     @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);builder.define(SHELL,5);builder.define(SHELL_GONE,false);builder.define(MOVING,false);builder.define(HIT_START,-100L);
+        super.defineSynchedData(builder);builder.define(SHELL,5);builder.define(SHELL_GONE,false);builder.define(MOVING,false);builder.define(HIT_START,-100L);builder.define(MOVE_START,-100L);
     }
     public int shellHealth() { return entityData.get(SHELL); }
     public boolean shellGone() { return entityData.get(SHELL_GONE); }
+    public double moveTime(float partial) { return (level().getGameTime()-entityData.get(MOVE_START)+partial)/20.; }
     public boolean moving() { return entityData.get(MOVING); }
     public boolean waiter() { return waiter; }
     public double shellHitTime(float partial) { return (level().getGameTime()-entityData.get(HIT_START)+partial)/20.; }
@@ -98,6 +102,11 @@ public final class RockCrabEntity extends StardewMonsterEntity {
         var nearest=level().getNearestPlayer(getX(),getY(),getZ(),64,e->e instanceof Player p&&valid(p));
         setTarget(nearest);var target=nearest;
         double beforeX=getX(),beforeZ=getZ();
+        // The farm variant exposes its legs at one tile, then stays exposed and flees.
+        if (truffle() && !shellGone() && target != null
+                && Math.abs(getBlockX() - target.getBlockX()) <= 1
+                && Math.abs(getBlockZ() - target.getBlockZ()) <= 1
+                && Math.abs(getY() - target.getY()) <= 1.5) breakShell();
         movement.slipperiness(slipperiness);
         for(int sub=0;sub<3;sub++) {
             if(stunMilliseconds>0){stunMilliseconds=Math.max(0,stunMilliseconds-16);continue;}
@@ -106,12 +115,13 @@ public final class RockCrabEntity extends StardewMonsterEntity {
                 movement.faceTarget(target);movement.direction((movement.facing()+2)%4);
                 movement.tick(null,false,0,false,0,()->{});
             } else {
-                boolean pursue=target!=null&&!waiter&&withinNotice(getBlockX(),getBlockZ(),target.getBlockX(),target.getBlockZ());
+                boolean pursue=!truffle()&&target!=null&&!waiter&&withinNotice(getBlockX(),getBlockZ(),target.getBlockX(),target.getBlockZ());
                 if(!pursue)movement.halt();
                 movement.tick(pursue?target:null,pursue,3,true,0,()->{});
             }
         }
         boolean moved=Math.abs(getX()-beforeX)+Math.abs(getZ()-beforeZ)>.00001;
+        if (moving() != moved) entityData.set(MOVE_START, level().getGameTime());
         entityData.set(MOVING,moved);
         // An obstructed/stopped shelled crab returns to frame % 4 == 0, even with a nearby target.
         startAction(shellGone()?BARE:moved?ACTIVE:DISGUISE,false);
@@ -167,7 +177,13 @@ public final class RockCrabEntity extends StardewMonsterEntity {
         boolean explosion=source.is(DamageTypeTags.IS_EXPLOSION);
         if(!explosion&&source.getDirectEntity() instanceof Player p&&p.getMainHandItem().is(ItemTags.PICKAXES)&&shellHealth()>0){pickShell(p);return false;}
         if(!level().isClientSide&&explosion&&!stickBug())breakShell();
-        if(disguised()) { if(!level().isClientSide)playSound(ModSounds.CRAFTING.get(),1,1);return false; }
+        if(disguised()) {
+            if(!level().isClientSide) {
+                if (truffle()) entityData.set(HIT_START, level().getGameTime());
+                playSound(ModSounds.CRAFTING.get(),1,1);
+            }
+            return false;
+        }
         float before=getHealth();boolean result=super.hurt(source,amount);
         if(!level().isClientSide&&getHealth()<before) {
             slipperiness=3;

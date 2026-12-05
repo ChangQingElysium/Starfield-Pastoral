@@ -1,0 +1,23 @@
+{
+  "parent": "stardewcraft:block/budget_tv/original",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/budget_tv/original"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/budget_tv"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:block/budget_tv/painted"
+    }
+  ]
+}

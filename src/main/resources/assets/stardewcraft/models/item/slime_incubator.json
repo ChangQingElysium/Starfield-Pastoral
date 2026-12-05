@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/original_bc_156",
+    "particle": "stardewcraft:block/building/slime_incubator_particle"
+  }
+}

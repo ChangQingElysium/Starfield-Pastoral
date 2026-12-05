@@ -1,0 +1,99 @@
+{
+ "render_type": "minecraft:cutout",
+ "texture_size": [
+  256,
+  256
+ ],
+ "textures": {
+  "0": "stardewcraft:block/decor/junimo_fireplace/body",
+  "particle": "stardewcraft:block/decor/junimo_fireplace/particle"
+ },
+ "elements": [
+  {
+   "name": "左披肩",
+   "from": [
+    1.5,
+    -3,
+    1.75
+   ],
+   "to": [
+    6.5,
+    20,
+    13.75
+   ],
+   "faces": {
+    "north": {
+     "uv": [
+      11.0625,
+      0.75,
+      11.375,
+      2.1875
+     ],
+     "texture": "#0",
+     "tintindex": 1
+    },
+    "south": {
+     "uv": [
+      11.4375,
+      0.75,
+      11.75,
+      2.1875
+     ],
+     "texture": "#0",
+     "tintindex": 1
+    },
+    "east": {
+     "uv": [
+      11.8125,
+      0.75,
+      12.5625,
+      2.1875
+     ],
+     "texture": "#0",
+     "tintindex": 1
+    },
+    "west": {
+     "uv": [
+      12.625,
+      0.75,
+      13.375,
+      2.1875
+     ],
+     "texture": "#0",
+     "tintindex": 1
+    },
+    "up": {
+     "uv": [
+      13.4375,
+      0.75,
+      13.75,
+      1.5
+     ],
+     "texture": "#0",
+     "tintindex": 1
+    },
+    "down": {
+     "uv": [
+      13.8125,
+      0.75,
+      14.125,
+      1.5
+     ],
+     "texture": "#0",
+     "tintindex": 1
+    }
+   },
+   "rotation": {
+    "angle": -22.5,
+    "axis": "z",
+    "origin": [
+     4,
+     -2,
+     8
+    ]
+   }
+  }
+ ],
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false
+}

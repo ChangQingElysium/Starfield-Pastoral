@@ -38,6 +38,11 @@ public final class OrdinaryMineEncounters {
             var data=manager.getFloorData(address);
             if(data==null || data.getGenerationVersion()!=OrdinaryMineRuntime.VERSION || data.isTreasureRoom() || current.containsKey(address))continue;
             var party=address.party(level);
+            if(data.quarry()) {
+                if(level.random.nextDouble()<.1 && level.getServer().getPlayerList().getPlayers().stream()
+                        .noneMatch(p->p.hasEffect(ModMobEffects.AVOID_MONSTERS))) spawnFlying(level,address,data);
+                continue;
+            }
             if(!MineMonsterSpawnHandler.isImplemented(flyingMonster(floor, data.difficulty()))
                     && !(floor>=171 && MineMonsterSpawnHandler.isImplemented("iridium_bat")))continue;
             if(level.random.nextDouble()>=.1 || (data.difficulty()==0
@@ -71,6 +76,7 @@ public final class OrdinaryMineEncounters {
             if(value.equals(sent.get(p)) && !(swarm!=null && advanced && now%20==0)) continue;
             var atmosphere=generation==null || address.number()<=0
                     ? new MineAtmosphere(address.number(),false,false)
+                    : generation.quarry() ? new MineAtmosphere(address.number(),false,generation.difficulty()>0,true)
                     : MineAtmosphere.forRoom(OrdinaryMineLayout.load(level,address),address.number(),generation.difficulty());
             PacketDistributor.sendToPlayer(p,new MineAtmospherePacket(address,atmosphere,
                     swarm==null?0:(int)Math.max(0,swarm.endsAt()-now)));
@@ -97,7 +103,7 @@ public final class OrdinaryMineEncounters {
     }
     static Mob spawnFlying(ServerLevel level,MineFloorAddress address,MineFloorData data) {
         int floor=address.number();
-        String kind=flyingMonster(floor, data.difficulty());if(kind.isEmpty())return null;
+        String kind=data.quarry()?"haunted_skull":flyingMonster(floor, data.difficulty());if(kind.isEmpty())return null;
         if(floor>=171 && level.random.nextBoolean())kind="iridium_bat";
         if(!MineMonsterSpawnHandler.isImplemented(kind))return null;
         var layout=OrdinaryMineLayout.load(level,address);
@@ -110,10 +116,26 @@ public final class OrdinaryMineEncounters {
         }
         // Preserve the source edge choice; physical fliers resolve a loaded interior air point at spawn.
         var p=layout.position(address,x,z);
+        if(data.quarry()) {
+            var players=level.players().stream().filter(player->MineFloorAddress.at(player.blockPosition()).equals(address)).toList();
+            int edgeX=x,edgeZ=z;
+            p=layout.cells.stream().filter(c->c.reachable() && c.solid())
+                    .sorted(java.util.Comparator.comparingInt(c->Math.abs(c.x()-edgeX)+Math.abs(c.z()-edgeZ)))
+                    .map(c->layout.position(address,c.x(),c.z()).above(2))
+                    .filter(q->level.hasChunkAt(q) && level.isEmptyBlock(q)
+                            && players.stream().noneMatch(player->player.distanceToSqr(Vec3.atCenterOf(q))<144)
+                            && players.stream().anyMatch(player->player.distanceToSqr(Vec3.atCenterOf(q))<48*48))
+                    .findFirst().orElse(null);
+            if(p==null) return null;
+        }
         var mob=MineMonsterSpawnHandler.spawnConfiguredMonster(level,kind,Vec3.atBottomCenterOf(p),0,com.stardew.craft.monster.MonsterSpawnContext.mine(level,address,data),
                 m->{m.setPersistenceRequired();m.addTag(OrdinaryMineRuntime.MOB_TAG);m.addTag("sd_focused_on_farmers");});
         if(mob!=null) {
             data.addGeneratedMonster(mob.getUUID());MineFloorDataManager.get(level).setFloorData(address,data);
+            if(data.quarry()) for(var player:level.players()) {
+                if(MineFloorAddress.at(player.blockPosition()).equals(address))
+                    player.playNotifySound(com.stardew.craft.sound.ModSounds.ROCK_GOLEM_HIT.get(),net.minecraft.sounds.SoundSource.HOSTILE,1,1);
+            }
             if (mob instanceof com.stardew.craft.entity.monster.MineBatEntity bat) {
                 bat.startPursuit();
                 bat.playSound(com.stardew.craft.sound.ModSounds.BAT_SCREECH.get(), 1, 1);

@@ -16,7 +16,7 @@ import net.neoforged.api.distmarker.OnlyIn;
 @OnlyIn(Dist.CLIENT)
 public final class AquariumScreen extends AbstractContainerScreen<AquariumMenu> implements StardewGuiContentSize {
     public AquariumScreen(AquariumMenu menu, Inventory inventory, Component title) {
-        super(menu, inventory, title); imageWidth = 32 + menu.capacity() * 54; imageHeight = 232;
+        super(menu, inventory, title); imageWidth = 32 + Math.max(9, menu.capacity() + 2 * menu.groundCapacity()) * 18; imageHeight = 232;
     }
     @Override public int minimumCanvasWidth() { return imageWidth + 36; }
     @Override public int minimumCanvasHeight() { return 264; }
@@ -31,11 +31,19 @@ public final class AquariumScreen extends AbstractContainerScreen<AquariumMenu> 
     @Override protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
         label(g, title, 12, 8, imageWidth - 24);
         int y = 35 - StardewFonts.lineHeight(StardewFonts.small()) - 3;
-        int groupWidth = menu.capacity() * 18;
-        label(g, Component.translatable("stardewcraft.aquarium.swim"), 12, y, groupWidth - 1);
-        label(g, Component.translatable("stardewcraft.aquarium.ground"), 16 + groupWidth, y, groupWidth - 1);
-        label(g, Component.translatable("stardewcraft.aquarium.hats"), 20 + groupWidth * 2, y, groupWidth);
-        label(g, Component.translatable("stardewcraft.aquarium.decorations"), menu.lowerPanelOffset() + 34, 77 - StardewFonts.lineHeight(StardewFonts.small()) - 3, 130);
+        if (menu.capacity() == 1) {
+            label(g, Component.translatable("stardewcraft.aquarium.swim"), 16, y, 80);
+            label(g, Component.translatable("stardewcraft.aquarium.ground"), 106, y, 80);
+            label(g, Component.translatable("stardewcraft.aquarium.hats"), 16, y + 42, 80);
+            label(g, Component.translatable("stardewcraft.aquarium.decorations"), 106, y + 42, 80);
+        } else {
+            int groupWidth = menu.capacity() * 18;
+            int groundWidth = menu.groundCapacity() * 18;
+            label(g, Component.translatable("stardewcraft.aquarium.swim"), 12, y, groupWidth - 1);
+            label(g, Component.translatable("stardewcraft.aquarium.ground"), 16 + groupWidth, y, groundWidth - 1);
+            label(g, Component.translatable("stardewcraft.aquarium.hats"), 20 + groupWidth + groundWidth, y, groundWidth);
+            label(g, Component.translatable("stardewcraft.aquarium.decorations"), menu.lowerPanelOffset() + 34, 77 - StardewFonts.lineHeight(StardewFonts.small()) - 3, 130);
+        }
         label(g, Component.translatable("stardewcraft.aquarium.hint"), menu.lowerPanelOffset() + 12, 117, 172);
         label(g, playerInventoryTitle, menu.lowerPanelOffset() + 16, 145 - StardewFonts.lineHeight(StardewFonts.small()) - 3, 162);
     }

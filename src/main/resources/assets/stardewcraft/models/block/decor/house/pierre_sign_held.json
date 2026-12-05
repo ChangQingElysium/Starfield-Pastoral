@@ -1,0 +1,796 @@
+{
+  "parent": "stardewcraft:block/decor/house/pierre_sign",
+  "elements": [
+    {
+      "name": "pierre_木质牌芯",
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0,
+          12,
+          0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.5,
+            1,
+            15.5,
+            15
+          ],
+          "texture": "#lettering"
+        },
+        "south": {
+          "uv": [
+            0.25,
+            5.25,
+            7.75,
+            8.75
+          ],
+          "texture": "#0"
+        }
+      },
+      "from": [
+        -7,
+        -1,
+        6.5
+      ],
+      "to": [
+        23,
+        13,
+        9.5
+      ]
+    },
+    {
+      "name": "pierre_上边框",
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0,
+          12,
+          0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            0.0,
+            7.75,
+            0.25
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        },
+        "east": {
+          "uv": [
+            9.0,
+            0.0,
+            10.0,
+            0.25
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        },
+        "south": {
+          "uv": [
+            0.25,
+            5.0,
+            7.75,
+            5.25
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        },
+        "west": {
+          "uv": [
+            10.0,
+            0.0,
+            11.0,
+            0.25
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        },
+        "up": {
+          "uv": [
+            0.25,
+            10.0,
+            7.75,
+            11.0
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        },
+        "down": {
+          "uv": [
+            0.25,
+            11.5,
+            7.75,
+            12.5
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        }
+      },
+      "from": [
+        -7,
+        13,
+        5.5
+      ],
+      "to": [
+        23,
+        14,
+        9.5
+      ]
+    },
+    {
+      "name": "pierre_下边框",
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0,
+          12,
+          0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.25,
+            3.75,
+            7.75,
+            4.0
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        },
+        "east": {
+          "uv": [
+            9.0,
+            3.75,
+            10.0,
+            4.0
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        },
+        "south": {
+          "uv": [
+            0.25,
+            8.75,
+            7.75,
+            9.0
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        },
+        "west": {
+          "uv": [
+            10.0,
+            3.75,
+            11.0,
+            4.0
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        },
+        "up": {
+          "uv": [
+            0.25,
+            13.0,
+            7.75,
+            14.0
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        },
+        "down": {
+          "uv": [
+            0.25,
+            14.5,
+            7.75,
+            15.5
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        }
+      },
+      "from": [
+        -7,
+        -2,
+        5.5
+      ],
+      "to": [
+        23,
+        -1,
+        9.5
+      ]
+    },
+    {
+      "name": "pierre_左边框",
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0,
+          12,
+          0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            7.75,
+            0.25,
+            8.0,
+            3.75
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        },
+        "east": {
+          "uv": [
+            10.0,
+            8.5,
+            11.0,
+            12.0
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        },
+        "south": {
+          "uv": [
+            0.0,
+            5.25,
+            0.25,
+            8.75
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        },
+        "west": {
+          "uv": [
+            8.75,
+            8.5,
+            9.75,
+            12.0
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        },
+        "up": {
+          "uv": [
+            0.0,
+            10.0,
+            0.25,
+            11.0
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        },
+        "down": {
+          "uv": [
+            0.0,
+            11.5,
+            0.25,
+            12.5
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        }
+      },
+      "from": [
+        -8,
+        -1,
+        5.5
+      ],
+      "to": [
+        -7,
+        13,
+        9.5
+      ]
+    },
+    {
+      "name": "pierre_右边框",
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0,
+          12,
+          0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.25,
+            0.25,
+            3.75
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        },
+        "east": {
+          "uv": [
+            11.5,
+            8.5,
+            12.5,
+            12.0
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        },
+        "south": {
+          "uv": [
+            7.75,
+            5.25,
+            8.0,
+            8.75
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        },
+        "west": {
+          "uv": [
+            13.0,
+            8.5,
+            14.0,
+            12.0
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        },
+        "up": {
+          "uv": [
+            7.75,
+            10.0,
+            8.0,
+            11.0
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        },
+        "down": {
+          "uv": [
+            7.75,
+            11.5,
+            8.0,
+            12.5
+          ],
+          "texture": "#rim",
+          "tintindex": 1
+        }
+      },
+      "from": [
+        23,
+        -1,
+        5.5
+      ],
+      "to": [
+        24,
+        13,
+        9.5
+      ]
+    },
+    {
+      "name": "pierre_挂耳7",
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0,
+          12,
+          0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            12.25,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            13.5,
+            0.0,
+            14.0,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            13.0,
+            0.0,
+            13.25,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            13.5,
+            0.0,
+            14.0,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            14.0,
+            0.0,
+            14.25,
+            0.5
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            15.0,
+            0.0,
+            15.25,
+            0.5
+          ],
+          "texture": "#0"
+        }
+      },
+      "from": [
+        -1,
+        14,
+        7.5
+      ],
+      "to": [
+        0,
+        18,
+        9.5
+      ]
+    },
+    {
+      "name": "pierre_背侧安装片7",
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0,
+          12,
+          0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            2.0,
+            12.75,
+            2.5
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            13.5,
+            2.0,
+            13.75,
+            2.5
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            13.0,
+            2.0,
+            13.75,
+            2.5
+          ],
+          "texture": "#0",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            13.5,
+            2.0,
+            13.75,
+            2.5
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            14.0,
+            2.0,
+            14.75,
+            2.25
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            15.0,
+            2.0,
+            15.75,
+            2.25
+          ],
+          "texture": "#0"
+        }
+      },
+      "from": [
+        -2,
+        16,
+        9.5
+      ],
+      "to": [
+        1,
+        18,
+        10.5
+      ]
+    },
+    {
+      "name": "pierre_挂耳23",
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0,
+          12,
+          0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            0.0,
+            12.25,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            13.5,
+            0.0,
+            14.0,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            13.0,
+            0.0,
+            13.25,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            13.5,
+            0.0,
+            14.0,
+            1.0
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            14.0,
+            0.0,
+            14.25,
+            0.5
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            15.0,
+            0.0,
+            15.25,
+            0.5
+          ],
+          "texture": "#0"
+        }
+      },
+      "from": [
+        15,
+        14,
+        7.5
+      ],
+      "to": [
+        16,
+        18,
+        9.5
+      ]
+    },
+    {
+      "name": "pierre_背侧安装片23",
+      "rotation": {
+        "angle": 0,
+        "axis": "y",
+        "origin": [
+          0,
+          12,
+          0
+        ]
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            12.0,
+            2.0,
+            12.75,
+            2.5
+          ],
+          "texture": "#0"
+        },
+        "east": {
+          "uv": [
+            13.5,
+            2.0,
+            13.75,
+            2.5
+          ],
+          "texture": "#0"
+        },
+        "south": {
+          "uv": [
+            13.0,
+            2.0,
+            13.75,
+            2.5
+          ],
+          "texture": "#0",
+          "cullface": "south"
+        },
+        "west": {
+          "uv": [
+            13.5,
+            2.0,
+            13.75,
+            2.5
+          ],
+          "texture": "#0"
+        },
+        "up": {
+          "uv": [
+            14.0,
+            2.0,
+            14.75,
+            2.25
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            15.0,
+            2.0,
+            15.75,
+            2.25
+          ],
+          "texture": "#0"
+        }
+      },
+      "from": [
+        14,
+        16,
+        9.5
+      ],
+      "to": [
+        17,
+        18,
+        10.5
+      ]
+    }
+  ],
+  "display": {
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        -3,
+        5,
+        -1
+      ],
+      "scale": [
+        0.255,
+        0.255,
+        0.255
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.35,
+        0.35,
+        0.35
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        -3,
+        5,
+        -1
+      ],
+      "scale": [
+        0.255,
+        0.255,
+        0.255
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        0,
+        2,
+        0
+      ],
+      "scale": [
+        0.35,
+        0.35,
+        0.35
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "translation": [
+        0,
+        2,
+        0
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ],
+      "translation": [
+        0,
+        2,
+        0
+      ]
+    }
+  }
+}

@@ -34,6 +34,11 @@ public final class GingerIslandBlocks {
         if (asset.id().equals("ginger_sand_duggy_hole"))
             return new MapDecorStaticBlock(props.noOcclusion().mapColor(MapColor.SAND).sound(SoundType.SAND)
                     .strength(.5F), asset.model(), 0, 0, 0, 16, 16, 16);
+        if (asset.id().equals("ginger_volcano_photo") || asset.id().equals("ginger_foliage_print")
+                || asset.id().equals("ginger_physics_101") || asset.id().equals("ginger_lifesaver"))
+            return new IslandWallHangingBlock(asset.id().equals("ginger_lifesaver")
+                    ? props.noOcclusion().mapColor(MapColor.COLOR_ORANGE).strength(.8F).sound(SoundType.WOOL)
+                    : props.noOcclusion(), asset.model());
         if (asset.id().equals("ginger_tropical_chair"))
             return new com.stardew.craft.block.utility.UpholsteredChairBlock(props.noOcclusion(),
                     asset.model(), 12.0 / 16.0);
@@ -109,8 +114,7 @@ public final class GingerIslandBlocks {
             case "tv" -> new com.stardew.craft.block.tv.TVBlock(props.noOcclusion(), asset.model());
             case "heavy_tapper" -> new HeavyTapperBlock(props.sound(SoundType.METAL).noOcclusion(), asset.model());
             case "ostrich_incubator" -> new OstrichIncubatorBlock(props.sound(SoundType.METAL).noOcclusion());
-            case "fireplace" -> new IslandFlameBlock(props.sound(SoundType.STONE).noOcclusion(), asset.model(), true,
-                    new net.minecraft.world.phys.Vec3(1, 8.0 / 16, 5.0 / 16));
+            case "fireplace" -> new IslandStoveBlock(props.sound(SoundType.METAL).strength(1.5F).noOcclusion(), asset.model());
             case "altar_torch" -> new IslandFlameBlock(props.noOcclusion(), asset.model(), false,
                     new net.minecraft.world.phys.Vec3(.5, 25.0 / 16, .5));
             case "jungle_torch" -> new IslandFlameBlock(props.noOcclusion(), asset.model(), true,

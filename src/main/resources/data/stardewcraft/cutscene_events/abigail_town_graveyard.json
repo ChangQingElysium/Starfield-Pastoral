@@ -692,7 +692,7 @@
       "x": 30.34,
       "y": 64,
       "z": 38.75,
-      "speed": 0.115
+      "source_speed": 4
     },
     {
       "cmd": "face_actor",
@@ -710,7 +710,7 @@
       "x": 30.34,
       "y": 64,
       "z": 40.99,
-      "speed": 0.115
+      "source_speed": 6
     },
     {
       "cmd": "face_actor",
@@ -728,7 +728,7 @@
       "x": 30.34,
       "y": 64,
       "z": 44.35,
-      "speed": 0.115
+      "source_speed": 6
     },
     {
       "cmd": "face_actor",
@@ -781,6 +781,15 @@
       "ticks": 20
     },
     {
+      "cmd": "camera",
+      "x": 30.8,
+      "y": 67.6,
+      "z": 54.0,
+      "yaw": 180,
+      "pitch": 26,
+      "ticks": 0
+    },
+    {
       "cmd": "simultaneous",
       "commands": [
         {
@@ -792,7 +801,7 @@
               "x": 30.34,
               "y": 64,
               "z": 48.83,
-              "speed": 0.17
+              "source_speed": 4
             },
             {
               "cmd": "navigate_actor",
@@ -800,7 +809,7 @@
               "x": 39.62,
               "y": 64,
               "z": 48.83,
-              "speed": 0.17
+              "source_speed": 6
             }
           ]
         },
@@ -813,7 +822,7 @@
               "x": 31.5,
               "y": 64,
               "z": 48.83,
-              "speed": 0.17
+              "source_speed": 8
             },
             {
               "cmd": "navigate_actor",
@@ -821,27 +830,36 @@
               "x": 40.78,
               "y": 64,
               "z": 48.83,
-              "speed": 0.17
+              "source_speed": 6
             }
           ]
         },
         {
           "cmd": "camera",
-          "x": 37.1,
-          "y": 66.58,
-          "z": 52.35,
-          "yaw": 161.15,
-          "pitch": 27.27,
-          "ticks": 67
+          "x": 37.8,
+          "y": 67.6,
+          "z": 54.0,
+          "yaw": 180,
+          "pitch": 26,
+          "ticks": 58
+        },
+        {
+          "cmd": "scene_sequence",
+          "commands": [
+            {
+              "cmd": "pause",
+              "ticks": 24
+            },
+            {
+              "cmd": "text_above_head",
+              "actor": "pierre",
+              "text": "event.abigail_grave.line96",
+              "ticks": 28,
+              "background": false
+            }
+          ]
         }
       ]
-    },
-    {
-      "cmd": "text_above_head",
-      "actor": "pierre",
-      "text": "event.abigail_grave.line96",
-      "ticks": 28,
-      "background": false
     },
     {
       "cmd": "fade",

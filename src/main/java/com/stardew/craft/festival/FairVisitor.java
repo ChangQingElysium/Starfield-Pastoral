@@ -18,18 +18,24 @@ public enum FairVisitor {
     PARENT("fair_simon_parent", "family", feet(1, 8), feet(6, 3)),
     SIMON("fair_simon", "family", feet(2, 8), feet(7, 3)),
     TOWN("fair_town_visitor", "town", feet(10, 10), feet(-9, 2)),
-    DINER("fair_barbecue_guest", "sandwich", new Vec3(2.94, 66, -33.44), null);
+    DINER("fair_barbecue_guest", "sandwich", new Vec3(2.94, 66, -33.44), null, 180);
 
     private final String model;
     private final String dialogue;
     private final Vec3 odd, even;
+    private final float yaw;
     private final UUID id;
 
     FairVisitor(String model, String dialogue, Vec3 odd, Vec3 even) {
+        this(model, dialogue, odd, even, 0);
+    }
+
+    FairVisitor(String model, String dialogue, Vec3 odd, Vec3 even, float yaw) {
         this.model = model;
         this.dialogue = "stardewcraft.fair.visitor." + dialogue;
         this.odd = odd;
         this.even = even;
+        this.yaw = yaw;
         this.id = UUID.nameUUIDFromBytes(("stardewcraft:fall16/" + model).getBytes(StandardCharsets.UTF_8));
     }
 
@@ -62,7 +68,10 @@ public enum FairVisitor {
             Vec3 feet = evenYear ? visitor.even : visitor.odd;
             var previous = level.getEntity(visitor.id);
             if (previous instanceof EventActorEntity existing && visitor.matches(existing)) {
-                if (feet != null && existing.position().distanceToSqr(feet) < .0001) continue;
+                if (feet != null && existing.position().distanceToSqr(feet) < .0001) {
+                    visitor.face(existing);
+                    continue;
+                }
                 existing.discard();
             } else if (previous != null) continue;
             if (feet == null || !level.isPositionEntityTicking(BlockPos.containing(feet))) continue;
@@ -70,11 +79,16 @@ public enum FairVisitor {
             if (actor == null) continue;
             actor.setUUID(visitor.id);
             actor.setNpcId(visitor.model);
-            actor.moveTo(feet.x, feet.y, feet.z, 0, 0);
-            actor.setYHeadRot(0);
-            actor.setYBodyRot(0);
+            actor.moveTo(feet.x, feet.y, feet.z, visitor.yaw, 0);
+            visitor.face(actor);
             level.addFreshEntity(actor);
         }
+    }
+
+    private void face(EventActorEntity actor) {
+        actor.setYRot(yaw);
+        actor.setYHeadRot(yaw);
+        actor.setYBodyRot(yaw);
     }
 
     static void clear(ServerLevel level) {

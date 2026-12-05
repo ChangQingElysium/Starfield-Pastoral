@@ -28,7 +28,7 @@
     },
     {
       "type": "weather",
-      "weather": "sunny"
+      "weather": "not_raining"
     },
     {
       "type": "mail",
@@ -289,7 +289,7 @@
     {
       "cmd": "navigate_actor",
       "actor": "vincent",
-      "speed": 0.0834,
+      "source_speed": 4,
       "x": 55.5,
       "y": 66,
       "z": -39.5,
@@ -1323,7 +1323,7 @@
             {
               "cmd": "navigate_actor",
               "actor": "morris",
-              "speed": 0.09,
+              "source_speed": 4,
               "x": 32.5,
               "y": 1,
               "z": 22.5,
@@ -1395,6 +1395,21 @@
               "text": "event.cc_ceremony.punch.primitive"
             },
             {
+              "cmd": "move_actor",
+              "actor": "morris",
+              "x": 31.55,
+              "y": 1,
+              "z": 14.5,
+              "relative": false,
+              "anchor": "cc_interior",
+              "source_speed": 2
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "morris",
+              "face_actor": "pierre"
+            },
+            {
               "cmd": "speak",
               "npc_id": "pierre",
               "text": "event.cc_ceremony.punch.coward"
@@ -1408,6 +1423,21 @@
               "cmd": "speak",
               "npc_id": "morris",
               "text": "event.cc_ceremony.punch.insult"
+            },
+            {
+              "cmd": "move_actor",
+              "actor": "morris",
+              "x": 32.5,
+              "y": 1,
+              "z": 14.5,
+              "relative": false,
+              "anchor": "cc_interior",
+              "source_speed": 4
+            },
+            {
+              "cmd": "face_actor",
+              "actor": "morris",
+              "face_actor": "pierre"
             },
             {
               "cmd": "animate",
@@ -1448,10 +1478,25 @@
               "strength": 0.3
             },
             {
-              "cmd": "text_above_head",
-              "actor": "caroline",
-              "text": "event.cc_ceremony.punch.caroline",
-              "ticks": 40
+              "cmd": "simultaneous",
+              "commands": [
+                {
+                  "cmd": "move_actor",
+                  "actor": "caroline",
+                  "x": 24.5,
+                  "y": 1,
+                  "z": 13.5,
+                  "relative": false,
+                  "anchor": "cc_interior",
+                  "source_speed": 4
+                },
+                {
+                  "cmd": "text_above_head",
+                  "actor": "caroline",
+                  "text": "event.cc_ceremony.punch.caroline",
+                  "ticks": 40
+                }
+              ]
             },
             {
               "cmd": "face_actor",
@@ -1715,7 +1760,7 @@
       "cmd": "place_player",
       "x": 54.5,
       "y": 66,
-      "z": -48.5,
+      "z": -47.5,
       "yaw": 0,
       "pitch": 0
     },

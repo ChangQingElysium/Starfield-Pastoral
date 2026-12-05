@@ -5,6 +5,7 @@ import com.stardew.craft.mining.MineBuriedItems;
 import com.stardew.craft.gingerisland.SandDuggy;
 import com.stardew.craft.item.IStardewItem;
 import com.stardew.craft.item.ModItems;
+import com.stardew.craft.manager.ArtifactSpotDigService;
 import com.stardew.craft.enchantment.StardewEnchantments;
 import com.stardew.craft.player.PlayerStardewDataAPI;
 import com.stardew.craft.player.SkillType;
@@ -132,6 +133,15 @@ public class HoeItem extends Item implements IStardewItem {
     @Override
     public UseAnim getUseAnimation(@SuppressWarnings("null") ItemStack stack) {
         return UseAnim.BOW;
+    }
+
+    @Override
+    public InteractionResult onItemUseFirst(ItemStack stack, UseOnContext context) {
+        if (supportsCharging()) return InteractionResult.PASS;
+        Level level = context.getLevel();
+        BlockPos pos = ArtifactSpotDigService.target(level, context.getClickedPos());
+        // A spot is harvested before the loader starts a rollback-capable placement transaction.
+        return ArtifactSpotDigService.isSpot(level.getBlockState(pos)) ? useOn(context) : InteractionResult.PASS;
     }
 
     @SuppressWarnings("null")
@@ -263,7 +273,7 @@ public class HoeItem extends Item implements IStardewItem {
                 // 温室内部按 owner/farm 权限放行，不再一刀切豁免。
                 if (level instanceof ServerLevel sl
                         && com.stardew.craft.greenhouse.GreenhouseManager.isInGreenhouseInterior(sl, pos)) {
-                    return !com.stardew.craft.event.FarmAreaProtectionEvents.canModifyGreenhouseAt(sp, sl, pos);
+                    return !com.stardew.craft.event.FarmAreaProtectionEvents.canTillGround(sp, pos);
                 }
                 // 远古斑点（含沙漠变体）：在小镇/沙漠等公共区域也允许锄取古物
                 BlockState stateHere = level.getBlockState(pos);
@@ -504,9 +514,9 @@ public class HoeItem extends Item implements IStardewItem {
         if (SandDuggy.isHole(level, pos)) return !(player instanceof ServerPlayer sp) || SandDuggy.ready(sp, pos);
         if (WildGingerBlock.isPlant(level.getBlockState(pos)))
             return !(player instanceof ServerPlayer farmer) || IslandWildGinger.canDig(farmer, pos);
-        if (com.stardew.craft.manager.ArtifactSpotDigService.isSpot(level.getBlockState(pos)))
+        if (ArtifactSpotDigService.isSpot(level.getBlockState(pos)))
             return !(player instanceof ServerPlayer serverPlayer)
-                    || com.stardew.craft.manager.ArtifactSpotDigService.allowed(serverPlayer, pos);
+                    || ArtifactSpotDigService.canDig(serverPlayer, pos);
         if (IslandFarmField.soil(level, pos) && player instanceof ServerPlayer farmer
                 && !farmer.isCreative() && !IslandFarmField.canCultivate(farmer, pos)) return false;
         if (!hasClearHoeSpace(level, pos)) {
@@ -535,7 +545,8 @@ public class HoeItem extends Item implements IStardewItem {
 
         @SuppressWarnings("null")
         BlockState modified = state.getToolModifiedState(ctx, ItemAbilities.HOE_TILL, false);
-        return modified != null && modified != state;
+        return modified != null && modified != state && (!(player instanceof ServerPlayer sp)
+                || com.stardew.craft.event.FarmAreaProtectionEvents.canTillGround(sp, pos));
     }
 
     private static boolean hasClearHoeSpace(Level level, BlockPos pos) {
@@ -549,6 +560,8 @@ public class HoeItem extends Item implements IStardewItem {
 
     private boolean digTile(ServerLevel level, Player player, InteractionHand hand, BlockPos pos, ItemStack tool) {
         BlockState state = level.getBlockState(pos);
+        if (ArtifactSpotDigService.isSpot(state))
+            return player instanceof ServerPlayer farmer && ArtifactSpotDigService.dig(level, pos, farmer, tool);
         if (state.getBlock() instanceof DiggableMineSoilBlock && DiggableMineSoilBlock.inMine(level, pos)) {
             if (!DiggableMineSoilBlock.canDig(level, pos, state, player)
                     || !level.setBlock(pos, DiggableMineSoilBlock.dugState(level, pos, state), 11)) return false;
@@ -571,9 +584,6 @@ public class HoeItem extends Item implements IStardewItem {
 
     @SuppressWarnings("null")
     private boolean tillTile(ServerLevel level, Player player, InteractionHand hand, BlockPos pos) {
-        if (com.stardew.craft.manager.ArtifactSpotDigService.isSpot(level.getBlockState(pos)))
-            return player instanceof ServerPlayer serverPlayer
-                    && com.stardew.craft.manager.ArtifactSpotDigService.dig(level, pos, serverPlayer, player.getItemInHand(hand));
         // 与 vanilla hoe 一致：必须有空间
         if (!level.getBlockState(pos.above()).getCollisionShape(level, pos.above()).isEmpty()) {
             return false;
@@ -594,7 +604,7 @@ public class HoeItem extends Item implements IStardewItem {
             return false;
         }
 
-        level.setBlock(pos, modified, 11);
+        if (!level.setBlock(pos, modified, 11) || level.getBlockState(pos) != modified) return false;
 
         // 公共区域耕地才需要登记次日复原；远古斑点恢复基础地块时不登记。
         if ((modified.getBlock() instanceof net.minecraft.world.level.block.FarmBlock)

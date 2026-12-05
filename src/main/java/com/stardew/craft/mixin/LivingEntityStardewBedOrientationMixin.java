@@ -41,7 +41,7 @@ public abstract class LivingEntityStardewBedOrientationMixin {
         LivingEntity self = (LivingEntity) (Object) this;
         BlockState state = self.level().getBlockState(pos);
         if (state.getBlock() instanceof BedDecorBlock bed) {
-            self.setPos(bed.sleepPosition(pos, state));
+            self.setPos(bed.sleepPosition(self.level(), pos, state));
             ci.cancel();
         }
     }

@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:item/generated",
+  "loader": "neoforge:item_layers",
+  "textures": {
+    "layer0": "stardewcraft:item/jungle_decal_clear",
+    "layer1": "stardewcraft:item/jungle_decal_a_paint",
+    "particle": "stardewcraft:block/decor/festival/jungle_decal_a_particle"
+  }
+}

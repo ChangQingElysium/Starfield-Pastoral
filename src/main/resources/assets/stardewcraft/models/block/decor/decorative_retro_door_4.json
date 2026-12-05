@@ -1,0 +1,491 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "hardware": "stardewcraft:block/decor/decorative_retro_door",
+    "haft": "stardewcraft:block/decor/decorative_retro_door",
+    "particle": "stardewcraft:block/retro_tables/retro_table/particle"
+  },
+  "elements": [
+    {
+      "name": "lintel_north_12_5_8",
+      "from": [
+        3.0,
+        3.0,
+        12.0
+      ],
+      "to": [
+        16.0,
+        4.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.6875,
+            0.0,
+            1.5,
+            0.0625
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "lintel_north_11_29_9",
+      "from": [
+        2.0,
+        0.0,
+        11.0
+      ],
+      "to": [
+        3.0,
+        3.0,
+        12.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.6875,
+            0.0,
+            1.75,
+            0.1875
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "lintel_north_11_7_11",
+      "from": [
+        5.0,
+        0.0,
+        11.0
+      ],
+      "to": [
+        16.0,
+        1.0,
+        12.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.375,
+            0.0,
+            3.0625,
+            0.0625
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "lintel_north_10_5_9",
+      "from": [
+        3.0,
+        1.0,
+        10.0
+      ],
+      "to": [
+        16.0,
+        3.0,
+        11.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.8125,
+            0.0,
+            4.625,
+            0.125
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "post_north_10_27_11",
+      "from": [
+        3.0,
+        0.0,
+        10.0
+      ],
+      "to": [
+        5.0,
+        1.0,
+        11.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.5,
+            0.0,
+            6.625,
+            0.0625
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "back_south_15_5_8",
+      "from": [
+        3.0,
+        0.0,
+        15.0
+      ],
+      "to": [
+        16.0,
+        4.0,
+        16.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            0.0,
+            2.0,
+            0.8125,
+            2.25
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "back_south_15_29_9",
+      "from": [
+        2.0,
+        0.0,
+        15.0
+      ],
+      "to": [
+        3.0,
+        3.0,
+        16.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            1.6875,
+            2.0,
+            1.75,
+            2.1875
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "post_east_27_10_11",
+      "from": [
+        4.0,
+        0.0,
+        10.0
+      ],
+      "to": [
+        5.0,
+        1.0,
+        11.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            3.625,
+            2.0,
+            3.6875,
+            2.0625
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "lintel_west_28_12_8",
+      "from": [
+        3.0,
+        3.0,
+        12.0
+      ],
+      "to": [
+        4.0,
+        4.0,
+        15.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            5.1875,
+            2.0,
+            5.375,
+            2.0625
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "lintel_west_28_10_9",
+      "from": [
+        3.0,
+        1.0,
+        10.0
+      ],
+      "to": [
+        4.0,
+        3.0,
+        11.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            5.4375,
+            2.0,
+            5.5,
+            2.125
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "back_west_28_15_8",
+      "from": [
+        3.0,
+        3.0,
+        15.0
+      ],
+      "to": [
+        4.0,
+        4.0,
+        16.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            5.5625,
+            2.0,
+            5.625,
+            2.0625
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "lintel_west_29_11_9",
+      "from": [
+        2.0,
+        0.0,
+        11.0
+      ],
+      "to": [
+        3.0,
+        3.0,
+        15.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            5.6875,
+            2.0,
+            5.9375,
+            2.1875
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "back_west_29_15_9",
+      "from": [
+        2.0,
+        0.0,
+        15.0
+      ],
+      "to": [
+        3.0,
+        3.0,
+        16.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            6.0,
+            2.0,
+            6.0625,
+            2.1875
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "post_west_28_10_11",
+      "from": [
+        3.0,
+        0.0,
+        10.0
+      ],
+      "to": [
+        4.0,
+        1.0,
+        11.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            7.0,
+            2.0,
+            7.0625,
+            2.0625
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "lintel_up_8_5_12",
+      "from": [
+        3.0,
+        3.0,
+        12.0
+      ],
+      "to": [
+        16.0,
+        4.0,
+        15.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.4375,
+            2.0,
+            9.25,
+            2.1875
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "back_up_8_5_15",
+      "from": [
+        3.0,
+        3.0,
+        15.0
+      ],
+      "to": [
+        16.0,
+        4.0,
+        16.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            10.0,
+            2.0,
+            10.8125,
+            2.0625
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "lintel_up_9_5_10",
+      "from": [
+        3.0,
+        2.0,
+        10.0
+      ],
+      "to": [
+        16.0,
+        3.0,
+        12.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            11.5625,
+            2.0,
+            12.375,
+            2.125
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "lintel_up_9_29_11",
+      "from": [
+        2.0,
+        2.0,
+        11.0
+      ],
+      "to": [
+        3.0,
+        3.0,
+        15.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            13.25,
+            2.0,
+            13.3125,
+            2.25
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "back_up_9_29_15",
+      "from": [
+        2.0,
+        2.0,
+        15.0
+      ],
+      "to": [
+        3.0,
+        3.0,
+        16.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            13.5,
+            2.0,
+            13.5625,
+            2.0625
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "lintel_down_10_7_10",
+      "from": [
+        5.0,
+        1.0,
+        10.0
+      ],
+      "to": [
+        16.0,
+        2.0,
+        11.0
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            2.875,
+            4.3125,
+            3.5625,
+            4.375
+          ],
+          "texture": "#hardware"
+        }
+      }
+    }
+  ]
+}

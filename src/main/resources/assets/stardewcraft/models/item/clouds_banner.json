@@ -1,6 +1,26 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/festival/clouds_banner_held"
+  },
   "textures": {
-    "layer0": "stardewcraft:item/night_market/clouds_banner"
-  }
+    "particle": "stardewcraft:block/decor/night_market/clouds_banner_cloth"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/night_market/clouds_banner"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/clouds_banner_dyed"
+    }
+  ]
 }

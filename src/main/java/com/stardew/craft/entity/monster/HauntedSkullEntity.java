@@ -94,7 +94,8 @@ public final class HauntedSkullEntity extends StardewMonsterEntity {
     }
 
     private boolean eligible(Player player) {
-        return player.isAlive() && !player.isSpectator() && !player.isCreative()
+        return com.stardew.craft.mining.QuarryPopulation.canTarget(this,player)
+                && player.isAlive() && !player.isSpectator() && !player.isCreative()
                 && !player.hasEffect(ModMobEffects.AVOID_MONSTERS)
                 && (monsterState().context().generation() == null || monsterState().context().isOnFloor(player.blockPosition()));
     }

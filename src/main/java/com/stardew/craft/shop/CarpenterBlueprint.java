@@ -50,6 +50,13 @@ public record CarpenterBlueprint(
                 new net.minecraft.nbt.CompoundTag());
     }
 
+    public CarpenterBlueprint replacement(net.minecraft.resources.ResourceLocation action) {
+        var details = presentation.copy();
+        details.putString("ReplacementAction", action.toString());
+        return new CarpenterBlueprint(id, displayNameKey, "building.stardewcraft.reissue_detail", 0,
+                List.of(), resultItemId, isUpgrade, previewCanvasSize, magicalConstruction, details);
+    }
+
     private static net.minecraft.nbt.CompoundTag presentation(StardewBuildingBlueprint blueprint) {
         var tag = new net.minecraft.nbt.CompoundTag();
         var id = blueprint.id();

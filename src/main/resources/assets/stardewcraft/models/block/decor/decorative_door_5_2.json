@@ -1,0 +1,555 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "hardware": "stardewcraft:block/decor/decorative_door_5",
+    "haft": "stardewcraft:block/decor/decorative_door_5",
+    "particle": "stardewcraft:block/wood_square_table/oak_particle"
+  },
+  "elements": [
+    {
+      "name": "paint_leaf_north_13_7_14",
+      "from": [
+        7.0,
+        13.0,
+        13.0
+      ],
+      "to": [
+        16.0,
+        15.0,
+        14.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.5625,
+            0.0,
+            1.125,
+            0.125
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_13_24_16",
+      "from": [
+        7.0,
+        0.0,
+        13.0
+      ],
+      "to": [
+        8.0,
+        13.0,
+        14.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.3125,
+            0.0,
+            1.375,
+            0.8125
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_field_north_14_17_17",
+      "from": [
+        10.0,
+        1.0,
+        14.0
+      ],
+      "to": [
+        15.0,
+        12.0,
+        15.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.875,
+            0.0,
+            3.1875,
+            0.6875
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_12_8_16",
+      "from": [
+        8.0,
+        12.0,
+        12.0
+      ],
+      "to": [
+        16.0,
+        13.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.5,
+            0.0,
+            5.0,
+            0.0625
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_12_15_17",
+      "from": [
+        15.0,
+        0.0,
+        12.0
+      ],
+      "to": [
+        16.0,
+        12.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.3125,
+            0.0,
+            5.375,
+            0.75
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_12_22_17",
+      "from": [
+        8.0,
+        1.0,
+        12.0
+      ],
+      "to": [
+        10.0,
+        12.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.4375,
+            0.0,
+            5.5625,
+            0.6875
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_12_17_28",
+      "from": [
+        11.0,
+        0.0,
+        12.0
+      ],
+      "to": [
+        15.0,
+        1.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.0,
+            0.0,
+            6.25,
+            0.0625
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_12_23_28",
+      "from": [
+        8.0,
+        0.0,
+        12.0
+      ],
+      "to": [
+        9.0,
+        1.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.3125,
+            0.0,
+            6.375,
+            0.0625
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "knob_north_10_21_28",
+      "from": [
+        9.0,
+        0.0,
+        10.0
+      ],
+      "to": [
+        11.0,
+        1.0,
+        11.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.6875,
+            0.0,
+            7.8125,
+            0.0625
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "back_south_15_7_14",
+      "from": [
+        7.0,
+        0.0,
+        15.0
+      ],
+      "to": [
+        16.0,
+        15.0,
+        16.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            7.875,
+            0.0,
+            8.4375,
+            0.9375
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_east_22_12_17",
+      "from": [
+        9.0,
+        1.0,
+        12.0
+      ],
+      "to": [
+        10.0,
+        12.0,
+        14.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            9.6875,
+            0.0,
+            9.8125,
+            0.6875
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "knob_east_21_10_28",
+      "from": [
+        10.0,
+        0.0,
+        10.0
+      ],
+      "to": [
+        11.0,
+        1.0,
+        12.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            10.1875,
+            0.0,
+            10.3125,
+            0.0625
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_west_16_12_17",
+      "from": [
+        15.0,
+        1.0,
+        12.0
+      ],
+      "to": [
+        16.0,
+        12.0,
+        14.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            10.875,
+            0.0,
+            11.0,
+            0.6875
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_west_24_13_14",
+      "from": [
+        7.0,
+        0.0,
+        13.0
+      ],
+      "to": [
+        8.0,
+        15.0,
+        16.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            11.25,
+            0.0,
+            11.4375,
+            0.9375
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_west_23_12_16",
+      "from": [
+        8.0,
+        0.0,
+        12.0
+      ],
+      "to": [
+        9.0,
+        13.0,
+        13.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            11.5,
+            0.0,
+            11.5625,
+            0.8125
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "knob_west_22_10_28",
+      "from": [
+        9.0,
+        0.0,
+        10.0
+      ],
+      "to": [
+        10.0,
+        1.0,
+        12.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            11.625,
+            0.0,
+            11.75,
+            0.0625
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_up_14_7_13",
+      "from": [
+        7.0,
+        14.0,
+        13.0
+      ],
+      "to": [
+        16.0,
+        15.0,
+        16.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            11.9375,
+            0.0,
+            12.5,
+            0.1875
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_up_28_17_12",
+      "from": [
+        11.0,
+        0.0,
+        12.0
+      ],
+      "to": [
+        15.0,
+        1.0,
+        14.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            13.5,
+            0.0,
+            13.75,
+            0.125
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "knob_up_28_21_10",
+      "from": [
+        9.0,
+        0.0,
+        10.0
+      ],
+      "to": [
+        11.0,
+        1.0,
+        12.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            14.5625,
+            0.0,
+            14.6875,
+            0.125
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "knob_up_28_21_12",
+      "from": [
+        10.0,
+        0.0,
+        12.0
+      ],
+      "to": [
+        11.0,
+        1.0,
+        14.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            14.75,
+            0.0,
+            14.8125,
+            0.125
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_up_16_8_12",
+      "from": [
+        8.0,
+        12.0,
+        12.0
+      ],
+      "to": [
+        16.0,
+        13.0,
+        13.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            14.875,
+            0.0,
+            15.375,
+            0.0625
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_down_16_17_12",
+      "from": [
+        10.0,
+        12.0,
+        12.0
+      ],
+      "to": [
+        15.0,
+        13.0,
+        14.0
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            1.5625,
+            2.0,
+            1.875,
+            2.125
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    }
+  ]
+}

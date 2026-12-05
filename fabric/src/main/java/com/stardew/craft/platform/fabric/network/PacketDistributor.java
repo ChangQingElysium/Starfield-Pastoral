@@ -46,9 +46,9 @@ public final class PacketDistributor {
     public static void sendToPlayer(ServerPlayer player, CustomPacketPayload payload,
             CustomPacketPayload... additional) {
         Objects.requireNonNull(player, "Recipient");
-        // Automated/test actors have no receiving client. Match the original
-        // dummy listener before eagerly encoding/fragmenting a human payload.
-        if (player instanceof net.fabricmc.fabric.api.entity.FakePlayer) return;
+        // Fabric's dummy listener drops all packets. A simulation may install a
+        // real listener instead to observe the same packets as a connected player.
+        if (player.connection instanceof net.fabricmc.fabric.impl.event.interaction.FakePlayerNetworkHandler) return;
         requireServerThread(player.serverLevel().getServer());
         player.connection.send(clientboundPacket(player.registryAccess(), payload, additional));
     }

@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "stardewcraft:decorative_ladder",
     "stardewcraft:mine_exit"
   ]
 }

@@ -164,7 +164,7 @@ public final class AnimalShopService {
                     builtIn.requiredBuildingTier(),
                     builtIn.purchasePrice(),
                     builtIn.defaultName(),
-                    builtIn.displayNameKey(),
+                    builtIn.shopDisplayNameKey(),
                     builtIn.shopDescriptionKey(),
                     builtIn.shopLockReasonKey(),
                     builtIn.unlockCondition(),

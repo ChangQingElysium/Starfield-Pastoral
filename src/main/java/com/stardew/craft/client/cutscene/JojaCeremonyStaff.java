@@ -66,13 +66,7 @@ public record JojaCeremonyStaff(boolean presenting) implements EventCommand {
             pose.addRotation("head", 2*Math.sin(tick*.053+i), direction*(14+8*settle), 0);
             if (applause >= 0) {
                 double age = Math.max(0, tick - applause - (i*7)%13);
-                double lift = Math.clamp(age / 10, 0, 1);
-                double close = (1-Math.cos(age*(.52+.015*i)))*.5;
-                for (int side : new int[]{-1,1}) {
-                    String arm = side < 0 ? "left" : "right";
-                    pose.addRotation("arm_"+arm, -32*lift, side*7*lift, -side*(8+8*close)*lift);
-                    pose.addRotation("forearm_"+arm, -49*lift, side*(24+19*close)*lift, -side*8*lift);
-                }
+                clap(pose, age, i);
             }
             stack.pushPose();
             stack.translate(x-camera.x,66-camera.y,-46.65-camera.z);
@@ -81,6 +75,20 @@ public record JojaCeremonyStaff(boolean presenting) implements EventCommand {
             stack.scale(scale,scale,scale);
             RENDERER.renderGeometry(stack,buffers,LevelRenderer.getLightColor(mc.level,BlockPos.containing(x,67,-46.65)),UNIFORMS[i],pose);
             stack.popPose();
+        }
+    }
+
+    static void clap(NativeNpcPose pose, double age, int employee) {
+        double lift = Math.clamp(age / 10, 0, 1);
+        double close = (1-Math.cos(age*(.52 + .015 * employee)))*.5;
+        // Positive pitch lifts the arms towards the model's -Z front.
+        // Turn the palms inward as the elbows close so their inner faces meet.
+        for (int side : new int[]{1, -1}) {
+            String arm = side > 0 ? "left" : "right";
+            pose.addRotation("arm_" + arm, 49 * lift, side * (-6 + 35.70 * close) * lift, 0);
+            pose.addRotation("forearm_" + arm, 54 * lift, side * 25 * close * lift, 0);
+            pose.addRotation("palm_" + arm, -8.66 * close * lift,
+                    -side * 8.74 * close * lift, side * 49.60 * close * lift);
         }
     }
 }

@@ -70,7 +70,10 @@ public record ApplySofaColorPayload(BlockPos targetPos, int colorIndex, int targ
             if (payload.targetEntityId() >= 0) {
                 if (player.level().getEntity(payload.targetEntityId()) instanceof CushionEntity cushion
                         && player.distanceToSqr(cushion) <= 100.0D) {
-                    cushion.setColor(clamped);
+                    cushion.setColor(payload.colorIndex());
+                } else if (player.level().getEntity(payload.targetEntityId()) instanceof com.stardew.craft.entity.decor.CarpetEntity carpet
+                        && carpet.blockPosition().equals(payload.targetPos())) {
+                    carpet.paint(player, payload.colorIndex());
                 }
                 return;
             }
@@ -79,6 +82,12 @@ public record ApplySofaColorPayload(BlockPos targetPos, int colorIndex, int targ
                 return;
             }
 
+            var floors = com.stardew.craft.floor.SurfaceFloorData.get(player.serverLevel());
+            var rug = floors.at(payload.targetPos());
+            if (rug != null && rug.type().paintableRug()) {
+                floors.paintRug(player, payload.targetPos(), payload.colorIndex());
+                return;
+            }
             BlockState state = player.level().getBlockState(payload.targetPos());
             int stoolColor = DyeableChairBlock.originalStoolColor(state);
             if (stoolColor >= 0) {
@@ -98,7 +107,7 @@ public record ApplySofaColorPayload(BlockPos targetPos, int colorIndex, int targ
                 return;
             }
             if (state.getBlock() instanceof BedDecorBlock bedBlock) {
-                bedBlock.applyColor(player.level(), payload.targetPos(), state,
+                bedBlock.applyColor(player, payload.targetPos(), state,
                         payload.colorIndex() < 0 ? -1 : clamped);
                 return;
             }
@@ -128,7 +137,7 @@ public record ApplySofaColorPayload(BlockPos targetPos, int colorIndex, int targ
             }
 
             if (state.getBlock() instanceof CushionBlock && state.hasProperty(CushionBlock.COLOR)) {
-                BlockState updated = state.setValue(CushionBlock.COLOR, clamped);
+                BlockState updated = state.setValue(CushionBlock.COLOR, state.getValue(CushionBlock.STYLE).finish(payload.colorIndex()));
                 if (updated != state) {
                     player.level().setBlock(payload.targetPos(), updated, 3);
                 }

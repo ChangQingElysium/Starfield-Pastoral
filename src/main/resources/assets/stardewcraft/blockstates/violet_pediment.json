@@ -1,0 +1,68 @@
+{
+  "variants": {
+    "facing=south,part=left": {
+      "model": "stardewcraft:block/violet_pediment_left",
+      "y": 0
+    },
+    "facing=west,part=left": {
+      "model": "stardewcraft:block/violet_pediment_left",
+      "y": 90
+    },
+    "facing=north,part=left": {
+      "model": "stardewcraft:block/violet_pediment_left",
+      "y": 180
+    },
+    "facing=east,part=left": {
+      "model": "stardewcraft:block/violet_pediment_left",
+      "y": 270
+    },
+    "facing=south,part=right": {
+      "model": "stardewcraft:block/violet_pediment_right",
+      "y": 0
+    },
+    "facing=west,part=right": {
+      "model": "stardewcraft:block/violet_pediment_right",
+      "y": 90
+    },
+    "facing=north,part=right": {
+      "model": "stardewcraft:block/violet_pediment_right",
+      "y": 180
+    },
+    "facing=east,part=right": {
+      "model": "stardewcraft:block/violet_pediment_right",
+      "y": 270
+    },
+    "facing=south,part=crown": {
+      "model": "stardewcraft:block/violet_pediment_crown",
+      "y": 0
+    },
+    "facing=west,part=crown": {
+      "model": "stardewcraft:block/violet_pediment_crown",
+      "y": 90
+    },
+    "facing=north,part=crown": {
+      "model": "stardewcraft:block/violet_pediment_crown",
+      "y": 180
+    },
+    "facing=east,part=crown": {
+      "model": "stardewcraft:block/violet_pediment_crown",
+      "y": 270
+    },
+    "facing=south,part=heart": {
+      "model": "stardewcraft:block/violet_pediment_heart",
+      "y": 0
+    },
+    "facing=west,part=heart": {
+      "model": "stardewcraft:block/violet_pediment_heart",
+      "y": 90
+    },
+    "facing=north,part=heart": {
+      "model": "stardewcraft:block/violet_pediment_heart",
+      "y": 180
+    },
+    "facing=east,part=heart": {
+      "model": "stardewcraft:block/violet_pediment_heart",
+      "y": 270
+    }
+  }
+}

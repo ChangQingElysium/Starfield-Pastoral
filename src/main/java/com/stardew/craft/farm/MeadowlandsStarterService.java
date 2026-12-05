@@ -98,7 +98,7 @@ public final class MeadowlandsStarterService {
         UUID id = stableId("meadowlands-starter-chicken:" + key + ":" + farm.getInstanceId());
         if (animals.find(id) != null) return;
         if (!LivestockHomes.accepts(level, home, species)
-                || animals.occupancy(home.id()) >= LivestockHomes.capacity(level, home)) {
+                || animals.occupancy(home) >= LivestockHomes.capacity(level, home)) {
             throw new IllegalStateException("Starter coop is not a valid home for " + species.id());
         }
         animals.put(new LivestockRecord(

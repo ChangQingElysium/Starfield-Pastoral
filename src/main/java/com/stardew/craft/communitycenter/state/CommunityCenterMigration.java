@@ -14,7 +14,7 @@ import java.util.UUID;
  * 旧存档迁移到按农场共享的社区中心／Joja 进度。
  *
  * <ul>
- *   <li>路线标记：把同农场各成员已有的 cc、joja 区域与 JojaMember 等标记补给每位成员。</li>
+ *   <li>旧邮件只导入一次。此后从当前农场的工程日期同步到个人。</li>
  *   <li>Joja 误写的 {@code ccIsComplete}：原版只在祝尼魔取回最后一颗星时写入（Junimo.cs:308），
  *       Joja 路线从不写。旧实现买齐五项会写入，这里撤销。</li>
  *   <li>合并后已集齐但未修复的区域：在成员登录时补走正常完成流程。</li>
@@ -27,16 +27,11 @@ public final class CommunityCenterMigration {
     /** 读档合并时调用一次：所有已保存玩家。 */
     static void migrateRouteFlags(CommunityCenterSavedData data) {
         List<UUID> players = new ArrayList<>(PlayerDataManager.get().getAllPlayerData().keySet());
-        int pulled = 0;
-        for (UUID player : players) {
-            if (CCStoryFlags.pullFarmRouteFlags(player)) pulled++;
-        }
         int revoked = 0;
         for (UUID player : players) {
             if (revokeJojaCompletion(data, player)) revoked++;
         }
-        StardewCraft.LOGGER.info("[COMMUNITY CENTER] Route flag migration: {} players synced, {} Joja ccIsComplete revoked",
-                pulled, revoked);
+        StardewCraft.LOGGER.info("[COMMUNITY CENTER] Route flag migration: {} Joja ccIsComplete revoked", revoked);
     }
 
     /** 登录时：补同步路线标记，并补走合并遗留的区域完成。 */
@@ -46,8 +41,8 @@ public final class CommunityCenterMigration {
         // Version 1 stored a single unowned world record. The first farmer to
         // log in inherits it once, including when that farmer belongs to a farm.
         data.moveProgress(new UUID(0L, 0L), CommunityCenterOwnership.progressKey(player.getUUID()));
-        CCStoryFlags.pullFarmRouteFlags(player.getUUID());
         revokeJojaCompletion(data, player.getUUID());
+        FarmTownHistory.syncMail(data, player.getUUID(), false);
         for (int area : data.takePendingAreaCompletions(player.getUUID())) {
             if (data.markAreaComplete(player.getUUID(), area)) {
                 com.stardew.craft.communitycenter.reward.AreaCompletionService.completeByBundles(player, area);
@@ -70,6 +65,7 @@ public final class CommunityCenterMigration {
             }
         }
         if (!jojaMember) return false;
+        FarmTownHistory.revokeCompletion(data, player);
         for (UUID farmer : CommunityCenterOwnership.farmers(player)) {
             PlayerStardewData d = PlayerDataManager.get().getData(farmer);
             if (d == null) continue;

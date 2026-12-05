@@ -45,8 +45,10 @@ public final class FieldOffice extends Entity {
     private static final BlockPos TENT = new BlockPos(180, 62, 1821);
     private static final BlockPos INNER = new BlockPos(180, 45, 1821);
     private static final Vec3 DESK = new Vec3(184.5, 45, 1817.86);
-    private static final DoorConnection DOOR = new DoorConnection(new Vec3(180.5, 63, 1822.36),
-            new Vec3(180.5, 46, 1820.65), 1, -1, 1, 2);
+    // Recess the seam into the 18/16-wide canvas opening. The back wall starts
+    // at z=1821.25. Leave a player radius on both sides of the crossing.
+    private static final DoorConnection DOOR = new DoorConnection(new Vec3(180.5, 63, 1821.72),
+            new Vec3(180.5, 46, 1821.04), 18.0 / 16, -1, 1, 2);
 
     public FieldOffice(EntityType<? extends FieldOffice> type, Level level) {
         super(type, level);

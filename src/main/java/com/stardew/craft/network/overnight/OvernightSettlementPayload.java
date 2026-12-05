@@ -98,8 +98,41 @@ public record OvernightSettlementPayload(
             int newSeason,
             int newYear,
             String previousWeather,
-            boolean boatRepair, boolean treehouse, int goldenParrotBags, String boulderScene, String bridgeScene, String minecartScene, String busScene, String greenhouseScene, boolean abandonedStrike
+            boolean boatRepair, boolean treehouse, int goldenParrotBags, String boulderScene, String bridgeScene, String minecartScene, String busScene, String greenhouseScene, boolean abandonedStrike, String cinemaScene,
+            java.util.UUID witchFarm, String lostAnimal
     ) {
+        public OvernightContext(int previousDay, int previousSeason, int previousYear, int newDay,
+                                int newSeason, int newYear, String previousWeather, boolean boatRepair,
+                                boolean treehouse, int goldenParrotBags, String boulderScene, String bridgeScene,
+                                String minecartScene, String busScene, String greenhouseScene, boolean abandonedStrike,
+                                String cinemaScene, java.util.UUID witchFarm) {
+            this(previousDay, previousSeason, previousYear, newDay, newSeason, newYear, previousWeather,
+                    boatRepair, treehouse, goldenParrotBags, boulderScene, bridgeScene, minecartScene, busScene,
+                    greenhouseScene, abandonedStrike, cinemaScene, witchFarm, "");
+        }
+
+        public OvernightContext withAnimalLoss(String name) {
+            return new OvernightContext(previousDay, previousSeason, previousYear, newDay, newSeason, newYear,
+                    previousWeather, boatRepair, treehouse, goldenParrotBags, boulderScene, bridgeScene,
+                    minecartScene, busScene, greenhouseScene, abandonedStrike, cinemaScene, witchFarm, name);
+        }
+
+        public OvernightContext(int previousDay, int previousSeason, int previousYear, int newDay,
+                                int newSeason, int newYear, String previousWeather, boolean boatRepair,
+                                boolean treehouse, int goldenParrotBags, String boulderScene, String bridgeScene,
+                                String minecartScene, String busScene, String greenhouseScene, boolean abandonedStrike,
+                                String cinemaScene) {
+            this(previousDay, previousSeason, previousYear, newDay, newSeason, newYear, previousWeather,
+                    boatRepair, treehouse, goldenParrotBags, boulderScene, bridgeScene, minecartScene, busScene,
+                    greenhouseScene, abandonedStrike, cinemaScene, null);
+        }
+
+        public OvernightContext withWitch(java.util.UUID farm) {
+            return new OvernightContext(previousDay, previousSeason, previousYear, newDay, newSeason, newYear,
+                    previousWeather, boatRepair, treehouse, goldenParrotBags, boulderScene, bridgeScene,
+                    minecartScene, busScene, greenhouseScene, abandonedStrike, cinemaScene, farm);
+        }
+
         public OvernightContext(int previousDay, int previousSeason, int previousYear, int newDay,
                                 int newSeason, int newYear, String previousWeather, boolean boatRepair,
                                 boolean treehouse, int goldenParrotBags) {
@@ -145,7 +178,16 @@ public record OvernightSettlementPayload(
                     boatRepair, treehouse, goldenParrotBags, boulderScene, bridgeScene, minecartScene, busScene, greenhouseScene, false);
         }
 
-        public boolean hasNightScene() { return abandonedStrike || boatRepair || treehouse || goldenParrotBags > 0 || !boulderScene.isEmpty() || !bridgeScene.isEmpty() || !minecartScene.isEmpty() || !busScene.isEmpty() || !greenhouseScene.isEmpty(); }
+        public OvernightContext(int previousDay, int previousSeason, int previousYear, int newDay,
+                                int newSeason, int newYear, String previousWeather, boolean boatRepair,
+                                boolean treehouse, int goldenParrotBags, String boulderScene, String bridgeScene,
+                                String minecartScene, String busScene, String greenhouseScene, boolean abandonedStrike) {
+            this(previousDay, previousSeason, previousYear, newDay, newSeason, newYear, previousWeather,
+                    boatRepair, treehouse, goldenParrotBags, boulderScene, bridgeScene, minecartScene, busScene,
+                    greenhouseScene, abandonedStrike, "");
+        }
+
+        public boolean hasNightScene() { return witchFarm != null || !cinemaScene.isEmpty() || abandonedStrike || boatRepair || treehouse || goldenParrotBags > 0 || !boulderScene.isEmpty() || !bridgeScene.isEmpty() || !minecartScene.isEmpty() || !busScene.isEmpty() || !greenhouseScene.isEmpty(); }
 
         public OvernightContext(int previousDay, int previousSeason, int previousYear, int newDay,
                                 int newSeason, int newYear, String previousWeather, boolean boatRepair, boolean treehouse) {
@@ -180,6 +222,9 @@ public record OvernightSettlementPayload(
                     buffer.writeUtf(value.busScene());
                     buffer.writeUtf(value.greenhouseScene());
                     buffer.writeBoolean(value.abandonedStrike());
+                    buffer.writeUtf(value.cinemaScene());
+                    buffer.writeNullable(value.witchFarm(), (out, id) -> out.writeUUID(id));
+                    buffer.writeUtf(value.lostAnimal());
                 },
                 buffer -> new OvernightContext(
                         ByteBufCodecs.VAR_INT.decode(buffer),
@@ -188,11 +233,13 @@ public record OvernightSettlementPayload(
                         ByteBufCodecs.VAR_INT.decode(buffer),
                         ByteBufCodecs.VAR_INT.decode(buffer),
                         ByteBufCodecs.VAR_INT.decode(buffer),
-                        ByteBufCodecs.STRING_UTF8.decode(buffer), buffer.readBoolean(), buffer.readBoolean(), buffer.readVarInt(), buffer.readUtf(), buffer.readUtf(), buffer.readUtf(), buffer.readUtf(), buffer.readUtf(), buffer.readBoolean()
+                        ByteBufCodecs.STRING_UTF8.decode(buffer), buffer.readBoolean(), buffer.readBoolean(), buffer.readVarInt(), buffer.readUtf(), buffer.readUtf(), buffer.readUtf(), buffer.readUtf(), buffer.readUtf(), buffer.readBoolean(), buffer.readUtf(), buffer.readNullable(in -> in.readUUID()), buffer.readUtf()
                 )
         );
 
         public OvernightContext {
+            if (lostAnimal == null) lostAnimal = "";
+            if (!com.stardew.craft.communitycenter.state.FarmCinema.isBuildScene(cinemaScene)) cinemaScene = "";
             if (!com.stardew.craft.mining.MountainBoulder.isScene(boulderScene)) boulderScene = "";
             if (!com.stardew.craft.communitycenter.quarry.QuarryBridge.isScene(bridgeScene)) bridgeScene = "";
             if (!com.stardew.craft.minecart.MinecartRepair.isScene(minecartScene)) minecartScene = "";

@@ -1,0 +1,919 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "hardware": "stardewcraft:block/decor/light_leafy_wall_panel",
+    "haft": "stardewcraft:block/decor/light_leafy_wall_panel",
+    "particle": "stardewcraft:block/decor/light_leafy_wall_panel_leaf"
+  },
+  "elements": [
+    {
+      "name": "crown",
+      "from": [
+        0,
+        31,
+        15
+      ],
+      "to": [
+        16,
+        32,
+        16
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            0.125
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            2.125,
+            0.0,
+            2.25,
+            0.125
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            2.375,
+            0.0,
+            4.375,
+            0.125
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            4.5,
+            0.0,
+            4.625,
+            0.125
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            4.75,
+            0.0,
+            6.75,
+            0.125
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            6.875,
+            0.0,
+            8.875,
+            0.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "trailing_vines",
+      "from": [
+        0,
+        8,
+        15
+      ],
+      "to": [
+        16,
+        31,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            9.0,
+            0.0,
+            11.0,
+            2.875
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            11.125,
+            0.0,
+            13.125,
+            2.875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "leaf_0",
+      "from": [
+        11,
+        26,
+        15
+      ],
+      "to": [
+        16,
+        31,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            13.25,
+            0.0,
+            13.875,
+            0.625
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            14.0,
+            0.0,
+            14.625,
+            0.625
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          16,
+          31,
+          15
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "leaf_1",
+      "from": [
+        6,
+        28,
+        15
+      ],
+      "to": [
+        11,
+        32,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            14.75,
+            0.0,
+            15.375,
+            0.5
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            0.0,
+            3.0,
+            0.625,
+            3.5
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          11,
+          32,
+          15
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "leaf_2",
+      "from": [
+        0,
+        27,
+        15
+      ],
+      "to": [
+        5,
+        32,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            0.75,
+            3.0,
+            1.375,
+            3.625
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            1.5,
+            3.0,
+            2.125,
+            3.625
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          5,
+          32,
+          15
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "leaf_3",
+      "from": [
+        0,
+        20,
+        15
+      ],
+      "to": [
+        7,
+        27,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            2.25,
+            3.0,
+            3.125,
+            3.875
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            3.25,
+            3.0,
+            4.125,
+            3.875
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          7,
+          27,
+          15
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "leaf_4",
+      "from": [
+        8,
+        21,
+        15
+      ],
+      "to": [
+        13,
+        26,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            4.25,
+            3.0,
+            4.875,
+            3.625
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            5.0,
+            3.0,
+            5.625,
+            3.625
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          13,
+          26,
+          15
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "leaf_5",
+      "from": [
+        11,
+        16,
+        15
+      ],
+      "to": [
+        16,
+        21,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            5.75,
+            3.0,
+            6.375,
+            3.625
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            6.5,
+            3.0,
+            7.125,
+            3.625
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          16,
+          21,
+          15
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "leaf_6",
+      "from": [
+        5,
+        16,
+        15
+      ],
+      "to": [
+        10,
+        21,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            7.25,
+            3.0,
+            7.875,
+            3.625
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            8.0,
+            3.0,
+            8.625,
+            3.625
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          10,
+          21,
+          15
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "leaf_7",
+      "from": [
+        0,
+        18,
+        15
+      ],
+      "to": [
+        4,
+        21,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            8.75,
+            3.0,
+            9.25,
+            3.375
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            9.375,
+            3.0,
+            9.875,
+            3.375
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          4,
+          21,
+          15
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "leaf_8",
+      "from": [
+        0,
+        12,
+        15
+      ],
+      "to": [
+        5,
+        17,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            10.0,
+            3.0,
+            10.625,
+            3.625
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            10.75,
+            3.0,
+            11.375,
+            3.625
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          5,
+          17,
+          15
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "leaf_9",
+      "from": [
+        9,
+        15,
+        15
+      ],
+      "to": [
+        12,
+        19,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            11.5,
+            3.0,
+            11.875,
+            3.5
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            12.0,
+            3.0,
+            12.375,
+            3.5
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          12,
+          19,
+          15
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "leaf_10",
+      "from": [
+        9,
+        9,
+        15
+      ],
+      "to": [
+        16,
+        15,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            12.5,
+            3.0,
+            13.375,
+            3.75
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            13.5,
+            3.0,
+            14.375,
+            3.75
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          16,
+          15,
+          15
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "leaf_11",
+      "from": [
+        4,
+        11,
+        15
+      ],
+      "to": [
+        9,
+        15,
+        15
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            14.5,
+            3.0,
+            15.125,
+            3.5
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            15.25,
+            3.0,
+            15.875,
+            3.5
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          9,
+          15,
+          15
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    }
+  ],
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "boxes": [
+      {
+        "from": [
+          0,
+          29,
+          12.25
+        ],
+        "to": [
+          16,
+          32,
+          16
+        ]
+      },
+      {
+        "from": [
+          1,
+          28,
+          12.25
+        ],
+        "to": [
+          16,
+          29,
+          16
+        ]
+      },
+      {
+        "from": [
+          2,
+          27,
+          12.25
+        ],
+        "to": [
+          16,
+          28,
+          16
+        ]
+      },
+      {
+        "from": [
+          1,
+          26,
+          12.25
+        ],
+        "to": [
+          15,
+          27,
+          16
+        ]
+      },
+      {
+        "from": [
+          0,
+          25,
+          12.25
+        ],
+        "to": [
+          12,
+          26,
+          16
+        ]
+      },
+      {
+        "from": [
+          0,
+          23,
+          12.25
+        ],
+        "to": [
+          13,
+          25,
+          16
+        ]
+      },
+      {
+        "from": [
+          1,
+          22,
+          12.25
+        ],
+        "to": [
+          14,
+          23,
+          16
+        ]
+      },
+      {
+        "from": [
+          2,
+          21,
+          12.25
+        ],
+        "to": [
+          15,
+          22,
+          16
+        ]
+      },
+      {
+        "from": [
+          1,
+          20,
+          12.25
+        ],
+        "to": [
+          16,
+          21,
+          16
+        ]
+      },
+      {
+        "from": [
+          0,
+          18,
+          12.25
+        ],
+        "to": [
+          16,
+          20,
+          16
+        ]
+      },
+      {
+        "from": [
+          1,
+          17,
+          12.25
+        ],
+        "to": [
+          16,
+          18,
+          16
+        ]
+      },
+      {
+        "from": [
+          0,
+          16,
+          12.25
+        ],
+        "to": [
+          15,
+          17,
+          16
+        ]
+      },
+      {
+        "from": [
+          0,
+          15,
+          12.25
+        ],
+        "to": [
+          14,
+          16,
+          16
+        ]
+      },
+      {
+        "from": [
+          0,
+          14,
+          12.25
+        ],
+        "to": [
+          16,
+          15,
+          16
+        ]
+      },
+      {
+        "from": [
+          9,
+          12,
+          12.25
+        ],
+        "to": [
+          16,
+          14,
+          16
+        ]
+      },
+      {
+        "from": [
+          5,
+          13,
+          12.25
+        ],
+        "to": [
+          8,
+          14,
+          16
+        ]
+      },
+      {
+        "from": [
+          1,
+          13,
+          12.25
+        ],
+        "to": [
+          4,
+          14,
+          16
+        ]
+      },
+      {
+        "from": [
+          6,
+          12,
+          12.25
+        ],
+        "to": [
+          7,
+          13,
+          16
+        ]
+      },
+      {
+        "from": [
+          2,
+          12,
+          12.25
+        ],
+        "to": [
+          4,
+          13,
+          16
+        ]
+      },
+      {
+        "from": [
+          10,
+          10,
+          12.25
+        ],
+        "to": [
+          15,
+          12,
+          16
+        ]
+      },
+      {
+        "from": [
+          11,
+          9,
+          12.25
+        ],
+        "to": [
+          14,
+          10,
+          16
+        ]
+      },
+      {
+        "from": [
+          12,
+          8,
+          12.25
+        ],
+        "to": [
+          13,
+          9,
+          16
+        ]
+      }
+    ]
+  }
+}

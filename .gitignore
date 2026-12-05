@@ -395,6 +395,12 @@ tools/npc/*
 !/assets-src/npc/welwick/
 !/assets-src/npc/welwick/welwick.bbmodel
 !/assets-src/npc/welwick/motion.json
+!/assets-src/npc/cinema_foyer_attendant/
+!/assets-src/npc/cinema_foyer_attendant/cinema_foyer_attendant.bbmodel
+!/assets-src/npc/cinema_foyer_attendant/motion.json
+!/assets-src/npc/cinema_joja_attendant/
+!/assets-src/npc/cinema_joja_attendant/cinema_joja_attendant.bbmodel
+!/assets-src/npc/cinema_joja_attendant/motion.json
 !/assets-src/npc/fair_wheel_operator/
 !/assets-src/npc/fair_wheel_operator/fair_wheel_operator.bbmodel
 !/assets-src/npc/fair_wheel_operator/motion.json

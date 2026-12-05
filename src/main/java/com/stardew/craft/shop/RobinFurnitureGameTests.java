@@ -103,7 +103,7 @@ public final class RobinFurnitureGameTests {
         }
     }
 
-    private static void buyRotatingFurniture(GameTestHelper h,net.minecraft.server.level.ServerPlayer buyer,net.minecraft.world.item.Item item,int price) {
+    static void buyRotatingFurniture(GameTestHelper h,net.minecraft.server.level.ServerPlayer buyer,net.minecraft.world.item.Item item,int price) {
         var clock = StardewTimeManager.get();
         int day=clock.getCurrentDay(), season=clock.getCurrentSeason(), year=clock.getCurrentYear();
         try {
@@ -169,6 +169,14 @@ public final class RobinFurnitureGameTests {
             level.setBlockAndUpdate(second,Blocks.AIR.defaultBlockState());
             var placed = owner.getMainHandItem().useOn(context);
             h.assertTrue(placed.consumesAction() && cells.size()==8,"Place eight cells "+facing+" "+placed+" "+cells.stream().map(cell -> level.getBlockState(cell).toString()).toList());
+            if (facing == Direction.NORTH) {
+                var mouth = level.getBlockState(root).getCollisionShape(level, root).toAabbs();
+                var clock = level.getBlockState(crown).getShape(level, crown).toAabbs();
+                h.assertTrue(mouth.stream().noneMatch(b -> b.contains(.85, .7, .4))
+                        && mouth.stream().anyMatch(b -> b.contains(.2, .7, .4)), "Open firebox between masonry piers");
+                h.assertTrue(clock.stream().noneMatch(b -> b.contains(.75, .86, .65))
+                        && clock.stream().anyMatch(b -> b.contains(.08, .86, .65)), "Only the centre of the clock reaches the crown");
+            }
             var crownHit = new BlockHitResult(crown.getCenter(),facing,crown,false);
             level.getBlockState(crown).useWithoutItem(level,owner,crownHit);
             h.assertTrue(cells.stream().allMatch(cell -> level.getBlockState(cell).getValue(flame)==1) &&
@@ -190,7 +198,7 @@ public final class RobinFurnitureGameTests {
         h.succeed();
     }
 
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=800)
+    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior",template="couch_room",timeoutTicks=800)
     public static void twoPlayersUseWoodsyCouch(GameTestHelper h) {
         var level = h.getLevel();
         var buyer = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(),"CouchOwner"));
@@ -209,6 +217,7 @@ public final class RobinFurnitureGameTests {
             var third = h.makeMockPlayer(net.minecraft.world.level.GameType.SURVIVAL);
             first.setPos(root.relative(facing,3).getCenter());
             second.setPos(first.position());
+            third.setPos(first.position());
             first.setYRot(facing.getOpposite().toYRot());
             first.setItemInHand(InteractionHand.MAIN_HAND,new ItemStack(couch));
             var floor = new BlockHitResult(root.below().getCenter().add(0,.5,0),Direction.UP,root.below(),false);
@@ -221,7 +230,10 @@ public final class RobinFurnitureGameTests {
             var back = middle.above();
             var hit = new BlockHitResult(back.getCenter(),facing,back,false);
             for (var player : java.util.List.of(first,second,third)) level.getBlockState(back).useWithoutItem(level,player,hit);
-            h.assertTrue(first.isPassenger() && second.isPassenger() && !third.isPassenger(),"Closest free cushion, then full");
+            h.assertTrue(first.isPassenger() && second.isPassenger() && !third.isPassenger(),
+                    "Closest free cushion, then full: " + facing + " at " + root + ", riders "
+                            + first.isPassenger() + "/" + second.isPassenger() + "/" + third.isPassenger()
+                            + ", ticking " + level.isPositionEntityTicking(root) + "/" + level.isPositionEntityTicking(end));
             first.getVehicle().tick();
             second.getVehicle().tick();
             var half = net.minecraft.world.phys.Vec3.atLowerCornerOf(across.getNormal()).scale(.5);

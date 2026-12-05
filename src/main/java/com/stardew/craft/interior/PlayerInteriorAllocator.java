@@ -1,6 +1,7 @@
 package com.stardew.craft.interior;
 
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.communitycenter.state.RoomRestoration;
 import com.stardew.craft.mining.StructureLoader;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -48,6 +49,8 @@ public class PlayerInteriorAllocator extends SavedData {
     /** 已放置 CC 结构的格局版本（没有记录 = 1，旧格局） */
     private final Map<UUID, Integer> ccLayout = new HashMap<>();
     /** 已放置温室室内结构的玩家集合 */
+    private static final int GREENHOUSE_LAYOUT = 4;
+    private final Map<UUID, Integer> greenhouseLayouts = new HashMap<>();
     private final Set<UUID> ghPlaced = new HashSet<>();
     /** 已放置农场洞穴室内结构的玩家集合 */
     private final Set<UUID> cavePlaced = new HashSet<>();
@@ -194,11 +197,12 @@ public class PlayerInteriorAllocator extends SavedData {
     private static void restoreCompletedAreas(ServerLevel level, UUID key, BlockPos origin) {
         var ccData = com.stardew.craft.communitycenter.state.CommunityCenterSavedData.get();
         for (int areaId = 0; areaId <= 5; areaId++) {
-            if (ccData.isAreaComplete(key, areaId)) {
+            // Deposits can be complete before the corresponding scene actually replaces the room.
+            if (ccData.isAreaComplete(key, areaId) && !RoomRestoration.needsRepair(key, areaId)) {
                 com.stardew.craft.communitycenter.restore.AreaRestoreHandler.restoreArea(level, areaId, origin);
             }
         }
-        if (ccData.areAllAreasComplete(key)) {
+        if (ccData.areAllAreasComplete(key) && !RoomRestoration.pending(key)) {
             com.stardew.craft.communitycenter.restore.AreaRestoreHandler.restoreAllRemaining(level, origin);
         }
     }
@@ -215,6 +219,7 @@ public class PlayerInteriorAllocator extends SavedData {
                 level, InteriorSubspaceManager.GREENHOUSE_INTERIOR_PATH, origin);
             if (ok) {
                 ghPlaced.add(playerUUID);
+                greenhouseLayouts.put(playerUUID, GREENHOUSE_LAYOUT);
                 setDirty();
                 spawnGHExitPortals(level, origin);
                 forceChunksForGH(level, origin, true);
@@ -225,8 +230,17 @@ public class PlayerInteriorAllocator extends SavedData {
         }
         if (ghPlaced.contains(playerUUID)) {
             com.stardew.craft.greenhouse.GreenhouseBuildings.migrateInteriorSoil(level, origin);
+            upgradeGreenhouse(level, playerUUID, origin);
         }
         return origin;
+    }
+
+    private void upgradeGreenhouse(ServerLevel level, UUID owner, BlockPos origin) {
+        int previous = greenhouseLayouts.getOrDefault(owner, 0);
+        if (previous >= GREENHOUSE_LAYOUT) return;
+        com.stardew.craft.greenhouse.GreenhouseInteriorUpgrade.apply(level, origin, previous);
+        greenhouseLayouts.put(owner, GREENHOUSE_LAYOUT);
+        setDirty();
     }
 
     /**
@@ -270,7 +284,7 @@ public class PlayerInteriorAllocator extends SavedData {
         }
         for (UUID uuid : new ArrayList<>(ghPlaced)) {
             BlockPos origin = getGreenhouseOrigin(uuid);
-            StructureLoader.loadAndPlaceWithResult(level, InteriorSubspaceManager.GREENHOUSE_INTERIOR_PATH, origin);
+            upgradeGreenhouse(level, uuid, origin);
             spawnGHExitPortals(level, origin);
             forceChunksForGH(level, origin, true);
         }
@@ -330,6 +344,15 @@ public class PlayerInteriorAllocator extends SavedData {
 
     private static final int GH_SLOT_X = 64;
     private static final int GH_SLOT_Y = 64;
+
+    /** Client chunk meshes share the same local bed mask across all farm slots. */
+    public static boolean isGreenhouseBedSurface(BlockPos pos) {
+        var origin = InteriorSubspaceManager.GREENHOUSE_INTERIOR_ORIGIN;
+        int z = pos.getZ() - origin.getZ();
+        int x = pos.getX() - origin.getX();
+        return pos.getY() == origin.getY() && x >= 0 && x < GH_SCHEM_X && z >= 0
+                && com.stardew.craft.greenhouse.GreenhouseInteriorCache.get().isPlantingBed(x, z % GH_Z_STRIDE);
+    }
 
     /** 判断世界坐标是否在任意玩家的温室室内区域内 */
     public boolean isInsideAnyGreenhouse(BlockPos worldPos) {
@@ -478,12 +501,7 @@ public class PlayerInteriorAllocator extends SavedData {
     // ── 交互实体生成 ──
 
     private void spawnGHExitPortals(ServerLevel level, BlockPos origin) {
-        BlockPos exitPortal = origin.offset(InteriorSubspaceManager.GREENHOUSE_INDOOR_EXIT_PORTAL_OFFSET);
-        InteriorSubspaceManager.spawnInteractionArea(
-            level, exitPortal, 2, 1, 1,
-            "sdv_portal_marker:greenhouse_inside",
-            "sdv_portal_target:greenhouse_exit"
-        );
+        com.stardew.craft.greenhouse.GreenhouseBuildings.installInteriorDoor(level, origin);
     }
 
     // ── 区块强制加载 ──
@@ -537,6 +555,8 @@ public class PlayerInteriorAllocator extends SavedData {
             if (entry.getBoolean("warehousePlaced")) alloc.warehousePlaced.add(uuid);
             if (entry.getBoolean("ccPlaced")) alloc.ccPlaced.add(uuid);
             if (entry.contains("ccLayout")) alloc.ccLayout.put(uuid, entry.getInt("ccLayout"));
+            if (entry.contains("greenhouseLayout")) alloc.greenhouseLayouts.put(uuid, entry.getInt("greenhouseLayout"));
+            else if (entry.getBoolean("glazedGreenhouse")) alloc.greenhouseLayouts.put(uuid, 1);
             if (entry.getBoolean("ghPlaced")) alloc.ghPlaced.add(uuid);
             if (entry.getBoolean("cavePlaced")) alloc.cavePlaced.add(uuid);
         }
@@ -558,6 +578,7 @@ public class PlayerInteriorAllocator extends SavedData {
             entryTag.putBoolean("warehousePlaced", warehousePlaced.contains(entry.getKey()));
             entryTag.putBoolean("ccPlaced", ccPlaced.contains(entry.getKey()));
             if (ccLayout.containsKey(entry.getKey())) entryTag.putInt("ccLayout", ccLayout.get(entry.getKey()));
+            if (greenhouseLayouts.containsKey(entry.getKey())) entryTag.putInt("greenhouseLayout", greenhouseLayouts.get(entry.getKey()));
             entryTag.putBoolean("ghPlaced", ghPlaced.contains(entry.getKey()));
             entryTag.putBoolean("cavePlaced", cavePlaced.contains(entry.getKey()));
             players.add(entryTag);

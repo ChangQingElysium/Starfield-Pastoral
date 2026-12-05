@@ -1,5 +1,7 @@
 package com.stardew.craft.client.gui.common;
 
+import com.stardew.craft.inventory.FarmBackpack;
+
 import com.stardew.craft.menu.SdvItemGrabLayout;
 import com.stardew.craft.network.payload.CraftingMenuInventoryActionPayload;
 import net.minecraft.client.gui.GuiGraphics;
@@ -58,6 +60,7 @@ public class CutsceneGiftOverflowScreen extends Screen implements StardewGuiCont
         }
         for (int i = 0; i < 36; i++) {
             int x = leftPos + LAYOUT.playerSlotX(i), y = topPos + LAYOUT.playerSlotY(i);
+            if (BackpackSlotArt.draw(g, slotIndex(i), x, y, 16)) continue;
             ItemStack stack = minecraft.player == null ? ItemStack.EMPTY : minecraft.player.getInventory().getItem(slotIndex(i));
             if (stack.isEmpty()) continue;
             g.renderItem(stack, x, y);
@@ -95,6 +98,7 @@ public class CutsceneGiftOverflowScreen extends Screen implements StardewGuiCont
         for (int i = 0; i < 36; i++) {
             int x = leftPos + LAYOUT.playerSlotX(i), y = topPos + LAYOUT.playerSlotY(i);
             if (SdvItemGrabArt.inside(mouseX, mouseY, x, y, 16, 16)) {
+                if (FarmBackpack.locked(minecraft.player, slotIndex(i))) return true;
                 PacketDistributor.sendToServer(new CraftingMenuInventoryActionPayload(
                     CraftingMenuInventoryActionPayload.ACTION_CLICK_SLOT, slotIndex(i), button == 1));
                 return true;

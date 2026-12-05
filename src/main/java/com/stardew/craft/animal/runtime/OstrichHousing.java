@@ -27,7 +27,7 @@ public final class OstrichHousing {
                 LivestockHomes.load(level, bounds);
             }
             if (LivestockHomes.accepts(level, barn, LivestockSpecies.OSTRICH)
-                    && animals.occupancy(barn.id()) < LivestockHomes.capacity(level, barn)
+                    && animals.occupancy(barn) < LivestockHomes.capacity(level, barn)
                     && LivestockHomes.spawn(level, barn, LivestockSpecies.OSTRICH, baby) != null) return barn;
         }
         return null;

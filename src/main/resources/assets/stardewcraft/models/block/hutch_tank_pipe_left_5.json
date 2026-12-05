@@ -1,0 +1,68 @@
+{
+  "textures": {
+    "0": "stardewcraft:block/building/hutch_tank_pipe_left",
+    "particle": "stardewcraft:block/building/hutch_tank_pipe_particle"
+  },
+  "elements": [
+    {
+      "name": "turn",
+      "from": [
+        5,
+        1,
+        0
+      ],
+      "to": [
+        15,
+        9,
+        5
+      ],
+      "faces": {
+        "east": {
+          "texture": "#0",
+          "uv": [
+            8.0,
+            6.0,
+            9.25,
+            8.0
+          ]
+        },
+        "south": {
+          "texture": "#0",
+          "uv": [
+            10.75,
+            6.0,
+            13.25,
+            8.0
+          ]
+        },
+        "west": {
+          "texture": "#0",
+          "uv": [
+            14.75,
+            6.0,
+            16.0,
+            8.0
+          ]
+        },
+        "up": {
+          "texture": "#0",
+          "uv": [
+            0.0,
+            11.0,
+            2.5,
+            12.25
+          ]
+        },
+        "down": {
+          "texture": "#0",
+          "uv": [
+            2.75,
+            9.75,
+            5.25,
+            11.0
+          ]
+        }
+      }
+    }
+  ]
+}

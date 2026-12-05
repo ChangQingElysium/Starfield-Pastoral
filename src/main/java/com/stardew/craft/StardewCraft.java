@@ -229,6 +229,8 @@ public class StardewCraft {
                     com.stardew.craft.dimension.StardewValleyPrebuiltRegionInstaller.CURRENT_PREGEN_VERSION
                 );
 
+                com.stardew.craft.mining.QuarryInstallation.install(stardewLevel, pregenJustInstalled);
+
                 // pregen version 刚升级 → .mca 已在 ServerAboutToStart 被覆盖。
                 // 此时 level 已加载，执行所有管理器 reset，确保 ensurePlaced 会重新放置。
                 if (pregenJustInstalled) {

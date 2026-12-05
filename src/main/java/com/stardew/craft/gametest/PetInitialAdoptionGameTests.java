@@ -59,17 +59,23 @@ public final class PetInitialAdoptionGameTests {
                 // The bowl page now delegates its initial-choice button to this entry; its full block interaction is covered separately.
                 PetManagement.openInitial(player);
                 h.assertTrue(offers.getLast().getString("Kind").equals("initial"), "Initial-choice entry did not reopen the questionnaire");
+                var reopened = offers.getLast().getUUID("Nonce");
                 PetManagement.submit(player, request(stale, PetActionPayload.selection("stardewcraft:cat0", "Replay")));
                 h.assertTrue(data.forFarm(farm.getInstanceId()).isEmpty(), "Pre-disconnect nonce was accepted");
-                PetManagement.submit(player, request(offers.getLast().getUUID("Nonce"), PetActionPayload.selection("stardewcraft:turtle0", "Shell")));
+                h.assertTrue(offers.getLast().getString("Kind").equals("expired") && stale.equals(offers.getLast().getUUID("Reply")),
+                        "Stale request must only dismiss its own pending screen");
+                PetManagement.submit(player, request(reopened, PetActionPayload.selection("stardewcraft:turtle0", "Shell")));
                 h.assertTrue(PetInitialAdoption.needed(player), "Invalid starter consumed eligibility");
                 PetManagement.submit(player, request(offers.getLast().getUUID("Nonce"), PetActionPayload.selection("stardewcraft:dog2", "   ")));
                 h.assertTrue(PetInitialAdoption.needed(player), "Blank name consumed eligibility");
                 var claim = request(offers.getLast().getUUID("Nonce"), PetActionPayload.selection("stardewcraft:dog2", "豆包"));
-                PetManagement.submit(player, claim); PetManagement.submit(player, claim);
+                PetManagement.submit(player, claim);
+                h.assertTrue(profile.getMoney() == 0 && offers.getLast().getString("Kind").equals("initial_done")
+                        && claim.nonce().equals(offers.getLast().getUUID("Reply")), "Free initial claim charged money or failed to close");
+                PetManagement.submit(player, claim);
                 var pets = data.forFarm(farm.getInstanceId());
                 h.assertTrue(pets.size() == 1 && pets.getFirst().variant == PetVariant.DOG2 && pets.getFirst().name.equals("豆包"), "Initial claim lost breed/name or duplicated");
-                h.assertTrue(profile.getMoney() == 0 && offers.getLast().getString("Kind").equals("initial_done"), "Free initial claim charged money or failed to close");
+                h.assertTrue(profile.getMoney() == 0, "Replaying the free claim charged money");
                 var restored = PetWorldData.load(data.save(new CompoundTag(), h.getLevel().registryAccess()), h.getLevel().registryAccess());
                 h.assertTrue(!restored.needsInitialChoice(farm.getInstanceId()) && restored.find(pets.getFirst().id).name.equals("豆包"), "Save roundtrip lost claim receipt or pet");
                 int sent = offers.size(); PetInitialAdoption.login(new PlayerEvent.PlayerLoggedInEvent(player)); PetInitialAdoption.poll(player);

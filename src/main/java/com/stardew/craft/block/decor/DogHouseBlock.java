@@ -1,11 +1,15 @@
 package com.stardew.craft.block.decor;
 
+import static com.stardew.craft.block.utility.UpholsteredChairBlock.UPHOLSTERY;
+
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelReader;
@@ -19,7 +23,9 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** One doghouse and bowl; each occupied cell owns only its local collision and mesh. */
-public final class DogHouseBlock extends MapDecorStaticBlock {
+public final class DogHouseBlock extends MapDecorStaticBlock implements PaintedFurniture {
+    // The charcoal swatch selects the authored dark wood finish.
+    public static final int DARK_FINISH = 18;
     private static final List<BlockPos> CELLS = List.of(BlockPos.ZERO, new BlockPos(1, 0, 0), new BlockPos(1, 0, 1));
     public static final IntegerProperty CELL = IntegerProperty.create("cell", 0, 2);
     private static final VoxelShape COLLISION = Shapes.or(
@@ -28,7 +34,7 @@ public final class DogHouseBlock extends MapDecorStaticBlock {
 
     public DogHouseBlock(Properties properties) {
         super(properties, "stardewcraft:block/decor/dog_house/spring/full");
-        registerDefaultState(defaultBlockState().setValue(CELL, 0));
+        registerDefaultState(defaultBlockState().setValue(CELL, 0).setValue(UPHOLSTERY, 0));
     }
 
     public static BlockPos localOffset(int cell) { return CELLS.get(cell); }
@@ -44,7 +50,19 @@ public final class DogHouseBlock extends MapDecorStaticBlock {
 
     @Override protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
         super.createBlockStateDefinition(builder);
-        builder.add(CELL);
+        builder.add(CELL, UPHOLSTERY);
+    }
+
+    @Override public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
+        return packed(state);
+    }
+
+    @Override protected ItemStack extensionRemovalDrop(Level level, BlockPos mainPos) {
+        return packed(level.getBlockState(mainPos));
+    }
+
+    @Override protected List<ItemStack> getDrops(BlockState state, LootParams.Builder params) {
+        return state.getValue(PART) == Part.MAIN ? List.of(packed(state)) : List.of();
     }
 
     @Override protected VoxelShape canonicalShape() { return COLLISION; }
@@ -85,7 +103,7 @@ public final class DogHouseBlock extends MapDecorStaticBlock {
         BlockState main = defaultBlockState().setValue(FACING, facing);
         for (int cell = 0; cell < CELLS.size(); cell++) {
             BlockPos target = pos.offset(rotateOffset(localOffset(cell), facing));
-            if (!level.hasChunkAt(target) || !level.getBlockState(target.below()).isFaceSturdy(level, target.below(), Direction.UP)) return false;
+            if (!level.hasChunkAt(target) || !level.getFluidState(target).isEmpty() || !level.getBlockState(target.below()).isFaceSturdy(level, target.below(), Direction.UP)) return false;
             if (context.getPlayer() != null && !context.getPlayer().mayUseItemAt(target, context.getClickedFace(), context.getItemInHand())) return false;
             BlockState part = main.setValue(CELL, cell).setValue(PART, cell == 0 ? Part.MAIN : Part.EXTENSION);
             if (!level.isUnobstructed(part, target, CollisionContext.empty())) return false;

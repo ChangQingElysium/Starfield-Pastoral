@@ -1,6 +1,6 @@
 package com.stardew.craft.client.sound;
 
-import com.stardew.craft.block.decor.DesertPrizeFurniture.Light;
+import net.minecraft.world.level.block.Block;
 import com.stardew.craft.sound.ModSounds;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -17,11 +17,13 @@ public final class FireplaceSound extends AbstractTickableSoundInstance {
     private static final WeakHashMap<BlockPos, WeakReference<FireplaceSound>> audible = new WeakHashMap<>();
     private final ClientLevel level;
     private final BlockPos hearth;
+    private final Block sourceBlock;
 
     private FireplaceSound(ClientLevel level, BlockPos pos) {
         super(ModSounds.CRACKLING_FIRE.get(), SoundSource.BLOCKS, SoundInstance.createUnseededRandom());
         this.level = level;
         this.hearth = pos.immutable();
+        this.sourceBlock = level.getBlockState(pos).getBlock();
         x = pos.getX() + .5;
         y = pos.getY() + .5;
         z = pos.getZ() + .5;
@@ -49,7 +51,8 @@ public final class FireplaceSound extends AbstractTickableSoundInstance {
             return;
         }
         var state = level.getBlockState(hearth);
-        if (!(state.getBlock() instanceof Light) || state.getValue(Light.FLAME) == 0 || state.getValue(Light.CELL) != 0)
+        if (!state.is(sourceBlock) || state.getValue(com.stardew.craft.block.decor.MapDecorStaticBlock.PART)
+                != com.stardew.craft.block.decor.MapDecorStaticBlock.Part.MAIN || state.getLightEmission(level, hearth) == 0)
             stop();
     }
 }

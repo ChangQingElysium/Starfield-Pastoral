@@ -39,7 +39,9 @@ public final class OrdinaryMinePopulation {
     private final boolean festival;
     private final com.stardew.craft.festival.desert.DesertFestivalMineService.MineData festivalTeam;
     private boolean statuePlaced;
+    private final BlockPos[] quarrySpots;
     private boolean ghostAdded;
+    private boolean prismaticAdded;
     private int selectedDustConstructor=-1;
 
     OrdinaryMinePopulation(ServerLevel level,MineFloorAddress address,OrdinaryMineLayout layout,MineFloorData data) {
@@ -55,6 +57,8 @@ public final class OrdinaryMinePopulation {
         festival=address.number()>120 && com.stardew.craft.festival.desert.DesertFestivalService.isFestivalDay();
         festivalTeam=festival ? com.stardew.craft.festival.desert.DesertFestivalMineService.generationScore(entrant) : null;
         this.level=level; this.address=address; this.floor=address.number(); this.layout=layout; this.data=data; this.random=random;
+        quarrySpots=new BlockPos[data.quarry()?layout.width*layout.depth/100:0];
+        for(int i=0;i<quarrySpots.length;i++) quarrySpots[i]=new BlockPos(random.nextInt(layout.width),0,random.nextInt(layout.depth));
         theme=layout.metadata.has("building_theme")?MineBuildingTheme.valueOf(layout.metadata.get("building_theme").getAsString().toUpperCase(Locale.ROOT)):OrdinaryMineRuntime.theme(floor);
         loadedDark=MineAtmosphere.loadedDark(layout,floor,data.difficulty());
         sourceDark=MineAtmosphere.isDarkArea(floor,loadedDark);
@@ -79,7 +83,7 @@ public final class OrdinaryMinePopulation {
     private void stone(int x,int z,Node node) { stone(x,z,node,true); }
     private void stone(int x,int z,Node node,boolean initialPopulation) {
         BlockPos p=pos(x,z); BlockState state=MineStoneMining.stateForSource(node.source(),node.health()).orElseThrow();
-        state=TintedMineStoneBlock.inRoom(state,floor,data.difficulty(),sourceDark);
+        if(!data.quarry()) state=TintedMineStoneBlock.inRoom(state,floor,data.difficulty(),sourceDark);
         // Presentation uses a coordinate hash, not the gameplay RNG stream.
         state=state.setValue(MineStoneBlock.FACING,Direction.from2DDataValue(Math.floorMod(x*31+z*17,4)));
         if(level.setBlock(p,state,2)) { stones.put(p,state); occupied.add(p); objects.add(p); data.addGeneratedStone(p,initialPopulation); }
@@ -195,13 +199,23 @@ public final class OrdinaryMinePopulation {
             int invasions=effect(0)+effect(1)+effect(2)+effect(3);
             monsterChance=(monsterChance+invasions*.01)*(1+effect(7)*.2);
         }
+        if(data.quarry()) {
+            stoneChance*=2;
+            monsterChance=.02;
+            itemChance=.0001;
+        }
         populateEdges();
         int platforms=0; var progress=OrdinaryMineProgress.get(level); int limit=progress.platformLimit(address);
         for(var c:layout.cells) {
             int x=c.x(),z=c.z();
             if(clear(x,z,true)) {
                 if(random.nextDouble()<=stoneChance) {
-                    if(floor>=40 && floor<80 && random.nextDouble()<.15) {
+                    if(data.quarry()) {
+                        var p=pos(x,z);
+                        var node=QuarryStones.select(new BlockPos(x,0,z),quarrySpots,
+                                objects.contains(p.west()) || objects.contains(p.north()) || objects.contains(p.east()) || objects.contains(p.south()),luck,random);
+                        if(node!=null) stone(x,z,node);
+                    } else if(floor>=40 && floor<80 && random.nextDouble()<.15) {
                         placeDebris(x,z,random.nextInt(3));
                     } else {
                         Node node=choosePopulatedStone();
@@ -210,19 +224,20 @@ public final class OrdinaryMinePopulation {
                         else stone(x,z,node);
                     }
                 } else if(random.nextDouble()<=monsterChance && layout.distanceFromEntry(x,z)>5) {
-                    spawnGroup(x,z);
+                    if(data.quarry()) spawn(x,z,chooseMonster(x,z),random.nextDouble()<.00175);
+                    else spawnGroup(x,z);
                 } else if(random.nextDouble()<=itemChance) forage(x,z);
-                else if(random.nextDouble()<=.005 && !clearRoom && !sourceDark && (data.difficulty()==0 || dangerousForest()))
+                else if(random.nextDouble()<=.005 && !clearRoom && (data.quarry() || !sourceDark && (data.difficulty()==0 || dangerousForest())))
                     placeClump(x,z);
             } else if(c.back()==257 && clear(x,z,false) && random.nextDouble()<.4 && (limit<0 || platforms<limit)) {
                 if(barrel(x,z)) platforms++;
-            } else if(random.nextDouble()<=monsterChance && clear(x,z,false) && layout.distanceFromEntry(x,z)>5) {
+            } else if((!data.quarry() || !garlic) && random.nextDouble()<=monsterChance && clear(x,z,false) && layout.distanceFromEntry(x,z)>5) {
                 String monster=chooseMonster(x,z);spawn(x,z,monster,random.nextDouble()<.01);
             }
         }
         progress.initializePlatforms(address,platforms);
         clearings();
-        areaDebrisClusters();
+        if(!data.quarry()) areaDebrisClusters();
         if(random.nextDouble()<.95 && !clearRoom && floor>1 && floor%5!=0) {
             int x=random.nextInt(layout.width),z=random.nextInt(layout.depth);
             if(clear(x,z,true)) OrdinaryMineRuntime.placeLadder(level,address,pos(x,z),data);
@@ -252,12 +267,12 @@ public final class OrdinaryMinePopulation {
     private void placeClump(int x,int z) {
         if(!clear(x+1,z,true) || !clear(x,z+1,true) || !clear(x+1,z+1,true)) return;
         BlockState state;
-        if(dangerousForest()) {
+        if(!data.quarry() && dangerousForest()) {
             // Choose the regular rock candidate before the dangerous replacement, as in populateLevel.
             random.nextBoolean();
             state=(random.nextDouble()<.1?ModBlocks.HOLLOW_LOG.get():ModBlocks.LARGE_STUMP.get()).defaultBlockState();
         } else {
-            String id=(floor>=40 && floor<80) ? (random.nextBoolean()?"C756":"C758") : (random.nextBoolean()?"C752":"C754");
+            String id=(!data.quarry() && floor>=40 && floor<80) ? (random.nextBoolean()?"C756":"C758") : (random.nextBoolean()?"C752":"C754");
             state=MineRockClumpMining.stateForSource(id).orElseThrow();
         }
         var block=(MapDecorStaticBlock)state.getBlock();
@@ -433,6 +448,10 @@ public final class OrdinaryMinePopulation {
     private int bugFacing;
     String chooseMonster(int x,int z) {
         selectedDustConstructor=-1;
+        if(data.quarry()) {
+            if(floor%2==0) return "sludge";
+            return x<70 ? "haunted_skull" : random.nextBoolean() ? "skeleton" : "skeleton_mage";
+        }
         double distance=layout.distanceFromEntry(x,z);
         boolean dangerous=data.difficulty()>0;
         var tile=layout.cell(x,z);
@@ -534,23 +553,49 @@ public final class OrdinaryMinePopulation {
             default -> 0;
         };
         if(chance>0) for(int[] d:new int[][]{{-1,0},{1,0},{0,-1},{0,1}}) if(random.nextDouble()<chance && clear(x+d[0],z+d[1],true)) spawn(x+d[0],z+d[1],monster);
-        selectedDustConstructor=dustConstructor;spawn(x,z,monster,random.nextDouble()<.00175,invasionDifficulty);
+        selectedDustConstructor = dustConstructor;
+        int layers = 0;
+        if ((monster.equals("green_slime") || monster.equals("frost_jelly") || monster.equals("sludge"))
+                && data.difficulty() > 0 && random.nextDouble() < Math.min(data.difficulty() * .1f, .5f)) {
+            layers = random.nextDouble() < .01f ? 4 : 2;
+        }
+        boolean special = random.nextDouble() < .00175;
+        var mob = spawn(x, z, monster, special, invasionDifficulty);
+        if (mob instanceof com.stardew.craft.entity.monster.GreenSlimeEntity slime) {
+            slime.setExtraLayers(layers);
+            if (!prismaticAdded && MineMonsterSpawnHandler.rollPrismaticSlime(level, floor, slime)) {
+                slime.makePrismatic();
+                // MineShaft rolls this independent special item after the prism conversion.
+                if (special) slime.addTag(OrdinaryMineSpecialLoot.TAG);
+                prismaticAdded = true;
+            }
+        }
     }
     private void spawn(int x,int z,String monster) { spawn(x,z,monster,false); }
     private void spawn(int x,int z,String monster,boolean special) {
         spawn(x,z,monster,special,0);
     }
-    private void spawn(int x,int z,String monster,boolean special,int invasionDifficulty) {
+    private net.minecraft.world.entity.Mob spawn(int x,int z,String monster,boolean special,int invasionDifficulty) {
+        if(data.quarry() && (monster.equals("skeleton") || monster.equals("skeleton_mage"))) invasionDifficulty=random.nextInt(1,3);
         boolean assassin=monster.equals("bug") && effect(4)>0;
         boolean mummy=monster.equals("mummy") && effect(9)>0;
         var context=com.stardew.craft.monster.MonsterSpawnContext.mine(level,address,data);
         if (mummy || invasionDifficulty>0) context=new com.stardew.craft.monster.MonsterSpawnContext(
                 context.source(),floor,context.bottomReached(),context.generation(),address.wing(),mummy?2:invasionDifficulty);
-        var mob=MineMonsterSpawnHandler.spawnConfiguredMonster(level,assassin?"assassin_bug":monster,Vec3.atBottomCenterOf(pos(x,z)),monster.equals("bug")?bugFacing*90-180:0,context,m->{if(mummy && m instanceof com.stardew.craft.entity.monster.MineMummyEntity entity)entity.enableFestivalSpeed();if(m instanceof com.stardew.craft.entity.monster.MineDustSpiritEntity dust && selectedDustConstructor>=0)dust.sourceChargingConstructor(selectedDustConstructor==1);m.setPersistenceRequired();m.addTag(OrdinaryMineRuntime.MOB_TAG);if(special)m.addTag(OrdinaryMineSpecialLoot.TAG);},m->{
+        var mob=MineMonsterSpawnHandler.spawnConfiguredMonster(level,assassin?"assassin_bug":monster,Vec3.atBottomCenterOf(pos(x,z)),monster.equals("bug")?bugFacing*90-180:0,context,m->{
+            if(data.quarry() && m instanceof com.stardew.craft.entity.monster.GreenSlimeEntity slime) {
+                var tile=new BlockPos(x,0,z);
+                slime.quarryMineral(Arrays.stream(quarrySpots).anyMatch(spot->spot.distSqr(tile)<16));
+            }
+            if(mummy && m instanceof com.stardew.craft.entity.monster.MineMummyEntity entity)entity.enableFestivalSpeed();if(m instanceof com.stardew.craft.entity.monster.MineDustSpiritEntity dust && selectedDustConstructor>=0)dust.sourceChargingConstructor(selectedDustConstructor==1);m.setPersistenceRequired();m.addTag(OrdinaryMineRuntime.MOB_TAG);if(special)m.addTag(OrdinaryMineSpecialLoot.TAG);},m->{
             if(data.encounter()==MineFloorEncounter.PREHISTORIC && m instanceof com.stardew.craft.entity.monster.MineFlyEntity fly)
                 fly.useHardConstructor();
         });
-        if(mob!=null) {occupied.add(pos(x,z));data.addGeneratedMonster(mob.getUUID());}
+        if (mob != null) {
+            occupied.add(pos(x,z));
+            data.addGeneratedMonster(mob.getUUID());
+        }
+        return mob;
     }
     private void spawnReinforcement() {
         var entry=layout.metadata.getAsJsonArray("entry_tile");
@@ -584,6 +629,7 @@ public final class OrdinaryMinePopulation {
         }
     }
     Node chooseClusterOre() {
+        if(data.quarry()) return random.nextDouble()<.25 ? new Node("668",2) : new Node("751",3);
         Node ore=new Node("751",3);
         if(floor<40) {
             if(data.difficulty()>0) ore=new Node("849",6);

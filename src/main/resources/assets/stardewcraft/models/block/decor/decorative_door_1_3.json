@@ -1,0 +1,360 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "hardware": "stardewcraft:block/decor/decorative_door_1",
+    "haft": "stardewcraft:block/decor/decorative_door_1",
+    "particle": "stardewcraft:block/wood_square_table/oak_particle"
+  },
+  "elements": [
+    {
+      "name": "paint_leaf_north_13_7_14",
+      "from": [
+        0.0,
+        13.0,
+        13.0
+      ],
+      "to": [
+        9.0,
+        15.0,
+        14.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            0.0,
+            0.5625,
+            0.125
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_13_7_16",
+      "from": [
+        8.0,
+        0.0,
+        13.0
+      ],
+      "to": [
+        9.0,
+        13.0,
+        14.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.1875,
+            0.0,
+            1.25,
+            0.8125
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_field_north_14_10_18",
+      "from": [
+        0.0,
+        1.0,
+        14.0
+      ],
+      "to": [
+        6.0,
+        11.0,
+        15.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.5,
+            0.0,
+            2.875,
+            0.625
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_12_8_16",
+      "from": [
+        0.0,
+        11.0,
+        12.0
+      ],
+      "to": [
+        8.0,
+        13.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.0,
+            0.0,
+            4.5,
+            0.125
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_12_8_18",
+      "from": [
+        6.0,
+        0.0,
+        12.0
+      ],
+      "to": [
+        8.0,
+        11.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.0625,
+            0.0,
+            5.1875,
+            0.6875
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_north_12_10_28",
+      "from": [
+        0.0,
+        0.0,
+        12.0
+      ],
+      "to": [
+        6.0,
+        1.0,
+        13.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.5,
+            0.0,
+            5.875,
+            0.0625
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "back_south_15_7_14",
+      "from": [
+        0.0,
+        0.0,
+        15.0
+      ],
+      "to": [
+        9.0,
+        15.0,
+        16.0
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            8.25,
+            0.0,
+            8.8125,
+            0.9375
+          ],
+          "texture": "#hardware"
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_east_7_13_14",
+      "from": [
+        8.0,
+        0.0,
+        13.0
+      ],
+      "to": [
+        9.0,
+        15.0,
+        16.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            8.875,
+            0.0,
+            9.0625,
+            0.9375
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_east_8_12_16",
+      "from": [
+        7.0,
+        0.0,
+        12.0
+      ],
+      "to": [
+        8.0,
+        13.0,
+        13.0
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            9.5,
+            0.0,
+            9.5625,
+            0.8125
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_west_9_12_18",
+      "from": [
+        6.0,
+        1.0,
+        12.0
+      ],
+      "to": [
+        7.0,
+        11.0,
+        14.0
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            9.9375,
+            0.0,
+            10.0625,
+            0.625
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_up_14_7_13",
+      "from": [
+        0.0,
+        14.0,
+        13.0
+      ],
+      "to": [
+        9.0,
+        15.0,
+        16.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            11.5625,
+            0.0,
+            12.125,
+            0.1875
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_up_28_10_12",
+      "from": [
+        0.0,
+        0.0,
+        12.0
+      ],
+      "to": [
+        6.0,
+        1.0,
+        14.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            12.5,
+            0.0,
+            12.875,
+            0.125
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_up_16_8_12",
+      "from": [
+        0.0,
+        12.0,
+        12.0
+      ],
+      "to": [
+        8.0,
+        13.0,
+        13.0
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            14.1875,
+            0.0,
+            14.6875,
+            0.0625
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "paint_leaf_down_17_10_12",
+      "from": [
+        0.0,
+        11.0,
+        12.0
+      ],
+      "to": [
+        6.0,
+        12.0,
+        14.0
+      ],
+      "faces": {
+        "down": {
+          "uv": [
+            1.5,
+            2.0,
+            1.875,
+            2.125
+          ],
+          "texture": "#haft",
+          "tintindex": 1
+        }
+      }
+    }
+  ]
+}

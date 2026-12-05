@@ -4,9 +4,12 @@ import com.stardew.craft.network.payload.HudHintPayload;
 
 import com.stardew.craft.communitycenter.quarry.QuarryBridge;
 import com.stardew.craft.minecart.MinecartRepair;
+import com.stardew.craft.communitycenter.state.FarmCinema;
 import com.stardew.craft.communitycenter.AbandonedJojaMart;
 import com.stardew.craft.desert.DesertBusRepair;
 import com.stardew.craft.greenhouse.GreenhouseRepair;
+import com.stardew.craft.farm.WitchNight;
+import com.stardew.craft.building.runtime.BuildingWorldData;
 import com.stardew.craft.communitycenter.state.CommunityCenterOwnership;
 import com.stardew.craft.farm.FarmInstanceRegistry;
 import com.stardew.craft.core.ModDimensions;
@@ -34,17 +37,30 @@ public final class WillyRepairNight {
     public static final String EVENT = "willy_boat_repair_night";
     public static final String TREE_EVENT = "leo_mountain_construction";
     public static final String GOLD_EVENT = "golden_joja_parrot_night";
+    static final BlockPos WAREHOUSE_WATCH = new BlockPos(54, 66, -47);
     static final BlockPos GOLD_WATCH = new BlockPos(180,62,1810);
     public static final BlockPos BRIDGE_WATCH = new BlockPos(132,81,-117);
     static final BlockPos BOULDER_WATCH = new BlockPos(74,81,-142);
     static final BlockPos TREE_WATCH = new BlockPos(38,85,-148);
-    public static boolean isNightScene(String id) { return AbandonedJojaMart.STRIKE.equals(id) || GreenhouseRepair.isScene(id) || DesertBusRepair.isScene(id) || MinecartRepair.isScene(id) || QuarryBridge.isScene(id) || EVENT.equals(id) || TREE_EVENT.equals(id) || GOLD_EVENT.equals(id) || com.stardew.craft.mining.MountainBoulder.isScene(id); }
+    public static boolean isNightScene(String id) { return WitchNight.isScene(id) || FarmCinema.isBuildScene(id) || AbandonedJojaMart.STRIKE.equals(id) || GreenhouseRepair.isScene(id) || DesertBusRepair.isScene(id) || MinecartRepair.isScene(id) || QuarryBridge.isScene(id) || EVENT.equals(id) || TREE_EVENT.equals(id) || GOLD_EVENT.equals(id) || com.stardew.craft.mining.MountainBoulder.isScene(id); }
 
     static final BlockPos WATCH = new BlockPos(63, 28, 135);
-    private record Trip(long token, int since, boolean playing, String event, BlockPos watch, BlockPos greenhouse) {
+    private record Trip(long token, int since, boolean playing, String event, BlockPos watch, BlockPos anchor, BlockPos lens) {
     }
     private static final Map<UUID, Trip> trips = new HashMap<>();
+    private static final Map<UUID, Integer> waitingForWitch = new HashMap<>();
     private WillyRepairNight() {}
+
+    private static BlockPos watchNear(net.minecraft.server.level.ServerLevel level, BlockPos manager) {
+        for (var pos : BlockPos.spiralAround(manager, 10, net.minecraft.core.Direction.SOUTH,
+                net.minecraft.core.Direction.EAST)) {
+            for (int dy : new int[]{-1, 0, 1, -2}) {
+                var feet = pos.above(dy);
+                if (safeFeet(level, feet)) return feet.immutable();
+            }
+        }
+        return null;
+    }
 
     static void begin(ServerPlayer player) {
         if (trips.containsKey(player.getUUID())) return;
@@ -53,18 +69,11 @@ public final class WillyRepairNight {
         var night = settlement.context();
         int day = (night.newYear()-1)*112 + night.newSeason()*28 + night.newDay();
         var valley = player.server.getLevel(ModDimensions.STARDEW_VALLEY);
-        boolean tree = night.treehouse();
-        boolean gold = night.goldenParrotBags()>0;
-        boolean boulder = !night.boulderScene().isEmpty() && !night.boatRepair() && !tree && !gold;
-        boolean bridge = !night.bridgeScene().isEmpty() && !night.boatRepair() && !tree && !gold && !boulder;
-        boolean minecart = !night.minecartScene().isEmpty() && !night.boatRepair() && !tree && !gold && !boulder && !bridge;
-        boolean bus = !night.busScene().isEmpty() && !night.boatRepair() && !tree && !gold && !boulder && !bridge && !minecart;
-        boolean greenhouse = !night.greenhouseScene().isEmpty() && !night.boatRepair()
-                && !tree && !gold && !boulder && !bridge && !minecart && !bus;
-        boolean strike = night.abandonedStrike() && !night.boatRepair() && !tree && !gold && !boulder
-                && !bridge && !minecart && !bus && !greenhouse;
-        boolean dock = !strike && !tree && !gold && !boulder && !bridge && !minecart && !bus && !greenhouse;
-        BlockPos greenhouseAnchor = null;
+        String scene = nextScene(night);
+        boolean dock = EVENT.equals(scene);
+        BlockPos watch;
+        BlockPos sceneAnchor = null;
+        BlockPos lens = null;
         BlockPos greenhouseWatch = null;
         if (valley == null || PassOutService.isKnockedOut(player) || ServerCutsceneTracker.isActive(player.getUUID())) {
             if (!dock) restoreReturn(player);
@@ -75,7 +84,30 @@ public final class WillyRepairNight {
             continueSettlement(player, settlement, EVENT);
             return;
         }
-        if (tree) {
+        if (night.witchFarm() != null) {
+            var farm = FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
+            var visit = farm == null || !night.witchFarm().equals(farm.getInstanceId()) ? null
+                    : WitchNight.get(valley).visit(night.witchFarm(), day);
+            if (visit != null && visit.pending()) {
+                waitingForWitch.putIfAbsent(player.getUUID(), player.server.getTickCount());
+                return;
+            }
+            var home = visit == null || visit.building() == null ? null
+                    : BuildingWorldData.get(player.server).find(visit.building());
+            if (home == null || !home.farmId().equals(farm.getInstanceId())
+                    || (watch = watchNear(valley, home.manager())) == null) {
+                restoreReturn(player);
+                resume(player, settlement);
+                return;
+            }
+            scene = visit.golden() ? WitchNight.GOLD : WitchNight.EVENT;
+            var min = home.claim().min();
+            var max = home.claim().maxExclusive();
+            sceneAnchor = new BlockPos(Math.floorDiv(min.getX() + max.getX(), 2), max.getY(),
+                    Math.floorDiv(min.getZ() + max.getZ(), 2));
+            lens = WitchNight.camera(valley, sceneAnchor, home.facing());
+        } else if (TREE_EVENT.equals(scene)) {
+            watch = TREE_WATCH;
             valley.getChunkAt(LeoMountainHouse.ROOM);
             valley.getChunkAt(LeoMountainHouse.DOOR);
             valley.getChunkAt(LeoMountainHouse.ROOM.offset(8,0,0));
@@ -84,14 +116,18 @@ public final class WillyRepairNight {
                 continueSettlement(player, settlement, TREE_EVENT);
                 return;
             }
-        } else if (strike) {
+        } else if (FarmCinema.isBuildScene(scene)) {
+            watch = FarmCinema.JOJA_NIGHT.equals(scene) ? WAREHOUSE_WATCH : AbandonedJojaMart.WATCH;
+            valley.getChunkAt(watch.north(6));
+        } else if (AbandonedJojaMart.STRIKE.equals(scene)) {
+            watch = AbandonedJojaMart.WATCH;
             valley.getChunkAt(AbandonedJojaMart.WATCH);
-        } else if (greenhouse) {
+        } else if (GreenhouseRepair.isScene(scene)) {
             var farm = FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
             if (farm != null && com.stardew.craft.greenhouse.GreenhouseBuildings.findForFarm(valley, farm.getInstanceId()) == null) {
-                greenhouseAnchor = farm.getGreenhousePos();
+                sceneAnchor = farm.getGreenhousePos();
                 for (int dz = 14; dz <= 21; dz++) {
-                    BlockPos pos = greenhouseAnchor.offset(10, 1, dz);
+                    BlockPos pos = sceneAnchor.offset(10, 1, dz);
                     valley.getChunkAt(pos);
                     if (safeFeet(valley, pos)) {
                         greenhouseWatch = pos;
@@ -104,18 +140,25 @@ public final class WillyRepairNight {
                 continueSettlement(player, settlement, night.greenhouseScene());
                 return;
             }
-        } else if (bus) {
+            watch = greenhouseWatch;
+        } else if (DesertBusRepair.isScene(scene)) {
+            watch = DesertBusRepair.WATCH;
             valley.getChunkAt(DesertBusRepair.BUS);
-        } else if (minecart) {
+        } else if (MinecartRepair.isScene(scene)) {
+            watch = MinecartRepair.WATCH;
             valley.getChunkAt(MinecartRepair.POWER_UNIT);
-        } else if (bridge) {
+        } else if (QuarryBridge.isScene(scene)) {
+            watch = BRIDGE_WATCH;
             valley.getChunkAt(BRIDGE_WATCH);
-        } else if (boulder) {
+        } else if (com.stardew.craft.mining.MountainBoulder.isScene(scene)) {
+            watch = BOULDER_WATCH;
             valley.getChunkAt(BOULDER_WATCH);
             valley.getChunkAt(BOULDER_WATCH.north(6));
-        } else if (gold) {
+        } else if (GOLD_EVENT.equals(scene)) {
+            watch = GOLD_WATCH;
             valley.getChunkAt(GOLD_WATCH);
         } else {
+            watch = WATCH;
             valley.getChunkAt(WillyDockService.MACHINE);
             valley.getChunkAt(WillyDockService.ANCHOR);
             if (!WillyDockRooms.site(valley)) {
@@ -128,11 +171,30 @@ public final class WillyRepairNight {
         if (player.isSleeping()) player.stopSleepInBed(true, true);
         if (!dock) rememberReturn(player);
         else WillyDockRooms.forgetVisit(player);
-        var watch = strike ? AbandonedJojaMart.WATCH : greenhouse ? greenhouseWatch : bus ? DesertBusRepair.WATCH : minecart ? MinecartRepair.WATCH : bridge ? BRIDGE_WATCH : boulder ? BOULDER_WATCH : gold ? GOLD_WATCH : tree ? TREE_WATCH : WATCH;
-        ModTeleport.to(player, valley, watch, 180F, 0);
         long token = ThreadLocalRandom.current().nextLong(1, Long.MAX_VALUE);
-        trips.put(player.getUUID(), new Trip(token, player.server.getTickCount(), false, strike ? AbandonedJojaMart.STRIKE : greenhouse ? night.greenhouseScene() : bus ? night.busScene() : minecart ? night.minecartScene() : bridge ? night.bridgeScene() : boulder ? night.boulderScene() : gold ? GOLD_EVENT : tree ? TREE_EVENT : EVENT, watch, greenhouseAnchor));
-        probe(player, trips.get(player.getUUID()));
+        // Chunk watches during teleport must already see this viewer's construction facade.
+        var trip = new Trip(token, player.server.getTickCount(), false, scene, watch, sceneAnchor, lens);
+        trips.put(player.getUUID(), trip);
+        ModTeleport.to(player, valley, watch, 180F, 0);
+        probe(player, trip);
+    }
+
+    private static String nextScene(OvernightSettlementPayload.OvernightContext night) {
+        if (night.treehouse()) return TREE_EVENT;
+        if (night.goldenParrotBags() > 0) return GOLD_EVENT;
+        if (night.boatRepair()) return EVENT;
+        if (!night.boulderScene().isEmpty()) return night.boulderScene();
+        if (!night.bridgeScene().isEmpty()) return night.bridgeScene();
+        if (!night.minecartScene().isEmpty()) return night.minecartScene();
+        if (!night.busScene().isEmpty()) return night.busScene();
+        if (!night.greenhouseScene().isEmpty()) return night.greenhouseScene();
+        if (night.abandonedStrike()) return AbandonedJojaMart.STRIKE;
+        return night.cinemaScene();
+    }
+
+    public static boolean watchingCinemaBuild(ServerPlayer player) {
+        var trip = trips.get(player.getUUID());
+        return trip != null && FarmCinema.isBuildScene(trip.event());
     }
 
     public static boolean beforeJojaStrike(ServerPlayer player) {
@@ -155,7 +217,7 @@ public final class WillyRepairNight {
 
     private static void probe(ServerPlayer player, Trip trip) {
         PacketDistributor.sendToPlayer(player, new WillyDockNetwork.NightStage(
-                trip.token(), trip.watch(), trip.greenhouse() == null ? BlockPos.ZERO : trip.greenhouse()));
+                trip.token(), trip.watch(), trip.anchor() == null ? BlockPos.ZERO : trip.anchor()));
     }
 
     static void ready(ServerPlayer player, long token) {
@@ -168,24 +230,50 @@ public final class WillyRepairNight {
         if (EVENT.equals(trip.event)) WillyDockView.sync(player, false);
         if (com.stardew.craft.mining.MountainBoulder.isScene(trip.event))
             com.stardew.craft.mining.MountainStreamView.refresh(player);
-        if (trip.greenhouse() != null) {
-            BlockPos anchor = trip.greenhouse();
-            PacketDistributor.sendToPlayer(player, new com.stardew.craft.cutscene.network.CutsceneAnchorPayload(
-                    GreenhouseRepair.ANCHOR, anchor.getX(), anchor.getY(), anchor.getZ()));
+        if (trip.anchor() != null) {
+            BlockPos anchor = trip.anchor();
+            if (trip.lens() != null) {
+                var lens = trip.lens();
+                PacketDistributor.sendToPlayer(player, new com.stardew.craft.cutscene.network.CutsceneAnchorPayload(
+                        "witch_camera", lens.getX() + .5, lens.getY(), lens.getZ() + .5));
+                PacketDistributor.sendToPlayer(player, new com.stardew.craft.cutscene.network.CutsceneAnchorPayload(
+                        WitchNight.EVENT, anchor.getX() + .5, anchor.getY() - 1.5, anchor.getZ() + .5));
+            } else {
+                PacketDistributor.sendToPlayer(player, new com.stardew.craft.cutscene.network.CutsceneAnchorPayload(
+                        GreenhouseRepair.ANCHOR, anchor.getX(), anchor.getY(), anchor.getZ()));
+            }
         }
         if (!ServerCutsceneTracker.startEvent(player, trip.event())) {
             finish(player, trip.event());
             return;
         }
+        if (FarmCinema.isBuildScene(trip.event()))
+            com.stardew.craft.npc.runtime.NpcDialogueTopicService.onCinemaBuilt(player);
         if (QuarryBridge.isScene(trip.event()))
             com.stardew.craft.npc.runtime.NpcDialogueTopicService.onQuarryBridgeRepaired(player);
         ServerCutsceneTracker.markServerMovedPlayer(player);
-        trips.put(player.getUUID(), new Trip(token, player.server.getTickCount(), true, trip.event, trip.watch, trip.greenhouse()));
+        trips.put(player.getUUID(), new Trip(token, player.server.getTickCount(), true, trip.event, trip.watch, trip.anchor(), trip.lens()));
     }
 
     @SubscribeEvent public static void tick(ServerTickEvent.Post event) {
-        if (trips.isEmpty()) return;
         var server = event.getServer();
+        if (!waitingForWitch.isEmpty() && server.getTickCount() % 10 == 0) {
+            for (var id : java.util.List.copyOf(waitingForWitch.keySet())) {
+                int since = waitingForWitch.remove(id);
+                var player = server.getPlayerList().getPlayer(id);
+                if (player == null) continue;
+                var pending = OvernightSettlementTracker.peekPendingSettlement(player);
+                if (pending == null || pending.context().witchFarm() == null) continue;
+                if (server.getTickCount() - since > 400) {
+                    restoreReturn(player);
+                    resume(player, pending);
+                } else {
+                    begin(player);
+                    waitingForWitch.replace(id, since);
+                }
+            }
+        }
+        if (trips.isEmpty()) return;
         for (var id : java.util.List.copyOf(trips.keySet())) {
             var trip = trips.get(id);
             var player = server.getPlayerList().getPlayer(id);
@@ -196,7 +284,7 @@ public final class WillyRepairNight {
             if (trip.playing() && com.stardew.craft.mining.MountainBoulder.isScene(trip.event())
                     && age == com.stardew.craft.mining.MountainBoulder.OPEN_CHANNEL_TICK)
                 com.stardew.craft.mining.MountainStreamView.refresh(player);
-            if (trip.greenhouse() != null && trip.playing && age == GreenhouseRepair.INSTALL_TICK)
+            if (GreenhouseRepair.isScene(trip.event()) && trip.playing && age == GreenhouseRepair.INSTALL_TICK)
                 GreenhouseRepair.finish(player.serverLevel(), CommunityCenterOwnership.key(player.getUUID()));
             if (TREE_EVENT.equals(trip.event) && trip.playing && age == 160) LeoMountainHouse.build(player.serverLevel());
             if (age > (trip.playing ? 1200 : 400)) {
@@ -210,7 +298,7 @@ public final class WillyRepairNight {
         var trip = trips.get(player.getUUID());
         if (trip == null || !trip.event().equals(eventId)) return;
         trips.remove(player.getUUID());
-        if (trip.greenhouse() != null) GreenhouseRepair.finish(
+        if (GreenhouseRepair.isScene(trip.event())) GreenhouseRepair.finish(
                 player.server.getLevel(ModDimensions.STARDEW_VALLEY), CommunityCenterOwnership.key(player.getUUID()));
         if (TREE_EVENT.equals(trip.event)) {
             var valley = player.server.getLevel(ModDimensions.STARDEW_VALLEY);
@@ -234,11 +322,12 @@ public final class WillyRepairNight {
         String bus = DesertBusRepair.isScene(eventId) ? "" : c.busScene();
         String greenhouse = GreenhouseRepair.isScene(eventId) ? "" : c.greenhouseScene();
         boolean strike = c.abandonedStrike() && !AbandonedJojaMart.STRIKE.equals(eventId);
-        if (strike || !boulder.isEmpty() || !bridge.isEmpty() || !minecart.isEmpty() || !bus.isEmpty() || !greenhouse.isEmpty()) {
+        String cinema = FarmCinema.isBuildScene(eventId) ? "" : c.cinemaScene();
+        if (!cinema.isEmpty() || strike || !boulder.isEmpty() || !bridge.isEmpty() || !minecart.isEmpty() || !bus.isEmpty() || !greenhouse.isEmpty()) {
             var next = new OvernightSettlementPayload(pending.shippedItems(), pending.levelUps(), pending.passOutType(),
                     pending.passOutMoneyLost(), pending.passOutLostItems(), new OvernightSettlementPayload.OvernightContext(
                     c.previousDay(), c.previousSeason(), c.previousYear(), c.newDay(), c.newSeason(), c.newYear(),
-                    c.previousWeather(), false, false, 0, boulder, bridge, minecart, bus, greenhouse, strike));
+                    c.previousWeather(), false, false, 0, boulder, bridge, minecart, bus, greenhouse, strike, cinema));
             OvernightSettlementTracker.storePendingSettlement(player, next);
             begin(player);
         } else resume(player, pending);
@@ -312,5 +401,5 @@ public final class WillyRepairNight {
         OvernightSettlementTracker.storePendingSettlement(player, remaining);
         PacketDistributor.sendToPlayer(player, new WillyDockNetwork.NightStage(0));
     }
-    @SubscribeEvent public static void stop(ServerStoppedEvent event) { trips.clear(); }
+    @SubscribeEvent public static void stop(ServerStoppedEvent event) { trips.clear(); waitingForWitch.clear(); }
 }

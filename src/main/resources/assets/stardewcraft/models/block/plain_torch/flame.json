@@ -1,0 +1,86 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "2": "stardewcraft:block/ginger_island/jungle_torch_flame",
+    "particle": "stardewcraft:block/ginger_island/jungle_torch_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        2,
+        10,
+        8
+      ],
+      "to": [
+        14,
+        21,
+        8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.25
+          ],
+          "texture": "#2"
+        },
+        "south": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.25
+          ],
+          "texture": "#2"
+        }
+      },
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      }
+    },
+    {
+      "from": [
+        8,
+        10,
+        2
+      ],
+      "to": [
+        8,
+        21,
+        14
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.25
+          ],
+          "texture": "#2"
+        },
+        "east": {
+          "uv": [
+            0.5,
+            0.5,
+            3.5,
+            3.25
+          ],
+          "texture": "#2"
+        }
+      },
+      "shade": false,
+      "neoforge_data": {
+        "block_light": 15,
+        "sky_light": 15,
+        "ambient_occlusion": false
+      }
+    }
+  ]
+}

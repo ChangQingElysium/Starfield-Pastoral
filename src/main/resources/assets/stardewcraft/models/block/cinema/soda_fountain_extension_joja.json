@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/cinema/soda_fountain_extension",
+  "textures": {
+    "machine": "stardewcraft:block/cinema/soda_fountain_joja"
+  }
+}

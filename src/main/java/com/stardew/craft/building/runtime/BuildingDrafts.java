@@ -55,6 +55,7 @@ public final class BuildingDrafts extends SavedData {
                     com.stardew.craft.farm.FarmInstanceRegistry.get(player.server)))issue="permit";
             var outline=PrefabDefinitions.maxTier(item.family())==1?probe.claim():probe.structure();
             var row=new CompoundTag();row.putUUID("Id",identity);row.putString("Family",item.family().toString());row.putInt("Tier",tier);row.putString("Facing",facing.getName());row.putString("Issue",issue);
+            row.putLong("Problem", probe.problem().asLong());
             row.putLong("Anchor",anchor.asLong());row.putLong("Min",probe.claim().min().asLong());row.putLong("Max",probe.claim().maxExclusive().asLong());row.putLong("InnerMin",outline.min().asLong());row.putLong("InnerMax",outline.maxExclusive().asLong());row.putLong("Manager",probe.manager().asLong());
             if(moving!=null)row.putUUID("Moving",moving.id());rows.add(row);
         }

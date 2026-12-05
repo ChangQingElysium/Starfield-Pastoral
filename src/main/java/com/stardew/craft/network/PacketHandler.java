@@ -98,12 +98,15 @@ public class PacketHandler {
         registrar.configurationToClient(com.stardew.craft.pet.PetCatalogHandshake.Offer.TYPE, com.stardew.craft.pet.PetCatalogHandshake.Offer.CODEC, com.stardew.craft.pet.PetCatalogHandshake.Offer::handle);
         registrar.configurationToServer(com.stardew.craft.pet.PetCatalogHandshake.Ack.TYPE, com.stardew.craft.pet.PetCatalogHandshake.Ack.CODEC, com.stardew.craft.pet.PetCatalogHandshake.Ack::handle);
 
+        registrar.playToServer(com.stardew.craft.entity.passive.RabbitSighted.TYPE, com.stardew.craft.entity.passive.RabbitSighted.CODEC,
+                com.stardew.craft.entity.passive.RabbitSighted::handle);
         registrar.playToServer(com.stardew.craft.pet.PetActionPayload.TYPE, com.stardew.craft.pet.PetActionPayload.CODEC, com.stardew.craft.pet.PetActionPayload::handle);
         registrar.playToClient(com.stardew.craft.pet.PetScreenPayload.TYPE, com.stardew.craft.pet.PetScreenPayload.CODEC, com.stardew.craft.pet.PetScreenPayload::handle);
         registrar.playToClient(com.stardew.craft.pet.PetSoundPayload.TYPE, com.stardew.craft.pet.PetSoundPayload.CODEC, com.stardew.craft.pet.PetSoundPayload::handle);
 
         registrar.playToServer(com.stardew.craft.animal.runtime.LivestockManagePayload.TYPE, com.stardew.craft.animal.runtime.LivestockManagePayload.CODEC, com.stardew.craft.animal.runtime.LivestockManagePayload::handle);
         registrar.playToClient(com.stardew.craft.animal.runtime.LivestockShopPayload.TYPE, com.stardew.craft.animal.runtime.LivestockShopPayload.CODEC, com.stardew.craft.animal.runtime.LivestockShopPayload::handle);
+        registrar.playToServer(com.stardew.craft.animal.runtime.LivestockSelectionPayload.TYPE, com.stardew.craft.animal.runtime.LivestockSelectionPayload.CODEC, com.stardew.craft.animal.runtime.LivestockSelectionPayload::handle);
         registrar.playToServer(com.stardew.craft.animal.runtime.LivestockPurchasePayload.TYPE, com.stardew.craft.animal.runtime.LivestockPurchasePayload.CODEC, com.stardew.craft.animal.runtime.LivestockPurchasePayload::handle);
 
         registrar.playToClient(com.stardew.craft.network.payload.BuildingLedgerPayload.TYPE, com.stardew.craft.network.payload.BuildingLedgerPayload.CODEC, com.stardew.craft.network.payload.BuildingLedgerPayload::handle);
@@ -1084,8 +1087,11 @@ public class PacketHandler {
         );
         registrar.versioned("cinema_crane_15").playToClient(com.stardew.craft.network.payload.CinemaCranePayload.TYPE,
                 com.stardew.craft.network.payload.CinemaCranePayload.CODEC, com.stardew.craft.network.payload.CinemaCranePayload::handle);
-        registrar.versioned("cinema_projection_2").playToClient(com.stardew.craft.network.payload.CinemaProjectionPayload.TYPE,
+        com.stardew.craft.communitycenter.CinemaConcessionQuestion.register(registrar);
+        registrar.versioned("cinema_projection_3").playToClient(com.stardew.craft.network.payload.CinemaProjectionPayload.TYPE,
                 com.stardew.craft.network.payload.CinemaProjectionPayload.CODEC, com.stardew.craft.network.payload.CinemaProjectionPayload::handle);
+        registrar.playToClient(com.stardew.craft.network.payload.CinemaWallPrintPayload.TYPE,
+                com.stardew.craft.network.payload.CinemaWallPrintPayload.CODEC, com.stardew.craft.network.payload.CinemaWallPrintPayload::handle);
         registrar.playToClient(com.stardew.craft.network.payload.CinemaSitePayload.TYPE,
                 com.stardew.craft.network.payload.CinemaSitePayload.CODEC, com.stardew.craft.network.payload.CinemaSitePayload::handle);
         registrar.playToClient(
@@ -1262,7 +1268,7 @@ public class PacketHandler {
             com.stardew.craft.network.payload.AnimalPurchaseResultPayload::handle
         );
 
-        registrar.playToServer(
+        registrar.versioned("incubator_receipt_2").playToServer(
             com.stardew.craft.network.payload.IncubatorClaimSubmitPayload.TYPE,
             com.stardew.craft.network.payload.IncubatorClaimSubmitPayload.STREAM_CODEC,
             com.stardew.craft.network.payload.IncubatorClaimSubmitPayload::handle

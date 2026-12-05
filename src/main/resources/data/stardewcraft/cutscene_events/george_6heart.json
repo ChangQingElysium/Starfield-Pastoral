@@ -63,7 +63,7 @@
     { "cmd": "face_actor", "actor": "george", "yaw": 0 },
     { "cmd": "pause", "ticks": 10 },
     { "cmd": "navigate_actor", "actor": "george",
-      "x": 59.68, "y": 22, "z": -1.26, "speed": 0.06, "relative": false },
+      "x": 59.68, "y": 22, "z": -1.26, "source_speed": 1, "relative": false },
     { "cmd": "camera", "x": 57.44, "y": 22.43, "z": 1.6,
       "yaw": -155, "pitch": 13, "relative": false },
     { "cmd": "face_actor", "actor": "fake_player", "face_actor": "george" },

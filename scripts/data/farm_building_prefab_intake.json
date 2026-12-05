@@ -42,6 +42,10 @@
           8
         ]
       },
+      "animal_room": {
+        "min": [2, 1, 4],
+        "max_exclusive": [8, 5, 9]
+      },
       "animal_spawn": [
         3,
         1,
@@ -88,6 +92,10 @@
           1,
           10
         ]
+      },
+      "animal_room": {
+        "min": [2, 1, 4],
+        "max_exclusive": [11, 5, 11]
       },
       "animal_spawn": [
         4,
@@ -136,6 +144,10 @@
           10
         ]
       },
+      "animal_room": {
+        "min": [2, 1, 4],
+        "max_exclusive": [15, 5, 11]
+      },
       "animal_spawn": [
         4,
         1,
@@ -182,6 +194,10 @@
           1,
           10
         ]
+      },
+      "animal_room": {
+        "min": [2, 1, 3],
+        "max_exclusive": [13, 5, 11]
       },
       "animal_spawn": [
         4,
@@ -235,6 +251,10 @@
           15
         ]
       },
+      "animal_room": {
+        "min": [2, 1, 3],
+        "max_exclusive": [17, 5, 16]
+      },
       "animal_spawn": [
         4,
         1,
@@ -286,6 +306,10 @@
           1,
           18
         ]
+      },
+      "animal_room": {
+        "min": [3, 1, 3],
+        "max_exclusive": [22, 5, 19]
       },
       "animal_spawn": [
         6,

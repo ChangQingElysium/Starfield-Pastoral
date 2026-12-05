@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
+    "stardewcraft:dark_leafy_wall_panel",
+    "stardewcraft:light_leafy_wall_panel",
+    "stardewcraft:leafy_wall_panel",
     "stardewcraft:amaranth_crop",
     "stardewcraft:ancient_fruit_crop",
     "stardewcraft:artichoke_crop",

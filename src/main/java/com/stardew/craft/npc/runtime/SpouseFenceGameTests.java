@@ -55,7 +55,7 @@ public final class SpouseFenceGameTests {
                 .map(CompoundTag.class::cast).filter(tag->tag.getLong("Pos")==pos.asLong()).findFirst().orElseThrow();
     }
 
-    @GameTest(templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=1600)
+    @GameTest(batch = "married_farmhand_repairs_fences_at_dawn", templateNamespace="stardewcraft_farmhouse_exterior",template="empty",timeoutTicks=1600)
     public static void marriedFarmhandRepairsFencesAtDawn(GameTestHelper h) {
         var level=h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         var clock=StardewTimeManager.get();

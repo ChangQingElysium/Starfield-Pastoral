@@ -168,6 +168,14 @@ public final class BuildingFoundationGameTests {
         helper.assertTrue(registry.getFarm(nextOwner).getInstanceId().equals(farm.getInstanceId()),
                 "Transfer changed farm identity");
         registry.deleteFarm(nextOwner);
+        var slots = registry.save(new CompoundTag(), helper.getLevel().registryAccess());
+        var legacy = slots.copy();
+        legacy.putIntArray("RecycledSlots", legacy.getIntArray("UnbuiltSlots"));
+        legacy.remove("UnbuiltSlots");
+        var oldRegistry = FarmInstanceRegistry.factory().deserializer().apply(legacy, helper.getLevel().registryAccess());
+        var oldReplacement = oldRegistry.createFarm(firstOwner, "Builder", "Legacy migration", FarmType.STANDARD);
+        helper.assertTrue(oldReplacement.getSlotIndex() != farm.getSlotIndex(), "Legacy unknown plots must remain untouched");
+        registry = FarmInstanceRegistry.factory().deserializer().apply(slots, helper.getLevel().registryAccess());
         var replacement = registry.createFarm(firstOwner, "Builder", "New farm", FarmType.STANDARD);
         helper.assertTrue(replacement.getSlotIndex() == farm.getSlotIndex(), "Test did not reuse a slot");
         helper.assertTrue(!replacement.getInstanceId().equals(farm.getInstanceId()), "New farm inherited deleted identity");

@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/monster_danglers",
+  "textures": {
+    "haft": "stardewcraft:block/decor/monster_danglers_paint"
+  }
+}

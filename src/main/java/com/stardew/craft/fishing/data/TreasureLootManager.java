@@ -84,6 +84,10 @@ public class TreasureLootManager extends SimplePreparableReloadListener<Treasure
     }
     public List<ItemStack> generateTreasure(int fishingLevel, boolean golden, RandomSource random,
             int distance, double dailyLuck, @Nullable ServerPlayer player) {
+        return generateTreasure(fishingLevel, golden, random, distance, dailyLuck, dailyLuck, player);
+    }
+    public List<ItemStack> generateTreasure(int fishingLevel, boolean golden, RandomSource random,
+            int distance, double dailyLuck, double unbuffedLuck, @Nullable ServerPlayer player) {
         if (FishingTreasurePoolData.replacesBase(player, golden)) return new ArrayList<>();
         var current = data;
         var result = new ArrayList<ItemStack>();
@@ -95,6 +99,7 @@ public class TreasureLootManager extends SimplePreparableReloadListener<Treasure
             var parameters = Map.of("fishing_level", (double) fishingLevel, "water_distance", (double) dist,
                     "daily_luck", dailyLuck, "golden", golden ? 1d : 0d,
                     "equipment_luck", (1 + dailyLuck) * dist / 5,
+                    "unbuffed_equipment_luck", (1 + unbuffedLuck) * dist / 5,
                     "mystery_box_multiplier", BookPowerEffects.applyMysteryBoxChance(
                             player == null ? null : PlayerDataManager.getPlayerData(player), 1));
             var context = new StardewItemQueryContext(player == null ? server.overworld() : player.serverLevel(),

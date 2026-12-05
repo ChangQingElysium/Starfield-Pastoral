@@ -1,0 +1,77 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "pack": "stardewcraft:block/cinema/stardrop_sorbet",
+    "particle": "stardewcraft:block/cinema/sorbet_ice"
+  },
+  "elements": [
+    {
+      "from": [
+        4.36,
+        8.6,
+        7
+      ],
+      "to": [
+        5.95,
+        10.6,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#pack",
+          "uv": [
+            15.5,
+            10.0,
+            16.0,
+            10.5
+          ]
+        },
+        "south": {
+          "texture": "#pack",
+          "uv": [
+            0.0,
+            10.75,
+            0.5,
+            11.25
+          ]
+        },
+        "east": {
+          "texture": "#pack",
+          "uv": [
+            0.5,
+            10.75,
+            1.0,
+            11.25
+          ]
+        },
+        "west": {
+          "texture": "#pack",
+          "uv": [
+            1.0,
+            10.75,
+            1.5,
+            11.25
+          ]
+        },
+        "up": {
+          "texture": "#pack",
+          "uv": [
+            1.5,
+            10.75,
+            2.0,
+            11.25
+          ]
+        },
+        "down": {
+          "texture": "#pack",
+          "uv": [
+            2.0,
+            10.75,
+            2.5,
+            11.25
+          ]
+        }
+      }
+    }
+  ]
+}

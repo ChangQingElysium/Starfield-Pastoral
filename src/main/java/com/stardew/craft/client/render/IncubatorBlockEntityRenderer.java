@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.client.animal.LivestockProductArt;
 import com.stardew.craft.block.utility.IncubatorBlock;
 import com.stardew.craft.blockentity.IncubatorBlockEntity;
 import com.stardew.craft.gingerisland.OstrichIncubatorBlock;
@@ -62,7 +63,7 @@ public class IncubatorBlockEntityRenderer implements BlockEntityRenderer<Incubat
 
     @Override
     public AABB getRenderBoundingBox(IncubatorBlockEntity be) {
-        return new AABB(be.getBlockPos()).expandTowards(0, 2, 0).inflate(.15);
+        return new AABB(be.getBlockPos()).expandTowards(0, 2, 0).inflate(.5, .15, .5);
     }
 
     private static void renderPart(IncubatorBlockEntity be, PoseStack pose, MultiBufferSource buffer,
@@ -111,7 +112,21 @@ public class IncubatorBlockEntityRenderer implements BlockEntityRenderer<Incubat
             0, .25, light, overlay);
         renderPart(be, pose, buffer, STRAW_BACK, -delayedPitch * .2f + delayedRoll * .12f,
             0, .75, light, overlay);
-        if (be.hasInput()) renderPart(be, pose, buffer, EGG, pitch, roll, .5, light, overlay);
+        if (be.hasInput()) {
+            var shell = LivestockProductArt.forStack(be.getInput());
+            if (shell == null) {
+                renderPart(be, pose, buffer, EGG, pitch, roll, .5, light, overlay);
+            } else {
+                // The straw rocks around pixel 26. The base of the shell sits one pixel lower.
+                pose.pushPose();
+                pose.translate(.5, 26.0 / 16, .5);
+                pose.mulPose(Axis.XP.rotationDegrees(pitch));
+                pose.mulPose(Axis.ZP.rotationDegrees(roll));
+                pose.translate(0, -1.0 / 16, 0);
+                shell.render(pose, buffer, light, overlay);
+                pose.popPose();
+            }
+        }
         pose.popPose();
     }
 
@@ -137,6 +152,7 @@ public class IncubatorBlockEntityRenderer implements BlockEntityRenderer<Incubat
 
     private static final Map<String, ResourceLocation> ICONS = Map.of(
         "white_chicken", ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/gui/animal_query/icon_white_chicken.png"),
+        "brown_chicken", ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/gui/common/animal_page_sprite_brown_chicken.png"),
         "golden_chicken", ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/gui/animal_query/icon_golden_chicken.png"),
         "duck", ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/gui/animal_query/icon_duck.png"),
         "void_chicken", ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/gui/animal_query/icon_void_chicken.png"),
@@ -166,7 +182,18 @@ public class IncubatorBlockEntityRenderer implements BlockEntityRenderer<Incubat
         }
 
         poseStack.pushPose();
-        poseStack.translate(0.5f, 2.1f, 0.5f);
+        // The deluxe coop hangs a lantern directly above the nest. Bring the marker
+        // to the near rim when the space above is occupied, leaving the lamp intact.
+        var above = be.getBlockPos().above(2);
+        if (be.getLevel() != null && !be.getLevel().getBlockState(above).getShape(be.getLevel(), above).isEmpty()) {
+            var camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+            double dx = camera.x - above.getX() - .5;
+            double dz = camera.z - above.getZ() - .5;
+            double offset = .55 / Math.max(1.1, Math.hypot(dx, dz));
+            poseStack.translate(.5 + dx * offset, 2, .5 + dz * offset);
+        } else {
+            poseStack.translate(.5, 2.1, .5);
+        }
         poseStack.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
 
         float w = 20 * PX;

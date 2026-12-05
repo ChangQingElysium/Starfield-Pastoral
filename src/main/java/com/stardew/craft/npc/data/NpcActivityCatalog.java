@@ -46,7 +46,7 @@ public final class NpcActivityCatalog {
                         text(o,"enter_clip",prefix+"_enter"),text(o,"play_clip",prefix+"_play"),
                         text(o,"exit_clip",prefix+"_exit"),o.get("enter_ticks").getAsBigDecimal().intValueExact(),o.get("exit_ticks").getAsBigDecimal().intValueExact(),text(o,"support",""),
                         text(o,"transition",!prefix.isBlank() || o.has("enter_clip") || o.has("exit_clip") || !text(o,"support","").isBlank()?"clips":"blend"),
-                        text(o,"dialogue",""));
+                        text(o,"dialogue",""), o.has("keep_during_dialogue") && o.get("keep_during_dialogue").getAsBoolean());
                 if (result.putIfAbsent(id,d)!=null) throw new IllegalArgumentException("Duplicate activity " + id);
                 Set<String> names=new LinkedHashSet<>(aliases);names.add(id);
                 for (String actor:actors) for (String name:names)

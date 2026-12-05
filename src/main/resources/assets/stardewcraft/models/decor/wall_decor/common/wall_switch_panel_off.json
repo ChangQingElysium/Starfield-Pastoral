@@ -4,7 +4,7 @@
 	"credit": "Made with Blockbench",
 	"textures": {
 		"0": "stardewcraft:block/deco/misc/pierres_shop/8_6",
-		"particle": "stardewcraft:block/deco/misc/pierres_shop/8_6"
+		"particle": "stardewcraft:block/deco/misc/pierres_shop/wall_plate_particle"
 	},
 	"elements": [
 		{

@@ -304,12 +304,12 @@ helper.runAfterDelay(2, () -> { assertCommittedFloorRemoved(); });
         self.assertIn('h.assertTrue(!wire.isReadable(), "Unread bytes")', converted)
 
     def test_contextual_light_queries_preserve_static_getters_and_building_identity(self):
-        source = ('public class LargeFireplaceDecorBlock extends MapDecorStaticBlock implements EntityBlock { '
+        source = ('public class FestoonPostBlock extends MapDecorStaticBlock implements EntityBlock { '
                   '@Override public int getLightEmission(BlockState state, BlockGetter level, BlockPos pos) { return 15; } '
                   'int light = level.getBlockState(pos.above()).getLightEmission(level, pos.above()); '
                   'Object manager = level.getAuxLightManager(pos); int statik = state.getLightEmission(); '
                   'String note = "state.getLightEmission(level, pos)"; }')
-        converted, changes = PORT.convert(source, 'com/stardew/craft/block/decor/LargeFireplaceDecorBlock.java')
+        converted, changes = PORT.convert(source, 'com/stardew/craft/block/decor/FestoonPostBlock.java')
         self.assertEqual(3, changes['LightEmission.contextualAndSnapshotQueries'])
         self.assertIn('implements EntityBlock, com.stardew.craft.platform.fabric.light.LightEmissionProvider', converted)
         self.assertIn('LightEmissionHooks.getLightEmission(level.getBlockState(pos.above()), level, pos.above())', converted)
@@ -317,6 +317,10 @@ helper.runAfterDelay(2, () -> { assertCommittedFloorRemoved(); });
         self.assertIn('int statik = state.getLightEmission()', converted)
         self.assertIn('"state.getLightEmission(level, pos)"', converted)
         self.assertIn('getLightEmission(BlockState state, BlockGetter level, BlockPos pos) { return 15; }', converted)
+
+        fireplace, _ = PORT.convert('class LargeFireplaceDecorBlock extends MapDecorStaticBlock implements EntityBlock {}',
+                                    'com/stardew/craft/block/decor/LargeFireplaceDecorBlock.java')
+        self.assertNotIn('LightEmissionProvider', fireplace)
 
     def test_effect_amount_functions_and_folded_qualified_damage_types_are_preserved(self):
         source = ('this.addAttributeModifier(Attributes.MOVEMENT_SPEED, id, '

@@ -1,0 +1,132 @@
+{
+  "variants": {
+    "facing=north,section=run,community=false": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/run",
+      "y": 0
+    },
+    "facing=east,section=run,community=false": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/run",
+      "y": 90
+    },
+    "facing=south,section=run,community=false": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/run",
+      "y": 180
+    },
+    "facing=west,section=run,community=false": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/run",
+      "y": 270
+    },
+    "facing=north,section=end,community=false": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/end",
+      "y": 0
+    },
+    "facing=east,section=end,community=false": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/end",
+      "y": 90
+    },
+    "facing=south,section=end,community=false": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/end",
+      "y": 180
+    },
+    "facing=west,section=end,community=false": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/end",
+      "y": 270
+    },
+    "facing=north,section=bend,community=false": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/bend",
+      "y": 0
+    },
+    "facing=east,section=bend,community=false": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/bend",
+      "y": 90
+    },
+    "facing=south,section=bend,community=false": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/bend",
+      "y": 180
+    },
+    "facing=west,section=bend,community=false": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/bend",
+      "y": 270
+    },
+    "facing=north,section=display,community=false": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/display",
+      "y": 0
+    },
+    "facing=east,section=display,community=false": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/display",
+      "y": 90
+    },
+    "facing=south,section=display,community=false": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/display",
+      "y": 180
+    },
+    "facing=west,section=display,community=false": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/display",
+      "y": 270
+    },
+    "facing=north,section=run,community=true": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/community/run",
+      "y": 0
+    },
+    "facing=east,section=run,community=true": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/community/run",
+      "y": 90
+    },
+    "facing=south,section=run,community=true": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/community/run",
+      "y": 180
+    },
+    "facing=west,section=run,community=true": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/community/run",
+      "y": 270
+    },
+    "facing=north,section=end,community=true": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/community/end",
+      "y": 0
+    },
+    "facing=east,section=end,community=true": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/community/end",
+      "y": 90
+    },
+    "facing=south,section=end,community=true": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/community/end",
+      "y": 180
+    },
+    "facing=west,section=end,community=true": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/community/end",
+      "y": 270
+    },
+    "facing=north,section=bend,community=true": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/community/bend",
+      "y": 0
+    },
+    "facing=east,section=bend,community=true": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/community/bend",
+      "y": 90
+    },
+    "facing=south,section=bend,community=true": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/community/bend",
+      "y": 180
+    },
+    "facing=west,section=bend,community=true": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/community/bend",
+      "y": 270
+    },
+    "facing=north,section=display,community=true": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/community/display",
+      "y": 0
+    },
+    "facing=east,section=display,community=true": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/community/display",
+      "y": 90
+    },
+    "facing=south,section=display,community=true": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/community/display",
+      "y": 180
+    },
+    "facing=west,section=display,community=true": {
+      "model": "stardewcraft:block/cinema/concession_cabinet/community/display",
+      "y": 270
+    }
+  }
+}

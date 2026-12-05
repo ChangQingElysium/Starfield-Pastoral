@@ -96,6 +96,40 @@ public final class BuildingPurchaseService {
         result(player, requestId, true, BuiltInRegistries.ITEM.getKey(item).toString());
         BuildingPlacementService.message(player, "upgrade_hint");
     }
+    public static boolean carriesPermit(ServerPlayer player, BuildingUpgradePermitItem item, UUID paid) {
+        var inventory = player.getInventory();
+        for (int slot = 0; slot <= inventory.getContainerSize(); slot++) {
+            var held = slot == inventory.getContainerSize() ? player.containerMenu.getCarried() : inventory.getItem(slot);
+            if (held.is(item) && paid.equals(BuildingBlueprintItem.permit(held))) return true;
+        }
+        return false;
+    }
+
+    public static void reissue(ServerPlayer player, BuildingUpgradePermitItem item, UUID paid, UUID requestId) {
+        var farm = FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
+        var data = BuildingWorldData.get(player.server);
+        if (farm == null || !item.availableFor(player)
+                || !data.permitsUpgrade(paid, farm.getInstanceId(), item.family(), item.targetTier())) {
+            fail(player, requestId, "building.stardewcraft.work_stale");
+            return;
+        }
+        var inventory = player.getInventory();
+        if (carriesPermit(player, item, paid)) {
+            fail(player, requestId, "building.stardewcraft.permit_carried");
+            return;
+        }
+        var copy = new ItemStack(item);
+        BuildingBlueprintItem.bind(copy, paid);
+        var delivery = BuildingPurchasePlan.prepare(inventory, copy, java.util.List.of());
+        if (delivery == null) {
+            fail(player, requestId, "livestock.stardewcraft.inventory_full");
+            return;
+        }
+        delivery.apply(inventory);
+        result(player, requestId, true, BuiltInRegistries.ITEM.getKey(item).toString());
+        BuildingPlacementService.message(player, "upgrade_hint");
+    }
+
     private static void fail(ServerPlayer player, UUID requestId, String key) {
         com.stardew.craft.network.GlobalHudMessagePayload.sendTo(player, net.minecraft.network.chat.Component.translatable(key));
         result(player, requestId, false, "");

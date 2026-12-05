@@ -20,6 +20,7 @@ import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.block.BedBlock;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.Vec3;
 import java.util.Optional;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
@@ -204,7 +205,7 @@ public class BedDecorBlock extends MapDecorStaticBlock {
             return super.useWithoutItem(state, level, pos, player, hit);
         }
         if (level.isClientSide) return InteractionResult.SUCCESS;
-        BlockPos pillow = sleepAnchor(level, pos, state);
+        BlockPos pillow = sleepAnchor(level, pos, state, hit.getLocation());
         if (pillowInUse(level, pillow)) {
             player.displayClientMessage(Component.translatable("block.minecraft.bed.occupied"), true);
         } else {
@@ -233,6 +234,11 @@ public class BedDecorBlock extends MapDecorStaticBlock {
         return pos.getBottomCenter().add(0, sleepYOffset(), 0);
     }
 
+    /** World-aware placement for headrests whose visual centers fall between grid cells. */
+    public Vec3 sleepPosition(BlockGetter level, BlockPos pillow, BlockState state) {
+        return sleepPosition(pillow, state);
+    }
+
     protected int pillowRow() { return 1; }
     protected int secondPillowColumn() { return doubleBed ? -1 : 0; }
 
@@ -243,11 +249,18 @@ public class BedDecorBlock extends MapDecorStaticBlock {
     }
 
     public BlockPos sleepAnchor(BlockGetter level, BlockPos pos, BlockState state) {
-        var main = resolveMainPos(level,pos,state);
+        return sleepAnchor(level, pos, state, pos.getCenter());
+    }
+
+    public BlockPos sleepAnchor(BlockGetter level, BlockPos pos, BlockState state, Vec3 hit) {
+        var main = resolveMainPos(level, pos, state);
         var facing = state.getValue(FACING);
-        var clicked = new CellOffset(pos.getX()-main.getX(),0,pos.getZ()-main.getZ()).unrotateY(facing);
+        var across = facing.getClockWise();
         int column = secondPillowColumn();
-        boolean second = column < 0 ? clicked.dx() <= column : column > 0 && clicked.dx() >= column;
+        double lateral = (hit.x - main.getX() - 0.5) * across.getStepX()
+                + (hit.z - main.getZ() - 0.5) * across.getStepZ();
+        // Two outer pillows can share the middle block. At the exact seam keep the first lane.
+        boolean second = lateral * Integer.signum(column) > Math.abs(column) * 0.5;
         var target = pillowCell(main,facing,second);
         var head = level.getBlockState(target);
         return head.is(this) && head.getValue(FACING)==facing && main.equals(findMainPos(level,target,head)) ? target : main;
@@ -292,12 +305,11 @@ public class BedDecorBlock extends MapDecorStaticBlock {
         return WoodenChestColorPalette.defaultColorIndex();
     }
 
-    public void applyColor(Level level, BlockPos pos, BlockState state, int colorIndex) {
-        BlockPos mainPos = resolveMainPos(level, pos, state);
+    public void applyColor(ServerPlayer painter, BlockPos pos, BlockState state, int colorIndex) {
+        var level = painter.serverLevel();
+        BlockPos mainPos = findMainPos(level, pos, state);
+        if (mainPos == null || !canPaintFurniture(painter, mainPos)) return;
         BlockState mainState = level.getBlockState(mainPos);
-        if (!mainState.is(this) || mainState.getValue(PART) != Part.MAIN) {
-            return;
-        }
 
         int color = WoodenChestColorPalette.clampIndex(colorIndex);
         if (color < 0) {

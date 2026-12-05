@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/dancing_grass",
+  "textures": {
+    "haft": "stardewcraft:block/decor/dancing_grass_paint"
+  }
+}

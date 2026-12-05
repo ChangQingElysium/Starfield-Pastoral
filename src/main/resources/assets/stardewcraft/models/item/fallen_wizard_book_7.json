@@ -1,0 +1,15 @@
+{
+  "parent": "stardewcraft:block/fallen_wizard_book/7",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/fallen_wizard_book/7"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/fallen_wizard_book_7"
+      }
+    }
+  }
+}

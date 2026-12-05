@@ -1,0 +1,23 @@
+{
+  "parent": "stardewcraft:block/pierre/red",
+  "overrides": [
+    {
+      "predicate": {
+        "custom_model_data": 1
+      },
+      "model": "stardewcraft:block/pierre/red"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 2
+      },
+      "model": "stardewcraft:block/pierre/green"
+    },
+    {
+      "predicate": {
+        "custom_model_data": 3
+      },
+      "model": "stardewcraft:block/pierre/blue"
+    }
+  ]
+}

@@ -34,5 +34,10 @@ public interface UtilityMachineInfo {
     }
 
     record RemainingTime(int days, int hours, int minutes) {
+        public static RemainingTime fromMinutes(long remaining) {
+            int day = TimedProductionBlockEntity.EFFECTIVE_MINUTES_PER_DAY;
+            int withinDay = (int) (remaining % day);
+            return new RemainingTime((int) (remaining / day), withinDay / 60, withinDay % 60);
+        }
     }
 }

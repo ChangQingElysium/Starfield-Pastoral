@@ -150,6 +150,7 @@ public final class ServerPreconditionEvaluator {
             case "farm_owner_or_local_mail" -> PlayerDataManager.getPlayerData(player).hasMailFlag(p.getString("id"))
                     || checkFarmOwnerFlag(player, p);
             case "mountain_stream_open" -> com.stardew.craft.mining.MountainBoulder.cleared(player);
+            case "slime_hutch_built" -> com.stardew.craft.farm.MarlonSlimeVisit.eligible(player);
             case "farm_owner_flag" -> checkFarmOwnerFlag(player, p);
             case "not_mail", "not_flag" -> {
                 PlayerStardewData data = PlayerDataManager.getPlayerData(player);
@@ -179,10 +180,8 @@ public final class ServerPreconditionEvaluator {
         if (owner == null) owner = player.getUUID();
         var seen = EventSeenData.get(level);
         if (seen.hasSeen(owner, "191393") || seen.hasSeen(owner, "502261")) return true;
-        var data = PlayerDataManager.getPlayerData(owner);
-        return data.hasMailFlag("ccIsComplete") || data.hasMailFlag("ccBoilerRoom")
-                && data.hasMailFlag("ccCraftsRoom") && data.hasMailFlag("ccPantry") && data.hasMailFlag("ccFishTank")
-                && data.hasMailFlag("ccVault") && data.hasMailFlag("ccBulletin");
+        return com.stardew.craft.communitycenter.state.CCStoryFlags.finishedCommunityCenter(
+                PlayerDataManager.getPlayerData(owner));
     }
 
     private static boolean checkFarmOwnerFlag(ServerPlayer player, EventPrecondition p) {

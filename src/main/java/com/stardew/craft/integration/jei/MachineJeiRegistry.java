@@ -50,6 +50,8 @@ public final class MachineJeiRegistry {
             machine("furnace", Layout.STANDARD, true),
             machine("heavy_furnace", Layout.AUXILIARY_INPUT, true),
             machine("incubator", Layout.STANDARD, false),
+            machine("slime_incubator", Layout.STANDARD, false),
+            machine("slime_egg_press", Layout.RANDOM_OUTPUT, true),
             machine("keg", Layout.STANDARD, true),
             machine("loom", Layout.STANDARD, true),
             machine("deconstructor", Layout.STANDARD, true),

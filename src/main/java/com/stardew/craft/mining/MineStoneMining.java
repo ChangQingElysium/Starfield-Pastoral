@@ -160,6 +160,7 @@ public final class MineStoneMining {
                 || !(event.getPlayer() instanceof ServerPlayer player) || player.isCreative()) return;
         if (pickaxePower(player.getMainHandItem()) == 0
                 || (player.level().dimension() == ModDimensions.STARDEW_VALLEY
+                && !QuarryMine.canMine(player,event.getPos())
                 && !FarmAreaProtectionEvents.canModifyAt(player, event.getPos()))) {
             event.setCanceled(true);
             return;
@@ -197,6 +198,10 @@ public final class MineStoneMining {
     public record Result(List<ItemStack> drops, int miningExperience) {}
 
     public static Result roll(Context c, RandomSource r) {
+        return roll(c,r,c.floor==77377);
+    }
+
+    private static Result roll(Context c, RandomSource r,boolean quarry) {
         List<ItemStack> drops = new ArrayList<>();
         // GameLocation.breakStone handles rich stones before MineShaft's ordinary-stone rolls.
         if (c.sourceId.equals("846") || c.sourceId.equals("847") || c.sourceId.equals("845") || c.sourceId.equals("668") || c.sourceId.equals("670")) {
@@ -298,7 +303,7 @@ public final class MineStoneMining {
         double modifier = 1 + c.dailyLuck / 2 + c.mining * 0.005 + c.luck * 0.001;
         double geodeMultiplier = modifier * (c.excavator ? 2 : 1) * (c.geodeBlessing ? 1.25 : 1);
         if (r.nextDouble() < 0.022 * geodeMultiplier) {
-            Item geode = c.floor > 120 ? ModItems.OMNI_GEODE.get()
+            Item geode = quarry ? ModItems.GEODE.get() : c.floor > 120 ? ModItems.OMNI_GEODE.get()
                     : c.floor >= 80 ? ModItems.MAGMA_GEODE.get()
                     : c.floor >= 40 ? ModItems.FROZEN_GEODE.get() : ModItems.GEODE.get();
             drops.add(new ItemStack(geode, c.geologist && r.nextBoolean() ? 2 : 1));
@@ -311,7 +316,7 @@ public final class MineStoneMining {
             if (r.nextDouble() < 0.25 * (c.prospector ? 2 : 1) + (c.coalBlessing ? 0.1 : 0)) {
                 drops.add(new ItemStack(ModItems.COAL.get()));
             }
-            drops.add(new ItemStack(oreForFloor(c, r)));
+            drops.add(new ItemStack(quarry ? ModItems.IRON_ORE.get() : oreForFloor(c, r)));
             return new Result(drops, 5);
         }
         if (r.nextBoolean()) drops.add(new ItemStack(ModItems.STONE.get()));
@@ -395,6 +400,7 @@ public final class MineStoneMining {
     }
 
     public static int floor(ServerLevel level, BlockPos pos) {
+        if (QuarryMineGround.contains(level,pos.below())) return 77377;
         return level.dimension() == ModMiningDimensions.STARDEW_MINING
                 ? Math.max(1, Math.round(pos.getZ() / (float) MiningCoordinates.FLOOR_SPACING)) : 1;
     }
@@ -423,7 +429,7 @@ public final class MineStoneMining {
                 && level.getRandom().nextDouble() <= 0.02) {
             Block.popResource(level, pos, com.stardew.craft.specialorder.QiChallengeBeans.beanStack(player, 1));
         }
-        boolean generatedMine = level.dimension() == ModMiningDimensions.STARDEW_MINING;
+        boolean generatedMine = level.dimension() == ModMiningDimensions.STARDEW_MINING || floor == 77377;
         int daysPlayed = com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay();
         if (!generatedMine && !com.stardew.craft.gingerisland.VolcanoPassages.room(level,pos))
             r = surfaceDayRandom(level,pos,daysPlayed,4000);
@@ -433,11 +439,13 @@ public final class MineStoneMining {
             case "32", "38", "40", "42" -> !com.stardew.craft.gingerisland.VolcanoPassages.room(level,pos);
             default -> false;
         };
+        var room=level.dimension()==ModMiningDimensions.STARDEW_MINING
+                ? MineFloorDataManager.get(level).getFloorData(MineFloorAddress.at(pos)) : null;
         Result result = plainSurfaceStone && !generatedMine
                 ? rollSurfaceStone(c, daysPlayed, surfaceIsOutdoors(level.dimension().location(), pos,
                         level.dimensionType().hasSkyLight()), player != null,
                         surfaceDayRandom(level, pos, daysPlayed, 2000), surfaceDayRandom(level, pos, daysPlayed, 1000))
-                : roll(c, r);
+                : roll(c,r,floor==77377 || room!=null && room.quarry());
         IslandStoneRewards.afterNodeDrop(level, pos, c.sourceId, r);
         result.drops.forEach(stack -> Block.popResource(level, pos, stack));
         if (player == null) return;

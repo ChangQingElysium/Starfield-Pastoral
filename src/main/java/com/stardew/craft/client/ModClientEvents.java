@@ -37,7 +37,6 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 import net.neoforged.neoforge.client.event.RenderGuiLayerEvent;
-import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.gui.VanillaGuiLayers;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -673,26 +672,6 @@ public class ModClientEvents {
         if (scene.isRunning() && scene.currentEvent() != null
                 && ("desert_makeover_emily".equals(scene.currentEvent().id()) || "desert_makeover_sandy".equals(scene.currentEvent().id()))
                 && event.getEntity().distanceToSqr(-216.5, 64, -153.5) < 36) event.setCanceled(true);
-    }
-
-    @SubscribeEvent
-    public static void onRenderLivingPre(RenderLivingEvent.Pre<?, ?> event) {
-        if (!event.getEntity().getTags().contains("sd_mob_prismatic_slime")) {
-            return;
-        }
-        float age = event.getEntity().tickCount + event.getPartialTick();
-        int rgb = Mth.hsvToRgb((age % 120.0F) / 120.0F, 0.85F, 1.0F);
-        float r = ((rgb >> 16) & 0xFF) / 255.0F;
-        float g = ((rgb >> 8) & 0xFF) / 255.0F;
-        float b = (rgb & 0xFF) / 255.0F;
-        RenderSystem.setShaderColor(r, g, b, 1.0F);
-    }
-
-    @SubscribeEvent
-    public static void onRenderLivingPost(RenderLivingEvent.Post<?, ?> event) {
-        if (event.getEntity().getTags().contains("sd_mob_prismatic_slime")) {
-            RenderSystem.setShaderColor(1.0F, 1.0F, 1.0F, 1.0F);
-        }
     }
 
     @SubscribeEvent
@@ -1419,5 +1398,32 @@ public class ModClientEvents {
         com.stardew.craft.client.ClientContentRefreshHooks.onSyncedRegistriesChanged();
         com.stardew.craft.client.hud.StardewTimeHud.resetTimeSync();
         com.stardew.craft.client.sound.StardewMusicManager.setNightMarketFestivalOpen(false);
+    }
+
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void holdForCommunityScene(net.neoforged.neoforge.client.event.MovementInputUpdateEvent event) {
+        if (!com.stardew.craft.communitycenter.cutscene.ScreenFade.holdsControls()) return;
+        var input = event.getInput();
+        input.forwardImpulse = input.leftImpulse = 0;
+        input.jumping = false;
+    }
+
+    @net.neoforged.bus.api.SubscribeEvent
+    public static void preventCommunitySceneInteraction(net.neoforged.neoforge.client.event.InputEvent.InteractionKeyMappingTriggered event) {
+        if (!com.stardew.craft.communitycenter.cutscene.ScreenFade.holdsControls()) return;
+        event.setSwingHand(false);
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void communitySceneHand(net.neoforged.neoforge.client.event.RenderHandEvent event) {
+        if (com.stardew.craft.communitycenter.cutscene.ScreenFade.holdsControls()) event.setCanceled(true);
+    }
+
+    @SubscribeEvent
+    public static void communitySceneHud(net.neoforged.neoforge.client.event.RenderGuiEvent.Pre event) {
+        if (!com.stardew.craft.communitycenter.cutscene.ScreenFade.holdsControls()) return;
+        event.setCanceled(true);
+        com.stardew.craft.communitycenter.cutscene.ScreenFade.render(event.getGuiGraphics());
     }
 }

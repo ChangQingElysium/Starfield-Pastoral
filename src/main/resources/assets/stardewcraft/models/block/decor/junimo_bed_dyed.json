@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:block/decor/junimo_bed",
+  "textures": {
+    "quilt": "stardewcraft:block/decor/junimo_bed_quilt",
+    "particle": "stardewcraft:block/bookcases/junimo_bookcase/particle"
+  }
+}

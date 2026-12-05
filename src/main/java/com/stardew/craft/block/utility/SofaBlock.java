@@ -152,6 +152,8 @@ public class SofaBlock extends Block {
             return InteractionResult.SUCCESS;
         }
 
+        if (player instanceof net.minecraft.server.level.ServerPlayer viewer
+                && com.stardew.craft.communitycenter.CinemaWaitingVisitors.seatReserved(viewer, pos)) return InteractionResult.CONSUME;
         if (com.stardew.craft.npc.runtime.NpcSupportTarget.occupied((net.minecraft.server.level.ServerLevel)level,pos))
             return InteractionResult.CONSUME;
         SofaSeatEntity seat = SofaSeatEntity.getOrCreate((net.minecraft.server.level.ServerLevel) level, pos);
@@ -171,8 +173,10 @@ public class SofaBlock extends Block {
         // Seat should place player at 6px above block base.
         Vec3 seatPos = seat.position();
         player.teleportTo(seatPos.x, seatPos.y, seatPos.z);
-        player.setYBodyRot(state.getValue(FACING).toYRot() + 180.0F);
-        player.setYRot(state.getValue(FACING).toYRot() + 180.0F);
+        float yaw = state.getValue(FACING).toYRot();
+        player.setYBodyRot(yaw);
+        player.setYHeadRot(yaw);
+        player.setYRot(yaw);
         return InteractionResult.CONSUME;
     }
 

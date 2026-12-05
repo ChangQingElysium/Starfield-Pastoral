@@ -1,0 +1,84 @@
+{
+  "multipart": [
+    {
+      "when": {
+        "upholstery": "0",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/pet/pet_bowl_wood_spring_full",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "upholstery": "0",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/pet/pet_bowl_wood_spring_full",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "upholstery": "0",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/pet/pet_bowl_wood_spring_full",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "upholstery": "0",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/pet/pet_bowl_wood_spring_full",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "upholstery": "!0",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/pet_dish/painted_water",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "upholstery": "!0",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/pet_dish/painted_water",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "upholstery": "!0",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/pet_dish/painted_water",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "upholstery": "!0",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/pet_dish/painted_water",
+        "y": 270
+      }
+    }
+  ]
+}

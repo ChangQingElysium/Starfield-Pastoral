@@ -57,9 +57,16 @@ public final class ArtifactSpotDigService {
         return !FarmAreaResolver.isInAnyFarm(player.level(), pos)
                 || FarmAreaProtectionEvents.canModifyAt(player, pos);
     }
+    public static boolean canDig(ServerPlayer player, BlockPos pos) {
+        // Item placement can restore the block after useOn returns, but cannot take back loot or XP.
+        ServerLevel level = player.serverLevel();
+        return !player.isSpectator() && !level.captureBlockSnapshots && !level.restoringBlockSnapshots
+                && allowed(player, pos);
+    }
     public static boolean dig(ServerLevel level, BlockPos pos, ServerPlayer player, ItemStack tool) {
         BlockState state = level.getBlockState(pos);
-        if (!isSpot(state) || !allowed(player, pos)) return false;
+        if (level != player.serverLevel() || !isSpot(state) || !canDig(player, pos)
+                || !level.removeBlock(pos, false) || isSpot(level.getBlockState(pos))) return false;
         BlockPos ground = pos.below();
         var random = ArtifactDropService.digRandom(level, ground, true);
         List<ItemStack> drops = new ArrayList<>();
@@ -69,8 +76,6 @@ public final class ArtifactSpotDigService {
             drops.add(ArtifactDropService.rollSeedDrop(time.getCurrentSeason(), time.getCurrentDay(),
                     ArtifactDropService.averageDailyLuck(player), random));
         } else drops.addAll(ArtifactDropService.rollDrops(level, ground, player, tool));
-        // Remove first: a second click in the same tick cannot receive a second reward.
-        if (!level.removeBlock(pos, false)) return false;
         if (IslandFarmField.soil(level, ground)
                 && IslandFarmField.canCultivate(player, ground)
                 && level.getBlockState(ground).is(ModBlocks.DIRT.get())) {
@@ -87,7 +92,8 @@ public final class ArtifactSpotDigService {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onHoeUse(PlayerInteractEvent.RightClickBlock event) {
         ItemStack tool = event.getItemStack();
-        if (tool.getItem() instanceof HoeItem || !tool.canPerformAction(ItemAbilities.HOE_TILL)) return;
+        if (tool.getItem() instanceof HoeItem || !tool.canPerformAction(ItemAbilities.HOE_TILL)
+                || event.getUseItem().isFalse() || event.getEntity().isSpectator()) return;
         BlockPos pos = target(event.getLevel(), event.getPos());
         if (!isSpot(event.getLevel().getBlockState(pos))) return;
         if (event.getEntity() instanceof ServerPlayer player && dig(player.serverLevel(), pos, player, tool))

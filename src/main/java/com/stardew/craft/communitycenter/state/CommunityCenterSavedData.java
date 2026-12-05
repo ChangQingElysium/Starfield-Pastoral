@@ -47,6 +47,9 @@ public class CommunityCenterSavedData extends SavedData {
     private int storedVersion = CURRENT_VERSION;
     private boolean cinemaMailImported;
     private boolean ruinsMailImported;
+    private boolean townHistoryImported;
+    private boolean tourImported;
+    private boolean projectsImported;
     private static final String TAG_PENDING_AREAS = "PendingAreaCompletions";
 
     /** 单个玩家的 CC 进度数据 */
@@ -84,6 +87,21 @@ public class CommunityCenterSavedData extends SavedData {
             data.importCinemaMail();
         }
         if (!data.ruinsMailImported) data.importRuinsMail();
+        if (!data.townHistoryImported) {
+            FarmTownHistory.importLegacy(data,level);
+            data.townHistoryImported=true;
+            data.setDirty();
+        }
+        if (!data.projectsImported) {
+            FarmTownHistory.importProjects(data);
+            data.projectsImported = true;
+            data.setDirty();
+        }
+        if (!data.tourImported) {
+            FarmTownHistory.importTour(data, level);
+            data.tourImported = true;
+            data.setDirty();
+        }
         return data;
     }
 
@@ -111,6 +129,9 @@ public class CommunityCenterSavedData extends SavedData {
         data.storedVersion = version;
         data.cinemaMailImported = tag.getBoolean("CinemaMailImported");
         data.ruinsMailImported = tag.getBoolean("RuinsMailImported");
+        data.projectsImported = tag.getBoolean("ProjectsImported");
+        data.tourImported = tag.getBoolean("TourImported");
+        data.townHistoryImported = tag.getBoolean("TownHistoryImported");
         for (Tag pending : tag.getList(TAG_PENDING_AREAS, Tag.TAG_STRING)) {
             data.pendingAreaCompletions.add(pending.getAsString());
         }
@@ -170,6 +191,9 @@ public class CommunityCenterSavedData extends SavedData {
         tag.putInt(TAG_VERSION, storedVersion);
         tag.putBoolean("CinemaMailImported", cinemaMailImported);
         tag.putBoolean("RuinsMailImported", ruinsMailImported);
+        tag.putBoolean("ProjectsImported", projectsImported);
+        tag.putBoolean("TourImported", tourImported);
+        tag.putBoolean("TownHistoryImported", townHistoryImported);
 
         ListTag playersList = new ListTag();
         for (Map.Entry<UUID, PlayerProgress> entry : playerData.entrySet()) {
@@ -413,6 +437,7 @@ public class CommunityCenterSavedData extends SavedData {
         p.bundleSlots.clear();
         p.bundleRewards.clear();
         p.rewardRemainders = new CompoundTag();
+        p.addonData.remove(RoomRestoration.KEY);
         Arrays.fill(p.areasComplete, false);
         setDirty();
     }
@@ -530,6 +555,21 @@ public class CommunityCenterSavedData extends SavedData {
         storedVersion = CURRENT_VERSION;
         setDirty();
         if (personalRecords) CommunityCenterMigration.migrateRouteFlags(this);
+    }
+
+    /** A pre-farm donation must retain its original meaning when personal progress moves to a farm. */
+    public boolean prepareNewFarmDraw(UUID player) {
+        PlayerProgress previous = playerData.get(player);
+        if (previous == null) return true;
+        for (boolean complete : previous.areasComplete) if (complete) return false;
+        if (previous.bundleRewards.containsValue(true) || !previous.rewardRemainders.isEmpty()) return false;
+        for (boolean[] slots : previous.bundleSlots.values()) {
+            for (boolean donated : slots) if (donated) return false;
+        }
+        // A previously opened, untouched note may have allocated arrays of the old lengths.
+        previous.bundleSlots.clear();
+        setDirty();
+        return true;
     }
 
     /** Also used when a solo farmer creates their first farm. */

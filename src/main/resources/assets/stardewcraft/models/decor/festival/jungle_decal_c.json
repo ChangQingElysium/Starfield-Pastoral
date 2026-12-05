@@ -8,7 +8,7 @@
  ],
  "textures": {
   "0": "stardewcraft:block/decor/festival/jungle_decal_c",
-  "particle": "stardewcraft:block/decor/festival/jungle_decal_c"
+  "particle": "stardewcraft:block/decor/festival/jungle_decal_c_particle"
  },
  "display": {
   "thirdperson_righthand": {
@@ -111,6 +111,7 @@
    ]
   }
  },
+ "stardewcraft:collision": {"mode": "custom", "boxes": [{"from": [3, -12, 11], "to": [15, -8, 16]}, {"from": [3, -8, 11], "to": [15, -4, 16]}, {"from": [7, -4, 13], "to": [15, 0, 16]}, {"from": [4, 0, 11], "to": [16, 4, 16]}, {"from": [2, 4, 11], "to": [15, 8, 16]}, {"from": [2, 8, 10], "to": [11, 12, 14]}, {"from": [2, 12, 9], "to": [10, 16, 12]}, {"from": [3, 16, 8], "to": [7, 18, 11]}]},
  "elements": [
   {
    "name": "茎",
@@ -247,7 +248,7 @@
     }
    },
    "rotation": {
-    "angle": 22.5,
+    "angle": -22.5,
     "axis": "x",
     "origin": [
      8.5,

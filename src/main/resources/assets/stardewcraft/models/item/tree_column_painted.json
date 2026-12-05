@@ -1,0 +1,17 @@
+{
+ "parent": "stardewcraft:block/tree_column/painted_held",
+ "loader": "neoforge:separate_transforms",
+ "base": {
+  "parent": "stardewcraft:block/tree_column/painted_held"
+ },
+ "perspectives": {
+  "gui": {
+   "parent": "minecraft:item/generated",
+   "loader": "neoforge:item_layers",
+   "textures": {
+    "layer0": "stardewcraft:item/tree_column_base",
+    "layer1": "stardewcraft:item/tree_column_bark"
+   }
+  }
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "parent": "stardewcraft:block/furniture/joja_wall_j/held",
+ "overrides": [
+  {
+   "predicate": {
+    "stardewcraft:upholstery": 1
+   },
+   "model": "stardewcraft:item/joja_wall_j_dyed"
+  }
+ ]
+}

@@ -38,9 +38,9 @@ public final class FlowerDanceService {
     private static final String OVERLAY_ID = "Forest-FlowerFestival";
     private static final String MAIN_EVENT_CUTSCENE_ID = "flower_dance_main_event";
     private static final AABB ENTRY_TRIGGER_BOUNDS = inclusiveBox(new BlockPos(-56, 80, 3), new BlockPos(-283, 58, 157)).expandTowards(0.0D, -1.0D, 0.0D);
-    // spring24 set-up "farmer 76 17 1": inside the ribboned arrival pen on the east bank, facing east.
+    // spring24 set-up "farmer 76 17 1": inside the ribboned arrival pen on the east bank, facing the south opening.
     private static final BlockPos ENTRY_POS = new BlockPos(-195, 64, 115);
-    private static final float EAST_YAW = -90.0F;
+    private static final float SOUTH_YAW = 0.0F;
     // Customers stand on the path south of the counter (Forest-FlowerFestival (27..30,37) -> -223..-220, z 130).
     static final AABB PIERRE_SHOP_ZONE = inclusiveBox(new BlockPos(-224, 63, 131), new BlockPos(-219, 59, 132));
     private static final Set<String> DANCEABLE_NPC_IDS = Set.of(
@@ -522,7 +522,7 @@ public final class FlowerDanceService {
         player.getPersistentData().putBoolean(TAG_PARTICIPATING, true);
         syncHud(player, true);
         Vec3 target = safeInsideEntryTarget(player, Vec3.atBottomCenterOf(ENTRY_POS));
-        ModTeleport.to(player, player.serverLevel(), target.x, target.y, target.z, EAST_YAW, 0.0F);
+        ModTeleport.to(player, player.serverLevel(), target.x, target.y, target.z, SOUTH_YAW, 0.0F);
         LAST_INSIDE_ENTRY.put(player.getUUID(), target);
     }
 

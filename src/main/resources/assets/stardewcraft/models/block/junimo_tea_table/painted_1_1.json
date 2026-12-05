@@ -1,0 +1,594 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "art": "stardewcraft:block/junimo_tea_table/painted",
+    "particle": "stardewcraft:block/junimo_tea_table/painted_wood"
+  },
+  "elements": [
+    {
+      "name": "legSE",
+      "from": [
+        10,
+        0,
+        10
+      ],
+      "to": [
+        14,
+        6,
+        14
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            3.1875,
+            0.0625,
+            3.4375,
+            0.4375
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            3.5,
+            0.0625,
+            3.75,
+            0.4375
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            3.8125,
+            0.0625,
+            4.0625,
+            0.4375
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            4.125,
+            0.0625,
+            4.375,
+            0.4375
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            4.4375,
+            0.0625,
+            4.6875,
+            0.3125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "apronS",
+      "from": [
+        0,
+        4,
+        11
+      ],
+      "to": [
+        10,
+        6,
+        13
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            10.25,
+            0.0625,
+            10.875,
+            0.1875
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            12.1875,
+            0.0625,
+            12.8125,
+            0.1875
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            13.5,
+            0.0625,
+            14.125,
+            0.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "apronE",
+      "from": [
+        11,
+        4,
+        0
+      ],
+      "to": [
+        13,
+        6,
+        10
+      ],
+      "faces": {
+        "west": {
+          "texture": "#art",
+          "uv": [
+            2.1875,
+            0.5,
+            2.8125,
+            0.625
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            2.875,
+            0.5,
+            3.5,
+            0.625
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            4.1875,
+            0.5,
+            4.3125,
+            1.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "top heart",
+      "from": [
+        0,
+        6,
+        0
+      ],
+      "to": [
+        13,
+        8,
+        15
+      ],
+      "faces": {
+        "south": {
+          "texture": "#art",
+          "uv": [
+            11.375,
+            0.5,
+            12.1875,
+            0.625
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            0.0625,
+            2.3125,
+            1.0,
+            2.4375
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            2.8125,
+            3.25,
+            3.625,
+            4.1875
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            4.5,
+            2.3125,
+            5.3125,
+            3.25
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "top east edge",
+      "from": [
+        13,
+        6,
+        0
+      ],
+      "to": [
+        14,
+        8,
+        14
+      ],
+      "faces": {
+        "south": {
+          "texture": "#art",
+          "uv": [
+            5.5,
+            2.3125,
+            5.5625,
+            2.4375
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            5.625,
+            2.3125,
+            6.5,
+            2.4375
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            7.4375,
+            3.1875,
+            7.5,
+            4.0625
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            7.5625,
+            2.3125,
+            7.625,
+            3.1875
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "top east tip",
+      "from": [
+        14,
+        6,
+        0
+      ],
+      "to": [
+        15,
+        8,
+        13
+      ],
+      "faces": {
+        "south": {
+          "texture": "#art",
+          "uv": [
+            7.8125,
+            2.3125,
+            7.875,
+            2.4375
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            7.9375,
+            2.3125,
+            8.75,
+            2.4375
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            9.625,
+            3.125,
+            9.6875,
+            3.9375
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            9.75,
+            2.3125,
+            9.8125,
+            3.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "far cup base",
+      "from": [
+        5,
+        8,
+        4
+      ],
+      "to": [
+        9,
+        11,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            14.8125,
+            2.3125,
+            15.0625,
+            2.5
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            15.125,
+            2.3125,
+            15.375,
+            2.5
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            15.4375,
+            2.3125,
+            15.6875,
+            2.5
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            0.0625,
+            4.25,
+            0.3125,
+            4.4375
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            0.375,
+            4.25,
+            0.625,
+            4.5
+          ]
+        }
+      }
+    },
+    {
+      "name": "far lip N",
+      "from": [
+        5,
+        11,
+        4
+      ],
+      "to": [
+        9,
+        13,
+        5
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            0.6875,
+            4.25,
+            0.9375,
+            4.375
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            1.0,
+            4.25,
+            1.25,
+            4.375
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            1.3125,
+            4.25,
+            1.375,
+            4.375
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            1.4375,
+            4.25,
+            1.5,
+            4.375
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            1.5625,
+            4.25,
+            1.8125,
+            4.3125
+          ]
+        }
+      }
+    },
+    {
+      "name": "far lip S",
+      "from": [
+        5,
+        11,
+        7
+      ],
+      "to": [
+        9,
+        13,
+        8
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            1.875,
+            4.25,
+            2.125,
+            4.375
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            2.1875,
+            4.25,
+            2.4375,
+            4.375
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            2.5,
+            4.25,
+            2.5625,
+            4.375
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            2.625,
+            4.25,
+            2.6875,
+            4.375
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            2.75,
+            4.25,
+            3.0,
+            4.3125
+          ]
+        }
+      }
+    },
+    {
+      "name": "far lip W",
+      "from": [
+        5,
+        11,
+        5
+      ],
+      "to": [
+        6,
+        13,
+        7
+      ],
+      "faces": {
+        "west": {
+          "texture": "#art",
+          "uv": [
+            3.0625,
+            4.25,
+            3.1875,
+            4.375
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            3.25,
+            4.25,
+            3.375,
+            4.375
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            3.4375,
+            4.25,
+            3.5,
+            4.375
+          ]
+        }
+      }
+    },
+    {
+      "name": "far lip E",
+      "from": [
+        8,
+        11,
+        5
+      ],
+      "to": [
+        9,
+        13,
+        7
+      ],
+      "faces": {
+        "west": {
+          "texture": "#art",
+          "uv": [
+            3.5625,
+            4.25,
+            3.6875,
+            4.375
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            3.75,
+            4.25,
+            3.875,
+            4.375
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            3.9375,
+            4.25,
+            4.0,
+            4.375
+          ]
+        }
+      }
+    }
+  ]
+}

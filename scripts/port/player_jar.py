@@ -11,7 +11,7 @@ from zipfile import ZipFile
 FIXTURES = set("""
 arena asset_test avenue construction_site dog_house_test effective_home empty fern flight_room
 hospital_room house_details ice_cream_test large_empty machine_test plant plaza_test ring_utilities
-roof_templates screen suspension tire_test vehicle_test ventilator_test
+couch_room roof_templates screen suspension tire_test vehicle_test ventilator_test
 """.split())
 # A Javadoc reference or a Java string describing an annotation does not own a test.
 JAVA_NONCODE = re.compile(r'"""[\s\S]*?"""|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\'|//[^\n]*|/\*[\s\S]*?\*/')

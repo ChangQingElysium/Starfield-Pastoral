@@ -90,7 +90,10 @@ public final class SurfaceFloorGameTests {
         var level = helper.getLevel(); var player = player(helper);
         var pos = helper.absolutePos(new BlockPos(5, 1, 5));
         var ground = Blocks.DIRT.defaultBlockState(); var furniture = Blocks.CHEST.defaultBlockState();
-        for (BlockPos cell : BlockPos.betweenClosed(pos, pos.offset(3, 0, 3))) level.setBlock(cell, ground, 3);
+        int span = java.util.Arrays.stream(SurfaceFloorType.values()).filter(SurfaceFloorType::hasItem)
+                .mapToInt(type -> Math.max(type.rugWidth, type.rugDepth)).max().orElseThrow();
+        for (BlockPos cell : BlockPos.betweenClosed(pos, pos.offset(span - 1, 0, span - 1)))
+            level.setBlock(cell, ground, 3);
         level.setBlock(pos.above(), furniture, 3);
         var chest = level.getBlockEntity(pos.above());
         var data = SurfaceFloorData.get(level);
@@ -253,7 +256,7 @@ public final class SurfaceFloorGameTests {
             try (var stream = SurfaceFloorGameTests.class.getResourceAsStream(path)) {
                 helper.assertTrue(stream != null,"Missing item model " + type);
                 var model = JsonParser.parseReader(new InputStreamReader(stream)).getAsJsonObject();
-                String parent = type.isPrizeRug() ? "minecraft:item/generated" : "stardewcraft:item/surface_floor_display";
+                String parent = type.wholeRug() ? "minecraft:item/generated" : "stardewcraft:item/surface_floor_display";
                 helper.assertTrue(model.get("parent").getAsString().equals(parent) && !model.has("display"),
                         "Unexpected floor item display: " + type);
                 for (var entry : model.getAsJsonObject("textures").entrySet()) {
@@ -263,7 +266,33 @@ public final class SurfaceFloorGameTests {
                     }
                 }
             }
-            if (type.isPrizeRug()) {
+            if (type.paintableRug()) {
+                try (var png = SurfaceFloorGameTests.class.getResourceAsStream(
+                        "/assets/stardewcraft/textures/block/surface_floor/" + type.id + ".png")) {
+                    helper.assertTrue(png != null, "Missing rug atlas: " + type);
+                    var atlas = javax.imageio.ImageIO.read(png);
+                    helper.assertTrue(atlas.getWidth() == 256 && atlas.getHeight() == 16 * ((type.atlasCells() + 15) / 16),
+                            "Rug atlas does not cover all finishes and turns: " + type);
+                    int area = type.rugWidth * type.rugDepth;
+                    for (int base = 0; base < type.atlasCells(); base += area) {
+                        int width = (base / area & 1) == 0 ? type.rugWidth : type.rugDepth;
+                        int depth = area / width;
+                        // Joja has separate landscape and portrait art. Each opposite pair is a half turn.
+                        boolean halfTurn = type == SurfaceFloorType.JOJA_RUG;
+                        int turn = base / area % 4;
+                        int next = base - turn * area + (turn + (halfTurn ? 2 : 1)) % 4 * area;
+                        for (int z = 0; z < depth * 16; z++) for (int x = 0; x < width * 16; x++) {
+                            int cell = base + z / 16 * width + x / 16;
+                            int rx = halfTurn ? width * 16 - 1 - x : depth * 16 - 1 - z;
+                            int rz = halfTurn ? depth * 16 - 1 - z : x;
+                            int rotated = next + rz / 16 * (halfTurn ? width : depth) + rx / 16;
+                            int pixel = atlas.getRGB(cell % 16 * 16 + x % 16, cell / 16 * 16 + z % 16);
+                            int turned = atlas.getRGB(rotated % 16 * 16 + rx % 16, rotated / 16 * 16 + rz % 16);
+                            if (pixel != turned) helper.fail("Broken rug rotation: " + type + " cell " + cell);
+                        }
+                    }
+                }
+            } else if (type.isPrizeRug()) {
                 try (var shop = SurfaceFloorGameTests.class.getResourceAsStream("/data/stardewcraft/shops/desert_festival_egg_shop.json")) {
                     var stock = JsonParser.parseReader(new InputStreamReader(shop)).getAsJsonObject().getAsJsonArray("entries");
                     helper.assertTrue(stock.asList().stream().anyMatch(row -> ("stardewcraft:" + type.id)

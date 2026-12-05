@@ -1,6 +1,7 @@
 {
   "replace": false,
   "values": [
+    "stardewcraft:violet_coping_slab",
     "stardewcraft:oak_planks_slab",
     "stardewcraft:oak_checkerboard_planks_slab",
     "stardewcraft:oak_fishscale_planks_slab",

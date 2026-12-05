@@ -1,0 +1,313 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
+  "textures": {
+    "hardware": "stardewcraft:block/decor/festival/ceiling_leaves_b",
+    "haft": "stardewcraft:block/decor/festival/ceiling_leaves_b",
+    "particle": "stardewcraft:block/decor/festival/ceiling_leaves_b_particle"
+  },
+  "elements": [
+    {
+      "name": "藤",
+      "from": [
+        3,
+        11,
+        8.1
+      ],
+      "to": [
+        14,
+        12,
+        10.1
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            0.0,
+            0.0,
+            1.375,
+            0.125
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            1.5,
+            0.0,
+            2.875,
+            0.125
+          ],
+          "tintindex": 1
+        },
+        "up": {
+          "texture": "#haft",
+          "uv": [
+            3.75,
+            0.0,
+            5.125,
+            0.25
+          ],
+          "tintindex": 1
+        },
+        "down": {
+          "texture": "#haft",
+          "uv": [
+            5.25,
+            0.0,
+            6.625,
+            0.25
+          ],
+          "tintindex": 1
+        },
+        "east": {
+          "texture": "#haft",
+          "uv": [
+            3.0,
+            0.0,
+            3.25,
+            0.125
+          ],
+          "tintindex": 1
+        },
+        "west": {
+          "texture": "#haft",
+          "uv": [
+            3.375,
+            0.0,
+            3.625,
+            0.125
+          ],
+          "tintindex": 1
+        }
+      }
+    },
+    {
+      "name": "窄叶",
+      "from": [
+        9,
+        5,
+        8.36
+      ],
+      "to": [
+        15,
+        12,
+        8.36
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            0.0,
+            2.0,
+            0.75,
+            2.875
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            0.875,
+            2.0,
+            1.625,
+            2.875
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          9,
+          12,
+          8.36
+        ],
+        "axis": "x",
+        "angle": 22.5
+      }
+    },
+    {
+      "name": "宽叶左",
+      "from": [
+        5,
+        4,
+        7.549999999999999
+      ],
+      "to": [
+        9,
+        12,
+        7.549999999999999
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            2.0,
+            2.0,
+            2.5,
+            3.0
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            2.625,
+            2.0,
+            3.125,
+            3.0
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          5,
+          12,
+          7.549999999999999
+        ],
+        "axis": "y",
+        "angle": -22.5
+      }
+    },
+    {
+      "name": "宽叶右",
+      "from": [
+        1,
+        4,
+        7.549999999999999
+      ],
+      "to": [
+        5,
+        12,
+        7.549999999999999
+      ],
+      "faces": {
+        "north": {
+          "texture": "#haft",
+          "uv": [
+            3.5,
+            2.0,
+            4.0,
+            3.0
+          ],
+          "tintindex": 1
+        },
+        "south": {
+          "texture": "#haft",
+          "uv": [
+            4.125,
+            2.0,
+            4.625,
+            3.0
+          ],
+          "tintindex": 1
+        }
+      },
+      "rotation": {
+        "origin": [
+          5,
+          12,
+          7.549999999999999
+        ],
+        "axis": "y",
+        "angle": 22.5
+      }
+    }
+  ],
+  "display": {
+    "firstperson_lefthand": {
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ],
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        -1.5,
+        3.8,
+        0
+      ]
+    },
+    "thirdperson_lefthand": {
+      "scale": [
+        0.64,
+        0.64,
+        0.64
+      ],
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        1,
+        1,
+        1
+      ]
+    },
+    "firstperson_righthand": {
+      "scale": [
+        0.48,
+        0.48,
+        0.48
+      ],
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        -1.5,
+        3.8,
+        0
+      ]
+    },
+    "thirdperson_righthand": {
+      "scale": [
+        0.64,
+        0.64,
+        0.64
+      ],
+      "rotation": [
+        0,
+        155,
+        0
+      ],
+      "translation": [
+        1,
+        1,
+        1
+      ]
+    },
+    "ground": {
+      "scale": [
+        0.58,
+        0.58,
+        0.58
+      ],
+      "translation": [
+        0,
+        3,
+        0
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        180,
+        0
+      ],
+      "scale": [
+        0.9,
+        0.9,
+        0.9
+      ]
+    }
+  }
+}

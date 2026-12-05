@@ -103,6 +103,12 @@ class SubscriberIndexTest {
     }
 
     @Test
+    void cinemaPackDiscoveryRegistersOnTheModBus() throws Exception {
+        assertEquals(EventBusSubscriber.Bus.MOD, onlyEntry(
+                com.stardew.craft.communitycenter.CinemaCounterPack.class).bus());
+    }
+
+    @Test
     void physicalClientReceivesCommonAndClientEventsOnlyOnTheClassifiedBuses() throws Exception {
         var game = new EventBus();
         var mod = new EventBus();

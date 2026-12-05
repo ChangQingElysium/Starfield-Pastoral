@@ -1,9 +1,12 @@
 package com.stardew.craft.client.gui;
 
+import com.stardew.craft.client.gui.common.StardewGuiViewport;
+
 /** Shared logical-pixel geometry for all three workstations. */
 public record WorkbenchLayout(int x, int y, int width, int height,
                               int gridX, int gridY, int columns, int rows,
                               int detailX, int detailWidth, int statusHeight) {
+    static final int PANEL_WIDTH = 480;
     public static final int CELL = 24;
     public static final int PITCH = 26;
 
@@ -12,7 +15,13 @@ public record WorkbenchLayout(int x, int y, int width, int height,
     }
 
     public static WorkbenchLayout fit(int screenWidth, int screenHeight, int fontHeight) {
-        int w = Math.min(480, Math.max(1, screenWidth - 16));
+        return fit(screenWidth, screenHeight, fontHeight, false);
+    }
+
+    public static WorkbenchLayout fit(int screenWidth, int screenHeight, int fontHeight, boolean jei) {
+        // Four 18-unit ingredient columns and the navigation margins on each side.
+        int margin = jei ? StardewGuiViewport.JEI_SIDE_WIDTH : 8;
+        int w = Math.min(PANEL_WIDTH, Math.max(1, screenWidth - 2 * margin));
         int h = Math.min(300, Math.max(1, screenHeight - 16));
         int x = (screenWidth - w) / 2;
         int y = (screenHeight - h) / 2;

@@ -1,0 +1,32 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/ginger_island/lifesaver_held",
+    "textures": {
+      "tube": "stardewcraft:block/ginger_island/lifesaver_primer"
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/ginger_island/original_f_2418_bindings",
+        "particle": "stardewcraft:block/ginger_island/lifesaver_particle",
+        "layer1": "stardewcraft:item/ginger_island/original_f_2418_tube"
+      },
+      "display": {
+        "gui": {
+          "scale": [
+            1.0,
+            1.0,
+            1
+          ]
+        }
+      },
+      "loader": "neoforge:item_layers"
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/ginger_island/lifesaver_particle"
+  }
+}

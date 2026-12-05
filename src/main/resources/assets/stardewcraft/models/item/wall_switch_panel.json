@@ -1,6 +1,18 @@
 {
-    "parent":  "stardewcraft:decor/wall_decor/common/wall_switch_panel_on",
-    "textures":  {
-                     "particle":  "stardewcraft:block/deco/misc/pierres_shop/8_6"
-                 }
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/wall_decor/common/wall_switch_panel_on"
+  },
+  "textures": {
+    "particle": "stardewcraft:block/deco/misc/pierres_shop/wall_plate_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/wall_switch_panel"
+      }
+    }
+  }
 }

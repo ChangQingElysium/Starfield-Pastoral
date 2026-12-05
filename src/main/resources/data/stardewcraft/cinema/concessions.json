@@ -1,0 +1,45 @@
+[
+  {
+    "slot": 4,
+    "name": "Personal Pizza",
+    "price": 150,
+    "drink": false,
+    "loves": [
+      "pierre",
+      "sam",
+      "shane"
+    ],
+    "dislikes": [
+      "evelyn",
+      "caroline",
+      "harvey",
+      "emily",
+      "haley",
+      "dwarf",
+      "wizard",
+      "leah",
+      "elliott"
+    ]
+  },
+  {
+    "slot": 8,
+    "name": "Popcorn",
+    "price": 120,
+    "drink": false,
+    "loves": [
+      "kent",
+      "demetrius"
+    ],
+    "dislikes": [
+      "evelyn",
+      "harvey",
+      "emily",
+      "haley",
+      "dwarf",
+      "wizard",
+      "jas",
+      "leah",
+      "elliott"
+    ]
+  }
+]

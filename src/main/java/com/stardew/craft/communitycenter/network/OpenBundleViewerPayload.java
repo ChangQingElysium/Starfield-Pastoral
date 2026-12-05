@@ -36,29 +36,35 @@ public record OpenBundleViewerPayload() implements CustomPacketPayload {
         context.enqueueWork(() -> {
             if (!(context.player() instanceof ServerPlayer sp)) return;
 
-            // Default to first incomplete area; fall back to area 1 (crafts room).
-            final int defaultArea = pickDefaultArea(sp);
-
-            // Push a fresh full sync before opening so the read-only viewer always shows
-            // up-to-date personal donation progress (otherwise client may have stale or
-            // empty BundleClientData and every bundle appears empty).
-            BundleSyncPayload.sendFullSync(sp);
-
-            sp.openMenu(new SimpleMenuProvider(
-                    (id, inv, p) -> new BundleMenu(id, inv, defaultArea, true),
-                    Component.translatable("stardewcraft.bundle.viewer")
-            ));
+            open(sp, -1);
         });
+    }
+
+    public static void open(ServerPlayer sp, int requested) {
+        if (!com.stardew.craft.communitycenter.state.CCStoryFlags.canReadJunimoText(sp)
+                || com.stardew.craft.communitycenter.state.CCStoryFlags.farmHasFlag(sp,
+                com.stardew.craft.communitycenter.state.CCStoryFlags.JOJA_MEMBER)) return;
+        final int defaultArea = requested < 0 ? pickDefaultArea(sp) : requested;
+        if (defaultArea < 0 || !BundleAreaVisibility.canView(sp.getUUID(), defaultArea)) return;
+
+        // Push a fresh full sync before opening so the read-only viewer always shows
+        // up-to-date personal donation progress (otherwise client may have stale or
+        // empty BundleClientData and every bundle appears empty).
+        BundleSyncPayload.sendFullSync(sp);
+
+        sp.openMenu(new SimpleMenuProvider(
+                (id, inv, p) -> new BundleMenu(id, inv, defaultArea, true, requested >= 0),
+                Component.translatable("stardewcraft.bundle.viewer")
+        ));
     }
 
     private static int pickDefaultArea(ServerPlayer sp) {
         java.util.UUID uuid = sp.getUUID();
         // SDV parity: open to the first area currently visible on the note map.
-        if (BundleAreaVisibility.shouldNoteAppearInArea(uuid, 6)) return 6;
+        if (BundleAreaVisibility.canView(uuid, 6)) return 6;
         for (int area = 0; area < 6; area++) {
-            if (BundleAreaVisibility.shouldNoteAppearInArea(uuid, area)) return area;
+            if (BundleAreaVisibility.canView(uuid, area)) return area;
         }
-        // Fallback: Crafts Room (always visible unless complete).
-        return 1;
+        return -1;
     }
 }

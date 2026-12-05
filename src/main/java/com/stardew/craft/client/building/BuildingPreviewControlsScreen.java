@@ -18,14 +18,17 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class BuildingPreviewControlsScreen extends SdvFarmMenuScreen {
     private static final int WIDTH = 340;
     private final InteractionHand hand;
+    private final net.minecraft.world.item.ItemStack stack;
 
     public BuildingPreviewControlsScreen(InteractionHand hand) {
         super(Component.translatable("building.stardewcraft.preview_controls"), null);
         this.hand = hand;
+        // Viewport measurement runs before Screen.init attaches minecraft to this screen.
+        var player = net.minecraft.client.Minecraft.getInstance().player;
+        this.stack = player == null ? net.minecraft.world.item.ItemStack.EMPTY : player.getItemInHand(hand).copy();
     }
 
     private Component help() {
-        var stack = minecraft.player.getItemInHand(hand);
         return ui(BuildingBlueprintItem.isMove(stack) ? "move_preserved" : "preview_help");
     }
 
@@ -45,7 +48,6 @@ public final class BuildingPreviewControlsScreen extends SdvFarmMenuScreen {
 
     @Override
     protected void layout() {
-        var stack = minecraft.player.getItemInHand(hand);
         int rx = x + 14, rw = w - 28, gap = 6, bw = (rw - gap) / 2;
         int by = y + h - 50;
         var unpin = textButton(Component.translatable("building.stardewcraft.unpin_preview"), rx, by, bw, 16, () -> cancel(false));
@@ -66,13 +68,12 @@ public final class BuildingPreviewControlsScreen extends SdvFarmMenuScreen {
 
     private void cancel(boolean end) {
         PacketDistributor.sendToServer(new BuildingDraftCancelPayload(
-                hand, BuildingDrafts.id(minecraft.player.getItemInHand(hand)), end));
+                hand, BuildingDrafts.id(stack), end));
         onClose();
     }
 
     @Override
     protected void paint(GuiGraphics g) {
-        var stack = minecraft.player.getItemInHand(hand);
         SdvFarmArt.dialogueBox(g, x, y, w, h);
         SdvFarmArt.scrollTitleCentered(g, title, x + w / 2, y - 20, w);
         SdvFarmArt.itemBox(g, x + 14, y + 14, 40, 40, false);

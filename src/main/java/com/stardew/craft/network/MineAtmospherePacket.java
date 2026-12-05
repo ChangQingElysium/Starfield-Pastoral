@@ -10,16 +10,17 @@ import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 /** Snapshot of the receiving player's physical mine room, including shared swarm time. */
-public record MineAtmospherePacket(int wing, int floor, boolean dark, boolean dangerous, int swarmTicks)
+public record MineAtmospherePacket(int wing, int floor, boolean dark, boolean dangerous, boolean quarry, int swarmTicks)
         implements CustomPacketPayload {
     public static final Type<MineAtmospherePacket> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath("stardewcraft", "mine_atmosphere"));
     public static final StreamCodec<ByteBuf, MineAtmospherePacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.VAR_INT, MineAtmospherePacket::wing, ByteBufCodecs.VAR_INT, MineAtmospherePacket::floor,
             ByteBufCodecs.BOOL, MineAtmospherePacket::dark, ByteBufCodecs.BOOL, MineAtmospherePacket::dangerous,
+            ByteBufCodecs.BOOL, MineAtmospherePacket::quarry,
             ByteBufCodecs.VAR_INT, MineAtmospherePacket::swarmTicks, MineAtmospherePacket::new);
 
     public MineAtmospherePacket(MineFloorAddress room, MineAtmosphere atmosphere, int swarmTicks) {
-        this(room.wing(), room.number(), atmosphere.dark(), atmosphere.dangerous(), swarmTicks);
+        this(room.wing(), room.number(), atmosphere.dark(), atmosphere.dangerous(), atmosphere.quarry(), swarmTicks);
     }
 
     @Override public Type<MineAtmospherePacket> type() { return TYPE; }
@@ -27,6 +28,6 @@ public record MineAtmospherePacket(int wing, int floor, boolean dark, boolean da
     public static void handle(MineAtmospherePacket packet, IPayloadContext context) {
         context.enqueueWork(() -> com.stardew.craft.client.mining.ClientMineFog.receive(
                 new MineFloorAddress(packet.wing, packet.floor),
-                new MineAtmosphere(packet.floor, packet.dark, packet.dangerous), packet.swarmTicks));
+                new MineAtmosphere(packet.floor, packet.dark, packet.dangerous, packet.quarry), packet.swarmTicks));
     }
 }

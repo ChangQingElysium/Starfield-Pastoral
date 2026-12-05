@@ -1,0 +1,124 @@
+{
+  "loader": "neoforge:separate_transforms",
+  "textures": {
+    "particle": "stardewcraft:block/wood_square_table/oak_particle"
+  },
+  "base": {
+    "parent": "stardewcraft:block/decor/decorative_ladder",
+    "display": {
+      "ground": {
+        "scale": [
+          0.38,
+          0.38,
+          0.38
+        ],
+        "translation": [
+          0,
+          3,
+          0
+        ]
+      },
+      "fixed": {
+        "rotation": [
+          0,
+          180,
+          0
+        ],
+        "scale": [
+          0.8,
+          0.8,
+          0.8
+        ],
+        "translation": [
+          0,
+          0,
+          4
+        ]
+      },
+      "firstperson_lefthand": {
+        "rotation": [
+          0,
+          155,
+          0
+        ],
+        "scale": [
+          0.48,
+          0.48,
+          0.48
+        ],
+        "translation": [
+          -1,
+          3,
+          2
+        ]
+      },
+      "thirdperson_lefthand": {
+        "rotation": [
+          0,
+          155,
+          0
+        ],
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "translation": [
+          1,
+          1,
+          2
+        ]
+      },
+      "firstperson_righthand": {
+        "rotation": [
+          0,
+          155,
+          0
+        ],
+        "scale": [
+          0.48,
+          0.48,
+          0.48
+        ],
+        "translation": [
+          -1,
+          3,
+          2
+        ]
+      },
+      "thirdperson_righthand": {
+        "rotation": [
+          0,
+          155,
+          0
+        ],
+        "scale": [
+          0.4,
+          0.4,
+          0.4
+        ],
+        "translation": [
+          1,
+          1,
+          2
+        ]
+      }
+    }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/furniture/decorative_ladder"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:furniture_style": 1
+      },
+      "model": "stardewcraft:item/decorative_ladder_walnut"
+    }
+  ]
+}

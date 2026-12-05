@@ -3,6 +3,7 @@ package com.stardew.craft.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.block.utility.MayonnaiseMachineBlock;
 import com.stardew.craft.blockentity.BubbleItemCountProvider;
 import com.stardew.craft.blockentity.MayonnaiseMachineBlockEntity;
 import net.minecraft.client.Minecraft;
@@ -24,11 +25,6 @@ import javax.annotation.Nonnull;
 public class MayonnaiseMachineBlockEntityRenderer implements ProductionMachineBlockEntityRenderer<MayonnaiseMachineBlockEntity> {
     private static final ResourceLocation BUBBLE_TEX = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/gui/bubble.png");
     private static final float PX = 1.0f / 32.0f;
-
-    @Override
-    public net.minecraft.world.phys.AABB getRenderBoundingBox(MayonnaiseMachineBlockEntity be) {
-        return new net.minecraft.world.phys.AABB(be.getBlockPos()).inflate(0.25, 1.25, 0.25);
-    }
 
     @Override
     public boolean isReadyForBubble(MayonnaiseMachineBlockEntity blockEntity) {
@@ -77,6 +73,11 @@ public class MayonnaiseMachineBlockEntityRenderer implements ProductionMachineBl
         }
 
         float bubbleY = BubbleYHelper.get(state, level, be.getBlockPos());
+        var above = be.getBlockPos().above();
+        var lid = level.getBlockState(above);
+        if (lid.is(state.getBlock()) && lid.getValue(MayonnaiseMachineBlock.PART) == MayonnaiseMachineBlock.Part.EXTENSION) {
+            bubbleY = Math.max(bubbleY, 1 + BubbleYHelper.get(lid, level, above));
+        }
 
         poseStack.pushPose();
         poseStack.translate(0.5f, bubbleY, 0.5f);

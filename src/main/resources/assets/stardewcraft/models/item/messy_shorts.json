@@ -1,0 +1,17 @@
+{
+  "parent": "stardewcraft:block/trash/messy_shorts",
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 0
+      },
+      "model": "stardewcraft:item/trash/messy_shorts"
+    },
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/trash/messy_shorts_dyed"
+    }
+  ]
+}

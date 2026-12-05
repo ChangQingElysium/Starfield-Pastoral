@@ -2,7 +2,6 @@ package com.stardew.craft.wardrobe;
 
 import com.stardew.craft.core.ModTags;
 import com.stardew.craft.item.tool.PanItem;
-import com.stardew.craft.item.cosmetic.StardewCosmeticItem;
 import com.stardew.craft.item.cosmetic.StardewCosmeticSlot;
 import com.stardew.craft.item.equipment.CombinedRingItem;
 import com.stardew.craft.item.equipment.StardewBootsItem;
@@ -39,8 +38,8 @@ public enum WardrobeCategory {
         }
         Item item = stack.getItem();
         if (item instanceof PanItem pan && pan.hat() != null) return HATS;
-        if (item instanceof StardewCosmeticItem cosmetic) {
-            StardewCosmeticSlot slot = cosmetic.getCosmeticSlot();
+        StardewCosmeticSlot slot = StardewCosmeticSlot.forEquipment(stack);
+        if (slot != null) {
             return switch (slot) {
                 case HAT -> WardrobeCategory.HATS;
                 case SHIRT -> WardrobeCategory.SHIRTS;
@@ -54,17 +53,17 @@ public enum WardrobeCategory {
             return SHOES;
         }
         if (item instanceof ArmorItem armor) {
-            EquipmentSlot slot = armor.getEquipmentSlot();
-            if (slot == EquipmentSlot.HEAD) {
+            EquipmentSlot armorSlot = armor.getEquipmentSlot();
+            if (armorSlot == EquipmentSlot.HEAD) {
                 return HATS;
             }
-            if (slot == EquipmentSlot.CHEST) {
+            if (armorSlot == EquipmentSlot.CHEST) {
                 return SHIRTS;
             }
-            if (slot == EquipmentSlot.LEGS) {
+            if (armorSlot == EquipmentSlot.LEGS) {
                 return PANTS;
             }
-            if (slot == EquipmentSlot.FEET) {
+            if (armorSlot == EquipmentSlot.FEET) {
                 return SHOES;
             }
         }

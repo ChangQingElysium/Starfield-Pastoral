@@ -69,7 +69,7 @@ public final class MonsterDefinitions {
                     var id=ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID,bug);
                     if(!result.containsKey(id)||!result.get(id).family().equals("bug"))throw new IllegalArgumentException("Missing/invalid bug definition: "+id);
                 }
-                for(String crab:java.util.List.of("rock_crab","lava_crab","iridium_crab","stick_bug")) {
+                for(String crab:java.util.List.of("rock_crab","lava_crab","iridium_crab","truffle_crab","stick_bug")) {
                     var id=ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID,crab);
                     if(!result.containsKey(id)||!result.get(id).family().equals("rock_crab"))
                         throw new IllegalArgumentException("Missing/invalid crab definition: "+id);

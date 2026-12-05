@@ -1,0 +1,473 @@
+{
+  "loader": "neoforge:composite",
+  "textures": {
+    "checkout": "stardewcraft:block/cinema/checkout/register",
+    "particle": "stardewcraft:block/fish_shop/enamel_particle"
+  },
+  "children": {
+    "till": {
+      "parent": "stardewcraft:block/fish_shop/till"
+    },
+    "display": {
+      "textures": {
+        "checkout": "stardewcraft:block/cinema/checkout/register",
+        "particle": "stardewcraft:block/fish_shop/enamel_particle"
+      },
+      "elements": [
+        {
+          "from": [
+            6,
+            7,
+            8.5
+          ],
+          "to": [
+            10,
+            8,
+            11.5
+          ],
+          "faces": {
+            "north": {
+              "texture": "#checkout",
+              "uv": [
+                0.0,
+                0.0,
+                1.0,
+                0.25
+              ]
+            },
+            "south": {
+              "texture": "#checkout",
+              "uv": [
+                1.25,
+                0.0,
+                2.25,
+                0.25
+              ]
+            },
+            "west": {
+              "texture": "#checkout",
+              "uv": [
+                2.5,
+                0.0,
+                3.25,
+                0.25
+              ]
+            },
+            "east": {
+              "texture": "#checkout",
+              "uv": [
+                3.5,
+                0.0,
+                4.25,
+                0.25
+              ]
+            },
+            "up": {
+              "texture": "#checkout",
+              "uv": [
+                4.5,
+                0.0,
+                5.5,
+                0.75
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            7,
+            8,
+            9
+          ],
+          "to": [
+            9,
+            10,
+            11
+          ],
+          "faces": {
+            "north": {
+              "texture": "#checkout",
+              "uv": [
+                5.75,
+                0.0,
+                6.25,
+                0.5
+              ]
+            },
+            "south": {
+              "texture": "#checkout",
+              "uv": [
+                6.5,
+                0.0,
+                7.0,
+                0.5
+              ]
+            },
+            "west": {
+              "texture": "#checkout",
+              "uv": [
+                7.25,
+                0.0,
+                7.75,
+                0.5
+              ]
+            },
+            "east": {
+              "texture": "#checkout",
+              "uv": [
+                8.0,
+                0.0,
+                8.5,
+                0.5
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            6,
+            9,
+            8
+          ],
+          "to": [
+            10,
+            11,
+            9
+          ],
+          "faces": {
+            "north": {
+              "texture": "#checkout",
+              "uv": [
+                8.75,
+                0.0,
+                9.75,
+                0.5
+              ]
+            },
+            "south": {
+              "texture": "#checkout",
+              "uv": [
+                10.0,
+                0.0,
+                11.0,
+                0.5
+              ]
+            },
+            "west": {
+              "texture": "#checkout",
+              "uv": [
+                11.25,
+                0.0,
+                11.5,
+                0.5
+              ]
+            },
+            "east": {
+              "texture": "#checkout",
+              "uv": [
+                11.75,
+                0.0,
+                12.0,
+                0.5
+              ]
+            },
+            "up": {
+              "texture": "#checkout",
+              "uv": [
+                12.25,
+                0.0,
+                13.25,
+                0.25
+              ]
+            },
+            "down": {
+              "texture": "#checkout",
+              "uv": [
+                13.5,
+                0.0,
+                14.5,
+                0.25
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            4,
+            10,
+            9
+          ],
+          "to": [
+            12,
+            13,
+            12
+          ],
+          "faces": {
+            "north": {
+              "texture": "#checkout",
+              "uv": [
+                0.0,
+                1.0,
+                2.0,
+                1.75
+              ]
+            },
+            "south": {
+              "texture": "#checkout",
+              "uv": [
+                2.25,
+                1.0,
+                4.25,
+                1.75
+              ]
+            },
+            "west": {
+              "texture": "#checkout",
+              "uv": [
+                4.5,
+                1.0,
+                5.25,
+                1.75
+              ]
+            },
+            "east": {
+              "texture": "#checkout",
+              "uv": [
+                5.5,
+                1.0,
+                6.25,
+                1.75
+              ]
+            },
+            "up": {
+              "texture": "#checkout",
+              "uv": [
+                6.5,
+                1.0,
+                8.5,
+                1.75
+              ]
+            },
+            "down": {
+              "texture": "#checkout",
+              "uv": [
+                8.75,
+                1.0,
+                10.75,
+                1.75
+              ]
+            }
+          }
+        },
+        {
+          "from": [
+            4.5,
+            10.5,
+            12
+          ],
+          "to": [
+            11.5,
+            12.5,
+            13
+          ],
+          "faces": {
+            "south": {
+              "texture": "#checkout",
+              "uv": [
+                11.0,
+                1.0,
+                12.75,
+                1.5
+              ]
+            },
+            "west": {
+              "texture": "#checkout",
+              "uv": [
+                13.0,
+                1.0,
+                13.25,
+                1.5
+              ]
+            },
+            "east": {
+              "texture": "#checkout",
+              "uv": [
+                13.5,
+                1.0,
+                13.75,
+                1.5
+              ]
+            },
+            "up": {
+              "texture": "#checkout",
+              "uv": [
+                14.0,
+                1.0,
+                15.75,
+                1.25
+              ]
+            },
+            "down": {
+              "texture": "#checkout",
+              "uv": [
+                0.0,
+                2.0,
+                1.75,
+                2.25
+              ]
+            }
+          }
+        }
+      ]
+    }
+  },
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "boxes": [
+      {
+        "from": [
+          6,
+          7,
+          8.5
+        ],
+        "to": [
+          10,
+          8,
+          11.5
+        ]
+      },
+      {
+        "from": [
+          7,
+          8,
+          9
+        ],
+        "to": [
+          9,
+          10,
+          11
+        ]
+      },
+      {
+        "from": [
+          6,
+          9,
+          8
+        ],
+        "to": [
+          10,
+          11,
+          9
+        ]
+      },
+      {
+        "from": [
+          4,
+          10,
+          9
+        ],
+        "to": [
+          12,
+          13,
+          12
+        ]
+      },
+      {
+        "from": [
+          4.5,
+          10.5,
+          12
+        ],
+        "to": [
+          11.5,
+          12.5,
+          13
+        ]
+      },
+      {
+        "from": [
+          2,
+          0,
+          3
+        ],
+        "to": [
+          14,
+          3,
+          12
+        ]
+      },
+      {
+        "from": [
+          3,
+          3,
+          4
+        ],
+        "to": [
+          13,
+          4,
+          12
+        ]
+      },
+      {
+        "from": [
+          4,
+          4,
+          8
+        ],
+        "to": [
+          12,
+          7,
+          12
+        ]
+      },
+      {
+        "from": [
+          5,
+          5,
+          7
+        ],
+        "to": [
+          11,
+          6,
+          8
+        ]
+      },
+      {
+        "from": [
+          4,
+          4,
+          5
+        ],
+        "to": [
+          8,
+          5,
+          6
+        ]
+      },
+      {
+        "from": [
+          9,
+          4,
+          5
+        ],
+        "to": [
+          12,
+          5,
+          7
+        ]
+      },
+      {
+        "from": [
+          6,
+          1,
+          2
+        ],
+        "to": [
+          10,
+          2,
+          3
+        ]
+      }
+    ]
+  }
+}

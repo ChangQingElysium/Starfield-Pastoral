@@ -52,6 +52,8 @@ public final class TerrainFaceTransitionModels {
                          net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension,
                          BlockPos pos, List<List<TerrainFaceConnections.Connection>> connections) {}
     private static final ModelProperty<Faces> FACES = new ModelProperty<>();
+    private static final ModelResourceLocation LOAM = new ModelResourceLocation(
+            ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "block/greenhouse/loam"), "standalone");
     private TerrainFaceTransitionModels() {}
 
     private static List<Block> blocks() {
@@ -69,6 +71,7 @@ public final class TerrainFaceTransitionModels {
 
     @SubscribeEvent
     public static void register(ModelEvent.RegisterAdditional event) {
+        event.register(LOAM);
         for (Block block : blocks()) for (BlockState state : block.getStateDefinition().getPossibleStates())
             for (int season = 0; season < 4; season++) event.register(id(season,state));
     }
@@ -82,9 +85,10 @@ public final class TerrainFaceTransitionModels {
             raw.put(state,seasons);
         }
         var quads = new TerrainFaceQuads();
+        var loam = nativeFace(Objects.requireNonNull(event.getModels().get(LOAM)), ModBlocks.DIRT.get().defaultBlockState(), Direction.UP);
         for (Block block : blocks()) for (BlockState state : block.getStateDefinition().getPossibleStates()) {
             var location = BlockModelShaper.stateToModelLocation(state);
-            event.getModels().put(location,new Surface(Objects.requireNonNull(event.getModels().get(location)), state, raw, quads));
+            event.getModels().put(location,new Surface(Objects.requireNonNull(event.getModels().get(location)), state, raw, quads, loam));
         }
         var itemId = new ModelResourceLocation(BuiltInRegistries.BLOCK.getKey(ModBlocks.CLIFF.get()), "inventory");
         event.getModels().put(itemId,new CliffItem(Objects.requireNonNull(event.getModels().get(itemId)),raw));
@@ -103,8 +107,9 @@ public final class TerrainFaceTransitionModels {
         private final Map<BlockState,BakedModel[]> raw;
         private final TerrainFaceQuads painter;
         private final boolean cliff;
-        Surface(BakedModel original, BlockState state, Map<BlockState,BakedModel[]> raw, TerrainFaceQuads painter) {
-            super(original); this.state=state; this.raw=raw; this.painter=painter; this.cliff=state.is(ModBlocks.CLIFF.get());
+        private final BakedQuad loam;
+        Surface(BakedModel original, BlockState state, Map<BlockState,BakedModel[]> raw, TerrainFaceQuads painter, BakedQuad loam) {
+            super(original); this.loam=loam; this.state=state; this.raw=raw; this.painter=painter; this.cliff=state.is(ModBlocks.CLIFF.get());
         }
         private BakedModel surface(int season) { return cliff ? raw.get(state)[season] : originalModel; }
         private int season(ModelData data) { Faces faces=data.get(FACES); return faces == null ? TerrainSeasonTextures.currentTextureSet() : faces.season(); }
@@ -134,6 +139,13 @@ public final class TerrainFaceTransitionModels {
             int season=season(data);
             List<BakedQuad> base=surface(season).getQuads(state,side,random,data,renderType);
             Faces faces=data.get(FACES);
+            if (side == Direction.UP && this.state.is(ModBlocks.DIRT.get()) && faces != null && !base.isEmpty()
+                    && faces.dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
+                    && com.stardew.craft.interior.PlayerInteriorAllocator.isGreenhouseBedSurface(faces.pos())) {
+                var painted = TerrainTextureRotation.apply(this.state, faces.pos(), loam);
+                var bare = nativeFace(raw.get(this.state)[season], this.state, side).getSprite();
+                return base.stream().map(q -> q.getSprite() == bare ? painted : q).toList();
+            }
             if (side == null || faces == null || faces.connections().get(side.ordinal()).isEmpty() || base.isEmpty()) return base;
             var connections=faces.connections().get(side.ordinal());
             List<TerrainFaceQuads.Paint> paints=new ArrayList<>();

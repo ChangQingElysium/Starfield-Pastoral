@@ -1,0 +1,223 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "metal": "stardewcraft:block/trash/aluminum_can",
+    "particle": "stardewcraft:block/trash/aluminum_can_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        4.75,
+        0,
+        6
+      ],
+      "to": [
+        5.25,
+        4,
+        10
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            0.0,
+            0.25,
+            2.0
+          ],
+          "texture": "#metal"
+        },
+        "down": {
+          "uv": [
+            1.0,
+            0.0,
+            1.25,
+            2.0
+          ],
+          "texture": "#metal"
+        },
+        "east": {
+          "uv": [
+            4.25,
+            0.0,
+            6.25,
+            2.0
+          ],
+          "texture": "#metal"
+        },
+        "west": {
+          "uv": [
+            2.0,
+            0.0,
+            4.0,
+            2.0
+          ],
+          "texture": "#metal"
+        },
+        "north": {
+          "uv": [
+            1.5,
+            0.0,
+            1.75,
+            2.0
+          ],
+          "texture": "#metal"
+        },
+        "south": {
+          "uv": [
+            0.5,
+            0.0,
+            0.75,
+            2.0
+          ],
+          "texture": "#metal"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        5.25,
+        0.25,
+        6.25
+      ],
+      "to": [
+        10.75,
+        3.75,
+        9.75
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            2.5,
+            2.75,
+            4.25
+          ],
+          "texture": "#metal"
+        },
+        "down": {
+          "uv": [
+            6.0,
+            2.5,
+            8.75,
+            4.25
+          ],
+          "texture": "#metal"
+        },
+        "north": {
+          "uv": [
+            9.0,
+            2.5,
+            11.75,
+            4.25
+          ],
+          "texture": "#metal"
+        },
+        "south": {
+          "uv": [
+            3.0,
+            2.5,
+            5.75,
+            4.25
+          ],
+          "texture": "#metal"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        10.75,
+        0,
+        6
+      ],
+      "to": [
+        11.25,
+        4,
+        10
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            0.0,
+            5.0,
+            0.25,
+            7.0
+          ],
+          "texture": "#metal"
+        },
+        "down": {
+          "uv": [
+            1.0,
+            5.0,
+            1.25,
+            7.0
+          ],
+          "texture": "#metal"
+        },
+        "east": {
+          "uv": [
+            4.25,
+            5.0,
+            6.25,
+            7.0
+          ],
+          "texture": "#metal"
+        },
+        "west": {
+          "uv": [
+            2.0,
+            5.0,
+            4.0,
+            7.0
+          ],
+          "texture": "#metal"
+        },
+        "north": {
+          "uv": [
+            1.5,
+            5.0,
+            1.75,
+            7.0
+          ],
+          "texture": "#metal"
+        },
+        "south": {
+          "uv": [
+            0.5,
+            5.0,
+            0.75,
+            7.0
+          ],
+          "texture": "#metal"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          0,
+          8
+        ],
+        "axis": "y",
+        "angle": 45
+      }
+    }
+  ]
+}

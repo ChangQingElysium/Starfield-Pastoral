@@ -1,11 +1,15 @@
 package com.stardew.craft.animal.runtime;
 
+import com.stardew.craft.building.runtime.BuildingRecord;
 import net.minecraft.nbt.CompoundTag;
 import java.util.UUID;
 
 /** Stable home identity survives building moves. The entity is only a projection. */
 public record LivestockRecord(UUID id, UUID owner, UUID farm, UUID home, String name, long randomId,
                               int settledDay, LivestockCare care, LivestockLocation location, LivestockSpecies species, String produce, boolean cracker, boolean reproduction, CompoundTag extra) {
+    public boolean livesIn(BuildingRecord building) {
+        return building != null && home.equals(building.id()) && farm.equals(building.farmId());
+    }
     public LivestockRecord { extra = extra.copy(); }
     @Override public CompoundTag extra() { return extra.copy(); }
     public LivestockRecord(UUID id, UUID owner, UUID farm, UUID home, String name, long randomId, int day,

@@ -19,6 +19,7 @@
       "dialogue": "stardewcraft.npc.activity.harvey_radio"
     },
     "examine_left": {
+      "keep_during_dialogue": true,
       "actors": [
         "harvey"
       ],

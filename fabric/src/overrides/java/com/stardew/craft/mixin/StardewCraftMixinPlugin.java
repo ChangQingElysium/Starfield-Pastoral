@@ -1,5 +1,7 @@
-// Upstream-SHA256: 5a740e22240feca6826c2682bdaf0c8cf299633bab24a1f0c190f449f271b5f8
+// Upstream-SHA256: 31922284cf198428915ba2291db94ec94b0858f4855445e078961c9fa15e584b
 package com.stardew.craft.mixin;
+
+import com.stardew.craft.compat.render.TownDoorRendererCompatibility;
 
 import java.util.List;
 import java.util.Set;
@@ -10,6 +12,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 
 /** Physical-loader lookup only; do not load optional renderer classes here. */
 public final class StardewCraftMixinPlugin implements IMixinConfigPlugin {
+    private final TownDoorRendererCompatibility doorHooks = new TownDoorRendererCompatibility();
     private static final String PREFIX = "com.stardew.craft.mixin.";
 
     @Override
@@ -35,12 +38,14 @@ public final class StardewCraftMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.equals(PREFIX + "FishingHookRendererPurpleShortsBobberMixin")
                 && loaded("hybrid_aquatic")) return false;
         if (mixinClassName.startsWith(PREFIX + "SodiumRingLight")) return loaded("sodium");
-        if (mixinClassName.startsWith(PREFIX + "TownDoorSodium")
-                || mixinClassName.startsWith(PREFIX + "SodiumColoredLight")) {
-            return hasRendererVersion("sodium", "0.6.13");
+        if (mixinClassName.startsWith(PREFIX + "TownDoorSodium") || mixinClassName.startsWith(PREFIX + "TownDoorIris")) {
+            String id = mixinClassName.startsWith(PREFIX + "TownDoorIris") ? "iris" : "sodium";
+            return FabricLoader.getInstance().getModContainer(id)
+                    .map(mod -> doorHooks.applies(id, mixinClassName, path -> mod.findPath(path).orElse(null)))
+                    .orElse(false);
         }
-        if (mixinClassName.startsWith(PREFIX + "TownDoorIris")
-                || mixinClassName.startsWith(PREFIX + "IrisMineLamp")) {
+        if (mixinClassName.startsWith(PREFIX + "SodiumColoredLight")) return hasRendererVersion("sodium", "0.6.13");
+        if (mixinClassName.startsWith(PREFIX + "IrisMineLamp")) {
             // Fabric 1.21.1 stable release; 1.8.12 is the NeoForge-only build.
             return hasRendererVersion("iris", "1.8.8");
         }

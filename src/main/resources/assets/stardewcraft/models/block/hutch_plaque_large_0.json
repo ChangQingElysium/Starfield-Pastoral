@@ -1,0 +1,134 @@
+{
+  "textures": {
+    "0": "stardewcraft:block/building/hutch_plaque_large",
+    "particle": "stardewcraft:block/decor/house/red_brown_door_particle"
+  },
+  "elements": [
+    {
+      "name": "panel",
+      "from": [
+        10,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        7
+      ],
+      "faces": {
+        "south": {
+          "texture": "#0",
+          "uv": [
+            1.0,
+            1.125,
+            1.75,
+            3.125
+          ]
+        },
+        "west": {
+          "texture": "#0",
+          "uv": [
+            4.625,
+            1.125,
+            5.5,
+            3.125
+          ]
+        }
+      }
+    },
+    {
+      "name": "rim",
+      "from": [
+        15,
+        5,
+        7
+      ],
+      "to": [
+        16,
+        6,
+        10
+      ],
+      "faces": {
+        "south": {
+          "texture": "#0",
+          "uv": [
+            0.0,
+            4.25,
+            0.125,
+            4.375
+          ]
+        },
+        "west": {
+          "texture": "#0",
+          "uv": [
+            2.375,
+            4.25,
+            2.75,
+            4.375
+          ]
+        },
+        "up": {
+          "texture": "#0",
+          "uv": [
+            2.875,
+            4.25,
+            3.0,
+            4.625
+          ]
+        },
+        "down": {
+          "texture": "#0",
+          "uv": [
+            5.25,
+            4.25,
+            5.375,
+            4.625
+          ]
+        }
+      }
+    },
+    {
+      "name": "left",
+      "from": [
+        15,
+        6,
+        7
+      ],
+      "to": [
+        16,
+        11,
+        10
+      ],
+      "faces": {
+        "south": {
+          "texture": "#0",
+          "uv": [
+            8.125,
+            4.25,
+            8.25,
+            4.875
+          ]
+        },
+        "west": {
+          "texture": "#0",
+          "uv": [
+            8.875,
+            4.25,
+            9.25,
+            4.875
+          ]
+        },
+        "up": {
+          "texture": "#0",
+          "uv": [
+            9.375,
+            4.25,
+            9.5,
+            4.625
+          ]
+        }
+      }
+    }
+  ]
+}

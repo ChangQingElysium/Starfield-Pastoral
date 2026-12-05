@@ -1,0 +1,277 @@
+{
+  "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "textures": {
+    "art": "stardewcraft:block/museum/bobo_statue/original",
+    "particle": "stardewcraft:block/museum/bobo_statue/particle"
+  },
+  "elements": [
+    {
+      "name": "near boot",
+      "from": [
+        8,
+        3,
+        2
+      ],
+      "to": [
+        13,
+        6,
+        10
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            3.625,
+            1.0,
+            3.9375,
+            1.1875
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            4.0,
+            1.0,
+            4.3125,
+            1.1875
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            4.375,
+            1.0,
+            4.875,
+            1.1875
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            4.9375,
+            1.0,
+            5.4375,
+            1.1875
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            5.5,
+            1.0,
+            5.8125,
+            1.5
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.5,
+          4,
+          7
+        ],
+        "axis": "y",
+        "angle": -22.5
+      }
+    },
+    {
+      "name": "near sock",
+      "from": [
+        8.5,
+        6,
+        5
+      ],
+      "to": [
+        12.5,
+        8,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            8.875,
+            1.0,
+            9.125,
+            1.125
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            9.1875,
+            1.0,
+            9.4375,
+            1.125
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            9.5,
+            1.0,
+            9.75,
+            1.125
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            9.8125,
+            1.0,
+            10.0625,
+            1.125
+          ]
+        }
+      }
+    },
+    {
+      "name": "near knee",
+      "from": [
+        8.5,
+        8,
+        5
+      ],
+      "to": [
+        12.5,
+        12,
+        9
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            12.625,
+            1.0,
+            12.875,
+            1.25
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            12.9375,
+            1.0,
+            13.1875,
+            1.25
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            13.25,
+            1.0,
+            13.5,
+            1.25
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            13.5625,
+            1.0,
+            13.8125,
+            1.25
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            13.875,
+            1.0,
+            14.125,
+            1.25
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            14.1875,
+            1.0,
+            14.4375,
+            1.25
+          ]
+        }
+      }
+    },
+    {
+      "name": "near shorts",
+      "from": [
+        7,
+        11,
+        4.25
+      ],
+      "to": [
+        14,
+        17,
+        11
+      ],
+      "faces": {
+        "north": {
+          "texture": "#art",
+          "uv": [
+            0.3125,
+            1.9375,
+            0.75,
+            2.3125
+          ]
+        },
+        "south": {
+          "texture": "#art",
+          "uv": [
+            0.8125,
+            1.9375,
+            1.25,
+            2.3125
+          ]
+        },
+        "east": {
+          "texture": "#art",
+          "uv": [
+            1.3125,
+            1.9375,
+            1.75,
+            2.3125
+          ]
+        },
+        "west": {
+          "texture": "#art",
+          "uv": [
+            1.8125,
+            1.9375,
+            2.25,
+            2.3125
+          ]
+        },
+        "up": {
+          "texture": "#art",
+          "uv": [
+            2.3125,
+            1.9375,
+            2.75,
+            2.375
+          ]
+        },
+        "down": {
+          "texture": "#art",
+          "uv": [
+            2.8125,
+            1.9375,
+            3.25,
+            2.375
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          10.5,
+          12,
+          7
+        ],
+        "axis": "z",
+        "angle": -22.5
+      }
+    }
+  ]
+}

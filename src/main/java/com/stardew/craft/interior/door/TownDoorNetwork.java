@@ -18,6 +18,8 @@ public final class TownDoorNetwork {
     public static Consumer<State> receiveState = ignored -> {};
     public static Consumer<Ack> receiveAck = ignored -> {};
 
+    public static Consumer<CinemaExitQuestion> receiveCinemaExit = ignored -> {};
+
     private TownDoorNetwork() {}
 
     public static void register(RegisterPayloadHandlersEvent event) {
@@ -27,6 +29,10 @@ public final class TownDoorNetwork {
             if (context.player() instanceof ServerPlayer player) TownDoorRuntime.cross(player, payload);
         });
         registrar.playToClient(State.TYPE, State.CODEC, (payload, context) -> receiveState.accept(payload));
+        registrar.playToClient(CinemaExitQuestion.TYPE, CinemaExitQuestion.CODEC, (p, ctx) -> receiveCinemaExit.accept(p));
+        registrar.playToServer(CinemaExitAnswer.TYPE, CinemaExitAnswer.CODEC, (p, ctx) -> {
+            if (ctx.player() instanceof ServerPlayer player) TownDoorRuntime.answerCinemaExit(player, p);
+        });
         registrar.playToClient(Ack.TYPE, Ack.CODEC, (payload, context) -> receiveAck.accept(payload));
     }
 
@@ -76,6 +82,21 @@ public final class TownDoorNetwork {
         }, buf -> new Cross(buf.readVarInt(), buf.readVarInt(), buf.readVarInt(), buf.readBoolean(),
                 buf.readVec3(), buf.readVec3(), buf.readBoolean()));
         @Override public Type<Cross> type() { return TYPE; }
+    }
+
+    public record CinemaExitQuestion(int sequence) implements CustomPacketPayload {
+        public static final Type<CinemaExitQuestion> TYPE = TownDoorNetwork.type("cinema_exit_question");
+        public static final StreamCodec<FriendlyByteBuf, CinemaExitQuestion> CODEC = StreamCodec.of(
+                (buf, p) -> buf.writeVarInt(p.sequence), buf -> new CinemaExitQuestion(buf.readVarInt()));
+        @Override public Type<CinemaExitQuestion> type() { return TYPE; }
+    }
+
+    public record CinemaExitAnswer(int sequence, boolean leave) implements CustomPacketPayload {
+        public static final Type<CinemaExitAnswer> TYPE = TownDoorNetwork.type("cinema_exit_answer");
+        public static final StreamCodec<FriendlyByteBuf, CinemaExitAnswer> CODEC = StreamCodec.of(
+                (buf, p) -> { buf.writeVarInt(p.sequence); buf.writeBoolean(p.leave); },
+                buf -> new CinemaExitAnswer(buf.readVarInt(), buf.readBoolean()));
+        @Override public Type<CinemaExitAnswer> type() { return TYPE; }
     }
 
     public record Ack(int sequence, boolean accepted) implements CustomPacketPayload {

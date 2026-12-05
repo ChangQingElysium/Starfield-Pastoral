@@ -2,6 +2,7 @@ package com.stardew.craft.entity.seat;
 
 import com.stardew.craft.block.utility.SofaBlock;
 import com.stardew.craft.block.decor.FixedSeatFurnitureBlock;
+import com.stardew.craft.block.decor.UprightPianoBlock;
 import com.stardew.craft.block.utility.ChairBlock;
 import com.stardew.craft.block.utility.CushionBlock;
 import com.stardew.craft.block.utility.DyeableChairBlock;
@@ -63,7 +64,8 @@ public class SofaSeatEntity extends Entity {
     }
 
     private void updateSeatPosition(BlockState state) {
-        Vec3 offset = state.getBlock() instanceof FixedSeatFurnitureBlock furniture ? furniture.riderOffset(state) : Vec3.ZERO;
+        Vec3 offset = state.getBlock() instanceof FixedSeatFurnitureBlock furniture ? furniture.riderOffset(state)
+                : state.getBlock() instanceof UprightPianoBlock piano ? piano.riderOffset(state) : Vec3.ZERO;
         setPos(sofaPos.getX()+.5+offset.x, sofaPos.getY()+seatYOffset, sofaPos.getZ()+.5+offset.z);
     }
 
@@ -132,7 +134,7 @@ public class SofaSeatEntity extends Entity {
                 ? state.getValue(BlockStateProperties.HORIZONTAL_FACING) : Direction.NORTH;
         if (state.getBlock() instanceof ChairBlock chair) front = chair.seatDirection(state);
         else if (state.getBlock() instanceof DyeableChairBlock chair) front = chair.seatDirection(state);
-        else if (!(state.getBlock() instanceof FixedSeatFurnitureBlock) && !(state.getBlock() instanceof com.stardew.craft.block.decor.ParkBenchBlock)
+        else if (!(state.getBlock() instanceof SofaBlock) && !(state.getBlock() instanceof UprightPianoBlock) && !(state.getBlock() instanceof FixedSeatFurnitureBlock) && !(state.getBlock() instanceof com.stardew.craft.block.decor.ParkBenchBlock)
                 && !(state.getBlock() instanceof com.stardew.craft.block.decor.DesertPrizeFurniture furniture && furniture.isChair()))
             front = front.getOpposite();
         Direction[] directions = {front, front.getClockWise(), front.getCounterClockWise(), front.getOpposite()};
@@ -201,7 +203,7 @@ public class SofaSeatEntity extends Entity {
     }
 
     private static boolean isSupportedSeatBlock(net.minecraft.world.level.block.Block block) {
-        return block instanceof SofaBlock || block instanceof FixedSeatFurnitureBlock
+        return block instanceof SofaBlock || block instanceof UprightPianoBlock || block instanceof FixedSeatFurnitureBlock
             || block instanceof com.stardew.craft.block.decor.DesertPrizeFurniture furniture && furniture.isChair()
             || block instanceof com.stardew.craft.block.decor.ParkBenchBlock
             || block instanceof ChairBlock

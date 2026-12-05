@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/decor/highway_89",
+  "textures": {
+    "haft": "stardewcraft:block/decor/highway_89_paint"
+  }
+}

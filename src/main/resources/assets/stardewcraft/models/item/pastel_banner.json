@@ -1,7 +1,26 @@
 {
-  "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:decor/festival/pastel_banner_held"
+  },
   "textures": {
-    "layer0": "stardewcraft:item/pastel_banner",
-    "particle": "stardewcraft:item/pastel_banner"
-  }
+    "particle": "stardewcraft:block/decor/festival/pastel_banner_particle"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/pastel_banner"
+      }
+    }
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/pastel_banner_dyed"
+    }
+  ]
 }

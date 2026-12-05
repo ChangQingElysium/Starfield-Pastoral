@@ -3,360 +3,792 @@
     {
       "when": {
         "cell": "0",
-        "facing": "north"
+        "facing": "north",
+        "upholstery": "0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_0_0",
+        "model": "stardewcraft:block/decor/exotic_palace/0",
         "y": 0
       }
     },
     {
       "when": {
         "cell": "0",
-        "facing": "east"
+        "facing": "north",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_0_0",
+        "model": "stardewcraft:block/decor/exotic_palace/0_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/0",
         "y": 90
       }
     },
     {
       "when": {
         "cell": "0",
-        "facing": "south"
+        "facing": "east",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_0_0",
+        "model": "stardewcraft:block/decor/exotic_palace/0_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/0",
         "y": 180
       }
     },
     {
       "when": {
         "cell": "0",
-        "facing": "west"
+        "facing": "south",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_0_0",
+        "model": "stardewcraft:block/decor/exotic_palace/0_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/0",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "0",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/0_dyed",
         "y": 270
       }
     },
     {
       "when": {
         "cell": "1",
-        "facing": "north"
+        "facing": "north",
+        "upholstery": "0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_1_0",
+        "model": "stardewcraft:block/decor/exotic_palace/1",
         "y": 0
       }
     },
     {
       "when": {
         "cell": "1",
-        "facing": "east"
+        "facing": "north",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_1_0",
+        "model": "stardewcraft:block/decor/exotic_palace/1_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/1",
         "y": 90
       }
     },
     {
       "when": {
         "cell": "1",
-        "facing": "south"
+        "facing": "east",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_1_0",
+        "model": "stardewcraft:block/decor/exotic_palace/1_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/1",
         "y": 180
       }
     },
     {
       "when": {
         "cell": "1",
-        "facing": "west"
+        "facing": "south",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_1_0",
+        "model": "stardewcraft:block/decor/exotic_palace/1_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/1",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "1",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/1_dyed",
         "y": 270
       }
     },
     {
       "when": {
         "cell": "2",
-        "facing": "north"
+        "facing": "north",
+        "upholstery": "0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_2_0",
+        "model": "stardewcraft:block/decor/exotic_palace/2",
         "y": 0
       }
     },
     {
       "when": {
         "cell": "2",
-        "facing": "east"
+        "facing": "north",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_2_0",
+        "model": "stardewcraft:block/decor/exotic_palace/2_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/2",
         "y": 90
       }
     },
     {
       "when": {
         "cell": "2",
-        "facing": "south"
+        "facing": "east",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_2_0",
+        "model": "stardewcraft:block/decor/exotic_palace/2_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/2",
         "y": 180
       }
     },
     {
       "when": {
         "cell": "2",
-        "facing": "west"
+        "facing": "south",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_2_0",
+        "model": "stardewcraft:block/decor/exotic_palace/2_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/2",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "2",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/2_dyed",
         "y": 270
       }
     },
     {
       "when": {
         "cell": "3",
-        "facing": "north"
+        "facing": "north",
+        "upholstery": "0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_0_1",
+        "model": "stardewcraft:block/decor/exotic_palace/3",
         "y": 0
       }
     },
     {
       "when": {
         "cell": "3",
-        "facing": "east"
+        "facing": "north",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_0_1",
+        "model": "stardewcraft:block/decor/exotic_palace/3_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/3",
         "y": 90
       }
     },
     {
       "when": {
         "cell": "3",
-        "facing": "south"
+        "facing": "east",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_0_1",
+        "model": "stardewcraft:block/decor/exotic_palace/3_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/3",
         "y": 180
       }
     },
     {
       "when": {
         "cell": "3",
-        "facing": "west"
+        "facing": "south",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_0_1",
+        "model": "stardewcraft:block/decor/exotic_palace/3_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/3",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "3",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/3_dyed",
         "y": 270
       }
     },
     {
       "when": {
         "cell": "4",
-        "facing": "north"
+        "facing": "north",
+        "upholstery": "0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_1_1",
+        "model": "stardewcraft:block/decor/exotic_palace/4",
         "y": 0
       }
     },
     {
       "when": {
         "cell": "4",
-        "facing": "east"
+        "facing": "north",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_1_1",
+        "model": "stardewcraft:block/decor/exotic_palace/4_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/4",
         "y": 90
       }
     },
     {
       "when": {
         "cell": "4",
-        "facing": "south"
+        "facing": "east",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_1_1",
+        "model": "stardewcraft:block/decor/exotic_palace/4_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/4",
         "y": 180
       }
     },
     {
       "when": {
         "cell": "4",
-        "facing": "west"
+        "facing": "south",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_1_1",
+        "model": "stardewcraft:block/decor/exotic_palace/4_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/4",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "4",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/4_dyed",
         "y": 270
       }
     },
     {
       "when": {
         "cell": "5",
-        "facing": "north"
+        "facing": "north",
+        "upholstery": "0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_2_1",
+        "model": "stardewcraft:block/decor/exotic_palace/5",
         "y": 0
       }
     },
     {
       "when": {
         "cell": "5",
-        "facing": "east"
+        "facing": "north",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_2_1",
+        "model": "stardewcraft:block/decor/exotic_palace/5_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/5",
         "y": 90
       }
     },
     {
       "when": {
         "cell": "5",
-        "facing": "south"
+        "facing": "east",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_2_1",
+        "model": "stardewcraft:block/decor/exotic_palace/5_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/5",
         "y": 180
       }
     },
     {
       "when": {
         "cell": "5",
-        "facing": "west"
+        "facing": "south",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_2_1",
+        "model": "stardewcraft:block/decor/exotic_palace/5_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/5",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "5",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/5_dyed",
         "y": 270
       }
     },
     {
       "when": {
         "cell": "6",
-        "facing": "north"
+        "facing": "north",
+        "upholstery": "0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_0_2",
+        "model": "stardewcraft:block/decor/exotic_palace/6",
         "y": 0
       }
     },
     {
       "when": {
         "cell": "6",
-        "facing": "east"
+        "facing": "north",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_0_2",
+        "model": "stardewcraft:block/decor/exotic_palace/6_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/6",
         "y": 90
       }
     },
     {
       "when": {
         "cell": "6",
-        "facing": "south"
+        "facing": "east",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_0_2",
+        "model": "stardewcraft:block/decor/exotic_palace/6_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/6",
         "y": 180
       }
     },
     {
       "when": {
         "cell": "6",
-        "facing": "west"
+        "facing": "south",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_0_2",
+        "model": "stardewcraft:block/decor/exotic_palace/6_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/6",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "6",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/6_dyed",
         "y": 270
       }
     },
     {
       "when": {
         "cell": "7",
-        "facing": "north"
+        "facing": "north",
+        "upholstery": "0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_1_2",
+        "model": "stardewcraft:block/decor/exotic_palace/7",
         "y": 0
       }
     },
     {
       "when": {
         "cell": "7",
-        "facing": "east"
+        "facing": "north",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_1_2",
+        "model": "stardewcraft:block/decor/exotic_palace/7_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/7",
         "y": 90
       }
     },
     {
       "when": {
         "cell": "7",
-        "facing": "south"
+        "facing": "east",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_1_2",
+        "model": "stardewcraft:block/decor/exotic_palace/7_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/7",
         "y": 180
       }
     },
     {
       "when": {
         "cell": "7",
-        "facing": "west"
+        "facing": "south",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_1_2",
+        "model": "stardewcraft:block/decor/exotic_palace/7_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/7",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "7",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/7_dyed",
         "y": 270
       }
     },
     {
       "when": {
         "cell": "8",
-        "facing": "north"
+        "facing": "north",
+        "upholstery": "0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_2_2",
+        "model": "stardewcraft:block/decor/exotic_palace/8",
         "y": 0
       }
     },
     {
       "when": {
         "cell": "8",
-        "facing": "east"
+        "facing": "north",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_2_2",
+        "model": "stardewcraft:block/decor/exotic_palace/8_dyed",
+        "y": 0
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/8",
         "y": 90
       }
     },
     {
       "when": {
         "cell": "8",
-        "facing": "south"
+        "facing": "east",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_2_2",
+        "model": "stardewcraft:block/decor/exotic_palace/8_dyed",
+        "y": 90
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/8",
         "y": 180
       }
     },
     {
       "when": {
         "cell": "8",
-        "facing": "west"
+        "facing": "south",
+        "upholstery": "!0"
       },
       "apply": {
-        "model": "stardewcraft:block/festival/exotic_palace_2_2",
+        "model": "stardewcraft:block/decor/exotic_palace/8_dyed",
+        "y": 180
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/8",
+        "y": 270
+      }
+    },
+    {
+      "when": {
+        "cell": "8",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/decor/exotic_palace/8_dyed",
         "y": 270
       }
     }

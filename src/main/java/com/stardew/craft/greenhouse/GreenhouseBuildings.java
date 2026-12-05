@@ -18,6 +18,9 @@ import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.block.DoorBlock;
+import com.stardew.craft.interior.door.TownDoorDefinitions;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.FarmBlock;
@@ -287,6 +290,66 @@ public final class GreenhouseBuildings {
                 PrefabDefinitions.rotation(record.facing()));
     }
 
+    public static BlockPos interiorDoor(BlockPos origin) {
+        return origin.offset(GreenhouseManager.INDOOR_EXIT_PORTAL_OFFSET);
+    }
+
+    public static TownDoorDefinitions.Definition doorway(ServerPlayer player) {
+        ServerLevel level = player.serverLevel();
+        var allocator = PlayerInteriorAllocator.get(level);
+        var owner = allocator.findGreenhouseOwner(player.blockPosition());
+        var farm = owner == null ? com.stardew.craft.farm.FarmhouseInterior.farmAt(level, player.blockPosition())
+                : FarmInstanceRegistry.get(player.server).getFarm(owner);
+        if (farm == null) return null;
+        var record = findForFarm(level, farm.getInstanceId());
+        if (!available(level, record)) return null;
+        var outside = door(record);
+        if (owner == null && !outside.closerToCenterThan(player.position(), 36)) return null;
+        owner = farm.getOwnerUUID();
+        if (!allocator.isGHPlaced(owner)) allocator.ensureGreenhouseLoaded(level, owner);
+        if (!allocator.isGHPlaced(owner)) return null;
+        var inside = interiorDoor(allocator.getGreenhouseOrigin(owner));
+        if (level.hasChunkAt(outside) && !level.getBlockState(outside).is(ModBlocks.BROWN_GLASS_DOOR.get()))
+            ensurePortal(level, record);
+        if (level.hasChunkAt(inside) && !level.getBlockState(inside).is(ModBlocks.BROWN_GLASS_DOOR.get()))
+            installInteriorDoor(level, allocator.getGreenhouseOrigin(owner));
+        return TownDoorDefinitions.greenhouse(farm.getSlotIndex(), outside, inside, record.facing());
+    }
+
+    private static boolean available(ServerLevel level, BuildingRecord record) {
+        if (record == null || record.phase() != BuildingRecord.Phase.READY) return false;
+        var data = BuildingWorldData.get(level.getServer());
+        return !data.hiddenForMove(record.id()) && data.transfer(record.id()) == null;
+    }
+
+    public static boolean canEnter(ServerPlayer player, BlockPos outside) {
+        var level = player.serverLevel();
+        var farm = com.stardew.craft.farm.FarmhouseInterior.farmAt(level, outside);
+        if (farm == null) return false;
+        var record = findForFarm(level, farm.getInstanceId());
+        return available(level, record) && door(record).equals(outside)
+                && (farm.isFarmer(player.getUUID()) || com.stardew.craft.farm.FarmPermissionManager.get().canVisit(farm.getOwnerUUID(), player.getUUID()));
+    }
+
+    public static void installInteriorDoor(ServerLevel level, BlockPos origin) {
+        var lower = interiorDoor(origin);
+        InteriorSubspaceManager.removeGreenhouseOutdoorPortalAt(level, lower);
+        installGlassDoor(level, lower, Direction.WEST);
+    }
+
+    private static void installGlassDoor(ServerLevel level, BlockPos lower, Direction facing) {
+        BuildingProtection.internal(() -> {
+            for (var half : DoubleBlockHalf.values()) {
+                var pos = half == DoubleBlockHalf.LOWER ? lower : lower.above();
+                var state = level.getBlockState(pos);
+                if (state.is(ModBlocks.BROWN_GLASS_DOOR.get())) continue;
+                var glass = ModBlocks.BROWN_GLASS_DOOR.get().withPropertiesOf(state)
+                        .setValue(DoorBlock.FACING, facing).setValue(DoorBlock.HALF, half);
+                level.setBlock(pos, glass, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
+        });
+    }
+
     public static BlockPos portal(BuildingRecord record) {
         var tier = PrefabDefinitions.get(FAMILY).tier(1);
         return PrefabDefinitions.world(PORTAL, tier.anchor(), record.anchor(),
@@ -305,6 +368,7 @@ public final class GreenhouseBuildings {
                 && record.phase() == BuildingRecord.Phase.READY) {
             migrateExteriorSoil(level, record);
             restoreDoorIfLegacyPortal(level, record);
+            installGlassDoor(level, door(record), record.facing());
             InteriorSubspaceManager.removeGreenhouseOutdoorPortalAt(level, portal(record));
         }
     }
@@ -362,7 +426,8 @@ public final class GreenhouseBuildings {
         int[] changed = {0};
         BuildingProtection.internal(() -> {
             for (BlockPos pos : BlockPos.betweenClosed(
-                    origin, origin.offset(18, 10, 19))) {
+                    origin, origin.offset(18, 0, 19))) {
+                if (!GreenhouseInteriorCache.get().isPlantingBed(pos.getX() - origin.getX(), pos.getZ() - origin.getZ())) continue;
                 var state = level.getBlockState(pos);
                 var replacement = upgradedSoil(state);
                 if (replacement != state) {
@@ -372,7 +437,6 @@ public final class GreenhouseBuildings {
                 }
             }
         });
-        migrateInteriorLighting(level, origin);
         return changed[0];
     }
 
