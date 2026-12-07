@@ -561,13 +561,18 @@ public final class NpcScheduleRuntimeService {
 
     static MarriedDay marriedDay(ServerLevel level, String npcId, JsonObject schedule, StardewTimeManager time,
                                 String weather, boolean desert) {
+        return marriedDay(level, npcId, schedule, time, weather, desert, true);
+    }
+
+    static MarriedDay marriedDay(ServerLevel level, String npcId, JsonObject schedule, StardewTimeManager time,
+                                 String weather, boolean desert, boolean saveSchedule) {
         // The island itinerary owns the entire day, including the hours before departure and after return.
-        if (com.stardew.craft.gingerisland.ResortVisitors.visitingToday(level,npcId)
+        if (com.stardew.craft.gingerisland.ResortVisitors.visitingToday(level,npcId,saveSchedule)
                 && !(time.getCurrentYear()==1 && "GreenRain".equalsIgnoreCase(weather) && schedule!=null && schedule.has("GreenRain")))
             return MarriedDay.ISLAND;
         String key = marriedScheduleKey(npcId, schedule, time, weather, desert);
         if (key == null) return MarriedDay.AT_HOME;
-        var selected = resolveScheduleObjectWithGoto(level, npcId, schedule, key);
+        var selected = resolveScheduleObjectWithGoto(level, npcId, schedule, key, saveSchedule);
         // A cancelled MAIL route clears ScheduleKey. Successful GOTO fallbacks retain the requested key.
         if (selected == null) return MarriedDay.AT_HOME;
         var nodes = NpcSchedulePlans.nodes(selected);
@@ -1006,8 +1011,13 @@ public final class NpcScheduleRuntimeService {
     }
 
     private static JsonObject resolveScheduleObjectWithGoto(ServerLevel level, String npcId, JsonObject scheduleRoot, String scheduleKey) {
+        return resolveScheduleObjectWithGoto(level, npcId, scheduleRoot, scheduleKey, true);
+    }
+
+    private static JsonObject resolveScheduleObjectWithGoto(ServerLevel level, String npcId, JsonObject scheduleRoot,
+                                                             String scheduleKey, boolean saveContext) {
         String current = scheduleKey;
-        UUID schedulePlayerId = resolveScheduleContextPlayer(level);
+        UUID schedulePlayerId = resolveScheduleContextPlayer(level, saveContext);
         Set<String> visited = new HashSet<>();
 
         while (current != null && visited.add(current.toLowerCase(Locale.ROOT))) {
@@ -1127,6 +1137,10 @@ public final class NpcScheduleRuntimeService {
     }
 
     static UUID resolveScheduleContextPlayer(ServerLevel level) {
+        return resolveScheduleContextPlayer(level, true);
+    }
+
+    private static UUID resolveScheduleContextPlayer(ServerLevel level, boolean saveContext) {
         if (level == null) {
             return null;
         }
@@ -1137,8 +1151,8 @@ public final class NpcScheduleRuntimeService {
                 .filter(player->!player.isSpectator())
                 .sorted(java.util.Comparator.comparing(player->player.getUUID().toString())).toList();
         UUID selected=players.stream().filter(player->level.getServer().isSingleplayerOwner(player.getGameProfile()))
-                .map(ServerPlayer::getUUID).findFirst().orElse(players.isEmpty()?null:com.stardew.craft.port.PortJava.getFirst(players).getUUID());
-        if (selected!=null) data.setScheduleContextPlayer(selected);
+                .map(ServerPlayer::getUUID).findFirst().orElse(players.isEmpty()?null:players.get(0).getUUID());
+        if (saveContext && selected!=null) data.setScheduleContextPlayer(selected);
         return selected;
     }
 

@@ -110,6 +110,25 @@ public final class WillyDockService {
         return state != null && state.fixed();
     }
 
+    /** Complete the normal farm-owned crossing without advancing the town story. */
+    public static boolean unlockForCommand(ServerPlayer player) {
+        var farm = farm(player, false);
+        if (farm == null) return false;
+        WillyInvitation.unlockForCommand(player);
+        if (!farm.fixed()) {
+            farm.data.putInt("Donated", 7);
+            farm.data.putBoolean("Fixed", true);
+            farm.data.remove("RepairDay");
+            StardewFarmPersistentData.write(player.server, farm.owner, PROGRESS, farm.data);
+        }
+        int today = StardewTimeManager.get().getAbsoluteDay();
+        for (var member : com.stardew.craft.communitycenter.state.CommunityCenterOwnership.onlineFarmers(player)) {
+            if (member != player) WillyInvitation.deliverIfDue(member, today);
+            if (WillyDockRooms.ownsRoom(member, farm.id)) WillyDockView.sync(member, true);
+        }
+        return true;
+    }
+
     /** The play date is shared by the crew, including members sleeping away from the dock. */
     public static boolean isRepairMorning(ServerPlayer player, int day) {
         var state = farm(player, false);

@@ -5,6 +5,7 @@ import com.stardew.craft.gingerisland.StardropPool;
 import com.stardew.craft.gingerisland.IslandFishingWalnuts;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.Config;
+import com.stardew.craft.fishing.FishingCastPose;
 import com.stardew.craft.fishing.TreasureChestMenu;
 import com.stardew.craft.fishpond.service.FishPondHusbandry;
 import com.stardew.craft.enchantment.StardewEnchantments;
@@ -26,6 +27,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.entity.projectile.FishingHook;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.SimpleMenuProvider;
+import net.minecraft.world.level.ClipContext;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
 
@@ -53,7 +56,7 @@ public final class FishingSessionManager {
 	private final Map<UUID, FishingSession> sessionsByPlayer = new HashMap<>();
 	private final Map<UUID, RodUse> usesByPlayer = new HashMap<>();
     private final Map<UUID, PendingLaunch> pendingLaunches = new HashMap<>();
-    private record PendingLaunch(FishingHook hook, long at, float yaw, float pitch) {}
+    private record PendingLaunch(FishingHook hook, long at, float speed) {}
 
 	private record RodUse(UUID id, int slot, ItemStack rod, ServerLevel level) {
 		boolean matches(ServerPlayer player) {
@@ -168,10 +171,11 @@ public final class FishingSessionManager {
 		session.setCastFromDryLand(FishingWaterDepthService.isDryLandCastOrigin(player));
 
 		// Keep vanilla hook physics; the native rig owns rendering and releases it at the cast keyframe.
-		FishingHook hook = spawnVanillaHook(player, castPower01);
+		FishingHook hook = createVanillaHook(player);
 		if (hook != null) {
 			session.setHookEntityId(hook.getId());
-            pendingLaunches.put(playerId, new PendingLaunch(hook, player.level().getGameTime()+7, player.getYRot(), player.getXRot()));
+            pendingLaunches.put(playerId, new PendingLaunch(hook,
+                    player.level().getGameTime() + FishingCastPose.RELEASE_TICKS, launchSpeed(player, castPower01)));
 		}
 
 		sessionsByPlayer.put(playerId, session);
@@ -775,14 +779,19 @@ public final class FishingSessionManager {
             if (launch != null) {
                 if (level.getGameTime() < launch.at()) continue;
                 pendingLaunches.remove(playerId);
-                var release=com.stardew.craft.fishing.FishingCastPose.release(player.getXRot(),player.getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT);
-                double yaw=Math.toRadians(180-player.getYRot());
-                launch.hook().setPos(player.getX()+release.x*Math.cos(yaw)+release.z*Math.sin(yaw),player.getY()+release.y-.14,player.getZ()-release.x*Math.sin(yaw)+release.z*Math.cos(yaw));
-                // Follow turning during the wind-up without rolling gameplay RNG a second time.
-                var previousAim=new org.joml.Matrix4f().rotateY((float)Math.toRadians(-launch.yaw())).rotateX((float)Math.toRadians(launch.pitch()));
-                var aim=new org.joml.Matrix4f().rotateY((float)Math.toRadians(-player.getYRot())).rotateX((float)Math.toRadians(player.getXRot())).mul(previousAim.invert());
-                var velocity=launch.hook().getDeltaMovement();var redirected=aim.transformDirection(new org.joml.Vector3f((float)velocity.x,(float)velocity.y,(float)velocity.z));
-                launch.hook().setDeltaMovement(redirected.x,redirected.y,redirected.z);
+                var eye = player.getEyePosition();
+                float pitch = player.getXRot(), yaw = player.getYRot();
+                var direction = Vec3.directionFromRotation(pitch, yaw);
+                var spawn = FishingCastPose.release(eye, pitch, yaw,
+                        player.getMainArm() == net.minecraft.world.entity.HumanoidArm.LEFT)
+                        .add(0, -FishingCastPose.FLOAT_HEIGHT, 0);
+                var obstruction = level.clip(new ClipContext(eye, spawn, ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, player));
+                if (obstruction.getType() == HitResult.Type.BLOCK) {
+                    var path = spawn.subtract(eye);
+                    spawn = eye.add(path.normalize().scale(Math.max(0, eye.distanceTo(obstruction.getLocation()) - .13)));
+                }
+                launch.hook().setPos(spawn);
+                launch.hook().shoot(direction.x, direction.y, direction.z, launch.speed(), 0);
                 level.addFreshEntity(launch.hook());
                 FishingPresentationEvents.launched(player, launch.hook());
                 level.playSound(null, player.blockPosition(), ModSounds.CAST.get(), net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
@@ -902,12 +911,16 @@ public final class FishingSessionManager {
 		session.setHookEntityId(-1);
 	}
 
-	private static FishingHook spawnVanillaHook(ServerPlayer player, float castPower01) {
-		ServerLevel level = player.serverLevel();
+	private static FishingHook createVanillaHook(ServerPlayer player) {
 		try {
-			// 1.20+ 常见构造：FishingHook(Player, Level, luck, lure)
-			@SuppressWarnings("null")
-			FishingHook hook = new FishingHook(player, level, 0, 0);
+			return new FishingHook(player, player.serverLevel(), 0, 0);
+		} catch (Throwable t) {
+			StardewCraft.LOGGER.error("Failed to create vanilla FishingHook", t);
+			return null;
+		}
+	}
+
+	private static float launchSpeed(ServerPlayer player, float castPower01) {
 			// === SDV FishingRod cast distance formula ===
 			// distance(px) = max(128, castingPower * (getAddedDistance + 4) * 64)
 			// 1 tile = 64px ≈ 1 MC block. getAddedDistance:
@@ -926,20 +939,7 @@ public final class FishingSessionManager {
 			float targetTiles = Math.max(2f, Mth.clamp(castPower01, 0f, 1f) * (addedDistance + 4));
 			// MC FishingHook with shootFromRotation: empirically ~4.5 blocks per unit of velocity
 			// at level horizon. Calibrate so targetTiles maps directly to blocks of horizontal travel.
-			float velocity = Mth.clamp(targetTiles / 4.5f, 0.45f, 2.0f);
-			hook.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0F, velocity, 1.0F);
-			// Approved cast_release at 0.35 s. The physical hook starts at the visible bobber,
-            // retaining the existing power/skill velocity and vanilla flight/collision.
-            double yaw = Math.toRadians(180-player.getYRot());
-            var release = com.stardew.craft.fishing.FishingCastPose.release(player.getXRot(),player.getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT);
-            double x=release.x,z=release.z;
-            hook.setPos(player.getX()+x*Math.cos(yaw)+z*Math.sin(yaw), player.getY()+release.y-.14,
-                    player.getZ()-x*Math.sin(yaw)+z*Math.cos(yaw));
-            return hook;
-		} catch (Throwable t) {
-			StardewCraft.LOGGER.error("Failed to spawn vanilla FishingHook", t);
-			return null;
-		}
+		return Mth.clamp(targetTiles / 4.5f, 0.45f, 2.0f);
 	}
 
 	private static boolean isHoldingStardewFishingRod(ServerPlayer player) {

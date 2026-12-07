@@ -51,7 +51,7 @@ public final class PetService {
             return true;
         }
         var pet = new PetRecord(UUID.randomUUID(), farm.getInstanceId(), variant, cleaned, StardewTimeManager.get().getAbsoluteDay());
-        if (farm.isInitialized() && player.level().dimension() == ModDimensions.STARDEW_VALLEY && farm.contains(player.blockPosition())) {
+        if (farm.isInitialized() && player.level().dimension() == ModDimensions.STARDEW_VALLEY && PetHomes.belongs(player.serverLevel(), farm, player.blockPosition())) {
             var near = PetHomes.near(player.serverLevel(), farm, player.blockPosition().relative(player.getDirection().getOpposite(), 2), variant, 3);
             if (near != null) pet.position = Vec3.atBottomCenterOf(near);
         }
@@ -77,21 +77,27 @@ public final class PetService {
         onNewDay(level); updateBowls(level); project(level);
     }
     private static final java.util.Map<UUID, UUID> inFarm = new java.util.HashMap<>();
-    /** Pet.behaviorOnFarmerLocationEntry: before 20:00 a pet naps with 50% chance when a farmer enters the farm. */
+    /** First nighttime arrival can send the pet home. Before 20:00 farm arrivals can start a nap. */
     @SubscribeEvent public static void farmEntry(ServerTickEvent.Post event) {
         var server = event.getServer(); if (server.getTickCount() % 20 != 0) return;
         var level = server.getLevel(ModDimensions.STARDEW_VALLEY); if (level == null) return;
         boolean day = StardewTimeManager.get().getCurrentTime() < 1200;
-        inFarm.keySet().removeIf(id -> server.getPlayerList().getPlayer(id) == null);
+        inFarm.keySet().removeIf(id -> {
+            var player = server.getPlayerList().getPlayer(id);
+            return player == null || player.serverLevel() != level;
+        });
         for (var player : level.players()) {
             var farm = FarmInstanceRegistry.get().getFarmForPlayer(player.getUUID());
-            UUID now = farm != null && farm.isInitialized() && farm.contains(player.blockPosition()) ? farm.getInstanceId() : null;
+            UUID now = farm != null && farm.isInitialized() && outside(level, farm, player) ? farm.getInstanceId() : null;
+            boolean first = now != null && !inFarm.containsValue(now);
             UUID before = now == null ? inFarm.remove(player.getUUID()) : inFarm.put(player.getUUID(), now);
-            if (now == null || now.equals(before) || !day) continue;
+            if (now == null || now.equals(before)) continue;
             var data = PetWorldData.get(server);
             for (var pet : data.all()) {
                 if (!pet.farm.equals(now) || !pet.variant.available()) continue;
-                if (level.getEntity(pet.id) instanceof PetEntity entity && !pet.indoors && level.random.nextBoolean()) entity.napNow();
+                if (!(level.getEntity(pet.id) instanceof PetEntity entity) || PetHomes.inside(level, farm, entity.blockPosition())) continue;
+                if (day && level.random.nextBoolean()) entity.napNow();
+                if (!day && first) relocate(level, farm, pet, entity, true);
             }
         }
     }
@@ -185,7 +191,7 @@ public final class PetService {
             if (existing instanceof PetEntity entity) { entity.refresh(pet); continue; }
             if (existing != null) continue;
             if (pet.position == null) {
-                var player = level.players().stream().filter(p -> farm.isFarmer(p.getUUID()) && farm.contains(p.blockPosition())).findFirst().orElse(null);
+                var player = level.players().stream().filter(p -> farm.isFarmer(p.getUUID()) && PetHomes.belongs(level, farm, p.blockPosition())).findFirst().orElse(null);
                 if (player == null) continue;
                 var near = PetHomes.near(level, farm, player.blockPosition().relative(player.getDirection().getOpposite(), 2), pet.variant, 3);
                 if (near == null) continue;
@@ -193,7 +199,18 @@ public final class PetService {
             }
             var pos = BlockPos.containing(pet.position);
             // A terrain chunk can exist before entity storage is ready, or while it is being unloaded.
-            if (!level.isPositionEntityTicking(pos) || !level.areEntitiesLoaded(new net.minecraft.world.level.ChunkPos(pos).toLong())) continue;
+            if (!level.isPositionEntityTicking(pos) || !level.areEntitiesLoaded(new net.minecraft.world.level.ChunkPos(pos).toLong())) {
+                boolean inside = PetHomes.inside(level, farm, pos);
+                boolean indoors = wantsInside(level, farm, pet, inside);
+                if (indoors == inside) continue;
+                var destination = destination(level, farm, pet, indoors, level.random);
+                if (destination == null) continue;
+                pos = BlockPos.containing(destination);
+                if (!level.areEntitiesLoaded(new net.minecraft.world.level.ChunkPos(pos).toLong())) continue;
+                pet.position = destination;
+                pet.indoors = indoors;
+                data.setDirty();
+            }
             if (!PetHomes.safePosition(level, farm, pet.position, pet.variant)) {
                 var safe = PetHomes.near(level, farm, pos, pet.variant, 4);
                 if (safe == null) safe = PetHomes.near(level, farm, farm.getSpawnPoint(), pet.variant, 4);
@@ -206,24 +223,67 @@ public final class PetService {
         }
     }
     public static void environment(ServerLevel level, PetRecord pet, PetEntity entity) {
-        var farm = farm(pet.farm); if (farm == null) { entity.discard(); return; }
-        boolean indoors = StardewTimeManager.get().getCurrentTime() >= 1200 || com.stardew.craft.weather.WeatherManager.isRaining(level) || pet.bowl == null;
-        boolean unsafe = !farm.contains(entity.blockPosition()) || entity.getY() < farm.getOrigin().getY() - 5 || entity.isInWater();
+        var farm = farm(pet.farm);
+        if (farm == null) { entity.discard(); return; }
+        boolean inside = PetHomes.inside(level, farm, entity.blockPosition());
+        if (pet.indoors != inside) {
+            pet.indoors = inside;
+            PetWorldData.get(level.getServer()).setDirty();
+        }
+        boolean indoors = wantsInside(level, farm, pet, inside);
+        if (indoors != inside || !PetHomes.belongs(level, farm, entity.blockPosition()) || entity.isInWater()
+                || indoors && night()) relocate(level, farm, pet, entity, indoors);
+    }
+
+    private static boolean night() {
+        return StardewTimeManager.get().getCurrentTime() >= 1200;
+    }
+
+    private static boolean outside(ServerLevel level, FarmInstance farm, ServerPlayer player) {
+        return farm.contains(player.blockPosition()) && !PetHomes.inside(level, farm, player.blockPosition());
+    }
+
+    private static boolean wantsInside(ServerLevel level, FarmInstance farm, PetRecord pet, boolean inside) {
+        if (pet.bowl == null || com.stardew.craft.weather.WeatherManager.isRaining(level)) return true;
+        if (!night()) return false;
+        if (inside) return true;
+        long outside = level.players().stream().filter(p -> farm.isFarmer(p.getUUID()) && outside(level, farm, p)).count();
+        return outside == 0 || outside == 1 && level.players().stream()
+                .anyMatch(p -> farm.isFarmer(p.getUUID()) && PetHomes.inside(level, farm, p.blockPosition()));
+    }
+
+    private static Vec3 destination(ServerLevel level, FarmInstance farm, PetRecord pet, boolean indoors,
+                                    net.minecraft.util.RandomSource random) {
+        if (!indoors) {
+            var feet = PetHomes.near(level, farm, pet.bowl == null ? farm.getSpawnPoint() : pet.bowl, pet.variant, 4);
+            return feet == null || !level.isPositionEntityTicking(feet) ? null : Vec3.atBottomCenterOf(feet);
+        }
         int day = StardewTimeManager.get().getAbsoluteDay();
-        boolean night = StardewTimeManager.get().getCurrentTime() >= 1200;
-        if (night && pet.restDay != day) {
-            var rest = PetHomes.rest(level, farm, pet, entity.getRandom());
-            if (rest != null) { pet.restPosition = rest; pet.restDay = day; PetWorldData.get(level.getServer()).setDirty(); }
+        boolean night = night();
+        if (night && pet.restDay == day && pet.restPosition != null && PetHomes.availableRest(level, farm, pet, pet.restPosition))
+            return pet.restPosition;
+        return PetHomes.rest(level, farm, pet, night, random);
+    }
+
+    private static void relocate(ServerLevel level, FarmInstance farm, PetRecord pet, PetEntity entity, boolean indoors) {
+        var target = destination(level, farm, pet, indoors, entity.getRandom());
+        if (target == null) return;
+        int day = StardewTimeManager.get().getAbsoluteDay();
+        boolean newRest = indoors && night() && (pet.restDay != day || !target.equals(pet.restPosition));
+        if (newRest) {
+            pet.restDay = day;
+            pet.restPosition = target;
         }
-        if (night && pet.restPosition != null && PetHomes.safePosition(level, farm, pet.restPosition, pet.variant)) {
-            if (entity.position().distanceToSqr(pet.restPosition) > .0025) { entity.getNavigation().stop(); entity.teleportTo(pet.restPosition.x, pet.restPosition.y, pet.restPosition.z); }
-            if (!pet.indoors) { pet.indoors = true; PetWorldData.get(level.getServer()).setDirty(); }
-            remember(level, entity); return;
+        if (entity.position().distanceToSqr(target) > .0025) {
+            entity.getNavigation().stop();
+            entity.teleportTo(target.x, target.y, target.z);
         }
-        if (indoors == pet.indoors && !unsafe) return;
-        BlockPos target = indoors ? PetHomes.home(farm) : pet.bowl != null ? pet.bowl : farm.getSpawnPoint();
-        var safe = PetHomes.near(level, farm, target, pet.variant, 4);
-        if (safe != null) { entity.getNavigation().stop(); entity.teleportTo(safe.getX() + .5, safe.getY(), safe.getZ() + .5); pet.indoors = indoors; remember(level, entity); PetWorldData.get(level.getServer()).setDirty(); }
+        boolean arrivedInside = indoors && !pet.indoors;
+        boolean changedLocation = indoors != pet.indoors;
+        pet.indoors = indoors;
+        remember(level, entity);
+        if (arrivedInside && !night()) entity.napNow();
+        if (newRest || changedLocation) PetWorldData.get(level.getServer()).setDirty();
     }
     public static void interact(ServerPlayer player, PetEntity entity) {
         var data = PetWorldData.get(player.server); var pet = data.find(entity.getUUID());

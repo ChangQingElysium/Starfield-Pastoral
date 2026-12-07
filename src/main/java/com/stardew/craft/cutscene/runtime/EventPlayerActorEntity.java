@@ -18,6 +18,11 @@ import java.util.UUID;
  * Used when a cutscene event spawns an actor with npc_id "player".
  */
 public class EventPlayerActorEntity extends Mob implements StoryHop.Actor {
+    private com.stardew.craft.cutscene.network.FarmVisitPayload.Outfit outfit =
+            com.stardew.craft.cutscene.network.FarmVisitPayload.Outfit.EMPTY;
+
+    public com.stardew.craft.cutscene.network.FarmVisitPayload.Outfit outfit() { return outfit; }
+    public void setOutfit(com.stardew.craft.cutscene.network.FarmVisitPayload.Outfit outfit) { this.outfit = outfit; }
     private final StoryHop storyHop = new StoryHop();
 
     @Override

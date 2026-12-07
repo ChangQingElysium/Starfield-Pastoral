@@ -24,9 +24,20 @@ final class MarriedHomeDialogue {
     /** Null outside this relationship's household, empty after the current conversation is exhausted. */
     static String next(ServerPlayer player, StardewNpcEntity actor, String npc,
                        NpcFriendshipDataManager.FriendshipState state, JsonObject dialogue) {
+        return select(player, actor, npc, state, dialogue, true);
+    }
+
+    /** Mirrors next's null and empty results. A nonempty value announces an available line. */
+    static String peek(ServerPlayer player, StardewNpcEntity actor, String npc,
+                       NpcFriendshipDataManager.FriendshipState state, JsonObject dialogue) {
+        return select(player, actor, npc, state, dialogue, false);
+    }
+
+    private static String select(ServerPlayer player, StardewNpcEntity actor, String npc,
+                                 NpcFriendshipDataManager.FriendshipState state, JsonObject dialogue, boolean advance) {
         if (!state.isMarried() || dialogue == null || !(dialogue.get("married_home") instanceof JsonObject sheet)) return null;
         var level = player.serverLevel();
-        var house = SpouseResidence.of(level,npc);
+        var house = SpouseResidence.of(level,npc,advance);
         if (house == null) return null;
         int day = StardewTimeManager.get().getAbsoluteDay();
         boolean wedding = state.celebratingOn(day);
@@ -47,20 +58,20 @@ final class MarriedHomeDialogue {
             int stamp = day * 4;
             int index = state.nextHomePart(stamp,key);
             if (index < 0 || index >= 2) return "";
-            state.readHomePart(stamp,key,index+1);
-            NpcFriendshipDataManager.get(level).setDirty();
+            if (advance) readPart(player, state, stamp, key, index + 1);
             return new com.stardew.craft.npc.data.NpcDialoguePart(key,index,2).reference();
         }
-        SpouseAffection.captureBed(level,state,day,house);
+        if (advance) SpouseAffection.captureBed(level,state,day,house);
         var children = HouseholdChildren.get(level.getServer()).children(house.id());
         if (!children.isEmpty()) {
             var youngest = com.stardew.craft.port.PortJava.getLast(children);
             if (youngest.daysWithParents(player.getUUID(),npc,day) == 0
                     && !state.hasGreetedChild(youngest.id(),day)) {
-                String arrival = children.size() == 2 ? "NewChild_SecondChild" + (1 + player.getRandom().nextInt(2))
+                String arrival = children.size() == 2 ? "NewChild_SecondChild" + (advance ? 1 + player.getRandom().nextInt(2) : 1)
                         : youngest.adopted() ? "NewChild_Adoption" : "NewChild_FirstChild";
                 if (sheet.get(arrival) instanceof JsonObject row) {
                     String key = row.get("text").getAsString() + ".0";
+                    if (!advance) return key;
                     state.greetedChild = youngest.id();
                     NpcFriendshipDataManager.get(level).setDirty();
                     return new HouseholdDialogueLine(key,children.stream().map(HouseholdChildren.Child::name).toList(),
@@ -70,7 +81,7 @@ final class MarriedHomeDialogue {
         }
         if ("GreenRain".equalsIgnoreCase(weather)) return null;
         boolean porchToday = state.porchDecisionDay == day && state.porchLine >= 0;
-        var greeting = choose(player,actor,npc,state,house,sheet,weather,time,wedding || porchToday && (onPorch || minutes >= 780),onPatio);
+        var greeting = choose(player,npc,state,house,sheet,weather,time,wedding || porchToday && (onPorch || minutes >= 780),onPatio,advance);
         var morning = greeting.duty;
         if (morning != null && morning.due()) return "";
         int stamp = day * 4 + greeting.period;
@@ -80,27 +91,24 @@ final class MarriedHomeDialogue {
         boolean outdoorMorning = greeting.period == 0 && porchToday && greeting.key.startsWith("Outdoor_");
         int porchPages = outdoorMorning ? SpouseChores.pages(state) : 0;
         if (cursor < porchPages) {
-            state.readHomePart(stamp, conversation, cursor + 1);
-            NpcFriendshipDataManager.get(level).setDirty();
+            if (advance) readPart(player, state, stamp, conversation, cursor + 1);
             return SpouseChores.line(level, house.farm(), npc, state, cursor);
         }
         if (outdoorMorning && state.chore == SpouseChores.Result.ALREADY_WET) return "";
         var row = sheet.getAsJsonObject(greeting.key);
         int ordinaryParts = row == null || morning != null && !morning.keepDefault() ? 0 : row.get("parts").getAsInt();
         if (morning != null && cursor == ordinaryParts) {
-            state.readHomePart(stamp,conversation,cursor+1);
-            NpcFriendshipDataManager.get(level).setDirty();
+            if (!advance) return conversation;
+            readPart(player, state, stamp, conversation, cursor + 1);
             return morning.reference(player,state.points(),npc);
         }
         if (morning != null && (morning.line() == 4488 || morning.line() == 4489) && cursor == ordinaryParts + 1) {
-            state.readHomePart(stamp,conversation,cursor+1);
-            NpcFriendshipDataManager.get(level).setDirty();
+            if (advance) readPart(player, state, stamp, conversation, cursor + 1);
             String key = HouseholdDialogueLine.MOOD + morning.line();
             return morning.line() == 4488 ? new HouseholdDialogueLine(key,List.of(),FamilyNight.npcMale(npc)).reference() : key;
         }
         if (morning != null && morning.line() == 4431 && cursor == ordinaryParts + 1) {
-            state.readHomePart(stamp,conversation,cursor+1);
-            NpcFriendshipDataManager.get(level).setDirty();
+            if (advance) readPart(player, state, stamp, conversation, cursor + 1);
             return HouseholdDialogueLine.MOOD + "4431.1";
         }
         if (row == null) return morning == null ? null : "";
@@ -108,21 +116,20 @@ final class MarriedHomeDialogue {
             if (porchToday && greeting.period == 0 && greeting.key.startsWith("Rainy_Day_")) {
                 var outside = sheet.getAsJsonObject("Outdoor_"+state.porchLine);
                 if (outside != null && cursor-ordinaryParts < outside.get("parts").getAsInt()) {
-                    state.readHomePart(stamp,conversation,cursor+1);
-                    NpcFriendshipDataManager.get(level).setDirty();
+                    if (advance) readPart(player, state, stamp, conversation, cursor + 1);
                     return outside.get("text").getAsString()+"."+(cursor-ordinaryParts);
                 }
             }
             return "";
         }
         int index = cursor - porchPages;
+        if (!advance) return row.get("text").getAsString() + "." + index;
         final int start = index;
         if (row.has("choices") && row.getAsJsonArray("choices").asList().stream().anyMatch(n -> n.getAsInt() == start)) {
             if (player.getRandom().nextBoolean()) index++;
             cursor += 2;
         } else cursor++;
-        state.readHomePart(stamp,conversation,cursor);
-        NpcFriendshipDataManager.get(level).setDirty();
+        readPart(player, state, stamp, conversation, cursor);
         if (row.has("gifts")) {
             var ids = row.getAsJsonObject("gifts").getAsJsonArray(Integer.toString(index));
             if (ids != null) {
@@ -138,9 +145,16 @@ final class MarriedHomeDialogue {
         return key;
     }
 
-    private static Greeting choose(ServerPlayer player, StardewNpcEntity actor, String npc,
+    private static void readPart(ServerPlayer player, NpcFriendshipDataManager.FriendshipState state,
+                                 int period, String conversation, int next) {
+        state.readHomePart(period, conversation, next);
+        NpcFriendshipDataManager.get(player.serverLevel()).setDirty();
+    }
+
+    private static Greeting choose(ServerPlayer player, String npc,
                                    NpcFriendshipDataManager.FriendshipState state, SpouseResidence house,
-                                   JsonObject sheet, String weather, StardewTimeManager time, boolean porch, boolean patio) {
+                                   JsonObject sheet, String weather, StardewTimeManager time, boolean porch, boolean patio,
+                                   boolean advance) {
         var level = player.serverLevel();
         int minutes = time.getCurrentTime(), clock = minutes / 60 * 100 + minutes % 60;
         int day = time.getAbsoluteDay();
@@ -159,7 +173,7 @@ final class MarriedHomeDialogue {
             return new Greeting(0,state.isRoommate() ? "Rainy_Day_"+morning.nextInt(5) : "Outdoor_"+state.porchLine);
         }
         var plan = NpcScheduleRuntimeService.marriedDay(level,npc,NpcDataRegistry.schedules().get(npc),time,
-                weather,DesertFestivalService.isFestivalDay());
+                weather,DesertFestivalService.isFestivalDay(),advance);
         String outing = plan.key();
         if (state.celebratingOn(day)) outing = null;
         String activity = "marriageJob".equals(outing) ? "job"
@@ -181,7 +195,7 @@ final class MarriedHomeDialogue {
         }
         var random = StardewDeterministicRandom.createFromDoubles(day,seed,farmer,0,0);
         int defaultLine = random.nextInt(5);
-        var duty = FamilyMorning.resolve(level,npc,house,outing,weather,time);
+        var duty = FamilyMorning.resolve(level,npc,house,outing,weather,time,advance);
         if (duty != null) {
             if (!duty.topic().isEmpty()) return new Greeting(0,duty.topic());
             return new Greeting(0,(rain ? "Rainy_Day_" : "Indoor_Day_") + defaultLine,duty);

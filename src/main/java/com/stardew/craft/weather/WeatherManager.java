@@ -73,12 +73,12 @@ public class WeatherManager {
     /**
      * 应用今天的天气（在新的一天开始时调用）
      */
-    public static void applyWeatherForNewDay(ServerLevel level, int dayOfMonth, String season, int daysPlayed) {
+    public static void applyWeatherForNewDay(ServerLevel level, int dayOfMonth, String season, int daysPlayed, boolean wedding) {
         if (!isStardewLevel(level)) {
             return;
         }
         WeatherState state = getWeatherState(level);
-        state.applyToday(level, dayOfMonth, season, daysPlayed);
+        state.applyToday(level, dayOfMonth, season, daysPlayed, wedding);
         WeatherSavedData.get(level).setDirty();
 
         syncToAllPlayers(level, state);
@@ -441,11 +441,11 @@ public class WeatherManager {
             return monthlyNonRainyDayCount;
         }
 
-        private void applyToday(ServerLevel level, int dayOfMonth, String season, int daysPlayed) {
+        private void applyToday(ServerLevel level, int dayOfMonth, String season, int daysPlayed, boolean wedding) {
             weatherForTomorrow = getWeatherModificationsForDate(level, dayOfMonth, season, daysPlayed, weatherForTomorrow);
 
             // 将明天的天气变为今天的天气
-            weatherType = weatherForTomorrow;
+            weatherType = wedding ? "Wedding" : weatherForTomorrow;
 
             // 应用到 Minecraft 世界
             applyToLevel(level);

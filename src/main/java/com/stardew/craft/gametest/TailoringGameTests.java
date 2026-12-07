@@ -2899,6 +2899,7 @@ public final class TailoringGameTests {
             setDate(clock, 85);
             if (artifactSpot) return regionalArtifact(h, farmer, "forest", "Forest", root);
             // The quarry permits survival tilling outside a farm, where winter forage can drop.
+            PlayerDataManager.getPlayerData(farmer).addMailFlag(com.stardew.craft.communitycenter.state.CCStoryFlags.CC_CRAFTS_ROOM);
             farmer.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(pos.above()));
             var saved = valley.level.getBlockState(pos);
             var hoe = ModItems.HOE.toStack();

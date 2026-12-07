@@ -182,10 +182,19 @@ public final class NpcFriendshipDataManager extends SavedData {
         return marriageFarm(level, player, npcId, null);
     }
 
+    public FarmInstance marriageFarm(ServerLevel level, UUID player, String npcId, boolean bindHome) {
+        return marriageFarm(level, player, npcId, null, bindHome);
+    }
+
     FarmInstance marriageFarm(ServerLevel level, UUID player, String npcId, UUID requestedHome) {
+        return marriageFarm(level, player, npcId, requestedHome, true);
+    }
+
+    private FarmInstance marriageFarm(ServerLevel level, UUID player, String npcId, UUID requestedHome, boolean bindHome) {
         var farms = FarmInstanceRegistry.get(level.getServer());
         var houses = FarmhouseUpgrades.get(level.getServer());
-        return resolveMarriageFarm(player, npcId, requestedHome, farms, id -> houses.residentTier(level.getServer(),player,farms.getFarmByInstanceId(id)) >= 1);
+        return resolveMarriageFarm(player, npcId, requestedHome, farms,
+                id -> houses.residentTier(level.getServer(),player,farms.getFarmByInstanceId(id)) >= 1, bindHome);
     }
 
     static List<FarmInstance> eligibleHomes(UUID player, FarmInstanceRegistry farms, Predicate<UUID> upgraded) {
@@ -197,6 +206,11 @@ public final class NpcFriendshipDataManager extends SavedData {
 
     FarmInstance resolveMarriageFarm(UUID player, String npcId, UUID requestedHome,
                                     FarmInstanceRegistry farms, Predicate<UUID> upgraded) {
+        return resolveMarriageFarm(player, npcId, requestedHome, farms, upgraded, true);
+    }
+
+    private FarmInstance resolveMarriageFarm(UUID player, String npcId, UUID requestedHome,
+                                             FarmInstanceRegistry farms, Predicate<UUID> upgraded, boolean bindHome) {
         var state = get(player, npcId);
         if (state == null || state.weddingDay <= 0) return null;
         var bound = farms.getFarmByInstanceId(state.homeFarmId);
@@ -209,13 +223,15 @@ public final class NpcFriendshipDataManager extends SavedData {
         FarmInstance home;
         if (requestedHome == null) {
             if (candidates.size() != 1) return null;
-            home = com.stardew.craft.port.PortJava.getFirst(candidates);
+            home = candidates.get(0);
         } else {
             home = candidates.stream().filter(farm -> requestedHome.equals(farm.getInstanceId())).findFirst().orElse(null);
             if (home == null) return null;
         }
-        state.homeFarmId = home.getInstanceId();
-        setDirty();
+        if (bindHome) {
+            state.homeFarmId = home.getInstanceId();
+            setDirty();
+        }
         return home;
     }
 

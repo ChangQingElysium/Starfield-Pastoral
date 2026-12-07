@@ -165,6 +165,7 @@ public class PacketHandler {
 			ScytheSwingPayload.STREAM_CODEC,
 			ScytheSwingPayload::handle
 		);
+        registrar.playToClient(FarmToolReleasePayload.TYPE, FarmToolReleasePayload.CODEC, FarmToolReleasePayload::handle);
 
         registrar.playToServer(
             FishingResultPayload.TYPE,
@@ -1490,7 +1491,7 @@ public class PacketHandler {
             com.stardew.craft.cutscene.network.DesertMakeoverPlaybackPayload.STREAM_CODEC,
             com.stardew.craft.cutscene.network.DesertMakeoverPlaybackPayload::handle
         );
-        registrar.playToClient(
+        registrar.versioned("wedding_playback_2").playToClient(
             com.stardew.craft.cutscene.network.WeddingPlaybackPayload.TYPE,
             com.stardew.craft.cutscene.network.WeddingPlaybackPayload.STREAM_CODEC,
             com.stardew.craft.cutscene.network.WeddingPlaybackPayload::handle
@@ -2469,6 +2470,7 @@ public class PacketHandler {
             JeiCatalogSyncPayload.STREAM_CODEC,
             JeiCatalogSyncPayload::handle
         );
+        registrar.playToClient(ArchiveCatalogSyncPayload.TYPE, ArchiveCatalogSyncPayload.STREAM_CODEC, ArchiveCatalogSyncPayload::handle);
 
         // ── Cutscene / Event System ──
         registrar.playToClient(
@@ -2511,7 +2513,7 @@ public class PacketHandler {
             com.stardew.craft.cutscene.network.ShrineCandlesPayload.STREAM_CODEC,
             com.stardew.craft.cutscene.network.ShrineCandlesPayload::handle
         );
-        registrar.playToClient(
+        registrar.versioned("farm_visit_2").playToClient(
             com.stardew.craft.cutscene.network.FarmVisitPayload.TYPE,
             com.stardew.craft.cutscene.network.FarmVisitPayload.STREAM_CODEC,
             com.stardew.craft.cutscene.network.FarmVisitPayload::handle

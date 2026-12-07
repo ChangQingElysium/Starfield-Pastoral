@@ -280,7 +280,7 @@ public class CookingDishItem extends Item implements IStardewItem {
         };
     }
 
-    private static String effectTranslationKeyFor(BuffType type) {
+    public static String effectTranslationKeyFor(BuffType type) {
         return switch (type) {
             case MAX_ENERGY -> "effect.stardewcraft.vigorous";
             case FISHING -> "effect.stardewcraft.sea_king_blessing";

@@ -9,6 +9,11 @@ import com.stardew.craft.interior.door.TownDoorNetwork;
 import com.stardew.craft.interior.door.TownDoorRuntime;
 import net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket;
 import net.minecraft.network.protocol.game.ClientboundForgetLevelChunkPacket;
+import com.stardew.craft.farm.FarmhouseInterior;
+import com.stardew.craft.interior.door.TownDoorDefinitions;
+import net.minecraft.network.protocol.game.ClientboundPlayerPositionPacket;
+import net.minecraft.network.protocol.game.ServerboundAcceptTeleportationPacket;
+import net.minecraft.network.protocol.game.ServerboundMovePlayerPacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.level.ChunkPos;
@@ -103,6 +108,80 @@ public final class BuildingBlueprintItemGameTests {
         }).thenSucceed();
     }
 
+    @GameTest(timeoutTicks = 2400, templateNamespace = "stardewcraft_buildings", template = "empty")
+    public static void housingDoorsKeepTwoFarmersOnSafeFloor(GameTestHelper h) {
+        var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
+        var cabin = distantCabinViewer(h, level, "CabinDoorSafety", Direction.EAST, false);
+        var registry = FarmInstanceRegistry.get(level.getServer());
+        var farm = registry.getFarm(cabin.player().getUUID());
+        var farmer = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "MainDoorSafety"));
+        h.assertTrue(registry.addMember(farm.getOwnerUUID(), farmer.getUUID()), "Both connections belong to the same farm");
+        var outer = farm.getOrigin().offset(199, 26, 88);
+        farm.bindMainHouse(new MainFarmhouse(farm.getInstanceId(), outer, outer.offset(-9, 0, -9).atY(-48)));
+        BuildingProtection.internal(() -> {
+            for (var pos : BlockPos.betweenClosed(outer.offset(-1, -1, -1), outer.offset(1, -1, 3)))
+                level.setBlock(pos, Blocks.OAK_PLANKS.defaultBlockState(), 2);
+            var leaf = Blocks.OAK_DOOR.defaultBlockState().setValue(DoorBlock.FACING, Direction.SOUTH);
+            int doorFlags = net.minecraft.world.level.block.Block.UPDATE_CLIENTS | net.minecraft.world.level.block.Block.UPDATE_KNOWN_SHAPE;
+            level.setBlock(outer, leaf.setValue(DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.LOWER), doorFlags);
+            level.setBlock(outer.above(), leaf.setValue(DoorBlock.HALF, net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER), doorFlags);
+        });
+        h.assertTrue(level.getBlockState(outer).is(Blocks.OAK_DOOR) && level.getBlockState(outer.above()).is(Blocks.OAK_DOOR),
+                "Main fixture has a two-part physical door");
+        h.assertTrue(FarmhouseInterior.prepare(level, farm), "Install the main house's starter room");
+        var inner = FarmhouseInterior.position(farm, 9, 1, 9);
+        var definition = TownDoorDefinitions.farmhouse(farm.getSlotIndex(), outer, inner);
+        var main = new DistantCabinViewer(farmer, outer, outer, inner, definition.id(), false, captureDoorPackets(farmer));
+        farmer.setPos(Vec3.atBottomCenterOf(outer.south()));
+        level.addNewPlayer(farmer);
+        var homes = java.util.List.of(main, cabin);
+
+        h.startSequence().thenWaitUntil(() -> {
+            for (var home : homes)
+                h.assertTrue(home.door() != null && home.received(home.innerChunk()), "Expected the indoor chunk and door state for "
+                        + home.player().getGameProfile().getName() + " at " + home.player().position() + ", room " + home.innerChunk()
+                        + ", door " + home.door() + ", outer block " + level.getBlockState(home.outside()));
+        }).thenExecute(() -> {
+            for (var home : homes) home.click(false);
+        }).thenWaitUntil(() -> {
+            for (var home : homes) h.assertTrue(home.door().open(), "Both house doors are open");
+        }).thenExecute(() -> {
+            for (var home : homes) {
+                var link = home.door().connection();
+                home.rejectMissingLanding(h, true, 1);
+                home.cross(true, 2, home.door().revision(), .26, home == cabin);
+                home.assertAck(h, 2, true);
+                if (home == cabin) home.confirmCorrection();
+                h.assertTrue(home.player().position().distanceToSqr(link.inside()) < 4, "Both farmers can enter after the floor is restored");
+            }
+        }).thenExecute(() -> {
+            for (var home : homes) {
+                var link = home.door().connection();
+                home.rejectMissingLanding(h, false, 3);
+                home.cross(false, 4, home.door().revision() - 1, .26, false);
+                home.assertAck(h, 4, false);
+                home.assertCorrection(h, false);
+                // A vanilla walk can arrive without a corresponding crossing payload.
+                Vec3 moved = home.threshold(false).add(link.direction(false).scale(1.12));
+                home.player().connection.resetPosition();
+                home.player().connection.handleMovePlayer(new ServerboundMovePlayerPacket.Pos(moved.x, moved.y, moved.z, false));
+                h.assertTrue(link.distance(home.player().position(), false) < -.5, "A vanilla packet walked past the indoor threshold");
+            }
+        }).thenWaitUntil(() -> {
+            for (var home : homes)
+                h.assertTrue(home.door().connection().distance(home.player().position(), false) >= .7, "Server catches a missed crossing on both connections");
+        }).thenExecute(() -> {
+            for (var home : homes) {
+                home.assertCorrection(h, false);
+                home.cross(false, 5, home.door().revision(), .26, false);
+                home.assertAck(h, 5, true);
+                h.assertTrue(home.player().position().distanceToSqr(home.door().connection().outside()) < 4, "Both farmers can exit after recovery");
+                level.removePlayerImmediately(home.player(), net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
+            }
+            com.stardew.craft.StardewCraft.LOGGER.info("[HOUSING-DOORS] Two farmers passed ingress, egress, missing floor, rejected crossing, and missed packet");
+        }).thenSucceed();
+    }
+
     private static DistantCabinViewer distantCabinViewer(GameTestHelper h, ServerLevel level, String name, Direction facing, boolean startingInside) {
         var server = level.getServer();
         var registry = FarmInstanceRegistry.get(server);
@@ -128,21 +207,25 @@ public final class BuildingBlueprintItemGameTests {
         // The normal projection repair can run before the remote chunk is sent.
         BuildingPlacementService.reconcileCompleted(level, house);
         h.assertTrue(level.getBlockState(exteriorMarker).is(Blocks.GOLD_BLOCK),"The exterior marker survives cabin projection repair");
-        var packets = new java.util.ArrayList<net.minecraft.network.protocol.Packet<?>>();
-        player.connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(server,
-                new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND),player) {
-            @Override public void send(net.minecraft.network.protocol.Packet<?> packet) {
-                if (packet instanceof net.minecraft.network.protocol.game.ClientboundBundlePacket bundle)
-                    bundle.subPackets().forEach(packets::add);
-                else packets.add(packet);
-
-            }
-        };
+        var packets = captureDoorPackets(player);
         player.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf((startingInside ? room.door().north().north() : outer.relative(facing))));
         level.addNewPlayer(player);
         h.assertTrue(!com.stardew.craft.interior.door.CabinDoorViews.contains(player, new ChunkPos(startingInside ? outer : room.door())),
                 "Test room starts beyond the client's normal chunk watch");
         return new DistantCabinViewer(player,outer,exteriorMarker,room.door(),-1-room.slot(),startingInside,packets);
+    }
+
+    private static java.util.List<net.minecraft.network.protocol.Packet<?>> captureDoorPackets(ServerPlayer player) {
+        var packets = new java.util.ArrayList<net.minecraft.network.protocol.Packet<?>>();
+        player.connection = new net.minecraft.server.network.ServerGamePacketListenerImpl(player.server,
+                new net.minecraft.network.Connection(net.minecraft.network.protocol.PacketFlow.SERVERBOUND),player) {
+            @Override public void send(net.minecraft.network.protocol.Packet<?> packet) {
+                if (packet instanceof net.minecraft.network.protocol.game.ClientboundBundlePacket bundle)
+                    bundle.subPackets().forEach(packets::add);
+                else packets.add(packet);
+            }
+        };
+        return packets;
     }
 
     private record DistantCabinViewer(ServerPlayer player, BlockPos outside, BlockPos exteriorMarker, BlockPos inside, int id, boolean startingInside,
@@ -189,13 +272,70 @@ public final class BuildingBlueprintItemGameTests {
             player.setPos(link.origin(entering).subtract(0,link.halfHeight(),0).subtract(link.direction(entering).scale(1.5)));
         }
         void cross(boolean entering, int seq) {
-            var state = door();
-            DoorConnection link = state.connection();
-            Vec3 at = link.origin(entering).subtract(0,link.halfHeight(),0);
-            Vec3 motion = link.direction(entering).scale(.26);
-            Vec3 after = at.add(motion);
+            cross(entering, seq, door().revision(), .26, false);
+        }
+        Vec3 threshold(boolean entering) {
+            var link = door().connection();
+            return link.origin(entering).subtract(0, link.halfHeight(), 0);
+        }
+        void cross(boolean entering, int seq, int revision, double distance, boolean needsPositionSync) {
+            DoorConnection link = door().connection();
+            Vec3 at = threshold(entering);
+            Vec3 before = at.subtract(link.direction(entering).scale(.26));
+            Vec3 after = at.add(link.direction(entering).scale(distance));
             player.setPos(after);
-            TownDoorRuntime.cross(player,new TownDoorNetwork.Cross(seq,id,state.revision(),entering,at.subtract(motion),after));
+            TownDoorRuntime.cross(player, new TownDoorNetwork.Cross(seq, id, revision, entering, before, after, needsPositionSync));
+        }
+        void rejectMissingLanding(GameTestHelper h, boolean entering, int sequence) {
+            var level = player.serverLevel();
+            var link = door().connection();
+            var floor = BlockPos.containing(threshold(!entering).subtract(link.direction(!entering))).below();
+            var subfloor = floor.below();
+            var original = level.getBlockState(floor);
+            var originalBelow = level.getBlockState(subfloor);
+            h.assertTrue(!original.isAir(), "The unmodified doorway has a landing floor at " + floor);
+            BuildingProtection.internal(() -> {
+                level.setBlock(floor, Blocks.AIR.defaultBlockState(), 2);
+                level.setBlock(subfloor, Blocks.AIR.defaultBlockState(), 2);
+            });
+            try {
+                h.assertTrue(level.isEmptyBlock(floor) && level.isEmptyBlock(subfloor), "The test removed support under the landing");
+                cross(entering, sequence, door().revision(), 1, true);
+                assertAck(h, sequence, false);
+                assertCorrection(h, entering);
+            } finally {
+                BuildingProtection.internal(() -> {
+                    level.setBlock(subfloor, originalBelow, 2);
+                    level.setBlock(floor, original, 2);
+                });
+            }
+        }
+        void assertCorrection(GameTestHelper h, boolean entering) {
+            Vec3 safe = player.position();
+            h.assertTrue(door().connection().distance(safe, entering) >= .7 && Math.abs(safe.y - threshold(entering).y) <= 1.01,
+                    "Correction stays on the source side");
+            var feet = player.getBoundingBox();
+            var sole = new net.minecraft.world.phys.AABB(feet.minX, feet.minY - .05, feet.minZ, feet.maxX, feet.minY, feet.maxZ);
+            h.assertTrue(player.level().getBlockCollisions(player, sole).iterator().hasNext(),
+                    "Corrected player actually stands on a collision surface");
+            var packet = confirmCorrection();
+            h.assertTrue(safe.distanceToSqr(packet.getX(), packet.getY(), packet.getZ()) < .0001,
+                    "The connection receives the safe server position");
+        }
+        void assertAck(GameTestHelper h, int sequence, boolean accepted) {
+            h.assertTrue(packets.stream().anyMatch(packet ->
+                            com.stardew.craft.port.net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket.unwrap(packet)
+                                    instanceof com.stardew.craft.port.net.minecraft.network.protocol.common.ClientboundCustomPayloadPacket message
+                            && message.payload() instanceof TownDoorNetwork.Ack ack
+                            && ack.sequence() == sequence && ack.accepted() == accepted),
+                    player.getGameProfile().getName() + " receives a crossing result of " + accepted + " for " + sequence
+                            + ", now at " + player.position());
+        }
+        ClientboundPlayerPositionPacket confirmCorrection() {
+            var packet = com.stardew.craft.port.PortJava.reversed(packets).stream().filter(ClientboundPlayerPositionPacket.class::isInstance)
+                    .map(ClientboundPlayerPositionPacket.class::cast).findFirst().orElseThrow();
+            player.connection.handleAcceptTeleportPacket(new ServerboundAcceptTeleportationPacket(packet.getId()));
+            return packet;
         }
     }
 

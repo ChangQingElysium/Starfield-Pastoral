@@ -92,7 +92,11 @@ public final class ResortVisitors {
     }
 
     public static boolean visitingToday(ServerLevel level, String villager) {
-        return today(level).getList("visitors",Tag.TAG_STRING).contains(StringTag.valueOf(villager))
+        return visitingToday(level, villager, true);
+    }
+
+    public static boolean visitingToday(ServerLevel level, String villager, boolean savePlan) {
+        return today(level, savePlan).getList("visitors",Tag.TAG_STRING).contains(StringTag.valueOf(villager))
                 && !away(level,villager);
     }
 
@@ -118,6 +122,10 @@ public final class ResortVisitors {
     static void prepareToday(ServerLevel level) { today(level); }
 
     private static CompoundTag today(ServerLevel level) {
+        return today(level, true);
+    }
+
+    private static CompoundTag today(ServerLevel level, boolean savePlan) {
         if (level.dimension() != ModDimensions.STARDEW_VALLEY) return new CompoundTag();
         var farm = IslandParrotWorks.RESORT.farm(level);
         if (farm.isEmpty()) return new CompoundTag();
@@ -134,7 +142,7 @@ public final class ResortVisitors {
         var key = new ResourceLocation("stardewcraft","resort_visitors/" + host.getInstanceId());
         var saved = storage.get(key);
         boolean newDay = !saved.contains("day") || saved.getInt("day") != day;
-        if (newDay || !saved.contains("activities")) {
+        if (newDay || savePlan && !saved.contains("activities")) {
             var random = dailyRandom(level.getSeed(),day);
             var eligible = CANDIDATES.stream().filter(id -> eligible(level,id,time)).toList();
             List<String> roster;
@@ -154,8 +162,10 @@ public final class ResortVisitors {
                 roster = saved.getList("visitors",Tag.TAG_STRING).stream().map(Tag::getAsString).toList();
                 select(random,eligible);
             }
-            saved.put("activities",ResortActivities.plan(random,roster));
-            storage.set(key,saved);
+            if (savePlan) {
+                saved.put("activities",ResortActivities.plan(random,roster));
+                storage.set(key,saved);
+            }
         }
         return saved;
     }

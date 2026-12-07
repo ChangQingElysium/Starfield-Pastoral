@@ -21,7 +21,15 @@ public record FarmVisitPayload(String eventId, long sessionId, Farmer farmer) im
     public static final Type<FarmVisitPayload> TYPE = new Type<>(
             new ResourceLocation(StardewCraft.MODID, "farm_visit"));
 
-    public record Farmer(GameProfile profile, String name, boolean male, List<ItemStack> armor) {
+    public record Outfit(String hat, ItemStack shirt, ItemStack pants) {
+        public static final Outfit EMPTY = new Outfit("", ItemStack.EMPTY, ItemStack.EMPTY);
+        private static final StreamCodec<RegistryFriendlyByteBuf, Outfit> CODEC = StreamCodec.composite(
+                ByteBufCodecs.STRING_UTF8, Outfit::hat,
+                com.stardew.craft.port.PortCodecs.OPTIONAL_ITEM_STACK, Outfit::shirt,
+                com.stardew.craft.port.PortCodecs.OPTIONAL_ITEM_STACK, Outfit::pants, Outfit::new);
+    }
+
+    public record Farmer(GameProfile profile, String name, boolean male, List<ItemStack> armor, Outfit outfit) {
         public static final List<EquipmentSlot> SLOTS = List.of(
                 EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD);
         public Farmer {
@@ -29,8 +37,10 @@ public record FarmVisitPayload(String eventId, long sessionId, Farmer farmer) im
             if (armor.size() != SLOTS.size()) throw new IllegalArgumentException("Expected four armor slots");
         }
         public static Farmer copyOf(ServerPlayer host) {
-            return new Farmer(host.getGameProfile(), PlayerDisplayName.get(host), PlayerDataManager.getPlayerData(host).isMale(), SLOTS.stream()
-                    .map(slot -> host.getItemBySlot(slot).copy()).toList());
+            var data = PlayerDataManager.getPlayerData(host);
+            return new Farmer(host.getGameProfile(), PlayerDisplayName.get(host), data.isMale(), SLOTS.stream()
+                    .map(slot -> host.getItemBySlot(slot).copy()).toList(),
+                    new Outfit(data.getEquippedHat(), data.getEquippedShirtStack(), data.getEquippedPantsStack()));
         }
     }
 
@@ -38,6 +48,7 @@ public record FarmVisitPayload(String eventId, long sessionId, Farmer farmer) im
             StreamCodec.of(RegistryFriendlyByteBuf::writeGameProfile, RegistryFriendlyByteBuf::readGameProfile), Farmer::profile,
             ByteBufCodecs.STRING_UTF8, Farmer::name, ByteBufCodecs.BOOL, Farmer::male,
             com.stardew.craft.port.PortCodecs.OPTIONAL_ITEM_STACK.apply(ByteBufCodecs.list(4)), Farmer::armor,
+            Outfit.CODEC, Farmer::outfit,
             Farmer::new);
     public static final StreamCodec<RegistryFriendlyByteBuf, FarmVisitPayload> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.STRING_UTF8, FarmVisitPayload::eventId, ByteBufCodecs.VAR_LONG, FarmVisitPayload::sessionId, FARMER_CODEC, FarmVisitPayload::farmer,

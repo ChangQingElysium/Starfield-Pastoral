@@ -18,6 +18,7 @@ import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.player.PlayerStardewDataAPI;
 import com.stardew.craft.time.StardewTimeManager;
 import com.stardew.craft.weather.WeatherManager;
+import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -37,8 +38,10 @@ import net.minecraft.world.phys.Vec3;
 
 /** Robin upgrades the main house, the purchasing resident's cabin, or the town trailer. */
 public final class FarmhouseUpgrades extends SavedData {
+    private static final int EXTERIOR_REVISION = 2;
     private final Map<UUID, Integer> tiers = new LinkedHashMap<>();
     private final Map<UUID, Integer> exteriors = new LinkedHashMap<>();
+    private final java.util.Set<UUID> authoredExteriors = new java.util.HashSet<>();
     private final Map<UUID, Integer> interiors = new LinkedHashMap<>();
 
     private final java.util.Set<UUID> updatedCribs = new java.util.HashSet<>();
@@ -91,6 +94,14 @@ public final class FarmhouseUpgrades extends SavedData {
     }
 
     private final Map<UUID, Integer> finishedWalls = new LinkedHashMap<>();
+    private final Map<UUID, Integer> finishedWindows = new HashMap<>();
+
+    int finishedWindows(UUID farm) { return finishedWindows.getOrDefault(farm, -1); }
+
+    void setFinishedWindows(UUID farm, int tier) {
+        finishedWindows.put(farm, tier);
+        setDirty();
+    }
 
     int finishedWalls(UUID farm) { return finishedWalls.getOrDefault(farm, 0); }
 
@@ -160,7 +171,7 @@ public final class FarmhouseUpgrades extends SavedData {
 
     public static FarmhouseUpgrades get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(
-                com.stardew.craft.port.PortSavedData.loader(new com.stardew.craft.port.PortSavedData.Factory<>(FarmhouseUpgrades::new, FarmhouseUpgrades::load)), com.stardew.craft.port.PortSavedData.constructor(new com.stardew.craft.port.PortSavedData.Factory<>(FarmhouseUpgrades::new, FarmhouseUpgrades::load)), "stardew_farmhouses");
+                FarmhouseUpgrades::load, FarmhouseUpgrades::new, "stardew_farmhouses");
     }
 
     public int tier(UUID farmId) {
@@ -400,16 +411,19 @@ public final class FarmhouseUpgrades extends SavedData {
         var data = get(server);
         int day = StardewTimeManager.get().getAbsoluteDay();
         var farms = FarmInstanceRegistry.get(server);
-        // Old saves can already own a kitchen, rooms or cellar. Catch up only the shell
-        // when its chunks are ready and required fixtures can be installed safely.
+        // Catch up the shell after its chunks load, including homes that already had the earlier exterior.
         for (var entry : data.tiers.entrySet()) {
             int from = data.exteriorTier(entry.getKey());
             int to = Math.min(2, entry.getValue());
-            if (from == to) continue;
+            if (to == 0 || from == to && data.authoredExteriors.contains(entry.getKey())) continue;
             var farm = farms.getFarmByInstanceId(entry.getKey());
-            if (farm != null && farm.isInitialized() && FarmhousePlans.supported(farm)
-                    && FarmhouseExterior.update(level, farm, from, to, true)) {
+            if (farm == null || !farm.isInitialized() || !FarmhousePlans.supported(farm)) continue;
+            boolean finished = data.authoredExteriors.contains(entry.getKey())
+                    ? FarmhouseExterior.update(level, farm, from, to, true)
+                    : FarmhouseExterior.restoreAuthoredExterior(level, farm, from, to);
+            if (finished) {
                 data.exteriors.put(entry.getKey(), to);
+                data.authoredExteriors.add(entry.getKey());
                 data.setDirty();
             }
         }
@@ -451,12 +465,15 @@ public final class FarmhouseUpgrades extends SavedData {
                 var chunks = new java.util.HashSet<>(FarmhouseFloorPlan.upgradeChunks(level,farm,layout,tier,data.renovations(entry.getKey())));
                 if (exterior < Math.min(tier,2)) chunks.addAll(FarmhouseExterior.siteChunks(farm));
                 if (!FarmhouseRenovation.prepareSite(level,chunks)) continue;
+                if (exterior > 0 && !data.authoredExteriors.contains(entry.getKey())
+                        && !FarmhouseExterior.restoreAuthoredExterior(level, farm, exterior, exterior)) continue;
                 if (!FarmhouseExterior.update(level, farm, exterior, tier, false)
                         || !FarmhouseFloorPlan.apply(level, farm, data.layout(entry.getKey()), tier, false)
                         || order.legacySite() && !farm.westFacingHouse() && !FarmhousePlans.install(level, farm, tier)
                         || !FarmhouseInterior.prepareLayout(level, farm, tier)
                         || !FarmhouseExterior.update(level, farm, exterior, tier, true)) continue;
                 data.exteriors.put(entry.getKey(), Math.min(2, tier));
+                data.authoredExteriors.add(entry.getKey());
                 data.tiers.put(entry.getKey(), tier);
                 if (tier == 3) grantCellarRecipe(server, farm.getOwnerUUID());
                 NpcDialogueEventData.get(server).activate(order.buyer(), "houseUpgrade_" + tier);
@@ -495,7 +512,7 @@ public final class FarmhouseUpgrades extends SavedData {
     }
 
     @Override
-    public CompoundTag save(CompoundTag tag) { net.minecraft.core.HolderLookup.Provider registries = com.stardew.craft.port.PortRegistries.lookup();
+    public CompoundTag save(CompoundTag tag) {
         var homes = new ListTag();
         tiers.forEach((id, tier) -> {
             var home = new CompoundTag();
@@ -514,7 +531,9 @@ public final class FarmhouseUpgrades extends SavedData {
             home.putInt("PaidRenovations", paidRenovations(id));
             if (finishes.containsKey(id)) home.put("RoomFinishes", finishes.get(id).copy());
             home.putInt("FinishedWalls", finishedWalls(id));
+            if (finishedWindows.containsKey(id)) home.putInt("FinishedWindows", finishedWindows(id));
             home.putInt("Exterior", exteriorTier(id));
+            if (authoredExteriors.contains(id)) home.putInt("AuthoredExterior", EXTERIOR_REVISION);
             if (removedFittings.containsKey(id)) {
                 var fittings = new ListTag();
                 removedFittings.get(id).forEach((pos,block) -> {
@@ -542,7 +561,7 @@ public final class FarmhouseUpgrades extends SavedData {
         return tag;
     }
 
-    static FarmhouseUpgrades load(CompoundTag tag, HolderLookup.Provider registries) {
+    static FarmhouseUpgrades load(CompoundTag tag) {
         var data = new FarmhouseUpgrades();
         for (var value : tag.getList("Homes", Tag.TAG_COMPOUND)) {
             var home = (CompoundTag) value;
@@ -567,9 +586,11 @@ public final class FarmhouseUpgrades extends SavedData {
             if (home.getInt("Layout") >= 2 && !home.getBoolean("StairOpenings"))
                 data.oldStairOpenings.add(home.getUUID("Farm"));
             data.finishedWalls.put(home.getUUID("Farm"), home.getInt("FinishedWalls"));
+            if (home.contains("FinishedWindows")) data.finishedWindows.put(home.getUUID("Farm"), home.getInt("FinishedWindows"));
             data.interiors.put(home.getUUID("Farm"), home.getInt("Interior"));
             if (home.contains("SpouseRooms")) data.spouseRooms.put(home.getUUID("Farm"), home.getCompound("SpouseRooms").copy());
             data.exteriors.put(home.getUUID("Farm"), com.stardew.craft.port.PortJava.clamp(home.getInt("Exterior"), 0, 2));
+            if (home.getInt("AuthoredExterior") >= EXTERIOR_REVISION) data.authoredExteriors.add(home.getUUID("Farm"));
         }
         for (var value : tag.getList("Orders", Tag.TAG_COMPOUND)) {
             var job = (CompoundTag) value;

@@ -47,7 +47,7 @@ final class PetBrain {
             if (farm == null) return;
             BlockPos target = entity.blockPosition().offset(entity.getRandom().nextInt(13) - 6, 0, entity.getRandom().nextInt(13) - 6);
             var safe = PetHomes.near(level, farm, target, pet.variant, 2);
-            if (safe != null && (!pet.indoors || !level.canSeeSky(safe))) {
+            if (safe != null && (pet.indoors == PetHomes.inside(level, farm, safe))) {
                 var path = entity.getNavigation().createPath(safe, 0);
                 if (path != null && path.canReach()) { entity.getNavigation().moveTo(path, 1); if (!entity.clip().equals(state.clip())) entity.play(state.clip()); }
             }
