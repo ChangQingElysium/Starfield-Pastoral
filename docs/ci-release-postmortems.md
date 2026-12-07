@@ -2,6 +2,10 @@
 
 This file is the durable record for release-related CI failures. A release is not considered complete until the exact candidate commit passes the full GitHub workflow from a clean, tracked-only checkout and the pushed GitHub Actions run finishes successfully.
 
+### 0.7.0fix3 Forge — cabin floor plans and the local release gate (2026-12-07)
+
+The clean tracked-only gate for the fix2 and fix3 Forge candidate stopped three times before push. First, `compileJava` ran out of heap in the 3 GiB Gradle JVM; javac now runs in a forked 5 GiB JVM. Then six required GameTests failed. Five cabin tests reported "Cabin needs the furnished starter farmhouse": the fix2 port had copied the 1.21 resource path `structure/farmhouse` into `FarmhouseFloorPlan`, while 1.20.1 serves `structures/`. The tailoring test looked up the 1.21 two-argument `FarmhouseUpgrades.load` by reflection. Both are fixed. The rerun left two tier-2 cabin deliveries failing. West-facing `light_9` lamps were placed before their wallpaper support; restoring a neighbouring wall with `UPDATE_CLIENTS` ran the lamp's shape update and removed it. Cabin edits now place walls and floors first, then wall fittings, then extensions. The full gate then passed. The released 0.7.0fix2 and first 0.7.0fix3 Forge JARs carry both cabin defects; the NeoForge and Fabric JARs do not.
+
 ### 0.7.0 Forge — dedicated GameTest server exhausted its heap (2026-12-05)
 
 The Ubuntu Forge branch job on `03dbe79cf` started 1,162 GameTests. The I/O workers and the server thread reported `java.lang.OutOfMemoryError` before the completion summary. Gradle returned success after 25m 36s. The log verifier correctly failed the job because both the completion count and the required-test success summary were missing. The dedicated GameTest step now sets `JAVA_TOOL_OPTIONS=-Xmx8g` for its forked server. The Gradle daemon retains its explicit 3 GiB heap setting. [GitHub Actions job 145677077933](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47520941297/job/145677077933)
