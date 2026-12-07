@@ -49,6 +49,7 @@ public class CommandEventHandler {
         DecorationDebugCommand.register(event.getDispatcher());
         ExtensionDebugCommand.register(event.getDispatcher());
         StateMaintenanceCommand.register(event.getDispatcher());
+        com.stardew.craft.command.ProgressCommand.register(event.getDispatcher());
         NpcDebugCommand.register(event.getDispatcher());
         ShopDebugCommand.register(event.getDispatcher());
         MonsterSummonCommand.register(event.getDispatcher());

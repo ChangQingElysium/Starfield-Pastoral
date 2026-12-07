@@ -1,62 +1,43 @@
 package com.stardew.craft.client;
 
+import com.stardew.craft.item.tool.ScytheItem;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.item.Item;
 
-/**
- * 客户端第一人称挥舞计时器：让镰刀动画时长可控（0.5s = 10 ticks）。
- *
- * 注意：这是纯客户端视觉，不影响服务端收割判定与冷却。
- */
+/** Ten-tick harvest stroke bound to the player, hand slot and implement that started it. */
 public final class ScytheSwingAnimationState {
-	/** 0.5s at 20 TPS */
-	public static final int TOTAL_TICKS = 10;
+    public static final int TOTAL_TICKS = ScytheItem.SWING_TICKS;
 
-	private static int ticksRemaining = 0;
+    private static LocalPlayer owner;
+    private static Item implement;
+    private static int slot;
+    private static int started;
 
-	private ScytheSwingAnimationState() {
-	}
+    private ScytheSwingAnimationState() {}
 
-	public static void start() {
-		ticksRemaining = TOTAL_TICKS;
-	}
+    public static void start(LocalPlayer player) {
+        owner = player;
+        implement = player.getMainHandItem().getItem();
+        slot = player.getInventory().selected;
+        started = player.tickCount;
+    }
 
-	public static void reset() {
-		ticksRemaining = 0;
-	}
+    public static void reset() {
+        owner = null;
+        implement = null;
+    }
 
-	public static boolean isActive() {
-		return ticksRemaining > 0;
-	}
+    public static boolean isActive() {
+        return owner != null && Minecraft.getInstance().player == owner && owner.tickCount - started < TOTAL_TICKS
+                && owner.getInventory().selected == slot && owner.getMainHandItem().is(implement);
+    }
 
-	public static void tick() {
-		// 只给本地玩家用；离开世界/切维度时自动清零。
-		Minecraft mc = Minecraft.getInstance();
-		if (mc.player == null || mc.level == null) {
-			reset();
-			return;
-		}
-		if (ticksRemaining > 0) {
-			ticksRemaining--;
-		}
-	}
+    public static void tick() {
+        if (!isActive()) reset();
+    }
 
-	/**
-	 * @param partialTick render partial tick
-	 * @return 0..1, where 0 is the first frame, 1 is the last frame.
-	 */
-	public static float getProgress(float partialTick) {
-		if (ticksRemaining <= 0) {
-			return 0.0F;
-		}
-		// remaining: TOTAL..1
-		float elapsed = (TOTAL_TICKS - ticksRemaining) + partialTick;
-		float progress = elapsed / (float) TOTAL_TICKS;
-		if (progress < 0.0F) {
-			return 0.0F;
-		}
-		if (progress > 1.0F) {
-			return 1.0F;
-		}
-		return progress;
-	}
+    public static float getProgress(float partialTick) {
+        return isActive() ? (owner.tickCount - started + partialTick) / TOTAL_TICKS : 0;
+    }
 }

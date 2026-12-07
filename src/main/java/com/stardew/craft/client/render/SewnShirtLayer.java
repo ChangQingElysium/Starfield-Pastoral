@@ -2,7 +2,6 @@ package com.stardew.craft.client.render;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.stardew.craft.client.ClientPlayerDataCache;
 import com.stardew.craft.item.cosmetic.StardewShirtItem;
 import com.stardew.craft.item.cosmetic.StardewShirtItem.ShirtCut;
 import net.minecraft.client.model.PlayerModel;
@@ -12,19 +11,22 @@ import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.Direction;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
-public final class SewnShirtLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+public final class SewnShirtLayer<T extends LivingEntity> extends RenderLayer<T, PlayerModel<T>> {
+    private final Function<T, ItemStack> outfit;
     private static final net.minecraft.resources.ResourceLocation COLLAR_LINING =
             net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("stardewcraft", "textures/entity/player/collared_shirt_trim.png");
     private static final net.minecraft.resources.ResourceLocation SAILOR_TIES =
@@ -74,8 +76,9 @@ public final class SewnShirtLayer extends RenderLayer<AbstractClientPlayer, Play
     private final ModelPart sailorCollar = new ModelPart(List.of(new ModelPart.Cube(32, 20, -4, -.3F, 2.06F,
             8, 6, 1, 0, 0, -.25F, false, 64, 32, EnumSet.complementOf(EnumSet.of(Direction.NORTH)))), Map.of());
 
-    public SewnShirtLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent, boolean slim) {
+    public SewnShirtLayer(RenderLayerParent<T, PlayerModel<T>> parent, boolean slim, Function<T, ItemStack> outfit) {
         super(parent);
+        this.outfit = outfit;
         var root = new MeshDefinition().getRoot();
         root.addOrReplaceChild("body", CubeListBuilder.create().texOffs(0, 0)
                 .addBox(-4, 0, -2, 8, 12, 4, new CubeDeformation(.34F)), PartPose.ZERO);
@@ -112,10 +115,10 @@ public final class SewnShirtLayer extends RenderLayer<AbstractClientPlayer, Play
     }
 
     @Override
-    public void render(PoseStack poses, MultiBufferSource buffers, int light, AbstractClientPlayer player,
+    public void render(PoseStack poses, MultiBufferSource buffers, int light, T player,
                        float swing, float amount, float partial, float age, float yaw, float pitch) {
         if (player.isInvisible()) return;
-        var shirt = ClientPlayerDataCache.getEquippedShirtStack(player.getUUID());
+        var shirt = outfit.apply(player);
         if (!(shirt.getItem() instanceof StardewShirtItem garment)) return;
         var texture = garment.wornTexture();
         if (texture == null) return;

@@ -2895,6 +2895,7 @@ public final class TailoringGameTests {
             setDate(clock, 85);
             if (artifactSpot) return regionalArtifact(h, farmer, "forest", "Forest", root);
             // The quarry permits survival tilling outside a farm, where winter forage can drop.
+            PlayerDataManager.getPlayerData(farmer).addMailFlag(com.stardew.craft.communitycenter.state.CCStoryFlags.CC_CRAFTS_ROOM);
             farmer.setPos(pos.above().getBottomCenter());
             var saved = valley.level.getBlockState(pos);
             var hoe = ModItems.HOE.toStack();
@@ -5304,6 +5305,11 @@ public final class TailoringGameTests {
         var farmer = new FakePlayer(h.getLevel(), new GameProfile(UUID.randomUUID(), "StartingClothes"));
         var data = PlayerDataManager.getPlayerData(farmer);
         h.assertTrue(StartingClothing.choices(StardewCosmeticSlot.PANTS).size() == 4, "Wrong original starter pants");
+        var defaults = new com.stardew.craft.player.PlayerStardewData(UUID.randomUUID());
+        StartingClothing.equipOnce(defaults, StartingClothing.DEFAULT_SHIRT, StartingClothing.DEFAULT_PANTS);
+        h.assertTrue(defaults.getEquippedPantsStack().is(ModItems.FARMER_PANTS.get())
+                        && (net.minecraft.world.item.component.DyedItemColor.getOrDefault(defaults.getEquippedPantsStack(), 0) & 0xFFFFFF) == 0x2E55B7,
+                "Starting pants should use the character creation color");
         StartingClothing.equipOnce(data, "(S)1999", "(P)3");
         h.assertTrue(data.getEquippedShirtStack().is(ModItems.CLASSIC_OVERALLS.get())
                 && data.getEquippedPantsStack().is(ModItems.SKIRT.get()), "Server accepted an ineligible choice or lost the chosen skirt");

@@ -239,6 +239,15 @@ tasks.named('processResources', ProcessResources) {
                     mod_license: upstreamProperties.getProperty('mod_license')]
     inputs.properties(metadata)
     filesMatching('fabric.mod.json') { expand(metadata) }
+    // These implementations live in the NeoForge source set and cannot be loaded on Fabric.
+    def neoforgeOnlyMixins = ['DioramaCopycatsMixin', 'DioramaBlockLooksMixin', 'DioramaRadarMixin']
+    inputs.property('neoforgeOnlyMixins', neoforgeOnlyMixins)
+    doLast {
+        def config = new File(destinationDir, 'stardewcraft.mixins.json')
+        def mixins = new groovy.json.JsonSlurper().parse(config)
+        mixins.client.removeAll(neoforgeOnlyMixins)
+        config.setText(groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(mixins)) + '\n', 'UTF-8')
+    }
 }
 
 loom {

@@ -5,6 +5,7 @@ import org.joml.Matrix4f;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.entity.npc.StardewNpcEntity;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -54,6 +55,12 @@ public final class EmoteBubbleWorldRenderer {
 			double x = Mth.lerp(partial, entity.xOld, entity.getX());
 			double y = Mth.lerp(partial, entity.yOld, entity.getY()) + entity.getBbHeight() + 0.72D;
 			double z = Mth.lerp(partial, entity.zOld, entity.getZ());
+			if (entity instanceof StardewNpcEntity npc && npc.isSleepingOnSchedule()) {
+				var activity = npc.getScheduleActivityEvent();
+				x = activity.getDouble("x");
+				y = activity.getDouble("y") + 1;
+				z = activity.getDouble("z");
+			}
 			poseStack.translate(x - cameraPos.x, y - cameraPos.y, z - cameraPos.z);
 			poseStack.mulPose(event.getCamera().rotation());
 			poseStack.scale(0.85F, 0.85F, 0.85F);

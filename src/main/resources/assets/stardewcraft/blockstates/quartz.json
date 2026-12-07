@@ -1,10 +1,19 @@
 {
   "variants": {
-    "placed_by_player=false": {
+    "facing=north": {
       "model": "stardewcraft:block/quartz"
     },
-    "placed_by_player=true": {
-      "model": "stardewcraft:block/quartz"
+    "facing=east": {
+      "model": "stardewcraft:block/quartz",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "stardewcraft:block/quartz",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stardewcraft:block/quartz",
+      "y": 270
     }
   }
 }

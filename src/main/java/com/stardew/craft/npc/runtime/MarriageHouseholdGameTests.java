@@ -644,8 +644,13 @@ public class MarriageHouseholdGameTests {
                             "Return to the right-hand bedside without playing the night sleep animation: "+npc);
                     int ordinaryPages = 0;
                     String prefix = com.stardew.craft.npc.data.HouseholdDialogueLine.EXPECTING+number;
+                    var sheet = NpcDataRegistry.dialogues().get(npc);
+                    String pending = MarriedHomeDialogue.peek(viewer, actor, npc, state, sheet);
+                    h.assertTrue(pending != null && !pending.isEmpty()
+                                    && pending.equals(MarriedHomeDialogue.peek(viewer, actor, npc, state, sheet)),
+                            "Repeated hints leave the next household line available for " + npc);
                     for (int page=0;page<12;page++) {
-                        String line = MarriedHomeDialogue.next(viewer,actor,npc,state,NpcDataRegistry.dialogues().get(npc));
+                        String line = MarriedHomeDialogue.next(viewer,actor,npc,state,sheet);
                         if (line==null || line.isEmpty()) break;
                         if (line.equals(prefix) || line.startsWith(prefix+":")) {
                             seen = true;
@@ -654,7 +659,8 @@ public class MarriageHouseholdGameTests {
                         ordinaryPages++;
                     }
                     h.assertTrue(seen && (ordinaryPages>0)==morning.keepDefault(),"Normal greeting precedes the family line only when retained: "+npc);
-                    h.assertTrue("".equals(MarriedHomeDialogue.next(viewer,actor,npc,state,NpcDataRegistry.dialogues().get(npc))),
+                    h.assertTrue("".equals(MarriedHomeDialogue.peek(viewer, actor, npc, state, sheet))
+                                    && "".equals(MarriedHomeDialogue.next(viewer,actor,npc,state,sheet)),
                             "Conversation is exhausted for "+npc);
                     family.put(birth.advance(HouseholdChildren.Stage.EXPECTING,day+8));
                     var early = FamilyMorning.resolve(level,npc,home,null,weather,clock);

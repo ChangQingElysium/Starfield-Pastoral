@@ -312,7 +312,7 @@ public class FarmSelectionScreen extends Screen {
         int labelWidth = Math.max(1, w - 84);
         int labelHeight = font.split(label, labelWidth).size() * (lineHeight() + 2);
         int h = Math.max(22, labelHeight + 6);
-        outfitIcons.add(new OutfitIcon(x + 32, y + (h - 16) / 2, garment.getDefaultInstance()));
+        outfitIcons.add(new OutfitIcon(x + 32, y + (h - 16) / 2, StartingClothing.createStarterStack(garment)));
         paragraph(label, x + 52, y + (h - labelHeight) / 2, labelWidth, FarmSetupArt.INK);
         for (int step : new int[]{-1, 1}) {
             String nextId = choices.get(Math.floorMod(index + step, choices.size())).qualifiedId();

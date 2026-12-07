@@ -60,7 +60,10 @@ public record ScytheSwingPayload() implements CustomPacketPayload {
 			if (weaponGrassSwing && !didSomething) {
 				return;
 			}
-			spawnSweepParticle(level, player);
+			if (scytheSwing) {
+				FarmToolReleasePayload.send(player, InteractionHand.MAIN_HAND, mainHand.getItem(), ScytheItem.SWING_TICKS, 0);
+			}
+			spawnSweepParticle(level, player, scytheSwing ? 0.28 : 1.0);
 
 			float volume = didSomething ? 0.8F : 0.6F;
 			float pitch = didSomething ? 1.0F : 1.1F;
@@ -75,7 +78,7 @@ public record ScytheSwingPayload() implements CustomPacketPayload {
 	}
 
 	@SuppressWarnings("null")
-	private static void spawnSweepParticle(ServerLevel level, ServerPlayer player) {
+	private static void spawnSweepParticle(ServerLevel level, ServerPlayer player, double height) {
 		// Mimic the vanilla sweeping-edge visual: a quick arc in front of the player.
 		Vec3 look = player.getLookAngle();
 		Vec3 flatForward = new Vec3(look.x, 0.0, look.z);
@@ -86,7 +89,7 @@ public record ScytheSwingPayload() implements CustomPacketPayload {
 		}
 
 		double x = player.getX() + flatForward.x * 0.9;
-		double y = player.getY() + 1.0;
+		double y = player.getY() + height;
 		double z = player.getZ() + flatForward.z * 0.9;
 		level.sendParticles(ParticleTypes.SWEEP_ATTACK, x, y, z, 1, 0.0, 0.0, 0.0, 0.0);
 	}

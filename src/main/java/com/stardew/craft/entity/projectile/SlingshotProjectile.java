@@ -121,9 +121,17 @@ public final class SlingshotProjectile extends net.minecraft.world.entity.projec
         level().broadcastEntityEvent(this, (byte) 3); discard();
     }
     @Override public void handleEntityEvent(byte event) {
-        if(event==3)for(int i=0;i<6;i++)level().addParticle(new ItemParticleOption(ParticleTypes.ITEM,getItem()),getX(),getY(),getZ(),
-                (random.nextDouble()-.5)*.08,random.nextDouble()*.08,(random.nextDouble()-.5)*.08);
-        else super.handleEntityEvent(event);
+        if (event != 3) {
+            super.handleEntityEvent(event);
+            return;
+        }
+        var ammo = getItem();
+        if (ammo.isEmpty()) return;
+        var particle = new ItemParticleOption(ParticleTypes.ITEM, ammo);
+        for (int i = 0; i < 6; i++) {
+            level().addParticle(particle, getX(), getY(), getZ(),
+                    (random.nextDouble() - .5) * .08, random.nextDouble() * .08, (random.nextDouble() - .5) * .08);
+        }
     }
     @Override public void addAdditionalSaveData(CompoundTag tag){super.addAdditionalSaveData(tag);tag.putInt("SlingshotDamage",damage);tag.putFloat("SlingshotSpin",spinDegreesPerTick());if(!getItem().isEmpty())tag.put("Ammo",getItem().save(registryAccess()));MeowmereProjectileEntity.writeReleaseWeaponSnapshot(tag,weapon,registryAccess());}
     @Override public void readAdditionalSaveData(CompoundTag tag){super.readAdditionalSaveData(tag);damage=tag.getInt("SlingshotDamage");entityData.set(SPIN,tag.getFloat("SlingshotSpin"));setItem(ItemStack.parseOptional(registryAccess(),tag.getCompound("Ammo")));weapon=MeowmereProjectileEntity.readReleaseWeaponSnapshot(tag,registryAccess());setNoGravity(true);}

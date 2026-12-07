@@ -995,6 +995,42 @@ public abstract class StardewCropBlock extends Block {
     public final int getRegrowDaysForDisplay() {
         return getRegrowDays();
     }
+
+    public final int getHarvestMinForDisplay() {
+        return getHarvestMinStack();
+    }
+
+    public final int getHarvestMaxForDisplay() {
+        return Math.max(getHarvestMinStack(), getHarvestMaxStack());
+    }
+
+    public final double getExtraHarvestChanceForDisplay() {
+        return getExtraHarvestChance();
+    }
+
+    /** Seeds that plant this crop, for display layers. */
+    public final Item getSeedItemForDisplay() {
+        Supplier<Item> seeds = getSeedsItem();
+        return seeds == null ? null : seeds.get();
+    }
+
+    /** Main harvest item, for display layers. */
+    public final Item getCropItemForDisplay() {
+        Supplier<Item> crop = getCropItem();
+        return crop == null ? null : crop.get();
+    }
+
+    /** Bit i set when this crop grows in season i (0 spring .. 3 winter), evaluated with the crop's own server rules. */
+    public final int seasonMaskForDisplay(net.minecraft.server.level.ServerLevel level) {
+        int mask = 0;
+        for (int season = 0; season < 4; season++) {
+            final int s = season;
+            if (com.stardew.craft.api.v1.internal.crop.StardewCropRuntimeRegistry.withDisplaySeason(s, () -> isInSeason(level))) {
+                mask |= 1 << season;
+            }
+        }
+        return mask;
+    }
     
     /**
      * 获取收获的物品（子类实现）

@@ -227,7 +227,7 @@ public final class FishingInfoCategory implements IRecipeCategory<FishingInfoCat
         return join(raw.stream().map(FishingInfoCategory::location).toList(), "/");
     }
 
-    private static Component location(String raw) {
+    public static Component location(String raw) {
         Component addonLabel =
                 com.stardew.craft.api.v1.internal.fishing
                         .StardewFishingLocationDisplayRegistry.resolve(raw);
@@ -286,7 +286,7 @@ public final class FishingInfoCategory implements IRecipeCategory<FishingInfoCat
         return join(ranges, " / ");
     }
 
-    private static String formatTime(int stardewTime) {
+    public static String formatTime(int stardewTime) {
         int hour = stardewTime / 100;
         int minute = stardewTime % 100;
         return String.format(Locale.ROOT, "%d:%02d", hour, minute);
@@ -303,7 +303,7 @@ public final class FishingInfoCategory implements IRecipeCategory<FishingInfoCat
         return Component.translatable("stardewcraft.jei.season." + key);
     }
 
-    private static String weatherKey(String weather) {
+    public static String weatherKey(String weather) {
         return "stardewcraft.jei.weather." + switch (weather.toLowerCase(Locale.ROOT)) {
             case "rainy" -> "rainy";
             case "sunny" -> "sunny";
@@ -327,7 +327,7 @@ public final class FishingInfoCategory implements IRecipeCategory<FishingInfoCat
         return 0xFF773B76;
     }
 
-    private static String motionKey(int motionType) {
+    public static String motionKey(int motionType) {
         return "stardewcraft.jei.motion." + switch (motionType) {
             case 0 -> "mixed";
             case 1 -> "dart";
@@ -375,7 +375,7 @@ public final class FishingInfoCategory implements IRecipeCategory<FishingInfoCat
                 .toList();
     }
 
-    private static Set<String> ruleLocations(SpawnFishRule rule) {
+    public static Set<String> ruleLocations(SpawnFishRule rule) {
         Set<String> locations = new TreeSet<>();
         if (rule.biomeTags() != null) locations.addAll(rule.biomeTags());
         if (rule.biomes() != null) locations.addAll(rule.biomes());

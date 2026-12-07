@@ -18,6 +18,11 @@ import java.util.UUID;
  * Used when a cutscene event spawns an actor with npc_id "player".
  */
 public class EventPlayerActorEntity extends Mob implements StoryHop.Actor {
+    private com.stardew.craft.cutscene.network.FarmVisitPayload.Outfit outfit =
+            com.stardew.craft.cutscene.network.FarmVisitPayload.Outfit.EMPTY;
+
+    public com.stardew.craft.cutscene.network.FarmVisitPayload.Outfit outfit() { return outfit; }
+    public void setOutfit(com.stardew.craft.cutscene.network.FarmVisitPayload.Outfit outfit) { this.outfit = outfit; }
     private final StoryHop storyHop = new StoryHop();
 
     @Override
@@ -509,16 +514,20 @@ public class EventPlayerActorEntity extends Mob implements StoryHop.Actor {
 
     public boolean hasSceneDrink() {
         var event = EventPlayer.get().currentEvent();
-        if (event != null && com.stardew.craft.secretnote.SecretNoteStoryTriggerService.EVENT.equals(event.id())) {
-            return getMainHandItem().is(com.stardew.craft.item.ModItems.IRIDIUM_MILK.get());
-        }
-        return event != null && ("elliott_saloon_toast".equals(event.id()) || isForestPierScene())
-                && getMainHandItem().is(com.stardew.craft.item.ModItems.BEER.get());
+        if (event == null) return false;
+        return switch (event.id()) {
+            case com.stardew.craft.secretnote.SecretNoteStoryTriggerService.EVENT ->
+                    getMainHandItem().is(com.stardew.craft.item.ModItems.IRIDIUM_MILK.get());
+            case "shane_gridball_game" -> getMainHandItem().is(com.stardew.craft.item.ModItems.MILK.get());
+            case "elliott_saloon_toast", "shane_forest_pier" ->
+                    getMainHandItem().is(com.stardew.craft.item.ModItems.BEER.get());
+            default -> false;
+        };
     }
 
-    public boolean isForestPierScene() {
+    public boolean isShaneCanScene() {
         var event = EventPlayer.get().currentEvent();
-        return event != null && "shane_forest_pier".equals(event.id());
+        return event != null && ("shane_forest_pier".equals(event.id()) || "shane_gridball_game".equals(event.id()));
     }
 
     public boolean isDrinkingSaloonBeer() {

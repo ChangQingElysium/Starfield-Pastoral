@@ -23,10 +23,11 @@ public class FishingPlayerModelMixin {
     }
 
     @Inject(method="setupAnim(Lnet/minecraft/world/entity/LivingEntity;FFFFF)V",at=@At("RETURN"))
-    private void fishing$continuousArms(LivingEntity entity,float a,float b,float c,float d,float e,CallbackInfo ci) {
+    private void fishing$rigidArms(LivingEntity entity,float a,float b,float c,float d,float e,CallbackInfo ci) {
         if(!(entity instanceof AbstractClientPlayer player)||!FishingPresentationClient.worldOwned(player))return;
         var state=FishingPresentationClient.state(player);if(state==null)return;state.sample();
-        FishingPlayerPose.apply((PlayerModel<?>)(Object)this,state.pose,player.getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT);
+        FishingPlayerPose.apply((PlayerModel<?>)(Object)this,state,player.getMainArm()==net.minecraft.world.entity.HumanoidArm.LEFT,
+                player.getSkin().model()==net.minecraft.client.resources.PlayerSkin.Model.SLIM);
         fishing$posed=true;
     }
 }

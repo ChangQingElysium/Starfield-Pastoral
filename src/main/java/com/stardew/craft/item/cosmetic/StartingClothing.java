@@ -2,7 +2,9 @@ package com.stardew.craft.item.cosmetic;
 
 import com.google.gson.Gson;
 import com.stardew.craft.player.PlayerStardewData;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.component.DyedItemColor;
 
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -14,6 +16,7 @@ import java.util.Objects;
 public final class StartingClothing {
     public static final String DEFAULT_SHIRT = "(S)1000";
     public static final String DEFAULT_PANTS = "(P)0";
+    private static final int DEFAULT_STARTER_PANTS_COLOR = 0x2E55B7; // Farmer.pantsColor in character creation.
     private static final String RECEIVED = "startingClothesReceived";
     private record Sources(List<String> shirts, List<String> pants) {}
     private static final Sources SOURCES = load();
@@ -51,11 +54,19 @@ public final class StartingClothing {
         data.addMailFlag(RECEIVED);
     }
 
+    public static ItemStack createStarterStack(StardewCosmeticItem item) {
+        var stack = new ItemStack(item);
+        if (item.getCosmeticSlot() == StardewCosmeticSlot.PANTS && stack.has(DataComponents.DYED_COLOR)) {
+            stack.set(DataComponents.DYED_COLOR, new DyedItemColor(DEFAULT_STARTER_PANTS_COLOR, true));
+        }
+        return stack;
+    }
+
     private static void equipIfEmpty(PlayerStardewData data, StardewCosmeticSlot slot, String id) {
         var choices = choices(slot);
         if (!slot.equipped(data).isEmpty() || choices.isEmpty()) return;
         var item = choices.stream().filter(choice -> choice.qualifiedId().equals(id))
                 .findFirst().orElse(choices.getFirst());
-        slot.equip(data, new ItemStack(item));
+        slot.equip(data, createStarterStack(item));
     }
 }

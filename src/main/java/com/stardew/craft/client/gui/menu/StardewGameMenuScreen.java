@@ -5650,7 +5650,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         if (currentTab == 3 && farmManagement.key(keyCode, scanCode, modifiers)) {
             return true;
         }
-        if (keyCode == GLFW.GLFW_KEY_ESCAPE || ModKeyMappings.GAME_MENU.matches(keyCode, scanCode)) {
+        if (keyCode == GLFW.GLFW_KEY_ESCAPE || ModKeyMappings.matchesGameMenuKey(keyCode, scanCode)) {
             closeWithSound();
             return true;
         }

@@ -1,4 +1,4 @@
-// Upstream-SHA256: 31922284cf198428915ba2291db94ec94b0858f4855445e078961c9fa15e584b
+// Upstream-SHA256: 44e0576380fa84df78ffc71da72f226fe71bf671e17fc7dc26c45d300568bafc
 package com.stardew.craft.mixin;
 
 import com.stardew.craft.compat.render.TownDoorRendererCompatibility;
@@ -26,9 +26,6 @@ public final class StardewCraftMixinPlugin implements IMixinConfigPlugin {
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
         if (mixinClassName.equals(PREFIX + "RenovationTerrainMixin")) return !loaded("sodium");
-        if (mixinClassName.equals(PREFIX + "OptionalAnimatedArmorFishingMixin")) {
-            return hasRendererVersion("geckolib", "4.8.2");
-        }
         if (mixinClassName.equals(PREFIX + "CtmModelInitializationMixin")) {
             return loaded("ctm");
         }

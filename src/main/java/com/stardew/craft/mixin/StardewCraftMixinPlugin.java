@@ -31,9 +31,6 @@ public final class StardewCraftMixinPlugin implements IMixinConfigPlugin {
             LoadingModList list = LoadingModList.get();
             return list != null && list.getModFileById("sodium") == null;
         }
-        if (mixinClassName.equals("com.stardew.craft.mixin.OptionalAnimatedArmorFishingMixin")) {
-            return hasRendererVersion("geckolib", "4.8.2");
-        }
         if (mixinClassName.equals("com.stardew.craft.mixin.CtmModelInitializationMixin")) {
             LoadingModList list = LoadingModList.get();
             return list != null && list.getModFileById("ctm") != null;
@@ -45,6 +42,9 @@ public final class StardewCraftMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.startsWith("com.stardew.craft.mixin.XaeroMinimap")) {
             LoadingModList list = LoadingModList.get();
             return list != null && list.getModFileById("xaerominimap") != null;
+        }
+        if (mixinClassName.startsWith("com.stardew.craft.mixin.Diorama")) {
+            return hasRendererVersion("diorama", "0.12.0");
         }
         if (mixinClassName.equals("com.stardew.craft.mixin.Ae2FacadeItemMixin")) {
             LoadingModList modList = LoadingModList.get();

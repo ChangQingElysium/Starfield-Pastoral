@@ -118,7 +118,8 @@ public class StoneChestBlock extends Block implements EntityBlock {
         if (player instanceof net.minecraft.server.level.ServerPlayer sp
                 && level.dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
                 && !sp.isCreative()
-                && !com.stardew.craft.event.FarmAreaProtectionEvents.canModifyAt(sp, pos)) {
+                && !com.stardew.craft.event.FarmAreaProtectionEvents.canModifyAt(sp, pos)
+                && !com.stardew.craft.inventory.TownChestPlacement.isPlaced(sp.serverLevel(), pos)) {
             com.stardew.craft.inventory.ChestInteractions.message(sp, "stardewcraft.farm.build_farm_only");
             return InteractionResult.CONSUME;
         }

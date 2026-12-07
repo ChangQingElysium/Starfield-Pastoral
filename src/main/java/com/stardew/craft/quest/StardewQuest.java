@@ -274,8 +274,9 @@ public class StardewQuest {
         ItemStack hudStack = ticket.copy();
         if (!player.getInventory().add(ticket)) {
             player.drop(ticket, false);
+            return;
         }
-        com.stardew.craft.network.ItemPickupHudPacket.sendTo(player, hudStack, hudStack.getCount(), false);
+        com.stardew.craft.network.ItemPickupHudPacket.sendTo(player, hudStack, 1, false);
         player.inventoryMenu.broadcastChanges();
     }
 
