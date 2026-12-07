@@ -28,10 +28,12 @@ public final class ArchivePages {
         CollectionPages.prepare();
         UsagePages.prepare();
         List<ArchivePage> pages = new ArrayList<>();
-        for (ArchivePage overview : overviewPages()) {
-            ItemStack stack = overview.subject();
-            Item item = stack.getItem();
-            pages.add(overview);
+        for (Item item : BuiltInRegistries.ITEM) {
+            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+            if (!StardewCraft.MODID.equals(id.getNamespace())) continue;
+            ItemStack stack = new ItemStack(item);
+            if (stack.isEmpty() || stack.is(ModTags.Items.HIDDEN)) continue;
+            pages.add(new ArchivePage(stack, ArchivePage.Kind.OVERVIEW, null));
             StardewCropBlock crop = cropFor(item);
             if (crop != null) {
                 pages.add(new ArchivePage(stack, ArchivePage.Kind.GROWING, crop));
@@ -43,24 +45,12 @@ public final class ArchivePages {
         GeodePages.addAll(pages);
         PondPages.addAll(pages);
         ShopPages.addAll(pages);
+        LocationPages.addAll(pages);
         for (ArchiveBeings.Villager villager : ArchiveBeings.villagers()) {
             pages.add(new ArchivePage(ItemStack.EMPTY, ArchivePage.Kind.VILLAGER, null, villager, 0, 1));
         }
         for (ArchiveBeings.Monster monster : ArchiveBeings.monsterList()) {
             pages.add(new ArchivePage(ItemStack.EMPTY, ArchivePage.Kind.MONSTER, null, monster, 0, 1));
-        }
-        return pages;
-    }
-
-    /** Shared overview index. Building the additional JEI categories requires a client. */
-    public static List<ArchivePage> overviewPages() {
-        List<ArchivePage> pages = new ArrayList<>();
-        for (Item item : BuiltInRegistries.ITEM) {
-            ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
-            if (!StardewCraft.MODID.equals(id.getNamespace())) continue;
-            ItemStack stack = new ItemStack(item);
-            if (stack.isEmpty() || stack.is(ModTags.Items.HIDDEN)) continue;
-            pages.add(new ArchivePage(stack, ArchivePage.Kind.OVERVIEW, null));
         }
         return pages;
     }

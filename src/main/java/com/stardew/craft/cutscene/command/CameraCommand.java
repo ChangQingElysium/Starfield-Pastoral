@@ -22,6 +22,11 @@ public class CameraCommand implements EventCommand {
 
     private int ticksElapsed;
     private boolean done;
+    /** Absolute shot whose chunks must be loaded and built before playback continues. */
+    private net.minecraft.world.phys.Vec3 shot;
+    private int shotWait, builtWait;
+    private long heldFade = -1;
+    private static final int SHOT_WAIT_LIMIT = 160;
 
     public CameraCommand(double x, double y, double z, float yaw, float pitch, boolean relative, int ticks) {
         this(x, y, z, yaw, pitch, relative, ticks, null);
@@ -79,6 +84,19 @@ public class CameraCommand implements EventCommand {
             yaw = CutsceneAnchorRegistry.yawTo(targetAnchor, px, pz, yaw);
             pitch = (float)-Math.toDegrees(Math.atan2(look.y,look.horizontalDistance()));
         }
+        shot = null;
+        shotWait = builtWait = 0;
+        heldFade = -1;
+        if (!relative && anchor == null && targetAnchor == null && !withinView(mc, px, pz)) {
+            shot = new net.minecraft.world.phys.Vec3(px, py, pz);
+            // The client only keeps and builds chunks around the real (spectating) player. A shot
+            // outside that range films missing terrain, so move the viewer there and wait for it.
+            player.sendServerAction("scene_camera", x + "," + y + "," + z);
+            if (!com.stardew.craft.cutscene.runtime.EventScreenFade.isActive()) {
+                com.stardew.craft.cutscene.runtime.EventScreenFade.holdBlack();
+                heldFade = com.stardew.craft.cutscene.runtime.EventScreenFade.sequence();
+            }
+        }
         if (ticks <= 0) {
             // Instant set
             EventCameraController.setPosition(px, py, pz, yaw, pitch);
@@ -102,6 +120,19 @@ public class CameraCommand implements EventCommand {
 
     @Override
     public void tick(EventPlayer player) {
+        if (shot != null) {
+            var mc = Minecraft.getInstance();
+            ++shotWait;
+            // The server refuses the move when it cannot return the viewer afterwards.
+            boolean refused = shotWait >= 20 && !withinView(mc, shot.x, shot.z);
+            if (shotReady(mc, shot.x, shot.y, shot.z) || refused || shotWait >= SHOT_WAIT_LIMIT) {
+                if (!refused && shotWait >= SHOT_WAIT_LIMIT)
+                    org.slf4j.LoggerFactory.getLogger(CameraCommand.class).warn("Cutscene camera shot at {} did not finish loading", shot);
+                shot = null;
+                if (heldFade >= 0) com.stardew.craft.cutscene.runtime.EventScreenFade.release(heldFade, 6);
+                heldFade = -1;
+            }
+        }
         if (done) return;
         ticksElapsed++;
         if (ticksElapsed >= ticks) {
@@ -110,5 +141,24 @@ public class CameraCommand implements EventCommand {
     }
 
     @Override
-    public boolean isComplete() { return done; }
+    public boolean isComplete() { return done && shot == null; }
+
+    /** Horizontal chunk distance the client is sure to keep and build around the real player. */
+    private static boolean withinView(Minecraft mc, double x, double z) {
+        if (mc.player == null) return true;
+        int reach = Math.max(1, mc.options.getEffectiveRenderDistance() - 2);
+        return Math.abs((net.minecraft.util.Mth.floor(x) >> 4) - mc.player.chunkPosition().x) <= reach
+                && Math.abs((net.minecraft.util.Mth.floor(z) >> 4) - mc.player.chunkPosition().z) <= reach;
+    }
+
+    private boolean shotReady(Minecraft mc, double x, double y, double z) {
+        if (mc.level == null || mc.player == null) return true;
+        if (!withinView(mc, x, z)) { builtWait = 0; return false; }
+        var cell = net.minecraft.core.BlockPos.containing(x, y, z);
+        for (int cx = (cell.getX() - 12) >> 4; cx <= (cell.getX() + 12) >> 4; cx++)
+            for (int cz = (cell.getZ() - 12) >> 4; cz <= (cell.getZ() + 12) >> 4; cz++)
+                if (!mc.level.hasChunk(cx, cz)) return false;
+        // An all-air section above open ground may never be meshed; give it a short build window.
+        return mc.levelRenderer.isChunkCompiled(cell) || ++builtWait >= 30;
+    }
 }

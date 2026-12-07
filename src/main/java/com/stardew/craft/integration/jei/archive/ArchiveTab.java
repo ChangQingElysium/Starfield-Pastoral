@@ -27,6 +27,7 @@ public enum ArchiveTab {
     GEODE("archive_geode", "item:geode", 16, 16, true, true, ArchivePage.Kind.GEODE),
     POND("archive_pond", "item:fish_pond_manager", 16, 16, true, true, ArchivePage.Kind.POND),
     SHOP("archive_shop", "common/gold_coin_1_6.png", 14, 13, true, true, ArchivePage.Kind.SHOP),
+    LOCATION("archive_location", "common/skill_icon_foraging.png", 10, 10, false, true, ArchivePage.Kind.LOCATION),
     VILLAGER("archive_villager", "common/social_heart_filled.png", 7, 6, true, true, ArchivePage.Kind.VILLAGER),
     MONSTER("archive_monster", "item:bat_wing", 16, 16, true, true, ArchivePage.Kind.MONSTER);
 

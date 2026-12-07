@@ -4994,75 +4994,26 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
             } else {
                 lines.add(output.getHoverName().copy());
             }
-            lines.add(Component.empty());
-            lines.add(Component.translatable("stardewcraft.crafting.ingredients").withStyle(ChatFormatting.GOLD));
-            int ingredientStartLine = lines.size();
+            // The hover box lays every row out itself, so each ingredient icon travels with its own line.
+            List<net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent> rows = new ArrayList<>();
+            for (Component line : lines) {
+                rows.add(net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent.create(line.getVisualOrderText()));
+            }
+            rows.add(net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent.create(Component.empty().getVisualOrderText()));
+            rows.add(net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent.create(
+                    Component.translatable("stardewcraft.crafting.ingredients").withStyle(ChatFormatting.GOLD).getVisualOrderText()));
             for (RecipeRequirement requirement : requirements) {
                 int have = countMatchingClient(requirement.ingredient());
                 int need = requirement.need();
-                boolean enough = have >= need;
-                ChatFormatting color = enough ? ChatFormatting.WHITE : ChatFormatting.RED;
-                Component line = Component.literal("  ")
-                        .append(Component.literal(" " + need + "× ").withStyle(color))
-                        .append(requirement.name().copy().withStyle(color));
-                lines.add(line);
+                ChatFormatting color = have >= need ? ChatFormatting.WHITE : ChatFormatting.RED;
+                rows.add(new com.stardew.craft.client.tooltip.CraftingIngredientRow(requirement.icon(),
+                        Component.literal(need + "× ").withStyle(color).append(requirement.name().copy().withStyle(color))));
             }
-            lines.add(Component.empty());
-            lines.add(Component.translatable("stardewcraft.game_menu.crafting.shortcut_stack")
-                    .withStyle(ChatFormatting.GRAY));
-
-            graphics.renderTooltip(vanillaFont, lines, java.util.Optional.empty(), mouseX, mouseY);
-
-            int tooltipWidth = 0;
-            for (Component line : lines) {
-                tooltipWidth = Math.max(tooltipWidth, vanillaFont.width(line));
-            }
-            int frameWidth = tooltipWidth + 8;
-            int tooltipHeight = 8;
-            for (int i = 0; i < lines.size(); i++) {
-                if (i == 0) {
-                    tooltipHeight += StardewFonts.lineHeight(vanillaFont) + 2;
-                } else if (lines.get(i).getString().isEmpty()) {
-                    tooltipHeight += StardewFonts.lineHeight(vanillaFont) / 2;
-                } else {
-                    tooltipHeight += StardewFonts.lineHeight(vanillaFont) + 1;
-                }
-            }
-
-            int boxX = mouseX + 12;
-            int boxY = mouseY - 12;
-            if (boxX + frameWidth > this.width) {
-                boxX -= 28 + frameWidth;
-            }
-            if (boxY + tooltipHeight + 6 > this.height) {
-                boxY = this.height - tooltipHeight - 6;
-            }
-            if (boxY < 4) {
-                boxY = 4;
-            }
-
-            int textX = boxX + 4;
-            int textY = boxY + 4;
-            for (int i = 0; i < ingredientStartLine; i++) {
-                if (i == 0) {
-                    textY += StardewFonts.lineHeight(vanillaFont) + 2;
-                } else if (lines.get(i).getString().isEmpty()) {
-                    textY += StardewFonts.lineHeight(vanillaFont) / 2;
-                } else {
-                    textY += StardewFonts.lineHeight(vanillaFont) + 1;
-                }
-            }
-
-            for (int i = 0; i < requirements.size(); i++) {
-                RecipeRequirement requirement = requirements.get(i);
-                int lineY = textY + i * (StardewFonts.lineHeight(vanillaFont) + 1);
-                int iconDrawY = lineY + (StardewFonts.lineHeight(vanillaFont) - 8) / 2;
-                graphics.pose().pushPose();
-                graphics.pose().translate(0, 0, 400.0F);
-                CommonGuiTextures.drawItem(graphics, requirement.icon(), textX, iconDrawY, 0.5F);
-                graphics.pose().popPose();
-            }
-
+            rows.add(net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent.create(Component.empty().getVisualOrderText()));
+            rows.add(net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent.create(
+                    Component.translatable("stardewcraft.game_menu.crafting.shortcut_stack").withStyle(ChatFormatting.GRAY).getVisualOrderText()));
+            com.stardew.craft.client.tooltip.SdvTooltipEvents.draw(graphics, ItemStack.EMPTY, rows, vanillaFont, mouseX, mouseY,
+                    this.width, this.height, net.minecraft.client.gui.screens.inventory.tooltip.DefaultTooltipPositioner.INSTANCE);
             return;
         }
 

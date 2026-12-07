@@ -17,7 +17,7 @@ import java.util.Objects;
 public final class StartingClothing {
     public static final String DEFAULT_SHIRT = "(S)1000";
     public static final String DEFAULT_PANTS = "(P)0";
-    private static final int DEFAULT_STARTER_PANTS_COLOR = 0x2E55B7; // Farmer.pantsColor in character creation.
+    public static final int DEFAULT_STARTER_PANTS_COLOR = 0x2E55B7; // Farmer.pantsColor in character creation.
     private static final String RECEIVED = "startingClothesReceived";
     private record Sources(List<String> shirts, List<String> pants) {}
     private static final Sources SOURCES = load();
@@ -48,26 +48,50 @@ public final class StartingClothing {
         };
     }
 
+    /**
+     * Character creation's pants colour (CharacterCustomization pantsColorPicker) travels with the pants id as
+     * "(P)n#RRGGBB", so farm submissions and stored join requests carry it without a new field.
+     */
+    public static String pantsChoice(String pantsId, int rgb) {
+        return pantsId + "#" + String.format("%06X", rgb & 0xFFFFFF);
+    }
+
+    private static int pantsColor(String choice) {
+        int hash = choice == null ? -1 : choice.indexOf('#');
+        if (hash < 0) return DEFAULT_STARTER_PANTS_COLOR;
+        try { return Integer.parseInt(choice.substring(hash + 1), 16) & 0xFFFFFF; }
+        catch (NumberFormatException e) { return DEFAULT_STARTER_PANTS_COLOR; }
+    }
+
+    private static String pantsId(String choice) {
+        int hash = choice == null ? -1 : choice.indexOf('#');
+        return hash < 0 ? choice : choice.substring(0, hash);
+    }
+
     public static void equipOnce(PlayerStardewData data, String shirt, String pants) {
         if (data.hasMailFlag(RECEIVED)) return;
-        equipIfEmpty(data, StardewCosmeticSlot.SHIRT, shirt);
-        equipIfEmpty(data, StardewCosmeticSlot.PANTS, pants);
+        equipIfEmpty(data, StardewCosmeticSlot.SHIRT, shirt, DEFAULT_STARTER_PANTS_COLOR);
+        equipIfEmpty(data, StardewCosmeticSlot.PANTS, pantsId(pants), pantsColor(pants));
         data.addMailFlag(RECEIVED);
     }
 
     public static ItemStack createStarterStack(StardewCosmeticItem item) {
+        return createStarterStack(item, DEFAULT_STARTER_PANTS_COLOR);
+    }
+
+    public static ItemStack createStarterStack(StardewCosmeticItem item, int pantsRgb) {
         var stack = new ItemStack(item);
         if (item.getCosmeticSlot() == StardewCosmeticSlot.PANTS && PortItemData.has(stack, DataComponents.DYED_COLOR)) {
-            PortItemData.set(stack, DataComponents.DYED_COLOR, new DyedItemColor(DEFAULT_STARTER_PANTS_COLOR, true));
+            PortItemData.set(stack, DataComponents.DYED_COLOR, new DyedItemColor(pantsRgb & 0xFFFFFF, true));
         }
         return stack;
     }
 
-    private static void equipIfEmpty(PlayerStardewData data, StardewCosmeticSlot slot, String id) {
+    private static void equipIfEmpty(PlayerStardewData data, StardewCosmeticSlot slot, String id, int pantsRgb) {
         var choices = choices(slot);
         if (!slot.equipped(data).isEmpty() || choices.isEmpty()) return;
         var item = choices.stream().filter(choice -> choice.qualifiedId().equals(id))
                 .findFirst().orElse(choices.get(0));
-        slot.equip(data, createStarterStack(item));
+        slot.equip(data, createStarterStack(item, pantsRgb));
     }
 }

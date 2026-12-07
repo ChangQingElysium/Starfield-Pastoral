@@ -8,6 +8,7 @@ import java.lang.reflect.Proxy;
 import java.util.function.BooleanSupplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -29,19 +30,43 @@ public final class FirstPersonToolCompatibility {
         });
     }
 
+    /** First-person Model asks us from inside its Player.getItemBySlot hook; re-entering it overflows the stack. */
+    private static boolean checking;
+
     private static boolean ownsToolView() {
-        var client = Minecraft.getInstance();
-        if (!localView(client)) return false;
-        var player = client.player;
-        return hasMeleeWeapon(client) || FishingPresentationClient.ownsHandView(player)
-                || FarmToolHands.owns(player.getMainHandItem()) || FarmToolHands.owns(player.getOffhandItem())
-                || FarmToolCarry.isDisplayed(client, InteractionHand.MAIN_HAND)
-                || FarmToolCarry.isDisplayed(client, InteractionHand.OFF_HAND);
+        if (checking) return false;
+        checking = true;
+        try {
+            var client = Minecraft.getInstance();
+            if (!localView(client)) return false;
+            var player = client.player;
+            return hasMeleeWeapon(client) || FishingPresentationClient.ownsHandView(player)
+                    || FarmToolHands.owns(mainHand(player)) || FarmToolHands.owns(offHand(player))
+                    || FarmToolCarry.isDisplayed(client, InteractionHand.MAIN_HAND)
+                    || FarmToolCarry.isDisplayed(client, InteractionHand.OFF_HAND);
+        } finally {
+            checking = false;
+        }
     }
 
     public static boolean ownsMeleeView() {
-        var client = Minecraft.getInstance();
-        return localView(client) && hasMeleeWeapon(client);
+        if (checking) return false;
+        checking = true;
+        try {
+            var client = Minecraft.getInstance();
+            return localView(client) && hasMeleeWeapon(client);
+        } finally {
+            checking = false;
+        }
+    }
+
+    // Read the inventory directly: getMainHandItem/getOffhandItem go through First-person Model's getItemBySlot hook.
+    private static ItemStack mainHand(Player player) {
+        return player.getInventory().getSelected();
+    }
+
+    private static ItemStack offHand(Player player) {
+        return player.getInventory().offhand.get(0);
     }
 
     private static boolean localView(Minecraft client) {
@@ -52,7 +77,7 @@ public final class FirstPersonToolCompatibility {
     }
 
     private static boolean hasMeleeWeapon(Minecraft client) {
-        return isMeleeWeapon(client.player.getMainHandItem()) || isMeleeWeapon(client.player.getOffhandItem())
+        return isMeleeWeapon(mainHand(client.player)) || isMeleeWeapon(offHand(client.player))
                 || isMeleeWeapon(FarmToolCarry.displayed(client, InteractionHand.MAIN_HAND))
                 || isMeleeWeapon(FarmToolCarry.displayed(client, InteractionHand.OFF_HAND));
     }
