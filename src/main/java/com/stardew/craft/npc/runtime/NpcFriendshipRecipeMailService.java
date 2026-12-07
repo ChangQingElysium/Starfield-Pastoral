@@ -44,6 +44,14 @@ public final class NpcFriendshipRecipeMailService {
     private NpcFriendshipRecipeMailService() {
     }
 
+    /** The NPC and heart level whose letter teaches this recipe, as {npcId, hearts}; empty when none. */
+    public static java.util.Optional<Object[]> teacherOf(String recipePath) {
+        for (RecipeMailRule rule : RULES) {
+            if (rule.recipeId().equals(recipePath)) return java.util.Optional.of(new Object[]{rule.npcId(), rule.hearts()});
+        }
+        return java.util.Optional.empty();
+    }
+
     public static void onNewDay(ServerPlayer player) {
         if (player == null) return;
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);

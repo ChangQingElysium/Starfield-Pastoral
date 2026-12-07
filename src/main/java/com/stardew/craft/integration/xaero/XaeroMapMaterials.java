@@ -5,17 +5,25 @@ import com.stardew.craft.templates.TemplateBlock;
 import com.stardew.craft.templates.TemplateBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Map sampling needs a material per position, before Xaero caches a colour per state. */
 public final class XaeroMapMaterials {
     public static BlockState resolve(BlockState original, BlockGetter level, BlockPos pos) {
-        if (original.getBlock() instanceof TemplateBlock
-                && level.getBlockEntity(pos) instanceof TemplateBlockEntity template) {
+        if (original.getBlock() instanceof TemplateBlock) {
+            BlockState material = templateMaterial(level.getBlockEntity(pos));
+            if (material != null) return material;
+        }
+        return original;
+    }
+
+    public static BlockState templateMaterial(BlockEntity entity) {
+        if (entity instanceof TemplateBlockEntity template) {
             BlockState material = template.material();
             if (material != null && !(material.getBlock() instanceof TemplateBlock)) return material;
         }
-        return original;
+        return null;
     }
 
     public static int season() {

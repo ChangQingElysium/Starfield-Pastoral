@@ -379,6 +379,7 @@ def convert_persistent_data(source: str, relative: str) -> tuple[str, int]:
             edits.append((match.start(), match.end(), "this"))
     block_receivers = {
         "com/stardew/craft/inventory/FarmBackpack.java": "chest",
+        "com/stardew/craft/inventory/TownChestPlacement.java": "chest",
         "com/stardew/craft/animal/runtime/LivestockSettlement.java": "machine",
     }
     for start, end, receiver in sorted(edits, reverse=True):
@@ -671,6 +672,7 @@ def convert_key_and_widget_calls(source: str, relative: str) -> tuple[str, int]:
         "com/stardew/craft/client/emote/EmoteWheelClient.java",
         "com/stardew/craft/client/CutsceneSkipHoldHud.java",
         "com/stardew/craft/client/ModClientEvents.java",
+        "com/stardew/craft/client/ModKeyMappings.java",
         "com/stardew/craft/client/weapon/FemurSlamInput.java",
     }
     if relative not in key_paths and not re.search(r"\.setTextShadow\s*\(", source):
@@ -687,7 +689,7 @@ def convert_key_and_widget_calls(source: str, relative: str) -> tuple[str, int]:
                 continue
             start = receiver_start(tokens, pairs, i - 2)
             receiver = source[tokens[start].start():tokens[i - 1].start()].strip()
-            if name != "setTextShadow" and not (receiver.startswith("ModKeyMappings.") or receiver == "mc.options.keyUse"
+            if name != "setTextShadow" and not (receiver.startswith("ModKeyMappings.") or receiver in ("mc.options.keyUse", "mc.options.keyInventory")
                     or relative == "com/stardew/craft/client/emote/EmoteWheelClient.java" and receiver == "mapping"):
                 continue
             args = call_arguments(source, tokens, pairs, i + 1)

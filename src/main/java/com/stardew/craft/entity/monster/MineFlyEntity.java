@@ -66,7 +66,7 @@ public final class MineFlyEntity extends StardewMonsterEntity {
         Vec3 waypoint=route().waypoint(destination);
         for(int i=0;i<3;i++){
             boolean emerging=steering.spawnRemaining()>=0;
-            steering.advance(i==2?18:16,waypoint==null?null:waypoint.subtract(position()),target!=null,!sourceHitRecoveryActive());
+            steering.advance(i==2?18:16,waypoint==null?null:waypoint.subtract(position()),target!=null,!sourceHitRecoveryActive(),route().direct());
             if(emerging){
                 // Newly emerged flies rise continuously out of the cocoon, stopping below low ceilings.
                 double lift=.04+(FLIGHT_LIFT-.04)*Math.clamp(1-steering.spawnRemaining()/1000.,0,1);

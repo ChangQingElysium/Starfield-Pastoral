@@ -1,9 +1,12 @@
 package com.stardew.craft.interior.door;
 
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraft.world.phys.shapes.Shapes;
 import org.jetbrains.annotations.Nullable;
 
 /** Two fixed upright apertures in the same level. No entity or ticking block entity. */
@@ -95,17 +98,63 @@ public record DoorConnection(Vec3 outside, Vec3 inside, double width,
     /** Finds the first clear threshold height, accounting for carpet and other thin floor shapes. */
     @Nullable
     public Vec3 movementDestination(Level level, Entity entity, Vec3 source, boolean entering) {
+        return movementDestination(level, entity, source, entering, false);
+    }
+
+    @Nullable
+    public Vec3 movementDestination(Level level, Entity entity, Vec3 source, boolean entering, boolean requireFloor) {
         Vec3 base = movementDestinationBase(source, entering);
         AABB baseBox = entity.getBoundingBox().move(base.subtract(entity.position()));
         // noCollision may inspect neighboring chunks. Never predict into unloaded data or load
         // destination terrain synchronously on the server while processing a movement packet.
-        if (!level.hasChunksAt(net.minecraft.core.BlockPos.containing(baseBox.minX, baseBox.minY, baseBox.minZ),
-                net.minecraft.core.BlockPos.containing(baseBox.maxX, baseBox.maxY + .75, baseBox.maxZ))) return null;
+        if (!loaded(level, baseBox.expandTowards(0, .75, 0))) return null;
         for (int step = 0; step <= 12; step++) {
             double offset = step / 16.0;
-            if (level.noCollision(entity, baseBox.move(0, offset, 0))) return base.add(0, offset, 0);
+            AABB target = baseBox.move(0, offset, 0);
+            if (!level.noCollision(entity, target)) continue;
+            // Measure from the threshold, so jumping does not enlarge the permitted drop.
+            double drop = target.minY - (destination(entering).y - halfHeight()) + 1.01;
+            if (!requireFloor || landingDrop(level, entity, target, drop) > -drop) return base.add(0, offset, 0);
         }
         return null;
+    }
+
+    boolean beyondInteriorFloor(Level level, Entity entity) {
+        Vec3 feet = entity.position();
+        double depth = -distance(feet, false);
+        double height = feet.y - (inside.y - halfHeight());
+        if (depth < .5 || depth > 2.5 || height < -3 || height > 1.5
+                || Math.abs(lateralOffset(feet, inside, false)) > width * .5 + .5) return false;
+        double drop = Math.max(.125, height + 1.01);
+        return landingDrop(level, entity, entity.getBoundingBox(), drop) <= -drop;
+    }
+
+    @Nullable
+    Vec3 safePositionBefore(Level level, Entity entity, boolean entering) {
+        Vec3 threshold = origin(entering).subtract(0, halfHeight(), 0);
+        Vec3 backwards = direction(entering).reverse();
+        Vec3 sideways = halfSpan(entering).normalize().scale(.75);
+        for (double setback = .8; setback <= 2.8; setback += .5) {
+            Vec3 center = threshold.add(backwards.scale(setback)).add(0, .75, 0);
+            for (int lateral : new int[]{0, -1, 1}) {
+                Vec3 start = center.add(sideways.scale(lateral));
+                AABB body = entity.getBoundingBox().move(start.subtract(entity.position()));
+                double drop = landingDrop(level, entity, body, 1.76);
+                if (drop > -1.76 && level.noCollision(entity, body.move(0, drop, 0))) return start.add(0, drop, 0);
+            }
+        }
+        return null;
+    }
+
+    private static double landingDrop(Level level, Entity entity, AABB body, double drop) {
+        AABB path = body.expandTowards(0, -drop, 0);
+        if (!loaded(level, path)) return -drop;
+        return Shapes.collide(Direction.Axis.Y, body, level.getBlockCollisions(entity, path), -drop);
+    }
+
+    private static boolean loaded(Level level, AABB box) {
+        return level.hasChunksAt(BlockPos.containing(box.minX, box.minY, box.minZ),
+                BlockPos.containing(box.maxX, box.maxY, box.maxZ));
     }
 
     public Vec3 direction(boolean entering) {

@@ -39,8 +39,8 @@ public final class ClientContentSyncService {
         MinecraftServer server = event.getPlayerList().getServer();
         boolean cacheHit = event.getPlayer() != null && SHARED_CONTENT.contains(server);
         ClientContentSnapshotCache.Entry<SharedSnapshot> cached = event.getPlayer() == null
-                ? SHARED_CONTENT.rebuild(server, ClientContentSyncService::buildSharedSnapshot)
-                : SHARED_CONTENT.getOrBuild(server, ClientContentSyncService::buildSharedSnapshot);
+                ? SHARED_CONTENT.rebuild(server, generation -> buildSharedSnapshot(server, generation))
+                : SHARED_CONTENT.getOrBuild(server, generation -> buildSharedSnapshot(server, generation));
         ServerPerformanceRecorder.increment(cacheHit
                 ? PerformanceCounter.CONTENT_CACHE_HITS
                 : PerformanceCounter.CONTENT_CACHE_REBUILDS, 1L);
@@ -73,19 +73,27 @@ public final class ClientContentSyncService {
                             + jeiSnapshot.fishPonds().size());
             PacketDistributor.sendToPlayer(player, jeiSnapshot);
             ServerPerformanceRecorder.increment(PerformanceCounter.CONTENT_SYNC_PACKETS, 1L);
+            PacketDistributor.sendToPlayer(player, shared.archive());
+            ServerPerformanceRecorder.increment(PerformanceCounter.CONTENT_SYNC_PACKETS, 1L);
         }
 
         StardewCraft.LOGGER.info("[DATA-SYNC] Sent client content snapshot to {} player(s) ({} mail entries)",
                 recipients.size(), shared.mail().entries().size());
     }
 
-    private static SharedSnapshot buildSharedSnapshot(long generation) {
+    private static SharedSnapshot buildSharedSnapshot(net.minecraft.server.MinecraftServer server, long generation) {
         long startedAt = ServerPerformanceRecorder.startTiming();
         try {
+            long archiveStartedAt = System.nanoTime();
+            ArchiveCatalogSyncPayload archive = ArchiveCatalogSyncPayload.current(server.overworld());
+            StardewCraft.LOGGER.info("[DATA-SYNC] Archive catalog: {} crops, {} NPCs, {} items with tastes in {} ms",
+                    archive.cropSeasonMasks().size(), archive.npcs().size(), archive.tastes().size(),
+                    (System.nanoTime() - archiveStartedAt) / 1_000_000L);
             return new SharedSnapshot(
                     DataRegistrySyncPayload.current(),
                     MailIndexSyncPayload.current(),
-                    JeiCatalogSyncPayload.currentSharedCatalog());
+                    JeiCatalogSyncPayload.currentSharedCatalog(),
+                    archive);
         } finally {
             ServerPerformanceRecorder.finishTiming(PerformanceTiming.CONTENT_SNAPSHOT_BUILD, startedAt);
         }
@@ -99,12 +107,14 @@ public final class ClientContentSyncService {
     private record SharedSnapshot(
             DataRegistrySyncPayload registry,
             MailIndexSyncPayload mail,
-            JeiCatalogSyncPayload.SharedCatalog jeiCatalog
+            JeiCatalogSyncPayload.SharedCatalog jeiCatalog,
+            ArchiveCatalogSyncPayload archive
     ) {
         private SharedSnapshot {
             Objects.requireNonNull(registry, "registry");
             Objects.requireNonNull(mail, "mail");
             Objects.requireNonNull(jeiCatalog, "jeiCatalog");
+            Objects.requireNonNull(archive, "archive");
         }
     }
 }

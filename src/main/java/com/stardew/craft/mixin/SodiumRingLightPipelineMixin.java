@@ -1,6 +1,7 @@
 package com.stardew.craft.mixin;
 
 import com.stardew.craft.client.light.RingLightRenderer;
+import com.stardew.craft.compat.render.SodiumQuadVertices;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import org.spongepowered.asm.mixin.Mixin;
@@ -21,11 +22,12 @@ public abstract class SodiumRingLightPipelineMixin {
     private void stardewcraft$ringLight(@Coerce Object quad, BlockPos pos, @Coerce Object lightData,
                                       Direction cullFace, Direction lightFace, boolean shade,
                                       boolean enhanced, CallbackInfo ci) {
-        SodiumRingLightQuadAccessor vertices = (SodiumRingLightQuadAccessor) quad;
+        float[] vertices = new float[12];
+        if (!SodiumQuadVertices.read(quad, vertices)) return;
         int[] lightmap = ((SodiumRingLightDataAccessor) lightData).stardewcraft$getLightmap();
         for (int i = 0; i < 4; i++) {
-            lightmap[i] = RingLightRenderer.lightColor(pos.getX() + vertices.stardewcraft$getX(i),
-                    pos.getY() + vertices.stardewcraft$getY(i), pos.getZ() + vertices.stardewcraft$getZ(i), lightmap[i]);
+            lightmap[i] = RingLightRenderer.lightColor(pos.getX() + vertices[i * 3],
+                    pos.getY() + vertices[i * 3 + 1], pos.getZ() + vertices[i * 3 + 2], lightmap[i]);
         }
     }
 }

@@ -3,14 +3,19 @@ package com.stardew.craft.gametest;
 import com.stardew.craft.templates.MaterialTemplateBlock;
 import com.stardew.craft.templates.RoofTemplateBlock;
 import com.stardew.craft.templates.SmartRoofTemplateBlock;
+import com.stardew.craft.templates.TemplateBlockEntity;
 import com.stardew.craft.templates.TemplateContent;
 import com.stardew.craft.templates.TemplateShape;
+import com.stardew.craft.templates.TemplateShapeCache;
 import java.lang.reflect.Proxy;
+import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.properties.StairsShape;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
@@ -19,6 +24,51 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class TemplateLightLoadingGameTests {
     private TemplateLightLoadingGameTests() {}
+
+    @GameTest(templateNamespace = "stardewcraft_template_light_loading", template = "roof_templates")
+    public static void roofLoadRestoresMaterialLightWithoutWarmingCollisionCache(GameTestHelper helper) throws ReflectiveOperationException {
+        var level = helper.getLevel();
+        BlockPos pos = helper.absolutePos(new BlockPos(8, 3, 8));
+        var block = TemplateContent.TEMPLATE_BLOCKS.get(TemplateShape.ROOF_UPPER_LOW).get();
+        level.setBlockAndUpdate(pos, block.defaultBlockState().setValue(MaterialTemplateBlock.FACING, Direction.EAST));
+        var original = (TemplateBlockEntity) level.getBlockEntity(pos);
+        original.setMaterial(Blocks.STONE.defaultBlockState());
+        original.setFillMaterial(Blocks.GLOWSTONE.defaultBlockState());
+        var savedState = level.getBlockState(pos);
+        var restored = new TemplateBlockEntity(pos, savedState);
+        restored.loadWithComponents(original.saveWithFullMetadata(level.registryAccess()), level.registryAccess());
+        level.setBlockEntity(restored);
+        var lights = level.getAuxLightManager(pos);
+        lights.setLightAt(pos, 0);
+
+        var collision = savedState.getCollisionShape(level, pos);
+        var cacheField = TemplateShapeCache.class.getDeclaredField("CACHE");
+        cacheField.setAccessible(true);
+        var cache = (Map<?, ?>) cacheField.get(null);
+        var key = cache.entrySet().stream().filter(entry -> entry.getValue() == collision)
+                .findFirst().orElseThrow().getKey();
+        cache.remove(key);
+        try {
+            restored.onLoad();
+            helper.assertTrue(level.getBlockState(pos) == savedState && restored.material().is(Blocks.STONE)
+                            && restored.fillMaterial().is(Blocks.GLOWSTONE) && lights.getLightAt(pos) == 15,
+                    "Roof load lost saved materials, block state, or light");
+            helper.assertTrue(!cache.containsKey(key), "An unchanged roof computed collision during load");
+
+            restored.setMaterial(Blocks.BRICKS.defaultBlockState());
+            helper.assertTrue(level.getBlockState(pos) == savedState && restored.material().is(Blocks.BRICKS)
+                            && lights.getLightAt(pos) == 15 && !cache.containsKey(key),
+                    "Changing only the material rebuilt collision or changed the roof state or light");
+        } finally {
+            savedState.getCollisionShape(level, pos);
+        }
+
+        level.setBlock(pos, savedState.setValue(RoofTemplateBlock.FILLED, false), Block.UPDATE_CLIENTS);
+        restored.onLoad();
+        helper.assertTrue(level.getBlockState(pos).getValue(RoofTemplateBlock.FILLED),
+                "A stale saved roof state did not recover its fill");
+        helper.succeed();
+    }
 
     @GameTest(templateNamespace = "stardewcraft_template_light_loading", template = "roof_templates", timeoutTicks = 300)
     public static void watchingAStaleWindowRestoresTheRoom(GameTestHelper helper) {

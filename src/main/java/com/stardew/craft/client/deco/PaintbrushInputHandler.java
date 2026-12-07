@@ -6,6 +6,7 @@ import com.stardew.craft.client.deco.PaintbrushSelectionManager.Mode;
 import com.stardew.craft.item.tool.PaintbrushItem;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Player;
 import com.stardew.craft.block.utility.FlooringBlock;
 import net.minecraft.world.level.block.state.BlockState;
@@ -83,8 +84,10 @@ public final class PaintbrushInputHandler {
         }
 
         if (!mgr.hasFirstPos()) {
-            // First corner — record and CANCEL so no packet is sent to server
+            // Mark with the brush hand. Keep this first corner local until the selection is complete.
             mgr.setFirstPos(clickPos);
+            player.swing(player.getMainHandItem().getItem() instanceof PaintbrushItem
+                    ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND);
             event.setCanceled(true);
             event.setSwingHand(false);
         } else if (!mgr.hasCompleteSelection()) {

@@ -56,6 +56,25 @@ public class ModClientEvents {
     private static final Pattern NEWLINE_SPLIT = Pattern.compile("(?:\\\\n|\\n)");
 
     @SubscribeEvent
+    public static void onGameMenuKey(ClientTickEvent.Pre event) {
+        if (!ModKeyMappings.GAME_MENU.consumeClick()) return;
+        while (ModKeyMappings.GAME_MENU.consumeClick()) {}
+
+        var mc = Minecraft.getInstance();
+        if (mc.player == null || mc.level == null || mc.screen != null || mc.getOverlay() != null) return;
+        // If both menus use E, clear the vanilla click before Minecraft handles its bindings.
+        if (ModKeyMappings.GAME_MENU.getKey().equals(mc.options.keyInventory.getKey())) {
+            while (mc.options.keyInventory.consumeClick()) {}
+        }
+        if (com.stardew.craft.cutscene.runtime.EventPlayer.get().isPlayerFrozen()
+                || com.stardew.craft.client.ritual.GalaxySwordRitualClientState.isPlayerFrozen()) return;
+
+        PacketDistributor.sendToServer(new RequestNpcFriendshipOverviewPayload());
+        PacketDistributor.sendToServer(new com.stardew.craft.network.payload.RequestAnimalOverviewPayload());
+        PacketDistributor.sendToServer(new com.stardew.craft.network.payload.OpenStardewGameMenuPayload());
+    }
+
+    @SubscribeEvent
     public static void onClientLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
         com.stardew.craft.npc.data.NpcDataRegistry.clearClientEvents();
         com.stardew.craft.cutscene.CutsceneSystem.ClientEvents.resetClientState();
@@ -556,14 +575,6 @@ public class ModClientEvents {
             while (ModKeyMappings.QUEST_LOG.consumeClick()) {}
             drainSkillKeyClicks();
             return;
-        }
-
-        while (ModKeyMappings.GAME_MENU.consumeClick()) {
-            if (mc.screen == null) {
-                PacketDistributor.sendToServer(new RequestNpcFriendshipOverviewPayload());
-                PacketDistributor.sendToServer(new com.stardew.craft.network.payload.RequestAnimalOverviewPayload());
-                PacketDistributor.sendToServer(new com.stardew.craft.network.payload.OpenStardewGameMenuPayload());
-            }
         }
 
         while (ModKeyMappings.QUEST_LOG.consumeClick()) {
@@ -1390,6 +1401,7 @@ public class ModClientEvents {
         com.stardew.craft.client.ClientMailIndex.clear();
         com.stardew.craft.client.ClientFestivalAvailability.clear();
         com.stardew.craft.client.ClientJeiCatalog.clear();
+        com.stardew.craft.client.ClientArchiveCatalog.clear();
         com.stardew.craft.api.v1.internal.festival
                 .StardewFestivalClientSessionCache.clear();
         com.stardew.craft.api.v1.internal.client

@@ -180,6 +180,10 @@ public final class WeddingProcession {
             NpcMarriage.prepareNpcWeddingMorning(host);
             if (!NpcMarriage.beginNpcCeremony(host)) return;
         }
+        var valley = host.server.getLevel(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY);
+        if (valley != null && !"Wedding".equals(com.stardew.craft.weather.WeatherManager.getCurrentWeather(valley))) {
+            com.stardew.craft.weather.WeatherManager.setWeather(valley, "Wedding");
+        }
         WakeUpEventQueueData.get(host.serverLevel()).remove(host.getUUID(), event.id());
         var owner = host.getUUID();
         var lead = recipient != null && recipient.getUUID().compareTo(owner) < 0 ? recipient : host;

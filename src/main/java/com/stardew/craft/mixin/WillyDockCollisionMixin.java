@@ -34,7 +34,8 @@ abstract class WillyDockCollisionMixin {
                 && mover.getEntity() != null && com.stardew.craft.mining.MountainLandslide.occupies(mover.getEntity().level(), pos))
             return net.minecraft.world.level.block.Blocks.BARRIER.defaultBlockState();
         if (context instanceof EntityCollisionContext subject
-                && com.stardew.craft.npc.runtime.TidepoolShore.blocksMovement(subject.getEntity(), pos))
+                && (com.stardew.craft.npc.runtime.TidepoolShore.blocksMovement(subject.getEntity(), pos)
+                || com.stardew.craft.communitycenter.quarry.QuarryAccessManager.blocksMovement(subject.getEntity(), pos)))
             return net.minecraft.world.level.block.Blocks.BARRIER.defaultBlockState();
         if (com.stardew.craft.npc.runtime.EastBeachBridge.gap(pos) && context instanceof EntityCollisionContext beach
                 && beach.getEntity() instanceof ServerPlayer player) return com.stardew.craft.npc.runtime.EastBeachBridge.view(player,pos,state);

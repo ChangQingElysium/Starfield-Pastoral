@@ -9,6 +9,9 @@ import com.stardew.craft.client.npcnative.NativeNpcAssets;
 import com.stardew.craft.client.npcnative.NativeNpcModel;
 import com.stardew.craft.client.npcnative.NativeNpcPose;
 import com.stardew.craft.client.npcnative.NativeNpcPoseRenderer;
+import com.stardew.craft.client.render.SewnPantsLayer;
+import com.stardew.craft.client.render.SewnShirtLayer;
+import com.stardew.craft.client.render.StardewHatLayer;
 import com.stardew.craft.cutscene.runtime.EventPlayer;
 import com.stardew.craft.cutscene.runtime.EventPlayerActorEntity;
 import net.minecraft.client.Minecraft;
@@ -136,7 +139,7 @@ public class EventPlayerActorRenderer extends MobRenderer<EventPlayerActorEntity
             super.setupAnim(actor, swing, stride, age, yaw, pitch);
             float lift = actor.drinkLift(age);
             boolean wine = actor.getMainHandItem().is(com.stardew.craft.item.ModItems.IRIDIUM_MILK.get())
-                    || (!actor.isForestPierScene() && !com.stardew.craft.client.ClientPlayerDataCache.isPlayerMale());
+                    || (!actor.isShaneCanScene() && !com.stardew.craft.client.ClientPlayerDataCache.isPlayerMale());
             // Endpoints use this skin's shoulder height and the served cup's actual rim.
             float shoulder = (slim ? -1.354f : -1.252f) - (wine ? .015f : 0);
             float inward = (slim ? -.245f : -.232f) - (wine ? .063f : 0);
@@ -402,6 +405,17 @@ public class EventPlayerActorRenderer extends MobRenderer<EventPlayerActorEntity
                 new HumanoidArmorModel<>(context.bakeLayer(ModelLayers.PLAYER_INNER_ARMOR)),
                 new HumanoidArmorModel<>(context.bakeLayer(ModelLayers.PLAYER_OUTER_ARMOR)),
                 context.getModelManager()));
+        this.addLayer(new StardewHatLayer<>(this, actor -> actor.outfit().hat()));
+        this.addLayer(new SewnPantsLayer<>(this, actor -> actor.outfit().pants()));
+        var wideShirt = new SewnShirtLayer<>(this, false, actor -> actor.outfit().shirt());
+        var slimShirt = new SewnShirtLayer<>(this, true, actor -> actor.outfit().shirt());
+        this.addLayer(new net.minecraft.client.renderer.entity.layers.RenderLayer<>(this) {
+            @Override public void render(PoseStack stack, MultiBufferSource buffers, int light, EventPlayerActorEntity actor,
+                                         float swing, float stride, float partial, float age, float yaw, float pitch) {
+                (actor.isSlimSkinModel() ? slimShirt : wideShirt)
+                        .render(stack, buffers, light, actor, swing, stride, partial, age, yaw, pitch);
+            }
+        });
         // Held items layer
         this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()) {
             @Override public void render(PoseStack stack, MultiBufferSource buffers, int light, EventPlayerActorEntity actor,
@@ -451,7 +465,7 @@ public class EventPlayerActorRenderer extends MobRenderer<EventPlayerActorEntity
                 stack.translate(palm.x, palm.y, palm.z);
                 // Rotate the upright cup into player-model coordinates without reflecting its faces.
                 stack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(180));
-                if (actor.isForestPierScene()) {
+                if (actor.isShaneCanScene()) {
                     stack.mulPose(com.mojang.math.Axis.XP.rotationDegrees(-38 * actor.drinkLift(age)));
                     stack.translate(-.5, -.5, -.38);
                     var mc = Minecraft.getInstance();
@@ -515,6 +529,7 @@ public class EventPlayerActorRenderer extends MobRenderer<EventPlayerActorEntity
                        @javax.annotation.Nonnull PoseStack poseStack, @javax.annotation.Nonnull MultiBufferSource buffer, int packedLight) {
         AbstractClientPlayer source = findSkinSource(entity);
         boolean slim = source != null ? source.getSkin().model() == PlayerSkin.Model.SLIM : entity.isSlimSkinModel();
+        entity.setSlimSkinModel(slim);
         float quilt = entity.quiltWeight(partialTicks);
         if (quilt > 0) {
             this.shadowRadius = .5F * (1 - quilt);

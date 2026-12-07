@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Both camera paths keep vanilla bow/player transforms; only the item mesh is animated. */
+/** Draw the frame, leather pouch and bands together at the selected held-item transform. */
 @Mixin(ItemInHandRenderer.class)
 public class SlingshotHeldItemMixin {
     @Inject(method="renderItem",at=@At("HEAD"),cancellable=true)

@@ -59,6 +59,14 @@ public record CutsceneServerActionPayload(
     public static void handle(CutsceneServerActionPayload payload, IPayloadContext context) {
         context.enqueueWork(() -> {
             ServerPlayer player = (ServerPlayer) context.player();
+            if ("scene_camera".equals(payload.action)) {
+                // Not a state change: the viewer follows a distant shot and returns at the end.
+                if (!com.stardew.craft.cutscene.server.ServerCutsceneTracker.moveViewerToCamera(
+                        player, payload.sessionId, payload.eventId, payload.value)) {
+                    LOGGER.debug("Kept viewer in place for {} camera {}", payload.eventId, payload.value);
+                }
+                return;
+            }
             if (!com.stardew.craft.cutscene.server.ServerCutsceneTracker.authorizeAction(
                     player, payload.sessionId, payload.eventId, payload.commandToken,
                     payload.action, payload.value)) {

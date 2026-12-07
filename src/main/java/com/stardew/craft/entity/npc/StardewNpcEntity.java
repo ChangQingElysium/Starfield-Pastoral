@@ -32,6 +32,7 @@ import net.minecraft.util.Mth;
 @SuppressWarnings("null")
 public class StardewNpcEntity extends PathfinderMob implements AnimatedModel {
     private static final int INVALID_ID_GRACE_TICKS = 40;
+    private static final int SLEEP_SHAKE_TICKS = 5;
     private static final EntityDataAccessor<Boolean> DATA_BEACH_ATTIRE = SynchedEntityData.defineId(StardewNpcEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<String> DATA_NPC_ID = SynchedEntityData.defineId(StardewNpcEntity.class, EntityDataSerializers.STRING);
     private static final EntityDataAccessor<CompoundTag> DATA_MOTION_PROFILE = SynchedEntityData.defineId(StardewNpcEntity.class,EntityDataSerializers.COMPOUND_TAG);
@@ -50,6 +51,7 @@ public class StardewNpcEntity extends PathfinderMob implements AnimatedModel {
     private double lastServerWalkX;
     private double lastServerWalkZ;
     private boolean resolvingWalkCollision;
+    private int sleepShakeStartTick = -SLEEP_SHAKE_TICKS;
 
     /** NPC 转向状态机 */
     private enum FacingState { NONE, TURNING_TO, HOLDING, TURNING_BACK }
@@ -172,7 +174,7 @@ public class StardewNpcEntity extends PathfinderMob implements AnimatedModel {
     @Override
     public InteractionResult mobInteract(Player player, InteractionHand hand) {
         if (this.level().isClientSide) {
-            return InteractionResult.sidedSuccess(true);
+            return isSleepingOnSchedule() ? InteractionResult.CONSUME : InteractionResult.SUCCESS;
         }
         if (facingOnComplete != null || scheduleActivity.hasPendingInteraction()) {
             return InteractionResult.SUCCESS;
@@ -385,6 +387,22 @@ public class StardewNpcEntity extends PathfinderMob implements AnimatedModel {
     }
 
     public CompoundTag getScheduleActivityEvent() { return entityData.get(DATA_SCHEDULE_ACTIVITY); }
+
+    public boolean isSleepingOnSchedule() {
+        var activity = getScheduleActivityEvent();
+        return "bed".equals(activity.getString("support")) && !activity.contains("exit")
+                && level().getGameTime() >= activity.getLong("start") + activity.getInt("enterTicks");
+    }
+
+    public void startSleepShake() {
+        sleepShakeStartTick = tickCount;
+    }
+
+    public float sleepShakeOffset(float partialTick) {
+        float elapsed = tickCount - sleepShakeStartTick + partialTick;
+        return elapsed < SLEEP_SHAKE_TICKS && isSleepingOnSchedule() ? Mth.cos(elapsed * Mth.PI) / 64F : 0;
+    }
+
     public void setScheduleActivityEvent(CompoundTag event) {
         entityData.set(DATA_SCHEDULE_ACTIVITY,event);
         entityData.set(DATA_NATIVE_ACTIVITY,event.getString("action"));

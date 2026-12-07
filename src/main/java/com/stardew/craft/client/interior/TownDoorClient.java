@@ -203,8 +203,10 @@ public final class TownDoorClient {
                     boolean needsSync = !entering && CinemaAdmission.forPortal(door.id()) != null
                             || TownDoorDefinitions.usesRemoteView(door.id())
                             && mc.level.getChunkSource().getChunk(target.x,target.z,false)==null;
-                    Vec3 destination = needsSync ? null : door.connection().movementDestination(mc.level, player, physical, entering);
-                    if (destination == null && !needsSync) continue;
+                    boolean housing = TownDoorDefinitions.isFarmhouse(door.id());
+                    Vec3 destination = needsSync ? null : door.connection().movementDestination(mc.level, player, physical, entering, housing);
+                    if (destination == null && !needsSync && !housing) continue;
+                    needsSync |= destination == null;
                     int id = ++sequence;
                     PacketDistributor.sendToServer(new TownDoorNetwork.Cross(id, door.id(), door.revision(),
                             entering, previousFeet, physical, needsSync));

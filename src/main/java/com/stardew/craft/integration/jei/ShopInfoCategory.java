@@ -385,6 +385,40 @@ public final class ShopInfoCategory implements IRecipeCategory<ShopInfoCategory.
                 .orElse(ItemStack.EMPTY);
     }
 
+    /** What limits an offer (season, day, year, stock, conditions), or null when it is always on sale. Used by the archive. */
+    public static Component restrictions(DisplayEntry recipe) {
+        List<Component> parts = new ArrayList<>();
+        if (!recipe.seasons().isEmpty() || (recipe.dayOfWeek() >= 0 && recipe.dayOfWeek() <= 6)
+                || recipe.dayOfMonthParity() == 1 || recipe.dayOfMonthParity() == 2 || recipe.minYear() > 1) {
+            parts.add(availability(recipe));
+        }
+        if (recipe.stock() != Integer.MAX_VALUE) {
+            parts.add(Component.translatable("stardewcraft.jei.shop.stock", recipe.stock()));
+        }
+        Component conditions = conditions(recipe);
+        if (conditions != null) parts.add(conditions);
+        return parts.isEmpty() ? null : join(parts, "  •  ");
+    }
+
+    /** The shop's display name, for the archive. */
+    public static Component displayName(String shopId, String ownerNpcId) {
+        return shopName(shopId, ownerNpcId);
+    }
+
+    /** Shop entries from the server's synced catalog when present, else from our own shop data. */
+    public static List<DisplayEntry> currentEntries() {
+        var catalog = com.stardew.craft.client.ClientJeiCatalog.snapshot();
+        if (!catalog.synced()) return buildAllEntries();
+        return catalog.shops().stream()
+                .map(entry -> new DisplayEntry(
+                        entry.item(), entry.shopId(), entry.ownerNpcId(), entry.price(), entry.stock(),
+                        entry.tradeItem(), entry.tradeItemCount(), entry.purchaseStack(),
+                        entry.seasons(), entry.minYear(), entry.minMineLevel(),
+                        entry.mailRequired(), entry.dayOfWeek(), entry.dayOfMonthParity(),
+                        entry.conditional(), entry.conditionTokens(), entry.recipe()))
+                .toList();
+    }
+
     private static Component shopName(String shopId, String ownerNpcId) {
         String key = "stardewcraft.jei.shop.name." + shopId;
         if (I18n.exists(key)) return Component.translatable(key);

@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.Mixin;
 public class FishingHookPresentationMixin {
     @WrapMethod(method="render(Lnet/minecraft/world/entity/projectile/FishingHook;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V")
     private void fishing$oneTackle(FishingHook hook,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light,Operation<Void> original) {
-        boolean nativeTackle=hook.getOwner() instanceof AbstractClientPlayer p&&FishingPresentationClient.eligible(p);
+        boolean nativeTackle=hook.getOwner() instanceof AbstractClientPlayer p&&FishingPresentationClient.ownsBobber(p);
         FishingBiteVisuals.renderHook(pose,nativeTackle,FishingBiteVisuals.getBobberDipOffsetY(hook.getId()),
                 ()->original.call(hook,yaw,partial,pose,buffers,light));
     }
