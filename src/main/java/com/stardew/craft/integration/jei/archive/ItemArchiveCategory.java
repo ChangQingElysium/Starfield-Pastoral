@@ -148,7 +148,18 @@ public final class ItemArchiveCategory implements IRecipeCategory<ArchivePage> {
                         builder.addInvisibleIngredients(role).addIngredient(ArchiveBeings.VILLAGER, new ArchiveBeings.Villager(shop.owner()));
                 }
             } else if (page.data() instanceof ArchiveBeings.Villager v) builder.addInvisibleIngredients(role).addIngredient(ArchiveBeings.VILLAGER, v);
-            else if (page.data() instanceof ArchiveBeings.Monster m) builder.addInvisibleIngredients(role).addIngredient(ArchiveBeings.MONSTER, m);
+            else if (page.data() instanceof ArchiveBeings.Monster m) {
+                builder.addInvisibleIngredients(role).addIngredient(ArchiveBeings.MONSTER, m);
+                // R on anything a monster drops finds the monster.
+                ArchiveBeings.MonsterInfo info = ArchiveBeings.monsters().get(m.id());
+                if (role == RecipeIngredientRole.OUTPUT && info != null && !info.drops().isEmpty())
+                    builder.addInvisibleIngredients(role).addItemStacks(info.drops().stream().map(ArchiveBeings.Drop::stack).toList());
+            }
+            else if (page.data() instanceof LocationPages.Place) {
+                // R on anything that grows wild or is dug up somewhere finds the place.
+                List<ItemStack> outs = LocationPages.outputs(page);
+                if (role == RecipeIngredientRole.OUTPUT && !outs.isEmpty()) builder.addInvisibleIngredients(role).addItemStacks(outs);
+            }
             else if ((page.kind() == ArchivePage.Kind.GEODE || page.kind() == ArchivePage.Kind.POND) && role == RecipeIngredientRole.OUTPUT) {
                 // R on anything a geode or pond gives finds it; U on the geode or fish finds what it gives.
                 List<ItemStack> outs = page.kind() == ArchivePage.Kind.GEODE ? GeodePages.outputs(page) : PondPages.outputs(page);
@@ -168,6 +179,10 @@ public final class ItemArchiveCategory implements IRecipeCategory<ArchivePage> {
     int drawContent(ArchiveKit kit, ArchivePage page) {
         if (ShopPages.isShop(page)) {
             ShopPages.draw(kit, page);
+            return kit.bottom;
+        }
+        if (LocationPages.isPlace(page)) {
+            LocationPages.draw(kit, page);
             return kit.bottom;
         }
         if (BeingPages.isBeing(page)) {

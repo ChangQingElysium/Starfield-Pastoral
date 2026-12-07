@@ -124,7 +124,6 @@
     "RingLightLevelRendererMixin",
     "RingLightEntityRendererMixin",
     "SodiumRingLightPipelineMixin",
-    "SodiumRingLightQuadAccessor",
     "SodiumRingLightDataAccessor",
     "FontFontSetAccessor",
     "ClientTextTooltipAccessor",

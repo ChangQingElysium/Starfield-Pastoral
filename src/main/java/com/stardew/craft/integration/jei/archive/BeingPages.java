@@ -79,11 +79,17 @@ final class BeingPages {
             if (page.data() instanceof ArchiveBeings.Villager v) {
                 ArchiveBeings.drawFace(kit.g, v.id(), X0 + 5, 12);
             } else {
+                // Fitted by hitbox, which is often bigger than the model (bats), so draw a size up and clip to the slot.
                 var pose = kit.g.pose();
+                org.joml.Matrix4f m = pose.last().pose();
+                org.joml.Vector3f a = m.transformPosition(new org.joml.Vector3f(X0 + 4, 11, 0));
+                org.joml.Vector3f b = m.transformPosition(new org.joml.Vector3f(X0 + 22, 29, 0));
+                kit.g.enableScissor(Math.round(a.x), Math.round(a.y), Math.round(b.x), Math.round(b.y));
                 pose.pushPose();
                 pose.translate(0, 0, 100);
-                ArchiveBeings.drawMonster(kit.g, ((ArchiveBeings.Monster) page.data()).id(), X0 + 13, 26, 12);
+                ArchiveBeings.drawMonster(kit.g, ((ArchiveBeings.Monster) page.data()).id(), X0 + 13, 27, 17);
                 pose.popPose();
+                kit.g.disableScissor();
             }
         });
     }

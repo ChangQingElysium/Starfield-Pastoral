@@ -4,8 +4,7 @@ def namespaces = providers.gradleProperty('gameTestNamespaces').getOrElse('').sp
 def selected = providers.environmentVariable('STARDEWCRAFT_GAMETEST_CASES').getOrElse('').split(',') as Set
 def includeMining = namespaces.contains('stardewcraft_farmhouse_exterior') ||
         (namespaces.contains('stardewcraft_selected_tests') &&
-                (selected.contains('com.stardew.craft.npc.runtime.FamilySettlementGameTest#familyBeforeShippingFromBed') ||
-                        selected.any { it.startsWith('com.stardew.craft.farm.FarmhouseExteriorGameTests#') }))
+                selected.contains('com.stardew.craft.npc.runtime.FamilySettlementGameTest#familyBeforeShippingFromBed'))
 def pack = file('compatibility/gametest-world')
 def presetPath = 'data/minecraft/worldgen/world_preset/flat.json'
 def preset = new File(pack, presetPath)

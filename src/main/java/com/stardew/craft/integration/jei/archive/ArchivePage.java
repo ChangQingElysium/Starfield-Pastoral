@@ -11,7 +11,7 @@ import net.minecraft.world.level.block.Block;
  * continuation pages of long lists.
  */
 public record ArchivePage(ItemStack subject, Kind kind, Block crop, Object data, int part, int parts) {
-    public enum Kind { OVERVIEW, GIFTS, GROWING, FISH, COOKING, MACHINE, MINERAL, WEAPON, FURNITURE, VILLAGER, MONSTER, MAKING, USES, GEODE, POND, SHOP }
+    public enum Kind { OVERVIEW, GIFTS, GROWING, FISH, COOKING, MACHINE, MINERAL, WEAPON, FURNITURE, VILLAGER, MONSTER, MAKING, USES, GEODE, POND, SHOP, LOCATION }
 
     public ArchivePage {
         subject = subject.copyWithCount(1);
@@ -25,6 +25,7 @@ public record ArchivePage(ItemStack subject, Kind kind, Block crop, Object data,
         if (data instanceof ArchiveBeings.Villager v) return ResourceLocation.fromNamespaceAndPath("stardewcraft", "archive/villager/" + v.id());
         if (data instanceof ShopPages.Shop s) return ResourceLocation.fromNamespaceAndPath("stardewcraft",
                 "archive/shop/" + s.shopId().toLowerCase(java.util.Locale.ROOT).replaceAll("[^a-z0-9/._-]", "_"));
+        if (data instanceof LocationPages.Place p) return ResourceLocation.fromNamespaceAndPath("stardewcraft", "archive/location/" + p.key());
         if (data instanceof ArchiveBeings.Monster m) return ResourceLocation.fromNamespaceAndPath("stardewcraft", "archive/monster/" + m.id());
         ResourceLocation item = BuiltInRegistries.ITEM.getKey(subject.getItem());
         return ResourceLocation.fromNamespaceAndPath(item.getNamespace(),

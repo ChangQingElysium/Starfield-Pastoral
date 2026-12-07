@@ -1,6 +1,7 @@
-// Upstream-SHA256: 44e0576380fa84df78ffc71da72f226fe71bf671e17fc7dc26c45d300568bafc
+// Upstream-SHA256: 8586cac70998c71f2e5ed93bbc9597d18b992e803b55a8ccdb5227e3a8a9d84d
 package com.stardew.craft.mixin;
 
+import com.stardew.craft.compat.render.SodiumRingLightCompatibility;
 import com.stardew.craft.compat.render.TownDoorRendererCompatibility;
 
 import java.util.List;
@@ -13,6 +14,7 @@ import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
 /** Physical-loader lookup only; do not load optional renderer classes here. */
 public final class StardewCraftMixinPlugin implements IMixinConfigPlugin {
     private final TownDoorRendererCompatibility doorHooks = new TownDoorRendererCompatibility();
+    private final SodiumRingLightCompatibility ringLightHooks = new SodiumRingLightCompatibility();
     private static final String PREFIX = "com.stardew.craft.mixin.";
 
     @Override
@@ -34,7 +36,11 @@ public final class StardewCraftMixinPlugin implements IMixinConfigPlugin {
         if (mixinClassName.equals(PREFIX + "Ae2FacadeItemMixin")) return loaded("ae2");
         if (mixinClassName.equals(PREFIX + "FishingHookRendererPurpleShortsBobberMixin")
                 && loaded("hybrid_aquatic")) return false;
-        if (mixinClassName.startsWith(PREFIX + "SodiumRingLight")) return loaded("sodium");
+        if (mixinClassName.startsWith(PREFIX + "SodiumRingLight")) {
+            return FabricLoader.getInstance().getModContainer("sodium")
+                    .map(mod -> ringLightHooks.applies(path -> mod.findPath(path).orElse(null)))
+                    .orElse(false);
+        }
         if (mixinClassName.startsWith(PREFIX + "TownDoorSodium") || mixinClassName.startsWith(PREFIX + "TownDoorIris")) {
             String id = mixinClassName.startsWith(PREFIX + "TownDoorIris") ? "iris" : "sodium";
             return FabricLoader.getInstance().getModContainer(id)

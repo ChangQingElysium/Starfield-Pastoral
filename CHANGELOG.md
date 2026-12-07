@@ -1,10 +1,49 @@
 # Changelog
 
+## 0.7.0fix3
+
+- 修复装有 Sodium 0.8.14 时游戏启动即崩溃的问题。今后 Sodium 的光照接口对不上时，只关闭方块上的戒指光照，游戏照常启动。
+- Fixed a startup crash with Sodium 0.8.14. If a future Sodium changes its lighting interface, only ring light on terrain is disabled and the game still starts.
+- 蝙蝠、闹鬼骷髅、苍蝇和熔岩精灵按原版方式追击：撞到农夫后会冲过去再绕回来，不再贴在身上每秒多打一下。
+- Bats, Haunted Skulls, Flies and Magma Sprites now chase as in the original: after hitting the farmer they fly through and circle back instead of clinging and striking every second.
+- 镜头离玩家较远的剧情（如莱纳斯的帐篷剧情）会先加载镜头所在区域，不再拍到缺失的地形或星空。
+- Cutscenes filmed far from the player, such as Linus's tent event, now load the filmed area first instead of showing missing terrain.
+- 海莉的奶牛照片改在玛妮谷仓的牛栏里拍摄，构图与原版一致。
+- Haley's cow photos are now taken in the stalls of Marnie's barn, framed as in the original.
+- 新建农场和农夫档案界面按原版角色创建界面重做，裤子颜色会随存档保存。
+- Redid the new-farm and farmer profile forms after the original character creation screen. The chosen pants colour is saved.
+- JEI 图鉴新增“地点”页，按季节列出各地的野生采集物和远古斑点产出。
+- The JEI archive adds a Places page listing each location's seasonal forage and artifact spot finds.
+- 修复与第一人称模型模组同时使用时手持工具导致的栈溢出。
+- Fixed a stack overflow when holding tools alongside the First-person Model mod.
+- 武器 tooltip 中的属性和技能图标恢复原有颜色，不再显示成黑色剪影。
+- Weapon tooltip stat and skill icons keep their colours again instead of showing as black silhouettes.
+- 制作页配方提示的标题改回“原料”，原料图标与对应行对齐。
+- The crafting page recipe tooltip heading reads "原料" again in Chinese, and each ingredient icon sits on its own line.
+- 恢复 JEI 图鉴在德、西、法、匈、意、日、韩、葡、俄、土十种语言中的翻译，并补全“地点”页文字。
+- Restored the JEI archive translations in German, Spanish, French, Hungarian, Italian, Japanese, Korean, Portuguese, Russian and Turkish, including the new Places page.
+
+## 0.7.0fix2
+
+- 优化了法师塔等场景的屋顶模板碰撞计算，避免区块加载时重复构建碰撞形状。
+- Reduced lag when loading roof templates, including the Wizard's Tower, by eliminating redundant collision work.
+- 公告板委托的兑奖券会优先放进背包。背包满时，兑奖券仍掉在脚边，掉落时不再显示拾取提示。
+- Help Wanted prize tickets go into the backpack first. If the backpack is full, the ticket drops at the player's feet without a pickup notification.
+- 可以在鹈鹕镇室外放置和使用普通储物箱，即使公共区域建造权限关闭。玩家可以收回自己放下的箱子。
+- Ordinary storage chests can be placed and used outdoors in Pelican Town while public building is disabled. Players can remove chests they placed.
+
+## 0.7.0fix1
+
+- 主农舍和联机小屋的门现在确认目标落点有地板。传送失败或漏触发时，服务器将玩家留在安全地面。
+- Farmhouse and multiplayer cabin doors now verify a usable landing and return players to safe ground when a crossing fails or is missed.
+- Fabric 开发构建已恢复。已核对并更新 Mixin 插件覆盖的上游指纹。
+- Restored the Fabric development build by reviewing and updating the Mixin plugin override fingerprint.
+
 ## 0.7.0
 
 ### 更新日志（中文）
 
-从威利鱼店后门的旧船，到婚礼结束后两个人一起回家的那段路，0.7.0 把岛上的探险和山谷里的日子都向前推了一大步。这是《星野牧歌》迄今规模最大的一次更新。以下是相对上一正式版 **0.6.3fix2** 的主要变化。
+这是《星野牧歌》迄今规模最大的一次更新。以下是相对上一正式版 **0.6.3fix2** 的主要变化。
 
 #### 姜岛
 

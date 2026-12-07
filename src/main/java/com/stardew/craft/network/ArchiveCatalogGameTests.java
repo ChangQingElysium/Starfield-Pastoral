@@ -29,7 +29,7 @@ public final class ArchiveCatalogGameTests {
     @GameTest(templateNamespace = NS, template = "empty")
     public static void everyItemHasAnArchivePage(GameTestHelper helper) {
         Set<Item> covered = new HashSet<>();
-        for (ArchivePage page : ArchivePages.overviewPages()) {
+        for (ArchivePage page : ArchivePages.basePages()) {
             if (page.kind() == ArchivePage.Kind.OVERVIEW) covered.add(page.subject().getItem());
         }
         List<ResourceLocation> missing = new ArrayList<>();

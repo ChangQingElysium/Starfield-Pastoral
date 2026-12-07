@@ -1,5 +1,6 @@
 package com.stardew.craft.mixin;
 
+import com.stardew.craft.compat.render.SodiumRingLightCompatibility;
 import com.stardew.craft.compat.render.TownDoorRendererCompatibility;
 
 import net.neoforged.fml.loading.LoadingModList;
@@ -12,6 +13,7 @@ import java.util.Set;
 
 public final class StardewCraftMixinPlugin implements IMixinConfigPlugin {
     private final TownDoorRendererCompatibility doorHooks = new TownDoorRendererCompatibility();
+    private final SodiumRingLightCompatibility ringLightHooks = new SodiumRingLightCompatibility();
     private static final String PURPLE_SHORTS_BOBBER_MIXIN =
             "com.stardew.craft.mixin.FishingHookRendererPurpleShortsBobberMixin";
 
@@ -55,7 +57,8 @@ public final class StardewCraftMixinPlugin implements IMixinConfigPlugin {
         }
         if (mixinClassName.startsWith("com.stardew.craft.mixin.SodiumRingLight")) {
             LoadingModList modList = LoadingModList.get();
-            return modList != null && modList.getModFileById("sodium") != null;
+            var file = modList == null ? null : modList.getModFileById("sodium");
+            return file != null && ringLightHooks.applies(path -> file.getFile().findResource(path));
         }
         if (mixinClassName.startsWith("com.stardew.craft.mixin.TownDoorSodium")
                 || mixinClassName.startsWith("com.stardew.craft.mixin.TownDoorIris")) {

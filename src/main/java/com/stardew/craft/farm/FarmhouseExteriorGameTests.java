@@ -38,7 +38,7 @@ public class FarmhouseExteriorGameTests {
         var owner = UUID.randomUUID();
         var farm = registry.createFarm(owner, "Exterior test", "Workshop façades", FarmType.STANDARD);
         var chunks = java.util.Set.copyOf(FarmhouseExterior.siteChunks(farm));
-        h.startSequence().thenWaitUntil(() -> awaitChunkWork(h, FarmhouseRenovation.prepareSite(level, chunks),
+        h.startSequence().thenWaitUntil(() -> h.assertTrue(FarmhouseRenovation.prepareSite(level, chunks),
                 "Wait for saved occupants at the whole exterior")).thenExecute(() -> {
             h.assertTrue(StructureLoader.loadAndPlaceFarmSchematicWithResult(level,
                     farm.getFarmLayout().schematic(), farm.getOrigin()), "Load the generated farm");
@@ -944,9 +944,8 @@ public class FarmhouseExteriorGameTests {
                         com.stardew.craft.player.PlayerDataManager.getPlayerData(player), 19) == (tier >= 2),
                         "Hunter's cap must unlock upon completion of the second paid upgrade");
                 var window = door.offset(tier == 1 ? -2 : -5, 9, 0);
-                var windowBlock = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(window).getBlock());
-                helper.assertTrue(windowBlock.toString().equals("stardewcraft:material_template_window_transom")
-                        && !level.destroyBlock(window, false), "New upstairs transom must exist and be protected");
+                helper.assertTrue(level.getBlockState(window).is(Blocks.LIGHT_BLUE_STAINED_GLASS_PANE)
+                        && !level.destroyBlock(window, false), "New upstairs window must exist and be protected");
             }
             helper.assertTrue(PlayerStardewDataAPI.getMoney(player) == 75000, "Charge three orders once");
             var structure = inside.offset(1,0,4);
