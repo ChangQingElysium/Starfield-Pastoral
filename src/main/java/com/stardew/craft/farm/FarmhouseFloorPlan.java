@@ -846,7 +846,7 @@ final class FarmhouseFloorPlan {
         if (!write) return true;
         // An adjoining table refreshes its neighbours on placement. Write furniture extensions
         // after their anchors even where the previous resident's furniture had a different footprint.
-        edits.sort(Comparator.comparing(edit -> isExtension(edit.target().state())));
+        edits.sort(Comparator.comparingInt(edit -> placementOrder(edit.target().state())));
         var undo = new ArrayList<Edit>(edits.size());
         boolean[] completed = {false};
         BuildingProtection.internal(() -> {
@@ -896,7 +896,7 @@ final class FarmhouseFloorPlan {
             edits.add(new Edit(pos,cell));
         }
         if (!level.getEntities((Entity)null, new AABB(room.bounds().min(), room.bounds().maxInclusive().offset(1, 1, 1)), Entity::isAlive).isEmpty()) return false;
-        edits.sort(Comparator.comparing(edit -> isExtension(edit.target().state())));
+        edits.sort(Comparator.comparingInt(edit -> placementOrder(edit.target().state())));
         BuildingProtection.internal(() -> {
             try {
                 edits.forEach(edit -> placeCell(level,edit));
@@ -931,6 +931,13 @@ final class FarmhouseFloorPlan {
             if (!level.getBlockState(pos).isAir()) cells.add(pos.immutable());
         }
         return cells;
+    }
+
+    // PORT(1.20.1): a wall-mounted fitting placed before its wall is dropped by the shape update of a
+    // neighbouring wall restored with UPDATE_CLIENTS. Place walls and floors, then wall fittings, then extensions.
+    private static int placementOrder(BlockState state) {
+        if (isExtension(state)) return 2;
+        return state.getBlock() instanceof com.stardew.craft.block.decor.MapDecorWallStaticBlock ? 1 : 0;
     }
 
     private static boolean isExtension(BlockState state) {
