@@ -156,7 +156,7 @@ final class FarmhouseFloorPlan {
     }
 
     private static Map<BlockPos,Cell> template(ServerLevel level, String name, BlockPos offset) throws IOException {
-        var path = new ResourceLocation("stardewcraft","structure/farmhouse/"+name+".nbt");
+        var path = new ResourceLocation("stardewcraft","structures/farmhouse/"+name+".nbt");
         try (var stream=level.getServer().getResourceManager().open(path)) {
             var root=com.stardew.craft.port.PortNbtIo.readCompressed(stream,new NbtAccounter(4L << 20));
             var palette=new ArrayList<BlockState>();
