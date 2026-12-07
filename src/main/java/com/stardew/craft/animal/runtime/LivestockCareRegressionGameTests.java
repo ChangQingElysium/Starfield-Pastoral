@@ -1060,9 +1060,11 @@ public final class LivestockCareRegressionGameTests {
               h.assertTrue(duck.modelAnimation(false, 0).clip().equals("feed_water") && fed.fullness() == 255
                       && fed.happiness() == 255 && fed.friendship() == 508, "Water feeding did not settle once");
               duck.discard();
-          }).thenIdle(2).thenExecute(() -> {
-              var restored = f.projection(f.data.find(animal.id()));
-              h.assertTrue(f.level.addFreshEntity(restored), "Could not recreate swimming duck");
+          }).thenWaitUntil(() -> {
+              // The herd service recreates missing projections from the saved animal record.
+              var restored = f.level.getEntity(animal.id());
+              h.assertTrue(restored instanceof LivestockEntity replacement && replacement != duck
+                      && replacement.species() == LivestockSpecies.DUCK, "Could not recreate swimming duck");
           }).thenWaitUntil(() -> {
               var restored = (LivestockEntity) f.level.getEntity(animal.id());
               h.assertTrue(restored != null && restored.afloat() && restored.getY() > water.getY() + .8, "Reload sank the duck");

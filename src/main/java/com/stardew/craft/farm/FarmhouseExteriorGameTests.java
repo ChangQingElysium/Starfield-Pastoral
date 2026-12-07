@@ -20,7 +20,9 @@ import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.gametest.GameTestHolder;
@@ -29,6 +31,210 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("stardewcraft_farmhouse_exterior")
 @PrefixGameTestTemplate(false)
 public class FarmhouseExteriorGameTests {
+    @GameTest(batch = "authored_farmhouse_exterior", timeoutTicks = 1800, templateNamespace = "stardewcraft_farmhouse_exterior", template = "empty")
+    public static void authoredFarmhouseExteriorRepairsOldShell(GameTestHelper h) {
+        var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
+        var registry = FarmInstanceRegistry.get(level.getServer());
+        var owner = UUID.randomUUID();
+        var farm = registry.createFarm(owner, "Exterior test", "Workshop façades", FarmType.STANDARD);
+        var chunks = java.util.Set.copyOf(FarmhouseExterior.siteChunks(farm));
+        h.startSequence().thenWaitUntil(() -> h.assertTrue(FarmhouseRenovation.prepareSite(level, chunks),
+                "Wait for saved occupants at the whole exterior")).thenExecute(() -> {
+            h.assertTrue(StructureLoader.loadAndPlaceFarmSchematicWithResult(level,
+                    farm.getFarmLayout().schematic(), farm.getOrigin()), "Load the generated farm");
+            farm.markInitialized();
+            var door = FarmhousePlans.frontDoor(farm);
+            var eastBrick = door.offset(8, 1, -4);
+            var rearBrick = door.offset(-11, 1, -12);
+            var westWall = door.offset(-12, 2, -10);
+            var shedInWall = door.offset(-12, 1, -7);
+            var gapInWall = door.offset(-12, 2, -6);
+            var westRoof = door.offset(-12, 7, -4);
+            var displacedSlope = door.offset(-10, 7, -4);
+            var originalSlope = door.offset(-6, 7, -5);
+            var oldSlopeState = level.getBlockState(originalSlope);
+            var oldSlope = (com.stardew.craft.templates.TemplateBlockEntity) level.getBlockEntity(originalSlope);
+            var oldMaterial = oldSlope.material();
+            var oldFill = oldSlope.fillMaterial();
+            h.assertTrue(level.getBlockState(eastBrick).is(Blocks.BRICKS) && level.getBlockState(rearBrick).is(Blocks.BRICKS),
+                    "The brick return starts present on both sides of the starter layout");
+            var stockShed = level.getBlockState(shedInWall);
+            h.assertTrue(stockShed.is(Blocks.CAMPFIRE) && level.isEmptyBlock(gapInWall),
+                    "The starter wood pile occupies part of the future wall");
+            h.assertTrue(FarmhouseExterior.update(level, farm, 0, 1, true), "Install authored stage one");
+            h.assertTrue(level.isEmptyBlock(eastBrick) && level.getBlockState(rearBrick).is(Blocks.GRANITE)
+                    && level.getBlockState(westWall).is(Blocks.BIRCH_PLANKS)
+                    && level.getBlockState(door.offset(3, 7, -9)).is(Blocks.CAMPFIRE)
+                    && !level.getBlockState(door.offset(5, 7, -9)).is(Blocks.CAMPFIRE)
+                    && !level.getBlockState(door.offset(0, 11, -1)).is(Blocks.COBWEB)
+                    && net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(door.offset(-13, 6, -4)).getBlock())
+                    .getPath().equals("material_template_slab"),
+                    "Stage one follows the workshop side walls and eaves");
+            var roofPocket = door.offset(3, 9, -2);
+            var drop = new ItemEntity(level, roofPocket.getX() + .5, roofPocket.getY() + .5,
+                    roofPocket.getZ() + .5, new ItemStack(Items.STICK));
+            h.assertTrue(level.isEmptyBlock(roofPocket) && level.addFreshEntity(drop),
+                    "Reproduce a loose item in the stage-one roof pocket");
+            h.assertTrue(FarmhouseExterior.update(level, farm, 1, 2, true)
+                    && level.isEmptyBlock(rearBrick) && level.getBlockState(westWall).is(Blocks.STRIPPED_MANGROVE_WOOD)
+                    && level.getBlockState(shedInWall).is(Blocks.OAK_PLANKS)
+                    && level.getBlockState(gapInWall).is(Blocks.OAK_PLANKS)
+                    && level.getBlockState(westRoof).getBlock() instanceof com.stardew.craft.templates.SmartRoofTemplateBlock
+                    && level.getBlockState(door).is(Blocks.OAK_DOOR)
+                    && level.getBlockState(door.offset(5, 7, -9)).is(Blocks.CAMPFIRE)
+                    && !level.getBlockState(door.offset(3, 7, -9)).is(Blocks.CAMPFIRE)
+                    && !level.isEmptyBlock(roofPocket) && drop.isAlive(),
+                    "Stage two replaces the rear return and connects the roof without deleting the loose item");
+            drop.discard();
+
+            BuildingProtection.internal(() -> {
+                level.setBlockAndUpdate(eastBrick, Blocks.BRICKS.defaultBlockState());
+                level.setBlockAndUpdate(shedInWall, stockShed);
+                level.setBlockAndUpdate(gapInWall, Blocks.AIR.defaultBlockState());
+                level.setBlockAndUpdate(displacedSlope, oldSlopeState);
+                var stale = (com.stardew.craft.templates.TemplateBlockEntity) level.getBlockEntity(displacedSlope);
+                stale.setMaterial(oldMaterial);
+                stale.setFillMaterial(oldFill);
+                level.setBlockAndUpdate(westRoof, Blocks.CHEST.defaultBlockState());
+            });
+            var stored = (net.minecraft.world.Container) level.getBlockEntity(westRoof);
+            stored.setItem(0, new ItemStack(net.minecraft.world.item.Items.DIAMOND, 3));
+            h.assertTrue(FarmhouseExterior.restoreAuthoredExterior(level, farm, 2, 2)
+                    && level.isEmptyBlock(eastBrick) && level.isEmptyBlock(displacedSlope)
+                    && level.getBlockState(shedInWall).is(Blocks.OAK_PLANKS)
+                    && level.getBlockState(gapInWall).is(Blocks.OAK_PLANKS)
+                    && level.getBlockEntity(westRoof) == stored && stored.getItem(0).getCount() == 3,
+                    "Repair old finished façades without replacing a player's stocked chest");
+            com.stardew.craft.StardewCraft.LOGGER.info("[FARMHOUSE-SHELL] Authored walls and roofs at both stages, legacy masonry and slope removal, and stocked chest preservation passed");
+        }).thenExecute(() -> {
+            registry.deleteFarm(owner);
+        }).thenSucceed();
+    }
+
+    @GameTest(batch = "farmhouse_window_finishes", timeoutTicks = 1800, templateNamespace = "stardewcraft_farmhouse_exterior", template = "empty")
+    public static void farmhouseWindowFinishesFollowAllFourWalls(GameTestHelper h) {
+        var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
+        var registry = FarmInstanceRegistry.get(level.getServer());
+        var homes = FarmhouseUpgrades.get(level.getServer());
+        var types = java.util.List.of(FarmType.FOREST, FarmType.RIVERLAND, FarmType.HILLTOP, FarmType.WILDERNESS);
+        var farms = types.stream().map(type -> registry.createFarm(UUID.randomUUID(), "Window test", type.name(), type)).toList();
+        var chunks = new java.util.HashSet<net.minecraft.world.level.ChunkPos>();
+        for (var farm : farms) {
+            bindTestHouse(farm, farm.getFarmType() == FarmType.RIVERLAND);
+            chunks.addAll(net.minecraft.world.level.ChunkPos.rangeClosed(
+                    new net.minecraft.world.level.ChunkPos(FarmhouseInterior.position(farm, 0, 0, -1)),
+                    new net.minecraft.world.level.ChunkPos(FarmhouseInterior.position(farm, 28, 0, 9))).toList());
+        }
+        h.startSequence().thenWaitUntil(() -> awaitChunkWork(h, FarmhouseRenovation.prepareSite(level, chunks), "Load four themed rooms"))
+                .thenExecute(() -> {
+                    var roots = java.util.List.of(new BlockPos(9, 2, 1), new BlockPos(16, 2, 3), new BlockPos(13, 2, 7), new BlockPos(7, 2, 4));
+                    var faces = java.util.List.of(net.minecraft.core.Direction.SOUTH, net.minecraft.core.Direction.WEST,
+                            net.minecraft.core.Direction.NORTH, net.minecraft.core.Direction.EAST);
+                    for (var farm : farms) {
+                        h.assertTrue(FarmhouseInterior.prepare(level, farm), "Install " + farm.getFarmType());
+                        if (farm.getFarmType() == FarmType.WILDERNESS) {
+                            h.assertTrue(level.getBlockState(FarmhouseInterior.position(farm, 7, 2, 1)).is(ModBlocks.BOARDED_WINDOW.get())
+                                            && level.getBlockState(FarmhouseInterior.position(farm, 16, 2, 1)).is(ModBlocks.ORNATE_WINDOW.get()),
+                                    "Wilderness retains the north wall's two source windows");
+                        }
+                        for (int face = 0; face < roots.size(); face++) {
+                            // Wilderness's source north wall uses two separate windows and replaces the generic one with other furniture.
+                            if (face == 0 && farm.getFarmType() == FarmType.WILDERNESS) continue;
+                            var at = FarmhouseInterior.position(farm, roots.get(face));
+                            var expected = switch (farm.getFarmType()) {
+                                case FOREST -> ModBlocks.CARVED_WINDOW.get();
+                                case RIVERLAND -> ModBlocks.PORTHOLE.get();
+                                case HILLTOP -> ModBlocks.METAL_WINDOW.get();
+                                case WILDERNESS -> face == 3 ? ModBlocks.BOARDED_WINDOW.get() : ModBlocks.ORNATE_WINDOW.get();
+                                default -> throw new IllegalStateException();
+                            };
+                            var state = level.getBlockState(at);
+                            h.assertTrue(state.is(expected) && state.getValue(com.stardew.craft.block.decor.MapDecorStaticBlock.FACING)
+                                    == FarmhouseInterior.rotation(farm).rotate(faces.get(face)), "Incorrect " + farm.getFarmType() + " window at " + roots.get(face));
+                            var window = (com.stardew.craft.block.decor.MapDecorStaticBlock) expected;
+                            h.assertTrue(window.placementPositions(at, state.getValue(com.stardew.craft.block.decor.MapDecorStaticBlock.FACING)).contains(at.above())
+                                    ? level.getBlockState(at.above()).is(expected) : level.isEmptyBlock(at.above()), "Window upper cell at " + at);
+                        }
+                    }
+                    var forest = farms.get(0);
+                    var south = FarmhouseInterior.position(forest, roots.get(2));
+                    BuildingProtection.internal(() -> level.removeBlock(south, false));
+                    homes.setFinishedWindows(forest.getInstanceId(), -1);
+                    h.assertTrue(FarmhouseInterior.prepare(level, forest) && level.isEmptyBlock(south), "Migration restored a removed window");
+                    h.assertTrue(FarmhouseFloorPlan.apply(level, forest, 0, 1, true), "A themed window blocked the kitchen upgrade");
+                    homes.setLayout(forest.getInstanceId(), 1);
+                    h.assertTrue(FarmhouseInterior.prepare(level, forest)
+                                    && level.isEmptyBlock(FarmhouseInterior.position(forest, roots.get(roots.size() - 1)))
+                                    && level.getBlockState(FarmhouseInterior.position(forest, 1, 2, 6)).is(ModBlocks.CARVED_WINDOW.get()),
+                            "The old side window must retire and the new kitchen window must match");
+                }).thenSucceed();
+    }
+
+    @GameTest(batch = "pet_underground_farmhouse", timeoutTicks = 1800, templateNamespace = "stardewcraft_farmhouse_exterior", template = "empty")
+    public static void petsUseTheInstalledUndergroundFarmhouse(GameTestHelper h) {
+        var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
+        var registry = FarmInstanceRegistry.get(level.getServer());
+        var farm = registry.createFarm(UUID.randomUUID(), "Pet house", "Pet house", FarmType.STANDARD);
+        bindTestHouse(farm, false);
+        var outside = FarmhouseInterior.position(farm, 10, 0, 5).atY(farm.getSpawnPoint().getY());
+        var chunks = new java.util.HashSet<net.minecraft.world.level.ChunkPos>();
+        chunks.add(new net.minecraft.world.level.ChunkPos(outside));
+        chunks.addAll(net.minecraft.world.level.ChunkPos.rangeClosed(
+                new net.minecraft.world.level.ChunkPos(FarmhouseInterior.position(farm, 0, 0, 0)),
+                new net.minecraft.world.level.ChunkPos(FarmhouseInterior.position(farm, 28, 0, 9))).toList());
+        h.startSequence().thenWaitUntil(() -> awaitChunkWork(h, FarmhouseRenovation.prepareSite(level, chunks), "Load pet's new house"))
+                .thenExecute(() -> {
+                    h.assertTrue(FarmhouseInterior.prepare(level, farm), "Install pet's farmhouse");
+                    BuildingProtection.internal(() -> level.setBlockAndUpdate(outside.below(), Blocks.OAK_PLANKS.defaultBlockState()));
+                    var time = StardewTimeManager.get();
+                    int previousTime = time.getCurrentTime();
+                    var weather = com.stardew.craft.weather.WeatherManager.getCurrentWeather(level);
+                    var data = com.stardew.craft.pet.PetWorldData.get(level.getServer());
+                    var pet = new com.stardew.craft.pet.PetRecord(UUID.randomUUID(), farm.getInstanceId(),
+                            com.stardew.craft.pet.PetVariant.CAT0, "Cat", time.getAbsoluteDay());
+                    pet.bowl = outside;
+                    // Old saves could set the indoor flag while the entity was still on the surface.
+                    pet.indoors = true;
+                    pet.position = net.minecraft.world.phys.Vec3.atBottomCenterOf(outside);
+                    data.put(pet);
+                    var entity = com.stardew.craft.entity.ModEntities.PET.get().create(level);
+                    entity.setUUID(pet.id);
+                    entity.refresh(pet);
+                    entity.setPos(pet.position);
+                    level.addFreshEntity(entity);
+                    try {
+                        time.setCurrentTime(720);
+                        com.stardew.craft.weather.WeatherManager.setWeather(level, "Rain");
+                        com.stardew.craft.pet.PetService.environment(level, pet, entity);
+                        h.assertTrue(pet.indoors && FarmhouseInterior.isFurnishedRoomFloor(level, farm, entity.blockPosition()), "Rain must move the old save off the surface");
+                        com.stardew.craft.weather.WeatherManager.setWeather(level, "Sun");
+                        com.stardew.craft.pet.PetService.environment(level, pet, entity);
+                        h.assertTrue(!pet.indoors && outside.equals(entity.blockPosition()), "Sunny morning must return to the assigned bowl");
+                        h.assertTrue(FarmhouseFloorPlan.apply(level, farm, 0, 1, true), "Install the expanded farmhouse");
+                        FarmhouseUpgrades.get(level.getServer()).setLayout(farm.getInstanceId(), 1);
+                        h.assertTrue(FarmhouseInterior.prepare(level, farm), "Open the expanded farmhouse");
+                        pet.restDay = time.getAbsoluteDay();
+                        pet.restPosition = net.minecraft.world.phys.Vec3.atBottomCenterOf(outside);
+                        time.setCurrentTime(1200);
+                        com.stardew.craft.pet.PetService.environment(level, pet, entity);
+                        h.assertTrue(pet.indoors && FarmhouseInterior.isFurnishedRoomFloor(level, farm, entity.blockPosition())
+                                        && !pet.restPosition.equals(net.minecraft.world.phys.Vec3.atBottomCenterOf(outside)), "Night must replace the saved surface sleeping spot");
+                    } finally {
+                        entity.discard();
+                        data.removeFarm(farm.getInstanceId());
+                        time.setCurrentTime(previousTime);
+                        com.stardew.craft.weather.WeatherManager.setWeather(level, weather);
+                    }
+                }).thenSucceed();
+    }
+
+    private static void bindTestHouse(FarmInstance farm, boolean westFacing) {
+        var door = farm.getSpawnPoint().east(4);
+        var room = door.offset(westFacing ? 9 : -9, 0, -9).atY(FarmhouseInterior.FLOOR);
+        farm.bindMainHouse(new com.stardew.craft.building.runtime.MainFarmhouse(farm.getInstanceId(), door, room, westFacing));
+        farm.markInitialized();
+    }
+
     @GameTest(batch = "robin_works_across_two_ordered_farms", timeoutTicks = 4200, templateNamespace = "stardewcraft_farmhouse_exterior", template = "empty")
     public static void robinWorksAcrossTwoOrderedFarms(GameTestHelper h) {
         var server = h.getLevel().getServer();
@@ -97,7 +303,7 @@ public class FarmhouseExteriorGameTests {
                                 packet -> packet instanceof com.stardew.craft.network.payload.OpenShopScreenPayload),
                                 "A paid farm sees materials, while the other farm still receives a quote");
                     }
-                    var saved = FarmhouseUpgrades.load(homes.save(new net.minecraft.nbt.CompoundTag()),level.registryAccess());
+                    var saved = FarmhouseUpgrades.load(homes.save(new net.minecraft.nbt.CompoundTag()));
                     int today = clock.getAbsoluteDay();
                     h.assertTrue(saved.remainingDays(one.getInstanceId(),today)==3 && saved.remainingDays(two.getInstanceId(),today)==3,
                             "Two payments persist with independent farm IDs and three-night deadlines");
@@ -266,7 +472,7 @@ public class FarmhouseExteriorGameTests {
                     PlayerStardewDataAPI.setMoney(player, 20000);
                     for (int slot = 0; slot < 8; slot++)
                         player.getInventory().setItem(slot, new ItemStack(ModItems.WOOD_NORMAL.get(), slot == 7 ? 2 : 64));
-                    var secondRoof = FarmhousePlans.frontDoor(farm).offset(-10,7,-4);
+                    var secondRoof = FarmhousePlans.frontDoor(farm).offset(-12,7,-4);
                     var porch = FarmhousePlans.frontDoor(farm).offset(3,0,1);
                     h.assertTrue(!level.setBlockAndUpdate(obstruction, Blocks.CHEST.defaultBlockState())
                                     && !level.setBlockAndUpdate(secondRoof, Blocks.STONE.defaultBlockState())
@@ -292,6 +498,7 @@ public class FarmhouseExteriorGameTests {
                     h.assertTrue(level.destroyBlock(obstruction, false) && !level.isEmptyBlock(obstruction)
                                     && !level.getBlockState(obstruction).is(Blocks.CHEST) && !level.destroyBlock(obstruction, false),
                             "Recover the old chest and restore the completed protected roof");
+                    com.stardew.craft.StardewCraft.LOGGER.info("[FARMHOUSE-SHELL] First Robin order delivered with protected authored eaves and waterlogged chest recovery");
                     clock.setCurrentDay(startDay);
                     level.removePlayerImmediately(player, net.minecraft.world.entity.Entity.RemovalReason.DISCARDED);
                     var farms = FarmInstanceRegistry.get(level.getServer());
@@ -729,8 +936,9 @@ public class FarmhouseExteriorGameTests {
                         com.stardew.craft.player.PlayerDataManager.getPlayerData(player), 19) == (tier >= 2),
                         "Hunter's cap must unlock upon completion of the second paid upgrade");
                 var window = door.offset(tier == 1 ? -2 : -5, 9, 0);
-                helper.assertTrue(level.getBlockState(window).is(Blocks.LIGHT_BLUE_STAINED_GLASS_PANE)
-                        && !level.destroyBlock(window, false), "New upstairs window must exist and be protected");
+                var windowBlock = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(window).getBlock());
+                helper.assertTrue(windowBlock.toString().equals("stardewcraft:material_template_window_transom")
+                        && !level.destroyBlock(window, false), "New upstairs transom must exist and be protected");
             }
             helper.assertTrue(PlayerStardewDataAPI.getMoney(player) == 75000, "Charge three orders once");
             var structure = inside.offset(1,0,4);
@@ -843,7 +1051,7 @@ public class FarmhouseExteriorGameTests {
                     && floor.getStyleId().equals("5"), "Reopened attic remembers its floor finish");
             helper.assertTrue(level.getBlockState(atticLamp).isAir(), "Dismantled furnished lamp must not respawn");
             var serialized = homes.save(new net.minecraft.nbt.CompoundTag());
-            var restored = FarmhouseUpgrades.load(serialized,level.registryAccess());
+            var restored = FarmhouseUpgrades.load(serialized);
             helper.assertTrue(restored.renovations(farmId) == homes.renovations(farmId)
                     && restored.paidRenovations(farmId) == homes.paidRenovations(farmId)
                     && restored.finish(farmId,"Floor_ATTIC").equals("5"), "Farm-scoped save round trip");
@@ -868,7 +1076,7 @@ public class FarmhouseExteriorGameTests {
                 home.putInt("Tier",2);
             }
         }
-        var homes = FarmhouseUpgrades.load(saved,level.registryAccess());
+        var homes = FarmhouseUpgrades.load(saved);
         server.overworld().getDataStorage().set("stardew_farmhouses",homes);
         return homes;
     }
@@ -976,7 +1184,7 @@ public class FarmhouseExteriorGameTests {
                     && level.getBlockState(shelf).getValue(com.stardew.craft.block.decor.MapDecorStaticBlock.FACING)==net.minecraft.core.Direction.WEST,
                     "Place and rotate the new bookcase in the married farmer's home");
             checkRoomFurniture(helper,level,west);
-            var restored = FarmhouseUpgrades.load(homes.save(new net.minecraft.nbt.CompoundTag()),level.registryAccess());
+            var restored = FarmhouseUpgrades.load(homes.save(new net.minecraft.nbt.CompoundTag()));
             helper.assertTrue(restored.installedRoom(west.getInstanceId()).equals("elliott"),"Save the installed study with its farm");
 
             partner.putString("NpcId","emily");

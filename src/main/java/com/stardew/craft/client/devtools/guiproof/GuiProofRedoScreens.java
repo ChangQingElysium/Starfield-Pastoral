@@ -113,7 +113,8 @@ final class GuiProofRedoScreens {
                 new com.stardew.craft.network.overnight.OvernightSettlementPayload.ShippedItem(new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.COPPER_INGOT, 5), 3, 60)),
                 new com.stardew.craft.network.overnight.OvernightSettlementPayload.OvernightContext(12, 0, 1, 13, 0, 1, "sunny", false, false, 0), List.of())).settle(100);
         r.add("farm_setup", "FarmSelectionScreen", () -> new com.stardew.craft.client.gui.FarmSelectionScreen());
-        r.add("profile_setup", "PlayerProfileSetupScreen", () -> new com.stardew.craft.client.gui.PlayerProfileSetupScreen());
+        r.add("profile_setup", "SdvProfileScreen", () -> new com.stardew.craft.client.gui.SdvProfileScreen());
+        r.add("wizard_profile", "SdvProfileScreen", () -> new com.stardew.craft.client.gui.SdvProfileScreen(java.util.UUID.randomUUID()));
         r.add("farm_join_select", "FarmJoinSelectScreen", () -> new com.stardew.craft.client.gui.FarmJoinSelectScreen(List.of(
                 new FarmListSyncPayload.FarmEntry(FARM_ALEX, "Alex", "Sunny Acres", "standard", 2, true),
                 new FarmListSyncPayload.FarmEntry(FARM_EMILY, "Emily", "Riverside", "riverland", 2, false))));

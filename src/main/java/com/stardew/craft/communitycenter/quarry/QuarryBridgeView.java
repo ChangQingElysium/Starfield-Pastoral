@@ -21,7 +21,9 @@ import java.util.UUID;
 @EventBusSubscriber(modid = "stardewcraft")
 public final class QuarryBridgeView {
     private static final ChunkPos CHUNK = new ChunkPos(new BlockPos(138, 80, -117));
-    private static final Map<UUID, Boolean> shown = new HashMap<>();
+    private record BridgeView(boolean intact, int finishedRows) {}
+
+    private static final Map<UUID, BridgeView> shown = new HashMap<>();
     private QuarryBridgeView() {}
 
     private static boolean intact(ServerPlayer player) {
@@ -47,6 +49,13 @@ public final class QuarryBridgeView {
         return timber(pos, actual, intact(player));
     }
 
+    public static BlockState interactionView(ServerPlayer player, BlockPos pos, BlockState actual) {
+        if (!inBreak(pos) || player.level().dimension() != ModDimensions.STARDEW_VALLEY) return actual;
+        var view = shown.get(player.getUUID());
+        return timber(pos, actual, intact(player) || WillyRepairNight.watchingBridge(player)
+                && view != null && pos.getZ() + 119 < view.finishedRows());
+    }
+
     private static void send(ServerPlayer player, boolean intact, int finishedRows) {
         // Individual ends of the transverse deck boards and the longitudinal edge beams.
         for (int z = -119; z <= -115; z++) {
@@ -58,7 +67,7 @@ public final class QuarryBridgeView {
                         timber(pos, actual, intact || z + 119 < finishedRows)));
             }
         }
-        shown.put(player.getUUID(), intact);
+        shown.put(player.getUUID(), new BridgeView(intact, finishedRows));
     }
 
     @SubscribeEvent public static void watch(ChunkWatchEvent.Watch event) {
@@ -67,10 +76,13 @@ public final class QuarryBridgeView {
     }
 
     @SubscribeEvent public static void tick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 10 != 0
-                || player.level().dimension() != ModDimensions.STARDEW_VALLEY || !com.stardew.craft.interior.door.CabinDoorViews.contains(player, CHUNK)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player)
+                || player.level().dimension() != ModDimensions.STARDEW_VALLEY) return;
+        QuarryAccessManager.enforce(player);
+        if (player.tickCount % 10 != 0 || !com.stardew.craft.interior.door.CabinDoorViews.contains(player, CHUNK)) return;
         boolean intact = intact(player);
-        if (!Boolean.valueOf(intact).equals(shown.get(player.getUUID()))) send(player, intact, 0);
+        var view = shown.get(player.getUUID());
+        if (view == null || view.intact() != intact) send(player, intact, 0);
     }
 
     /** Lay the five existing timber rows into this viewer’s crossing during the overnight shot. */

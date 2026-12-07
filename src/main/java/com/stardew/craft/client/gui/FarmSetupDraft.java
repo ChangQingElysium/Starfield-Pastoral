@@ -19,6 +19,7 @@ final class FarmSetupDraft {
     String petVariant = "stardewcraft:cat0", petName = "";
     String shirtId = StartingClothing.DEFAULT_SHIRT, pantsId = StartingClothing.DEFAULT_PANTS;
     int selected;
+    int pantsRgb = StartingClothing.DEFAULT_STARTER_PANTS_COLOR;
     boolean male = true, forceCancelPending, remixedBundles;
 
     FarmSetupDraft(List<StardewFarmLayoutPreview> layouts, List<StardewFarmSelectionOptions.Option> options) {
@@ -58,6 +59,6 @@ final class FarmSetupDraft {
     FarmSelectionSubmitPayload payload() {
         if (!missingField(false).isEmpty()) throw new IllegalStateException("Incomplete farm setup");
         return new FarmSelectionSubmitPayload(layout().id().toString(), farmName.trim(), forceCancelPending,
-                preferredName.trim(), favoriteThing.trim(), male, Map.copyOf(configurations.get(layout().id())), petVariant, petName.trim(), shirtId, pantsId, 0, remixedBundles);
+                preferredName.trim(), favoriteThing.trim(), male, Map.copyOf(configurations.get(layout().id())), petVariant, petName.trim(), shirtId, StartingClothing.pantsChoice(pantsId, pantsRgb), 0, remixedBundles);
     }
 }

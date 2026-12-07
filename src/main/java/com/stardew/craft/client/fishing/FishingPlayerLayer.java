@@ -35,14 +35,14 @@ public final class FishingPlayerLayer extends RenderLayer<AbstractClientPlayer,P
 
     @Override public void render(PoseStack stack,MultiBufferSource buffers,int light,AbstractClientPlayer player,
                                  float limbSwing,float limbSwingAmount,float partial,float age,float headYaw,float headPitch) {
-        if(!FishingPresentationClient.worldOwned(player)||FishingPresentationClient.firstPerson(player))return;
+        if(!FishingPresentationClient.worldOwned(player))return;
         var state=FishingPresentationClient.state(player);if(state==null)return;
         // setupAnim has already sampled this exact pose for the body. Do not advance it a second time.
         Vec3 camera=Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
         var modelToWorld=new Matrix4f().translation((float)camera.x,(float)camera.y,(float)camera.z).mul(stack.last().pose());
+        modelToWorld.translate(0,FishingPlayerPose.crouchOffset(getParentModel())/16,0);
         var actor=actor(modelToWorld,player.getMainArm()==HumanoidArm.LEFT);
         state.playerModelTransform=new Matrix4f(FishingPresentationClient.baseActorTransform(player,partial)).invert().mul(actor);
-        var worldStack=new PoseStack();worldStack.translate(-camera.x,-camera.y,-camera.z);
-        FishingPresentationRenderer.render(player,state,actor,worldStack,buffers,light,false);
+        state.bodyRendered=true;
     }
 }

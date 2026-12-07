@@ -41,6 +41,8 @@ public final class TwoCellDecorModels {
                         || state.getRenderShape() != RenderShape.MODEL) continue;
                 var main = BlockModelShaper.stateToModelLocation(state);
                 var upperState = state.setValue(MapDecorStaticBlock.PART, MapDecorStaticBlock.Part.EXTENSION);
+                // Some machine extensions only reserve space. Their main model draws both cells.
+                if (upperState.getRenderShape() != RenderShape.MODEL) continue;
                 var upper = BlockModelShaper.stateToModelLocation(upperState);
                 if (!(models.get(main) instanceof SimpleBakedModel body)
                         || !(models.get(upper) instanceof SimpleBakedModel empty)) continue;

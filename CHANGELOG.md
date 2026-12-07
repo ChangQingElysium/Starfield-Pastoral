@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.7.0fix3
+
+- 蝙蝠、闹鬼骷髅、苍蝇和熔岩精灵按原版方式追击：撞到农夫后会冲过去再绕回来，不再贴在身上每秒多打一下。
+- Bats, Haunted Skulls, Flies and Magma Sprites now chase as in the original: after hitting the farmer they fly through and circle back instead of clinging and striking every second.
+- 镜头离玩家较远的剧情（如莱纳斯的帐篷剧情）会先加载镜头所在区域，不再拍到缺失的地形或星空。
+- Cutscenes filmed far from the player, such as Linus's tent event, now load the filmed area first instead of showing missing terrain.
+- 海莉的奶牛照片改在玛妮谷仓的牛栏里拍摄，构图与原版一致。
+- Haley's cow photos are now taken in the stalls of Marnie's barn, framed as in the original.
+- 新建农场和农夫档案界面按原版角色创建界面重做，裤子颜色会随存档保存。
+- Redid the new-farm and farmer profile forms after the original character creation screen. The chosen pants colour is saved.
+- JEI 图鉴新增“地点”页，按季节列出各地的野生采集物和远古斑点产出。
+- The JEI archive adds a Places page listing each location's seasonal forage and artifact spot finds.
+- 修复与第一人称模型模组同时使用时手持工具导致的栈溢出。
+- Fixed a stack overflow when holding tools alongside the First-person Model mod.
+- 武器 tooltip 中的属性和技能图标恢复原有颜色，不再显示成黑色剪影。
+- Weapon tooltip stat and skill icons keep their colours again instead of showing as black silhouettes.
+- 制作页配方提示的标题改回“原料”，原料图标与对应行对齐。
+- The crafting page recipe tooltip heading reads "原料" again in Chinese, and each ingredient icon sits on its own line.
+- 恢复 JEI 图鉴在德、西、法、匈、意、日、韩、葡、俄、土十种语言中的翻译，并补全“地点”页文字。
+- Restored the JEI archive translations in German, Spanish, French, Hungarian, Italian, Japanese, Korean, Portuguese, Russian and Turkish, including the new Places page.
+
 ## 0.7.0
 
 ### 更新日志（中文）

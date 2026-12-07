@@ -2899,6 +2899,7 @@ public final class TailoringGameTests {
             setDate(clock, 85);
             if (artifactSpot) return regionalArtifact(h, farmer, "forest", "Forest", root);
             // The quarry permits survival tilling outside a farm, where winter forage can drop.
+            PlayerDataManager.getPlayerData(farmer).addMailFlag(com.stardew.craft.communitycenter.state.CCStoryFlags.CC_CRAFTS_ROOM);
             farmer.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(pos.above()));
             var saved = valley.level.getBlockState(pos);
             var hoe = ModItems.HOE.toStack();
@@ -3134,8 +3135,7 @@ public final class TailoringGameTests {
             var counter = new BlockPos(-145, 65, 130);
             farm.markInitialized();
             // Reload a farm at each saved tier. Robin's paid construction is exercised in FarmhouseExteriorGameTests.
-            var loadHomes = priorHomes.getClass().getDeclaredMethod("load", net.minecraft.nbt.CompoundTag.class,
-                    net.minecraft.core.HolderLookup.Provider.class);
+            var loadHomes = priorHomes.getClass().getDeclaredMethod("load", net.minecraft.nbt.CompoundTag.class); // PORT: 1.20.1 reads homes without a registry lookup
             loadHomes.setAccessible(true);
             var recipes = com.stardew.craft.data.OriginalCollectionRequirements.INSTANCE.crafting().subList(0, 30);
             for (var id : recipes.subList(0, 29)) data.recordRecipeCrafted(id, 2);
@@ -3148,7 +3148,7 @@ public final class TailoringGameTests {
                 var tag = new net.minecraft.nbt.CompoundTag();
                 tag.put("Homes", homes);
                 storage.set("stardew_farmhouses", (com.stardew.craft.farm.FarmhouseUpgrades)
-                        loadHomes.invoke(null, tag, valley.level.registryAccess()));
+                        loadHomes.invoke(null, tag));
                 if (tier == 1) {
                     data.setTicketPrizesClaimed(5);
                     var carpenter = com.stardew.craft.shop.ShopRegistry.get("CarpenterShop");

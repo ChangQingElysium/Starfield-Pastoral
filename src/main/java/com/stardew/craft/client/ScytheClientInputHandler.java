@@ -32,6 +32,7 @@ public final class ScytheClientInputHandler {
 	public static void onClientTick(ClientTickEvent.Post event) {
 		Minecraft mc = Minecraft.getInstance();
 		if (mc.player == null || mc.level == null) {
+			wasAttackDown = false;
 			ScytheSwingAnimationState.reset();
 			return;
 		}
@@ -53,12 +54,12 @@ public final class ScytheClientInputHandler {
 		boolean isAttackDown = mc.options.keyAttack.isDown();
 		if (isAttackDown && !wasAttackDown) {
 			// 冷却期间：不应进入下一段动画，也不应产生任何效果（不挥舞、不发包）。
-			if (player.getCooldowns().isOnCooldown(mainHandStack.getItem())) {
+			if (player.getCooldowns().isOnCooldown(mainHandStack.getItem()) || (scythe && ScytheSwingAnimationState.isActive())) {
 				wasAttackDown = true;
 				return;
 			}
 
-			ScytheSwingAnimationState.start();
+			ScytheSwingAnimationState.start(player);
 			player.swing(InteractionHand.MAIN_HAND);
 			PacketDistributor.sendToServer(new ScytheSwingPayload());
 		}

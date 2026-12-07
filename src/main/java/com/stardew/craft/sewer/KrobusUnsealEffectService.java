@@ -6,6 +6,7 @@ import com.stardew.craft.sound.ModSounds;
 import com.stardew.craft.time.StardewSimulationTaskScheduler;
 import com.stardew.craft.weather.ModParticles;
 import com.stardew.craft.world.MutantBugLairService;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -52,8 +53,10 @@ public final class KrobusUnsealEffectService {
     }
 
     public static boolean isInSewer(Entity entity) {
-        if (entity.level().dimension() != ModDimensions.STARDEW_VALLEY) return false;
-        var pos = entity.blockPosition();
+        return entity.level().dimension() == ModDimensions.STARDEW_VALLEY && isInSewer(entity.blockPosition());
+    }
+
+    public static boolean isInSewer(BlockPos pos) {
         return pos.getX() >= -1 && pos.getX() <= 39 && pos.getY() >= 49 && pos.getY() <= 58
                 && pos.getZ() >= 36 && pos.getZ() <= 67;
     }

@@ -3,7 +3,6 @@ package com.stardew.craft.integration.jei;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModTags;
 import com.stardew.craft.fishing.data.FishingDataManager;
-import com.stardew.craft.fishing.data.SpawnFishRule;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.item.SecretNoteItem;
 import com.stardew.craft.item.SpecificBaitItem;
@@ -72,13 +71,13 @@ import java.util.function.Function;
 public class StardewJeiPlugin implements IModPlugin {
     public static final ResourceLocation PLUGIN_ID = new ResourceLocation(StardewCraft.MODID, "jei_plugin");
     private static volatile IJeiRuntime runtime;
-    private static volatile List<FishingInfoCategory.DisplayEntry> publishedFishingRecipes = List.of();
-    private static volatile Map<ResourceLocation, List<ArtisanJeiRecipe>> publishedArtisanRecipes = Map.of();
-    private static volatile List<StardewCraftingCategory.DisplayRecipe> publishedCraftingRecipes = List.of();
-    private static volatile List<CookingRecipeCategory.DisplayRecipe> publishedCookingRecipes = List.of();
-    private static volatile List<ShopInfoCategory.DisplayEntry> publishedShopRecipes = List.of();
-    private static volatile List<GeodeProcessingCategory.DisplayEntry> publishedGeodeRecipes = List.of();
-    private static volatile List<FishPondInfoCategory.DisplayEntry> publishedFishPondRecipes = List.of();
+
+    /** The live JEI runtime, or null before JEI is ready. */
+    public static IJeiRuntime runtime() {
+        return runtime;
+    }
+    private static volatile List<com.stardew.craft.integration.jei.archive.ArchivePage> publishedBasePages = List.of();
+    private static volatile List<com.stardew.craft.integration.jei.archive.ArchivePage> publishedGiftPages = List.of();
 
     @Override
     public ResourceLocation getPluginUid() {
@@ -89,30 +88,19 @@ public class StardewJeiPlugin implements IModPlugin {
     public void registerCategories(@SuppressWarnings("null") IRecipeCategoryRegistration registration) {
         var guiHelper = registration.getJeiHelpers().getGuiHelper();
         JeiPortraitCache.preload(guiHelper, JeiPortraitCache.SHOP_NPC_IDS);
-        registration.addRecipeCategories(new FishingInfoCategory(guiHelper));
-
-        // Register a stable category for every supported machine before server data arrives.
-        for (MachineJeiRegistry.Machine machine : MachineJeiRegistry.all()) {
-            ItemStack machineIcon = ArtisanRecipeCategory.itemStack(machine.itemId().toString());
-            if (machineIcon.isEmpty()) {
-                StardewCraft.LOGGER.error("Cannot register JEI category for missing machine item {}", machine.itemId());
-                continue;
-            }
-            registration.addRecipeCategories(new ArtisanRecipeCategory(guiHelper, machine, machineIcon));
+        // The archive is registered first so it is the first tab for both R and U.
+        for (var tab : com.stardew.craft.integration.jei.archive.ArchiveTab.values()) {
+            registration.addRecipeCategories(new com.stardew.craft.integration.jei.archive.ItemArchiveCategory(tab));
         }
 
-        registration.addRecipeCategories(new ShopInfoCategory(guiHelper));
-        registration.addRecipeCategories(new GeodeProcessingCategory(guiHelper));
-        registration.addRecipeCategories(new FishPondInfoCategory(guiHelper));
-        registration.addRecipeCategories(new StardewCraftingCategory(guiHelper));
-        registration.addRecipeCategories(new CookingRecipeCategory(guiHelper));
+        // Crafting, cooking and machine recipes live in the archive tabs (制作 / 用途 / 机器 / 烹饪).
     }
 
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
         IIngredientManager ingredientManager = registration.getJeiHelpers().getIngredientManager();
 
-        // MinecraftForge render and mouse events already run inside the Stardew canvas.
+        // Screen render and mouse events run inside the Stardew canvas.
         // JEI needs the same slot coordinates as the screen on both paths.
         registration.addGuiScreenHandler(com.stardew.craft.client.gui.ClothingDyeScreen.class, StardewJeiPlugin::fullScreenProperties);
         registerExtraAreas(registration, com.stardew.craft.client.gui.DyePotsScreen.class, com.stardew.craft.client.gui.DyePotsScreen::jeiGuiExtraAreas);
@@ -121,9 +109,11 @@ public class StardewJeiPlugin implements IModPlugin {
         registerContainer(registration, ElevatorScreen.class);
         registerContainer(registration, FishPondManagerScreen.class);
         registerContainer(registration, SiloManagerScreen.class);
-        registerContainer(registration, TreasureChestScreen.class);
-        registerContainer(registration, SpecialOrderDropBoxScreen.class);
-        registerContainer(registration, BundleRewardScreen.class);
+        registerExtraAreas(registration, TreasureChestScreen.class, TreasureChestScreen::jeiGuiExtraAreas);
+        registerExtraAreas(registration, SpecialOrderDropBoxScreen.class, SpecialOrderDropBoxScreen::jeiGuiExtraAreas);
+        registerExtraAreas(registration, BundleRewardScreen.class, BundleRewardScreen::jeiGuiExtraAreas);
+        registerExtraAreas(registration, com.stardew.craft.client.gui.GilRewardScreen.class,
+                com.stardew.craft.client.gui.GilRewardScreen::jeiGuiExtraAreas);
         registration.addGuiScreenHandler(BundleScreen.class, screen -> {
             if (screen.width <= 1 || screen.height <= 1) return null;
             if (!screen.showsDonationInventory()) return fullScreenProperties(screen);
@@ -264,7 +254,6 @@ public class StardewJeiPlugin implements IModPlugin {
     private record ScreenProperties(Class<? extends Screen> screenClass, int guiLeft, int guiTop,
                                     int guiXSize, int guiYSize, int screenWidth, int screenHeight)
             implements IGuiProperties {
-        // PORT(1.20.1): JEI 15 IGuiProperties uses getter names.
         @Override public Class<? extends Screen> getScreenClass() { return screenClass; }
         @Override public int getGuiLeft() { return guiLeft; }
         @Override public int getGuiTop() { return guiTop; }
@@ -272,6 +261,25 @@ public class StardewJeiPlugin implements IModPlugin {
         @Override public int getGuiYSize() { return guiYSize; }
         @Override public int getScreenWidth() { return screenWidth; }
         @Override public int getScreenHeight() { return screenHeight; }
+    }
+
+    /** Chinese and English names both find our items, villagers and monsters; flavoured goods are found by source. */
+    @Override
+    public void registerIngredientAliases(mezz.jei.api.registration.IIngredientAliasRegistration registration) {
+        com.stardew.craft.integration.jei.archive.ArchiveAliases.register(registration);
+    }
+
+    /** Villagers and monsters are archive ingredients of their own (learned from Lookup Anything). */
+    @Override
+    public void registerIngredients(mezz.jei.api.registration.IModIngredientRegistration registration) {
+        registration.register(com.stardew.craft.integration.jei.archive.ArchiveBeings.VILLAGER,
+                com.stardew.craft.integration.jei.archive.ArchiveBeings.villagers(),
+                new com.stardew.craft.integration.jei.archive.ArchiveBeings.VillagerHelper(),
+                new com.stardew.craft.integration.jei.archive.ArchiveBeings.VillagerRenderer());
+        registration.register(com.stardew.craft.integration.jei.archive.ArchiveBeings.MONSTER,
+                com.stardew.craft.integration.jei.archive.ArchiveBeings.monsterList(),
+                new com.stardew.craft.integration.jei.archive.ArchiveBeings.MonsterHelper(),
+                new com.stardew.craft.integration.jei.archive.ArchiveBeings.MonsterRenderer());
     }
 
     @Override
@@ -311,74 +319,24 @@ public class StardewJeiPlugin implements IModPlugin {
     @SuppressWarnings("null")
     @Override
     public void registerRecipes(@SuppressWarnings("null") IRecipeRegistration registration) {
-        // Fishing info
-        List<FishingInfoCategory.DisplayEntry> fishingRecipes = buildFishingEntries();
-        
-        if (!fishingRecipes.isEmpty()) {
-            registration.addRecipes(FishingInfoCategory.RECIPE_TYPE, fishingRecipes);
-            StardewCraft.LOGGER.info("Registered {} one-per-item fishing information pages for JEI",
-                    fishingRecipes.size());
-        } else {
+        var archivePages = com.stardew.craft.integration.jei.archive.ArchivePages.basePages();
+        byTab(archivePages).forEach((tab, pages) -> registration.addRecipes(tab.type, pages));
+        publishedBasePages = List.copyOf(archivePages);
+        var giftPages = com.stardew.craft.integration.jei.archive.ArchivePages.giftPages();
+        if (!giftPages.isEmpty()) {
+            registration.addRecipes(com.stardew.craft.integration.jei.archive.ArchiveTab.GIFTS.type, giftPages);
+        }
+        publishedGiftPages = List.copyOf(giftPages);
+        StardewCraft.LOGGER.info("Registered {} archive pages and {} gift pages for JEI", archivePages.size(), giftPages.size());
+
+        // Fishing information lives in the archive's 钓鱼 tab, fish pond products in its 鱼塘 tab.
+        if (FishingDataManager.get().getAllFishRules().isEmpty()) {
             StardewCraft.LOGGER.warn("No fishing rules loaded when registering JEI recipes!");
         }
-        publishedFishingRecipes = List.copyOf(fishingRecipes);
 
-        // Artisan machine recipes — per machine
-        int totalArtisan = 0;
-        Map<ResourceLocation, List<ArtisanJeiRecipe>> artisanRecipes = new LinkedHashMap<>();
-        for (MachineJeiRegistry.Machine machine : MachineJeiRegistry.all()) {
-            List<ArtisanJeiRecipe> recipes = ArtisanJeiRecipeFactory.build(machine);
-            artisanRecipes.put(machine.id(), recipes);
-            if (!recipes.isEmpty()) {
-                registration.addRecipes(machine.recipeType(), recipes);
-                totalArtisan += recipes.size();
-            }
-        }
-        if (totalArtisan > 0) {
-            StardewCraft.LOGGER.info("Registered {} artisan machine recipes across {} machines for JEI",
-                    totalArtisan, MachineJeiRegistry.all().size());
-        }
-        publishedArtisanRecipes = Map.copyOf(artisanRecipes);
+        // Shop catalogues live in the archive's 货单 tab.
+        // Geode contents live in the archive's 开出 tab.
 
-        // Shop info
-        var shopEntries = ShopInfoCategory.buildAllEntries();
-        if (!shopEntries.isEmpty()) {
-            registration.addRecipes(ShopInfoCategory.RECIPE_TYPE, shopEntries);
-            StardewCraft.LOGGER.info("Registered {} shop info entries for JEI", shopEntries.size());
-        }
-        publishedShopRecipes = List.copyOf(shopEntries);
-
-        // Geode processing
-        var geodeEntries = GeodeProcessingCategory.buildAllEntries();
-        if (!geodeEntries.isEmpty()) {
-            registration.addRecipes(GeodeProcessingCategory.RECIPE_TYPE, geodeEntries);
-            StardewCraft.LOGGER.info("Registered {} geode processing entries for JEI", geodeEntries.size());
-        }
-        publishedGeodeRecipes = List.copyOf(geodeEntries);
-
-        // Fish pond products, including source-flavoured roe.
-        var fishPondEntries = FishPondInfoCategory.buildAllEntries();
-        if (!fishPondEntries.isEmpty()) {
-            registration.addRecipes(FishPondInfoCategory.RECIPE_TYPE, fishPondEntries);
-            StardewCraft.LOGGER.info("Registered {} fish pond product entries for JEI", fishPondEntries.size());
-        }
-        publishedFishPondRecipes = List.copyOf(fishPondEntries);
-
-        // Stardew crafting
-        var craftingRecipes = StardewCraftingCategory.buildAllRecipes();
-        if (!craftingRecipes.isEmpty()) {
-            registration.addRecipes(StardewCraftingCategory.RECIPE_TYPE, craftingRecipes);
-            StardewCraft.LOGGER.info("Registered {} stardew crafting recipes for JEI", craftingRecipes.size());
-        }
-        publishedCraftingRecipes = List.copyOf(craftingRecipes);
-
-        // Cooking
-        var cookingRecipes = CookingRecipeCategory.buildAllRecipes();
-        if (!cookingRecipes.isEmpty()) {
-            registration.addRecipes(CookingRecipeCategory.RECIPE_TYPE, cookingRecipes);
-            StardewCraft.LOGGER.info("Registered {} cooking recipes for JEI", cookingRecipes.size());
-        }
-        publishedCookingRecipes = List.copyOf(cookingRecipes);
 
         // Hide items tagged stardewcraft:hidden
         hideTaggedItems(registration);
@@ -404,84 +362,30 @@ public class StardewJeiPlugin implements IModPlugin {
         }
 
         IRecipeManager recipeManager = currentRuntime.getRecipeManager();
-        List<FishingInfoCategory.DisplayEntry> fishingRecipes = buildFishingEntries();
-        refreshRecipeTypeBySignature(recipeManager, FishingInfoCategory.RECIPE_TYPE,
-                publishedFishingRecipes, fishingRecipes,
-                FishingInfoCategory.DisplayEntry::contentSignature);
-        publishedFishingRecipes = List.copyOf(fishingRecipes);
+        var giftPages = com.stardew.craft.integration.jei.archive.ArchivePages.giftPages();
+        refreshRecipeTypeBySignature(recipeManager, com.stardew.craft.integration.jei.archive.ArchiveTab.GIFTS.type,
+                publishedGiftPages, giftPages, com.stardew.craft.integration.jei.archive.ArchivePage::signature);
+        publishedGiftPages = List.copyOf(giftPages);
 
-        Map<ResourceLocation, List<ArtisanJeiRecipe>> artisanRecipes = new LinkedHashMap<>();
-        for (MachineJeiRegistry.Machine machine : MachineJeiRegistry.all()) {
-            List<ArtisanJeiRecipe> recipes = ArtisanJeiRecipeFactory.build(machine);
-            artisanRecipes.put(machine.id(), recipes);
-            refreshArtisanRecipeType(recipeManager, machine.recipeType(),
-                    publishedArtisanRecipes.getOrDefault(machine.id(), List.of()), recipes);
+        // Machine rules, crafting and cooking arrive with server data; rebuild the archive tabs that read them.
+        var basePages = com.stardew.craft.integration.jei.archive.ArchivePages.basePages();
+        var oldByTab = byTab(publishedBasePages);
+        var newByTab = byTab(basePages);
+        for (var tab : com.stardew.craft.integration.jei.archive.ArchiveTab.values()) {
+            if (tab == com.stardew.craft.integration.jei.archive.ArchiveTab.GIFTS) continue;
+            refreshRecipeTypeBySignature(recipeManager, tab.type, oldByTab.getOrDefault(tab, List.of()),
+                    newByTab.getOrDefault(tab, List.of()), com.stardew.craft.integration.jei.archive.ArchivePage::signature);
         }
-        publishedArtisanRecipes = Map.copyOf(artisanRecipes);
+        publishedBasePages = List.copyOf(basePages);
 
-        List<StardewCraftingCategory.DisplayRecipe> craftingRecipes =
-                List.copyOf(StardewCraftingCategory.buildAllRecipes());
-        refreshRecipeTypeBySignature(recipeManager, StardewCraftingCategory.RECIPE_TYPE,
-                publishedCraftingRecipes, craftingRecipes,
-                StardewCraftingCategory.DisplayRecipe::contentSignature);
-        publishedCraftingRecipes = craftingRecipes;
-
-        List<CookingRecipeCategory.DisplayRecipe> cookingRecipes =
-                List.copyOf(CookingRecipeCategory.buildAllRecipes());
-        refreshRecipeTypeBySignature(recipeManager, CookingRecipeCategory.RECIPE_TYPE,
-                publishedCookingRecipes, cookingRecipes,
-                CookingRecipeCategory.DisplayRecipe::contentSignature);
-        publishedCookingRecipes = cookingRecipes;
-
-        com.stardew.craft.client.ClientJeiCatalog.Snapshot serverCatalog =
-                com.stardew.craft.client.ClientJeiCatalog.snapshot();
-        boolean hasServerCatalog = serverCatalog.synced();
-        List<ShopInfoCategory.DisplayEntry> shopRecipes = hasServerCatalog
-                ? serverCatalog.shops().stream()
-                            .map(entry -> new ShopInfoCategory.DisplayEntry(
-                                    entry.item(), entry.shopId(), entry.ownerNpcId(), entry.price(), entry.stock(),
-                                    entry.tradeItem(), entry.tradeItemCount(), entry.purchaseStack(),
-                                    entry.seasons(), entry.minYear(), entry.minMineLevel(),
-                                    entry.mailRequired(), entry.dayOfWeek(), entry.dayOfMonthParity(),
-                                    entry.conditional(), entry.conditionTokens(), entry.recipe()))
-                            .toList()
-                : ShopInfoCategory.buildAllEntries();
-        refreshRecipeTypeBySignature(recipeManager, ShopInfoCategory.RECIPE_TYPE,
-                publishedShopRecipes, shopRecipes, ShopInfoCategory.DisplayEntry::contentSignature);
-        publishedShopRecipes = List.copyOf(shopRecipes);
-
-        List<GeodeProcessingCategory.DisplayEntry> geodeRecipes = new ArrayList<>(
-                GeodeProcessingCategory.buildAllEntries());
-        refreshRecipeTypeBySignature(recipeManager, GeodeProcessingCategory.RECIPE_TYPE,
-                publishedGeodeRecipes, geodeRecipes,
-                GeodeProcessingCategory.DisplayEntry::contentSignature);
-        publishedGeodeRecipes = List.copyOf(geodeRecipes);
-
-        List<FishPondInfoCategory.DisplayEntry> fishPondRecipes = hasServerCatalog
-                ? serverCatalog.fishPonds().stream()
-                            .map(entry -> new FishPondInfoCategory.DisplayEntry(
-                                    entry.fish(), entry.output(), entry.requiredPopulation(),
-                                    entry.outputChance(), entry.dailyMinChance(), entry.dailyMaxChance(),
-                                    entry.minCount(), entry.maxCount(), entry.bonusCountPossible()))
-                            .toList()
-                : FishPondInfoCategory.buildAllEntries();
-        refreshRecipeTypeBySignature(recipeManager, FishPondInfoCategory.RECIPE_TYPE,
-                publishedFishPondRecipes, fishPondRecipes,
-                FishPondInfoCategory.DisplayEntry::contentSignature);
-        publishedFishPondRecipes = List.copyOf(fishPondRecipes);
-
-        StardewCraft.LOGGER.info("Refreshed JEI from synced server content: {} fishing, {} artisan, {} crafting, {} cooking, {} shop, {} geode, {} fish pond recipes",
-                fishingRecipes.size(), artisanRecipes.values().stream().mapToInt(List::size).sum(),
-                craftingRecipes.size(), cookingRecipes.size(), publishedShopRecipes.size(),
-                publishedGeodeRecipes.size(), publishedFishPondRecipes.size());
+        StardewCraft.LOGGER.info("Refreshed JEI from synced server content: {} archive pages", basePages.size());
     }
 
-    static List<SpawnFishRule> buildFishingRecipes() {
-        return FishingInfoCategory.deduplicateRules(FishingDataManager.get().getAllFishRules());
-    }
-
-    static List<FishingInfoCategory.DisplayEntry> buildFishingEntries() {
-        return FishingInfoCategory.buildEntries(FishingDataManager.get().getAllFishRules());
+    private static Map<com.stardew.craft.integration.jei.archive.ArchiveTab, List<com.stardew.craft.integration.jei.archive.ArchivePage>> byTab(
+            List<com.stardew.craft.integration.jei.archive.ArchivePage> pages) {
+        Map<com.stardew.craft.integration.jei.archive.ArchiveTab, List<com.stardew.craft.integration.jei.archive.ArchivePage>> out = new LinkedHashMap<>();
+        for (var page : pages) out.computeIfAbsent(com.stardew.craft.integration.jei.archive.ArchiveTab.of(page), k -> new ArrayList<>()).add(page);
+        return out;
     }
 
     private static <T> void refreshRecipeTypeBySignature(
@@ -498,62 +402,26 @@ public class StardewJeiPlugin implements IModPlugin {
         if (!replacement.isEmpty()) recipeManager.addRecipes(recipeType, replacement);
     }
 
-    private static void refreshArtisanRecipeType(
-            IRecipeManager recipeManager,
-            RecipeType<ArtisanJeiRecipe> recipeType,
-            List<ArtisanJeiRecipe> previous,
-            List<ArtisanJeiRecipe> replacement
-    ) {
-        List<String> previousSignatures = previous.stream()
-                .map(ArtisanJeiRecipe::contentSignature)
-                .toList();
-        List<String> replacementSignatures = replacement.stream()
-                .map(ArtisanJeiRecipe::contentSignature)
-                .toList();
-        if (previousSignatures.equals(replacementSignatures)) {
-            return;
-        }
-        if (!previous.isEmpty()) {
-            recipeManager.hideRecipes(recipeType, previous);
-        }
-        if (!replacement.isEmpty()) {
-            recipeManager.addRecipes(recipeType, replacement);
-        }
-    }
-
     @SuppressWarnings("null")
     @Override
     public void registerRecipeCatalysts(@SuppressWarnings("null") IRecipeCatalystRegistration registration) {
-        // Fishing rods → fishing info
-        registration.addRecipeCatalyst(VanillaTypes.ITEM_STACK, new ItemStack(ModItems.FISHING_ROD.get()), FishingInfoCategory.RECIPE_TYPE);
-        registration.addRecipeCatalyst(VanillaTypes.ITEM_STACK, new ItemStack(ModItems.TRAINING_ROD.get()), FishingInfoCategory.RECIPE_TYPE);
-        registration.addRecipeCatalyst(VanillaTypes.ITEM_STACK, new ItemStack(ModItems.FIBERGLASS_ROD.get()), FishingInfoCategory.RECIPE_TYPE);
-        registration.addRecipeCatalyst(VanillaTypes.ITEM_STACK, new ItemStack(ModItems.IRIDIUM_ROD.get()), FishingInfoCategory.RECIPE_TYPE);
-        registration.addRecipeCatalyst(VanillaTypes.ITEM_STACK, new ItemStack(ModItems.ADVANCED_IRIDIUM_ROD.get()), FishingInfoCategory.RECIPE_TYPE);
+        // Fishing rods → the archive's fishing tab.
+        registration.addRecipeCatalyst(VanillaTypes.ITEM_STACK, new ItemStack(ModItems.FISHING_ROD.get()), com.stardew.craft.integration.jei.archive.ArchiveTab.FISH.type);
+        registration.addRecipeCatalyst(VanillaTypes.ITEM_STACK, new ItemStack(ModItems.TRAINING_ROD.get()), com.stardew.craft.integration.jei.archive.ArchiveTab.FISH.type);
+        registration.addRecipeCatalyst(VanillaTypes.ITEM_STACK, new ItemStack(ModItems.FIBERGLASS_ROD.get()), com.stardew.craft.integration.jei.archive.ArchiveTab.FISH.type);
+        registration.addRecipeCatalyst(VanillaTypes.ITEM_STACK, new ItemStack(ModItems.IRIDIUM_ROD.get()), com.stardew.craft.integration.jei.archive.ArchiveTab.FISH.type);
+        registration.addRecipeCatalyst(VanillaTypes.ITEM_STACK, new ItemStack(ModItems.ADVANCED_IRIDIUM_ROD.get()), com.stardew.craft.integration.jei.archive.ArchiveTab.FISH.type);
 
-        // Artisan machines → per-machine categories
-        for (MachineJeiRegistry.Machine machine : MachineJeiRegistry.all()) {
-            ItemStack machineStack = ArtisanRecipeCategory.itemStack(machine.itemId().toString());
-            if (!machineStack.isEmpty()) {
-                registration.addRecipeCatalyst(VanillaTypes.ITEM_STACK, machineStack, machine.recipeType());
-            }
-        }
-
-        // Geode crusher → geode processing. Geodes themselves are real INPUT slots.
+        // Geode crusher → the archive's geode contents tab.
         registration.addRecipeCatalyst(VanillaTypes.ITEM_STACK,
-                new ItemStack(ModItems.GEODE_CRUSHER.get()), GeodeProcessingCategory.RECIPE_TYPE);
+                new ItemStack(ModItems.GEODE_CRUSHER.get()), com.stardew.craft.integration.jei.archive.ArchiveTab.GEODE.type);
 
-        // Fish pond manager → fish pond products.
+        // Fish pond manager → the archive's fish pond tab.
         registration.addRecipeCatalyst(VanillaTypes.ITEM_STACK,
-                new ItemStack(ModItems.FISH_POND_MANAGER.get()), FishPondInfoCategory.RECIPE_TYPE);
+                new ItemStack(ModItems.FISH_POND_MANAGER.get()), com.stardew.craft.integration.jei.archive.ArchiveTab.POND.type);
 
-        // Cooking pot → cooking
-        registration.addRecipeCatalyst(VanillaTypes.ITEM_STACK,
-                new ItemStack(ModItems.COOKING_POT.get()), CookingRecipeCategory.RECIPE_TYPE);
     }
 
-    // PORT(1.20.1): JEI 15 subtype interpreters return one uid string (NONE = "" means no subtype). JEI 19's
-    // getSubtypeData objects were injective with these legacy strings, and null data maps to NONE ("").
     private static final class PreserveSubtypeInterpreter implements IIngredientSubtypeInterpreter<ItemStack> {
         @Override
         public String apply(@SuppressWarnings("null") ItemStack stack, @SuppressWarnings("null") UidContext context) {

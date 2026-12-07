@@ -372,7 +372,7 @@ public class StardewTimeManager extends SavedData {
 
                 // 对齐 Stardew 的日结算语义：先确定“今天”的天气，再结算昨夜生长。
                 boolean greenRainYesterday = "GreenRain".equals(com.stardew.craft.weather.WeatherManager.getCurrentWeather(stardewLevel));
-                com.stardew.craft.weather.WeatherManager.applyWeatherForNewDay(stardewLevel, currentDay, getSeasonName(), totalDaysPlayed);
+                com.stardew.craft.weather.WeatherManager.applyWeatherForNewDay(stardewLevel, currentDay, getSeasonName(), totalDaysPlayed, weddingMorning);
                 com.stardew.craft.weather.GreenRainMorning.onDawn(stardewLevel);
                 com.stardew.craft.weather.ecology.GreenRainVegetation.dawn(stardewLevel, greenRainYesterday);
                 com.stardew.craft.tree.prefab.PrefabTreeRegistry.get(stardewLevel)

@@ -1205,6 +1205,23 @@ public final class NpcSpawnManager {
         return target.position();
     }
 
+    /** Read where this resident is or where the normal spawner would recover them. */
+    static Vec3 mapPosition(ServerLevel level, String npcId) {
+        var loaded = getTrackedNpc(level, npcId);
+        if (loaded != null) return loaded.isInvisible() ? null : loaded.position();
+
+        var state = NpcRuntimeDataManager.get(level).states().get(npcId);
+        if (isMiningDimensionNpc(npcId)) {
+            var saved = state == null ? null : NpcActorPersistence.currentDayPosition(level, state);
+            return saved == null ? null : new Vec3(saved.x(), saved.y(), saved.z());
+        }
+        Vec3 position = resolveRuntimeScheduleSpawn(level, npcId);
+        if (position != null) return position;
+        var defaults = NpcDataRegistry.events().get("default_spawns");
+        return defaults == null ? null : resolveConfiguredHome(level,
+                resolveSpawnPos(defaults.getAsJsonObject("spawns"), npcId, npcId));
+    }
+
     private static void moveNpcToScheduleTarget(ServerLevel level, StardewNpcEntity npc, Vec3 target, NpcRuntimeState state) {
         npc.prepareForNpcRelocation();
         npc.moveTo(target.x, target.y, target.z, yawFromSdvFacing(state.facing()), 0.0F);

@@ -12,12 +12,15 @@ import com.stardew.craft.gingerisland.IslandWildGinger;
 import com.stardew.craft.gingerisland.WildGingerBlock;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
+import com.stardew.craft.communitycenter.quarry.QuarryAccessManager;
+import com.stardew.craft.communitycenter.quarry.QuarryBridgeView;
 import com.stardew.craft.core.FarmAreaResolver;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.core.ModGameRules;
 import com.stardew.craft.farm.FarmInstance;
 import com.stardew.craft.greenhouse.GreenhouseInteriorCache;
 import com.stardew.craft.interior.PlayerInteriorAllocator;
+import com.stardew.craft.inventory.TownChestPlacement;
 import com.stardew.craft.manager.CoalForestArea;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -90,6 +93,11 @@ public class FarmAreaProtectionEvents {
         if (!(event.getPlayer() instanceof ServerPlayer player)) {
             return;
         }
+        if (QuarryAccessManager.deniesAccess(player, event.getPos())
+                || QuarryBridgeView.interactionView(player, event.getPos(), event.getState()) != event.getState()) {
+            event.setCanceled(true);
+            return;
+        }
         if (player.isCreative()) {
             return;
         }
@@ -158,7 +166,7 @@ public class FarmAreaProtectionEvents {
         }
         if (event.getState().getBlock() instanceof com.stardew.craft.gingerisland.IslandFluteBlock
                 && com.stardew.craft.gingerisland.IslandFluteBlock.beachAccess(player,event.getPos())) return;
-        if (!canBuildAt(player, event.getPos())) {
+        if (!canBuildAt(player, event.getPos()) && !TownChestPlacement.isOwnedBy(player, event.getPos())) {
             event.setCanceled(true);
             com.stardew.craft.network.GlobalHudMessagePayload.sendTo(player,
                     Component.translatable("stardewcraft.farm.build_farm_only"));
@@ -212,6 +220,7 @@ public class FarmAreaProtectionEvents {
                 player,
                 pos,
                 event.getBlockSnapshot().getReplacedBlock())) { // PORT(1.20.1): Forge name of BlockSnapshot#getState
+            TownChestPlacement.markPlaced(player, pos, event.getBlockSnapshot().getReplacedBlock());
             return;
         }
 
@@ -231,6 +240,7 @@ public class FarmAreaProtectionEvents {
      * 可被外部调用（镰刀、作物交互、工具等自定义逻辑需要统一权限检查）。
      */
     public static boolean canModifyAt(ServerPlayer player, BlockPos pos) {
+        if (QuarryAccessManager.deniesAccess(player, pos)) return false;
         if (com.stardew.craft.greenhouse.GreenhouseManager.isInGreenhouseInterior(player.serverLevel(), pos))
             return !isOriginalGreenhouseStructureBlock(player.serverLevel(), pos)
                     && (player.isCreative() || canModifyGreenhouseAt(player, player.serverLevel(), pos));
@@ -439,11 +449,9 @@ public class FarmAreaProtectionEvents {
             return;
         }
 
+        ServerPlayer player = event.getEntity() instanceof ServerPlayer serverPlayer ? serverPlayer : null;
         for (var snapshot : event.getReplacedBlockSnapshots()) {
             if (allowedGreenhouseTilling(event, level, snapshot)) continue;
-            ServerPlayer player = event.getEntity() instanceof ServerPlayer serverPlayer
-                    ? serverPlayer
-                    : null;
             if (mayCompletePlacement(
                     level,
                     player,
@@ -459,6 +467,11 @@ public class FarmAreaProtectionEvents {
                                 "stardewcraft.farm.build_farm_only"));
             }
             return;
+        }
+        if (player != null) {
+            for (var snapshot : event.getReplacedBlockSnapshots()) {
+                TownChestPlacement.markPlaced(player, snapshot.getPos(), snapshot.getReplacedBlock());
+            }
         }
     }
 
@@ -490,6 +503,15 @@ public class FarmAreaProtectionEvents {
      */
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            var state = player.level().getBlockState(event.getPos());
+            if (QuarryAccessManager.deniesAccess(player, event.getPos())
+                    || QuarryBridgeView.interactionView(player, event.getPos(), state) != state) {
+                event.setCanceled(true);
+                event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
+                return;
+            }
+        }
         if (event.getEntity() instanceof ServerPlayer player && IslandInstanceSlots.deniesModification(player, event.getPos())) {
             event.setCanceled(true);
             event.setCancellationResult(net.minecraft.world.InteractionResult.FAIL);
@@ -596,6 +618,8 @@ public class FarmAreaProtectionEvents {
                 && !(blockItem.getBlock() instanceof com.stardew.craft.gingerisland.IslandFluteBlock
                 && com.stardew.craft.gingerisland.SoutheastBeachPassage.onSoutheastShore(placePos))
                 && !blockItem.getBlock().equals(ModBlocks.TENT_KIT.get())
+                && !(event.getLevel().isEmptyBlock(placePos)
+                && TownChestPlacement.allowsAt(event.getLevel(), placePos, blockItem.getBlock().defaultBlockState()))
                 && !isPublicCrabPotItem(blockItem)) {
             // Deny only the held item's use. The clicked public block may still handle its
             // own interaction (for example, a door can open while a block is held).
@@ -678,6 +702,7 @@ public class FarmAreaProtectionEvents {
             BlockPos pos,
             net.minecraft.world.level.block.state.BlockState replacedState
     ) {
+        if (player != null && QuarryAccessManager.deniesAccess(player, pos)) return false;
         if(com.stardew.craft.building.runtime.BuildingProtection.protects(level,pos))return false;
         if (com.stardew.craft.mining.MountainLandslide.occupies(level, pos)) return false;
         // Desert.isTilePlaceable: nothing may be placed in the desert merchant's area.
@@ -695,6 +720,7 @@ public class FarmAreaProtectionEvents {
         }
         if (SandDuggy.isHole(level, pos.below()) && replacedState.isAir())
             return player != null && SandDuggy.canUse(player);
+        if (player != null && TownChestPlacement.allowsPlacement(player, pos, replacedState)) return true;
         if (player != null && level.getBlockState(pos).getBlock() instanceof com.stardew.craft.gingerisland.IslandFluteBlock
                 && replacedState.canBeReplaced() && com.stardew.craft.gingerisland.IslandFluteBlock.beachAccess(player,pos)) return true;
         if (player != null && replacedState.isAir() && level.getBlockState(pos).is(ModBlocks.TENT_KIT.get())

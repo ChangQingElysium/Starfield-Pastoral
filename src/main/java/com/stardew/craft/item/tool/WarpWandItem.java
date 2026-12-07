@@ -45,6 +45,7 @@ public class WarpWandItem extends Item implements IStardewItem {
             if (!ReturnScepterService.begin(serverPlayer)) {
                 return InteractionResultHolder.fail(stack);
             }
+            serverPlayer.swing(hand, true);
         }
         return InteractionResultHolder.consume(stack);
     }
@@ -54,8 +55,8 @@ public class WarpWandItem extends Item implements IStardewItem {
         return true;
     }
 
-    @Override
-    public boolean canBeHurtBy(@javax.annotation.Nonnull net.minecraft.world.damagesource.DamageSource source) {
+    public boolean canBeHurtBy(@javax.annotation.Nonnull ItemStack stack,
+                               @javax.annotation.Nonnull net.minecraft.world.damagesource.DamageSource source) {
         return false;
     }
 

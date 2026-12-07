@@ -104,7 +104,7 @@ public class PanItem extends Item implements IStardewItem {
     public static ItemStack forEquipment(ItemStack stack) {
         if (stack.getItem() instanceof PanItem pan) {
             var hat = pan.hat();
-            if (hat != null) return com.stardew.craft.port.PortItemStacks.transmute(stack, hat, 1);
+            if (hat != null) return copyAs(stack, hat);
         }
         return stack;
     }
@@ -118,7 +118,7 @@ public class PanItem extends Item implements IStardewItem {
             case "(H)IridiumPanHat" -> ModItems.IRIDIUM_PAN;
             default -> null;
         };
-        return tool == null ? stack : com.stardew.craft.port.PortItemStacks.transmute(stack, tool.get(), 1);
+        return tool == null ? stack : copyAs(stack, tool.get());
     }
     public int getUpgradeLevel() { return tier.upgradeLevel; }
 
@@ -133,13 +133,15 @@ public class PanItem extends Item implements IStardewItem {
      * matching SDV's {@code FarmerSprite.animateOnce(303, 50f, 4)} panning
      * animation (~200ms sprite) padded to feel physical in MC.
      */
+    private static ItemStack copyAs(ItemStack original, Item item) {
+        var result = new ItemStack(item);
+        if (original.getTag() != null) result.setTag(original.getTag().copy());
+        return result;
+    }
+
     @Override public int getUseDuration(@javax.annotation.Nonnull ItemStack stack) { return 40; }
 
-    /**
-     * Render the "brush" animation — closest vanilla motion to panning
-     * (side-to-side wrist motion).
-     */
-    @Override public UseAnim getUseAnimation(@javax.annotation.Nonnull ItemStack stack) { return UseAnim.BRUSH; }
+    @Override public UseAnim getUseAnimation(@javax.annotation.Nonnull ItemStack stack) { return UseAnim.NONE; }
 
     @Override
     @SuppressWarnings("null")
@@ -228,10 +230,8 @@ public class PanItem extends Item implements IStardewItem {
 
     @Override
     @SuppressWarnings("null")
-    public void appendHoverText(ItemStack stack,
-                                 @javax.annotation.Nullable Level level,
-                                 List<Component> tooltip,
-                                 TooltipFlag flag) {
+    public void appendHoverText(ItemStack stack, @javax.annotation.Nullable Level level,
+                                 List<Component> tooltip, TooltipFlag flag) {
         super.appendHoverText(stack, level, tooltip, flag);
         String base = "item.stardewcraft." + tier.name().toLowerCase() + "_pan";
         tooltip.add(Component.translatable(base + ".tooltip").withStyle(ChatFormatting.GRAY));

@@ -71,6 +71,14 @@ final class VolcanoEncounters {
         lastVisitTick = tick;
         if (day == generationDay && bucket == now && trapDay == generationDay) return false;
         boolean fresh = day != generationDay;
+        if (fresh) {
+            var bounds = new AABB(Vec3.atLowerCornerOf(origin), Vec3.atLowerCornerOf(origin.offset(64, 16, 64)));
+            for (var mob : level.getEntitiesOfClass(Mob.class, bounds, mob ->
+                    mob.getPersistentData().contains(BORN_DAY)
+                            && mob.getPersistentData().getInt(BORN_DAY) != generationDay)) {
+                mob.discard();
+            }
+        }
         day = generationDay;
         bucket = now;
         if (level.getDifficulty() == Difficulty.PEACEFUL) { trapDay=generationDay; return true; }

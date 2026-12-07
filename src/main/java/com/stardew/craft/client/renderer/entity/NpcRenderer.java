@@ -9,6 +9,7 @@ import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.phys.Vec3;
 
 /** Current native models own migrated characters; legacy rendering is only for unmigrated IDs. */
 public final class NpcRenderer extends EntityRenderer<StardewNpcEntity> {
@@ -47,6 +48,11 @@ public final class NpcRenderer extends EntityRenderer<StardewNpcEntity> {
     @Override
     public ResourceLocation getTextureLocation(StardewNpcEntity entity) {
         return useNative(entity) ? nativeRenderers.get(NativeNpcAssets.renderId(entity.getNpcId())).getTextureLocation(entity) : legacy.getTextureLocation(entity);
+    }
+
+    @Override
+    public Vec3 getRenderOffset(StardewNpcEntity entity, float partialTick) {
+        return super.getRenderOffset(entity, partialTick).add(entity.sleepShakeOffset(partialTick), 0, 0);
     }
 
     @Override

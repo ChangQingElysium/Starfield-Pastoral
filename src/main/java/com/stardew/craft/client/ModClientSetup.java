@@ -337,10 +337,13 @@ public final class ModClientSetup {
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	private static void addCosmeticLayers(net.minecraft.client.renderer.entity.EntityRenderer<?> renderer, boolean slim) {
 		if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer playerRenderer) {
-			playerRenderer.addLayer(new StardewHatLayer(playerRenderer));
+			playerRenderer.addLayer(new StardewHatLayer<>(playerRenderer,
+					player -> ClientPlayerDataCache.getEquippedHat(player.getUUID())));
 			playerRenderer.addLayer(new TrimmedShortsLayer(playerRenderer));
-			playerRenderer.addLayer(new com.stardew.craft.client.render.SewnPantsLayer(playerRenderer));
-			playerRenderer.addLayer(new com.stardew.craft.client.render.SewnShirtLayer(playerRenderer, slim));
+			playerRenderer.addLayer(new com.stardew.craft.client.render.SewnPantsLayer<>(playerRenderer,
+					player -> ClientPlayerDataCache.getEquippedPantsStack(player.getUUID())));
+			playerRenderer.addLayer(new com.stardew.craft.client.render.SewnShirtLayer<>(playerRenderer, slim,
+					player -> ClientPlayerDataCache.getEquippedShirtStack(player.getUUID())));
 		}
 	}
 }

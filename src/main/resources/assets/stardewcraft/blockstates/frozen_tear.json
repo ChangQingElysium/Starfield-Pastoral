@@ -1,10 +1,19 @@
 {
   "variants": {
-    "placed_by_player=false": {
+    "facing=north": {
       "model": "stardewcraft:block/frozen_tear"
     },
-    "placed_by_player=true": {
-      "model": "stardewcraft:block/frozen_tear"
+    "facing=east": {
+      "model": "stardewcraft:block/frozen_tear",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "stardewcraft:block/frozen_tear",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "stardewcraft:block/frozen_tear",
+      "y": 270
     }
   }
 }

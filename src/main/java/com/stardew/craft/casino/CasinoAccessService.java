@@ -80,6 +80,7 @@ public final class CasinoAccessService {
     private static final AABB LOCKED_THRESHOLD =
             new AABB(-241.0D, 30.0D, -155.0D, -237.0D, 35.0D, -151.0D);
     private static final String GATE_ID = "casino_bouncer";
+    private static final String BOUNCER_DIALOGUE_SPENT = "spent";
     private static final String ENTRY_MARKER = "stardewcraft_interaction:casino_enter";
     private static final String EXIT_MARKER = "stardewcraft_interaction:casino_exit";
 
@@ -144,6 +145,12 @@ public final class CasinoAccessService {
         }
     }
 
+    public static boolean isBouncerConversationDone(ServerPlayer player) {
+        return hasBouncerMovedAside(PlayerDataManager.getPlayerData(player))
+                || !hasClubCard(player) && BOUNCER_DIALOGUE_SPENT.equals(
+                        NpcDialogueEventData.get(player.server).peekQueuedDialogue(player.getUUID(), BOUNCER_NPC_ID));
+    }
+
     public static InteractionResult interactBouncer(ServerPlayer player,
                                                      StardewNpcEntity bouncer,
                                                      InteractionHand hand) {
@@ -157,14 +164,14 @@ public final class CasinoAccessService {
             var topics = NpcDialogueEventData.get(player.server);
             var who = player.getUUID();
             String next = topics.peekQueuedDialogue(who, BOUNCER_NPC_ID);
-            if ("spent".equals(next)) return InteractionResult.SUCCESS;
+            if (BOUNCER_DIALOGUE_SPENT.equals(next)) return InteractionResult.SUCCESS;
             if (next.isEmpty()) {
                 var first = new NpcDialoguePart("stardewcraft.npc.bouncer.members_only", 0, 5);
                 topics.queueDialogue(who, BOUNCER_NPC_ID, first.reference());
             }
             String line = topics.takeQueuedDialogue(who, BOUNCER_NPC_ID);
             if (topics.peekQueuedDialogue(who, BOUNCER_NPC_ID).isEmpty())
-                topics.queueDialogue(who, BOUNCER_NPC_ID, "spent");
+                topics.queueDialogue(who, BOUNCER_NPC_ID, BOUNCER_DIALOGUE_SPENT);
             NpcInteractionService.sendDialogue(player, new OpenNpcDialogueScreenPayload(BOUNCER_NPC_ID, line, 0));
             return InteractionResult.SUCCESS;
         }
