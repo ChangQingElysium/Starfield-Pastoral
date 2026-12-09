@@ -18,8 +18,8 @@
 - Fixed a server crash when a spouse commuted to a farmhouse that had no door.
 - 在同一个客户端里切换存档或重开服务器时，节日、NPC 和玩家临时状态不再带到下一个世界；玩家登出时统一清理该玩家的临时记录。
 - Festival, NPC and per-player session state no longer carries over when switching saves or restarting a server in the same game; a player's session records are cleared together on logout.
-- 性能：只遍历有活动的区块，空闲的告示牌不再每刻更新，寻路分页搜索，装饰方块的碰撞形状合并缓存。
-- Performance: only active chunks are visited, idle signs stop ticking, pathfinding searches in pages, and decor collision shapes are merged and cached.
+- 性能：空闲的告示牌不再每刻更新，寻路分页搜索，装饰方块的碰撞形状合并缓存。
+- Performance: idle signs stop ticking, pathfinding searches in pages, and decor collision shapes are merged and cached.
 
 ## 0.7.0fix3
 
