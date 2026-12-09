@@ -154,7 +154,7 @@ public final class GingerIslandVariantGameTests {
                             "Functional item cannot be hand placed: " + asset.id());
                     h.assertTrue(forged.getCount() == 1, "Functional placement did not consume one item");
                     BlockState placed = level.getBlockState(main);
-                    h.assertTrue(placed.is(block) && block.modelForState(placed).equals(asset.state_models().get(defaultValue)),
+                    h.assertTrue(placed.is(block) && block.modelForState(placed).equals(asset.state_models().get(GingerIslandPlacementGameTests.expectedPlacedValue(h, block, main, defaultValue))),
                             "Forged process component bypassed default placement: " + asset.id() + " / " + value);
                     var cells = block.placementPositions(main, placed.getValue(MapDecorStaticBlock.FACING));
                     BlockPos extension = null;
