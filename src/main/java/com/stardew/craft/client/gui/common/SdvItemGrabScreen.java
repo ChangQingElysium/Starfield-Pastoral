@@ -177,6 +177,10 @@ public abstract class SdvItemGrabScreen<T extends AbstractContainerMenu> extends
 
     /** Canvas coordinates: JEI render/input events share StardewGuiViewport's transform. */
     public List<Rect2i> jeiGuiExtraAreas() {
-        return List.copyOf(controlAreas());
+        var areas = new ArrayList<>(controlAreas());
+        int left = sideLeft();
+        int top = topOverflow();
+        areas.add(new Rect2i(leftPos + left, topPos - top, sideRight() - left, layout.height() + top));
+        return List.copyOf(areas);
     }
 }

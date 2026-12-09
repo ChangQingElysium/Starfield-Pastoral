@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 import static com.stardew.craft.festival.FestivalNpcActorRuntime.actorMap;
-import static com.stardew.craft.festival.FestivalNpcActorRuntime.canonical;
+import static com.stardew.craft.npc.NpcIds.canonical;
 import static com.stardew.craft.festival.FestivalNpcActorRuntime.point;
 
 public final class FlowerDanceNpcService {

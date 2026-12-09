@@ -15,10 +15,14 @@ public record SpouseResidence(FarmInstance farm, BuildingRecord building, CabinR
     public static SpouseResidence main(FarmInstance farm) { return new SpouseResidence(farm,null,null); }
 
     public static SpouseResidence of(ServerLevel level, String npc) {
+        return of(level, npc, true);
+    }
+
+    public static SpouseResidence of(ServerLevel level, String npc, boolean bindHome) {
         var friendships = NpcFriendshipDataManager.get(level);
         var spouse = friendships.spouseOwner(npc);
         if (spouse == null) return null;
-        var farm = friendships.marriageFarm(level,spouse,npc);
+        var farm = friendships.marriageFarm(level, spouse, npc, bindHome);
         return ofResident(level, farm, spouse);
     }
 

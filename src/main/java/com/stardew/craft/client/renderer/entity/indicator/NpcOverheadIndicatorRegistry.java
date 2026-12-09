@@ -18,6 +18,10 @@ public final class NpcOverheadIndicatorRegistry {
         }
     }
 
+    public static boolean hasProviders() {
+        return !PROVIDERS.isEmpty();
+    }
+
     public static NpcOverheadIndicator resolve(StardewNpcEntity npc, LocalPlayer localPlayer) {
         for (NpcOverheadIndicatorProvider provider : PROVIDERS) {
             NpcOverheadIndicator indicator = provider.resolve(npc, localPlayer);

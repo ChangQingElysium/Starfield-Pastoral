@@ -103,7 +103,24 @@ public record CraftingMenuCraftSubmitPayload(String recipeItemId, int craftCount
 
             // Quest: recipe crafted
             com.stardew.craft.quest.StardewQuestEvents.fireRecipeCrafted(player, recipeId);
+            recordResourceConversion(player, recipeId, oneCraftOutput, totalOutput);
         });
+    }
+
+    /**
+     * Trees here drop logs, and wood or hardwood only appears when logs or planks are converted on this
+     * screen. Stardew counts wood toward collection quests when it is picked up from a felled tree, so
+     * the converted output counts as received. Conversion is one-way, so it cannot be repeated for progress.
+     */
+    private static final java.util.Set<String> RESOURCE_CONVERSIONS = java.util.Set.of(
+            "wood_from_any_log", "wood_from_any_planks",
+            "hardwood_from_any_hardwood_log", "hardwood_from_any_hardwood_planks");
+
+    static void recordResourceConversion(ServerPlayer player, String recipeId, ItemStack output, int count) {
+        if (count <= 0 || output.isEmpty() || !RESOURCE_CONVERSIONS.contains(recipeId)) return;
+        String itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(output.getItem()).toString();
+        com.stardew.craft.quest.StardewQuestEvents.fireItemReceived(player, itemId, count);
+        com.stardew.craft.specialorder.SpecialOrderManager.recordItemReceived(player, output.copyWithCount(1), count);
     }
 
     static String normalizeRecipeId(String recipeItemId) {

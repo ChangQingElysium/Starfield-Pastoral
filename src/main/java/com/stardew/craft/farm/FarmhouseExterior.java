@@ -4,6 +4,7 @@ import com.stardew.craft.StardewCraft;
 import com.stardew.craft.building.runtime.BuildingProtection;
 import com.stardew.craft.block.decor.DaylightWindow;
 import com.stardew.craft.block.decor.ShopWindowBlock;
+import com.stardew.craft.blockentity.NewTreePartBlockEntity;
 import com.stardew.craft.templates.SmartRoofTemplateBlock;
 import com.stardew.craft.templates.TemplateBlockEntity;
 import com.stardew.craft.world.StructureLighting;
@@ -14,6 +15,7 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.NbtAccounter;
 import net.minecraft.nbt.NbtIo;
 import net.minecraft.nbt.NbtUtils;
@@ -22,20 +24,29 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.entity.CampfireBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 /** The farmhouse front door anchors its three exterior forms in all built-in layouts. */
 public final class FarmhouseExterior {
     private static final int WRITE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
-    private static final Map<String, Map<BlockPos, Finish[]>> plans = new HashMap<>();
+    private static final Map<String, Plan> plans = new HashMap<>();
     private static ResourceManager loadedFrom;
 
     private FarmhouseExterior() {}
 
     private record Finish(BlockState state, BlockState material, BlockState fill) {
+        boolean installed(ServerLevel level, BlockPos pos) {
+            return matches(level, pos) && (!(state.getBlock() instanceof SmartRoofTemplateBlock)
+                    || level.getBlockState(pos).getValue(SmartRoofTemplateBlock.ROOF_SHAPE)
+                    == state.getValue(SmartRoofTemplateBlock.ROOF_SHAPE));
+        }
+
         boolean matches(ServerLevel level, BlockPos pos) {
             BlockState actual = level.getBlockState(pos);
             if (actual.getBlock() != state.getBlock()) return false;
@@ -50,9 +61,13 @@ public final class FarmhouseExterior {
                     default -> true;
                 } && !actual.getValue(property).equals(state.getValue(property))) return false;
             }
-            if (level.getBlockEntity(pos) instanceof TemplateBlockEntity template)
+            var entity = level.getBlockEntity(pos);
+            if (entity instanceof TemplateBlockEntity template)
                 return template.material() == material && template.fillMaterial() == fill;
-            return material == null && fill == null && level.getBlockEntity(pos) == null;
+            if (entity instanceof CampfireBlockEntity chimney)
+                return chimney.getItems().stream().allMatch(net.minecraft.world.item.ItemStack::isEmpty);
+            return material == null && fill == null && (entity == null
+                    || entity instanceof NewTreePartBlockEntity tree && !tree.hasGeneratedTreeMarker());
         }
 
         boolean place(ServerLevel level, BlockPos pos) {
@@ -65,7 +80,9 @@ public final class FarmhouseExterior {
         }
     }
 
-    private static Map<BlockPos, Finish[]> plan(ServerLevel level, FarmInstance farm) {
+    private record Plan(Map<BlockPos, Finish[]> cells, Map<BlockPos, Finish[]> previous) {}
+
+    private static Plan plan(ServerLevel level, FarmInstance farm) {
         var manager = level.getServer().getResourceManager();
         if (manager != loadedFrom) {
             plans.clear();
@@ -90,10 +107,16 @@ public final class FarmhouseExterior {
                     result.put(new BlockPos(cells[i], cells[i+1], cells[i+2]),
                             new Finish[]{palette.get(cells[i+3]), palette.get(cells[i+4]), palette.get(cells[i+5])});
                 }
-                return result;
+                var previous = new HashMap<BlockPos, Finish[]>();
+                var oldCells = root.getIntArray("previous");
+                for (int i = 0; i < oldCells.length; i += 5) {
+                    var pos = new BlockPos(oldCells[i], oldCells[i+1], oldCells[i+2]);
+                    previous.put(pos, new Finish[]{result.get(pos)[0], palette.get(oldCells[i+3]), palette.get(oldCells[i+4])});
+                }
+                return new Plan(result, previous);
             } catch (IOException | RuntimeException e) {
                 StardewCraft.LOGGER.error("Could not load farmhouse exterior {}", path, e);
-                return Map.of();
+                return new Plan(Map.of(), Map.of());
             }
         });
     }
@@ -116,8 +139,8 @@ public final class FarmhouseExterior {
         if (farm == null || !farm.isInitialized() || !FarmhousePlans.supported(farm)) return null;
         var door = FarmhousePlans.frontDoor(farm);
         int x = pos.getX() - door.getX(), y = pos.getY() - door.getY(), z = pos.getZ() - door.getZ();
-        if (x < -13 || x > 11 || y < -1 || y > 14 || z < -11 || z > 7) return null;
-        var finishes = plan(level, farm).get(new BlockPos(x, y, z));
+        if (x < -14 || x > 11 || y < -1 || y > 14 || z < -12 || z > 7) return null;
+        var finishes = plan(level, farm).cells().get(new BlockPos(x, y, z));
         if (finishes == null) return null;
         return new Site(finishes, FarmhouseUpgrades.get(level.getServer()).exteriorTier(farm.getInstanceId()));
     }
@@ -138,48 +161,89 @@ public final class FarmhouseExterior {
             BuildingProtection.internal(() -> site.current().place(level, pos));
     }
 
-    private record Change(BlockPos pos, Finish finish) {}
+    private record Change(BlockPos pos, BlockState oldState, CompoundTag oldData, Finish finish) {
+        void restore(ServerLevel level) {
+            level.setBlock(pos, oldState, WRITE_FLAGS);
+            var entity = level.getBlockEntity(pos);
+            if (oldData != null && entity != null) {
+                entity.loadWithComponents(oldData, level.registryAccess());
+                entity.setChanged();
+                level.sendBlockUpdated(pos, oldState, oldState, Block.UPDATE_CLIENTS);
+            }
+        }
+    }
 
     static java.util.List<net.minecraft.world.level.ChunkPos> siteChunks(FarmInstance farm) {
         var door=FarmhousePlans.frontDoor(farm);
-        int minX=(door.getX()-13)>>4, maxX=(door.getX()+(farm.westFacingHouse()?11:7))>>4;
-        int minZ=(door.getZ()-11)>>4, maxZ=(door.getZ()+(farm.westFacingHouse()?7:3))>>4;
+        int minX=(door.getX()-14)>>4, maxX=(door.getX()+(farm.westFacingHouse()?11:8))>>4;
+        int minZ=(door.getZ()-12)>>4, maxZ=(door.getZ()+(farm.westFacingHouse()?7:3))>>4;
         return net.minecraft.world.level.ChunkPos.rangeClosed(new net.minecraft.world.level.ChunkPos(minX,minZ),
                 new net.minecraft.world.level.ChunkPos(maxX,maxZ)).toList();
     }
 
     static boolean update(ServerLevel level, FarmInstance farm, int from, int target, boolean write) {
+        return update(level, farm, from, target, write, false);
+    }
+
+    static boolean restoreAuthoredExterior(ServerLevel level, FarmInstance farm, int from, int target) {
+        return update(level, farm, from, target, true, true);
+    }
+
+    private static boolean update(ServerLevel level, FarmInstance farm, int from, int target, boolean write, boolean restore) {
         int to = Math.min(target, 2);
-        if (from == to) return true;
+        if (from == to && !restore) return true;
         var plan = plan(level, farm);
-        if (plan.isEmpty()) return false;
+        if (plan.cells().isEmpty()) return false;
         var door = FarmhousePlans.frontDoor(farm);
         List<Change> changes = new ArrayList<>();
-        for (var cell : plan.entrySet()) {
+        for (var cell : plan.cells().entrySet()) {
             var before = cell.getValue()[from];
             var after = cell.getValue()[to];
-            if (before == after) continue;
+            var previous = restore ? plan.previous().get(cell.getKey()) : null;
+            if (before == after && (previous == null || previous[from] == after)) continue;
             var pos = door.offset(cell.getKey());
             if (!level.hasChunkAt(pos) || write && !FarmhouseFloorPlan.entitiesReady(level,pos)) return false;
-            if (after.matches(level, pos)) continue;
-            // Preserve legacy possessions. A fluid left by a removed waterlogged block can be built over.
-            if (!before.matches(level, pos) && !(before.state().isAir()
+            if (after.installed(level, pos)) continue;
+            // The shipped patch could skip an occupied cell. Accept both its old finish and the original shell.
+            boolean matchesPrevious = previous != null && (previous[from].matches(level, pos) || previous[0].matches(level, pos));
+            if (!matchesPrevious && !before.matches(level, pos) && !(before.state().isAir()
                     && level.getBlockState(pos).getBlock() instanceof net.minecraft.world.level.block.LiquidBlock)) continue;
+            // A drop can stay trapped between two roof slopes until construction frees it.
             if (!after.state().isAir() && !level.getEntities((Entity)null, new AABB(pos),
-                    entity -> !entity.isSpectator()).isEmpty()) return false;
-            changes.add(new Change(pos, after));
+                    entity -> !entity.isSpectator() && !(entity instanceof ItemEntity)).isEmpty()) return false;
+            if (write) {
+                var oldEntity = level.getBlockEntity(pos);
+                changes.add(new Change(pos, level.getBlockState(pos),
+                        oldEntity == null ? null : oldEntity.saveWithoutMetadata(level.registryAccess()), after));
+            }
         }
         if (!write) return true;
-        boolean[] completed = {true};
-        BuildingProtection.internal(() -> {
-            for (var change : changes) {
-                if (!change.finish().place(level, change.pos())) {
-                    completed[0] = false;
-                    break;
-                }
-            }
-        });
+        boolean[] completed = {false};
+        BuildingProtection.internal(() -> completed[0] = replace(level, changes));
         StructureLighting.afterPlacement(level, changes.stream().map(change -> new ChunkPos(change.pos())));
         return completed[0];
+    }
+
+    private static boolean replace(ServerLevel level, List<Change> changes) {
+        // The new template uses the same door anchor. Clear all affected old cells before
+        // placing the new shell so an old wall, fixture or template entity cannot intersect it.
+        int started = 0;
+        for (var change : changes) {
+            started++;
+            if (!change.oldState().isAir() && !level.setBlock(change.pos(), Blocks.AIR.defaultBlockState(), WRITE_FLAGS)) {
+                StardewCraft.LOGGER.warn("Could not clear old farmhouse exterior cell {}", change.pos());
+                for (int i = 0; i < started; i++) changes.get(i).restore(level);
+                return false;
+            }
+        }
+        for (var change : changes) {
+            if (!change.finish().place(level, change.pos())) {
+                StardewCraft.LOGGER.warn("Could not place farmhouse exterior cell {}: expected {}, found {}",
+                        change.pos(), change.finish(), level.getBlockState(change.pos()));
+                for (var original : changes) original.restore(level);
+                return false;
+            }
+        }
+        return true;
     }
 }

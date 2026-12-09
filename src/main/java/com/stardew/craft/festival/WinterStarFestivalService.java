@@ -1,5 +1,6 @@
 package com.stardew.craft.festival;
 
+import com.stardew.craft.npc.NpcIds;
 import com.stardew.craft.inventory.FarmBackpack;
 
 import com.stardew.craft.core.ModDimensions;
@@ -220,7 +221,7 @@ public final class WinterStarFestivalService {
         if (player == null || !isParticipant(player) || !WinterStarNpcService.containsActor(npcId)) {
             return null;
         }
-        String id = FestivalNpcActorRuntime.canonical(npcId);
+        String id = NpcIds.canonical(npcId);
         int year = year();
         var relationship = NpcFriendshipDataManager.get(player.serverLevel()).get(player.getUUID(), id);
         if (relationship != null && relationship.isMarried()) {

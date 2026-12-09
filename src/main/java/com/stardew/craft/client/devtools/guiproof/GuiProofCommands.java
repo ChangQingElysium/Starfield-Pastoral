@@ -59,7 +59,7 @@ public final class GuiProofCommands {
                         entries = java.util.stream.Stream.of("overnight_levelup", "overnight_levelup_profession", "overnight_shipping")
                                 .map(GuiProofRegistry.get()::entry).filter(java.util.Objects::nonNull).toList();
                     } else if ("opening".equals(target)) {
-                        entries = java.util.stream.Stream.of("farm_setup", "profile_setup", "farm_join_select")
+                        entries = java.util.stream.Stream.of("farm_setup", "profile_setup", "wizard_profile", "farm_join_select")
                                 .map(GuiProofRegistry.get()::entry).filter(java.util.Objects::nonNull).toList();
                     } else {
                         GuiProofEntry entry = GuiProofRegistry.get().entry(target);

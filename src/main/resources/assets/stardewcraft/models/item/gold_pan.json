@@ -1,7 +1,23 @@
 {
-    "parent": "minecraft:item/generated",
+  "loader": "neoforge:separate_transforms",
+  "gui_light": "front",
+  "textures": {
+    "particle": "minecraft:block/gold_block"
+  },
+  "base": {
+    "parent": "stardewcraft:item/tool/pan_held",
     "textures": {
-        "layer0": "stardewcraft:item/tool/pan/gold_pan",
-        "particle": "stardewcraft:item/tool/pan/gold_pan"
+      "pan": "stardewcraft:item/tool/pan/gold_pan_body",
+      "particle": "minecraft:block/gold_block"
     }
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "neoforge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/tool/pan/gold_pan"
+      }
+    }
+  }
 }

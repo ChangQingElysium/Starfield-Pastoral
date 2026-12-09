@@ -271,7 +271,7 @@ public final class NpcSpawnManager {
             if (com.stardew.craft.joja.JojaNpcEvents.isJojaMartNpc(npcId)) {
                 continue;
             }
-            if (NpcDataRegistry.schedules().get(npcId) == null) {
+            if (!NpcDataRegistry.schedules().containsKey(npcId)) {
                 continue;
             }
 
@@ -282,8 +282,7 @@ public final class NpcSpawnManager {
             }
             NpcScheduleRuntimeService.TargetPoint target = NpcScheduleRuntimeService.resolveWorldTarget(level, state, sharedSpawn);
             if(target==null && state.activeScheduleKey().isBlank()) {
-                var defaults=NpcDataRegistry.events().get("default_spawns");
-                var pos=defaults==null?null:resolveSpawnPos(defaults.getAsJsonObject("spawns"),npcId,npcId);
+                var pos=DefaultSpawnTable.json(DefaultSpawnTable.current().strict(npcId));
                 Vec3 home=resolveConfiguredHome(level,pos);
                 if(home!=null) target=new NpcScheduleRuntimeService.TargetPoint(home,false,false);
             }
@@ -426,11 +425,7 @@ public final class NpcSpawnManager {
 
         ensureServerContext(level);
 
-        JsonObject spawnRoot = NpcDataRegistry.events().get("default_spawns");
-        JsonObject spawns = null;
-        if (spawnRoot != null && spawnRoot.has("spawns") && spawnRoot.get("spawns").isJsonObject()) {
-            spawns = spawnRoot.getAsJsonObject("spawns");
-        }
+        DefaultSpawnTable spawnTable = DefaultSpawnTable.current();
         Set<String> implementedIds = getCachedImplementedIds(level);
 
         tickCounter++;
@@ -486,7 +481,8 @@ public final class NpcSpawnManager {
             if (com.stardew.craft.joja.JojaNpcEvents.isJojaMartNpc(npcId)) {
                 continue;
             }
-            JsonObject pos = resolveSpawnPos(spawns, npcId, profile.npcId());
+            DefaultSpawnTable.Entry spawnEntry = spawnTable.lenient(npcId, profile.npcId());
+            JsonObject pos = DefaultSpawnTable.json(spawnEntry);
 
             double x = 150.0D;
             double y = -13.0D;
@@ -494,10 +490,11 @@ public final class NpcSpawnManager {
             float yaw = 0.0F;
             boolean homeAvailable = pos != null;
             if (pos != null) {
-                x = pos.has("x") ? pos.get("x").getAsDouble() : x;
-                y = pos.has("y") ? pos.get("y").getAsDouble() : y;
-                z = pos.has("z") ? pos.get("z").getAsDouble() : z;
-                yaw = pos.has("yaw") ? pos.get("yaw").getAsFloat() : yaw;
+                DefaultSpawnTable.SpawnCoords coords = spawnEntry.coords();
+                x = coords.hasX() ? coords.x() : x;
+                y = coords.hasY() ? coords.y() : y;
+                z = coords.hasZ() ? coords.z() : z;
+                yaw = coords.hasYaw() ? coords.yaw() : yaw;
                 if (pos.has("point")) {
                     Vec3 home = resolveConfiguredHome(level,pos);
                     // An explicitly referenced home must not silently fall back to stale XYZ.
@@ -555,7 +552,7 @@ public final class NpcSpawnManager {
             if ("leo".equals(npcId) && NpcChunkForceManager.playerStreamsLeo(level,npcId,new Vec3(spawnX,spawnY,spawnZ))
                     && !level.isPositionEntityTicking(net.minecraft.core.BlockPos.containing(spawnX,spawnY,spawnZ))) continue;
             var liveNpc = getTrackedNpc(level,npcId);
-            if (liveNpc != null && isRetiredSpawnPosition(pos,liveNpc.position())
+            if (liveNpc != null && spawnEntry != null && spawnEntry.isRetiredPosition(liveNpc.position())
                     && liveNpc.position().distanceToSqr(new Vec3(spawnX,spawnY,spawnZ))>4
                     && NpcExecutionCoordinator.autonomous(liveNpc)
                     && !NpcInteractionService.isDialogueMovementLocked(npcId)
@@ -998,8 +995,7 @@ public final class NpcSpawnManager {
             }
             if (com.stardew.craft.gingerisland.LeoMainlandArrival.hasDeparted(level)) return null;
         }
-        var defaults = NpcDataRegistry.events().get("default_spawns");
-        var spawn = defaults == null ? null : resolveSpawnPos(defaults.getAsJsonObject("spawns"), id, id);
+        var spawn = DefaultSpawnTable.json(DefaultSpawnTable.current().strict(id));
         var home = resolveConfiguredHome(level, spawn);
         return home == null ? null : new FestivalHome(home, spawn.has("yaw") ? spawn.get("yaw").getAsFloat() : 0);
     }
@@ -1053,7 +1049,7 @@ public final class NpcSpawnManager {
         if (MINING_DIM_NPC_IDS.contains(canonicalId) || com.stardew.craft.joja.JojaNpcEvents.isJojaMartNpc(canonicalId)) {
             return false;
         }
-        if (NpcDataRegistry.schedules().get(canonicalId) == null) {
+        if (!NpcDataRegistry.schedules().containsKey(canonicalId)) {
             return false;
         }
         StardewNpcEntity npc = getTrackedNpc(level, canonicalId);
@@ -1100,7 +1096,7 @@ public final class NpcSpawnManager {
         if (MINING_DIM_NPC_IDS.contains(canonicalId) || com.stardew.craft.joja.JojaNpcEvents.isJojaMartNpc(canonicalId)) {
             return false;
         }
-        if (NpcDataRegistry.schedules().get(canonicalId) == null) {
+        if (!NpcDataRegistry.schedules().containsKey(canonicalId)) {
             return false;
         }
 
@@ -1152,24 +1148,11 @@ public final class NpcSpawnManager {
         return true;
     }
 
-    private static JsonObject resolveSpawnPos(JsonObject spawns, String canonicalNpcId, String rawNpcId) {
-        if (spawns == null) {
-            return null;
-        }
-        if (spawns.has(canonicalNpcId) && spawns.get(canonicalNpcId).isJsonObject()) {
-            return spawns.getAsJsonObject(canonicalNpcId);
-        }
-        if (rawNpcId != null && spawns.has(rawNpcId) && spawns.get(rawNpcId).isJsonObject()) {
-            return spawns.getAsJsonObject(rawNpcId);
-        }
-        return null;
-    }
-
     private static Vec3 resolveRuntimeScheduleSpawn(ServerLevel level, String npcId) {
         if (level == null || npcId == null || npcId.isBlank()) {
             return null;
         }
-        if (NpcDataRegistry.schedules().get(npcId) == null) {
+        if (!NpcDataRegistry.schedules().containsKey(npcId)) {
             return null;
         }
         NpcRuntimeState state = NpcRuntimeDataManager.get(level).states().get(npcId);
@@ -1181,15 +1164,15 @@ public final class NpcSpawnManager {
             return home == null ? null : home.position();
         }
         var actual=NpcActorPersistence.currentDayPosition(level,state);
-        var defaults=NpcDataRegistry.events().get("default_spawns");
-        var spawn=defaults==null?null:resolveSpawnPos(defaults.getAsJsonObject("spawns"),npcId,npcId);
+        var spawnEntry=DefaultSpawnTable.current().strict(npcId);
         if (actual != null) {
             var savedPosition = new Vec3(actual.x(), actual.y(), actual.z());
-            if (!NpcChunkForceManager.playerStreamsLeo(level,npcId,savedPosition) && !isRetiredSpawnPosition(spawn,savedPosition))
+            if (!NpcChunkForceManager.playerStreamsLeo(level,npcId,savedPosition)
+                    && (spawnEntry==null || !spawnEntry.isRetiredPosition(savedPosition)))
                 return savedPosition;
         }
         if ("island".equals(state.activeScheduleKey()) && "islandsouth".equals(state.locationName())) {
-            return resolveConfiguredHome(level,spawn);
+            return resolveConfiguredHome(level,DefaultSpawnTable.json(spawnEntry));
         }
         Vec3 sharedSpawn = Vec3.atCenterOf(level.getSharedSpawnPos());
         NpcScheduleRuntimeService.TargetPoint target = NpcScheduleRuntimeService.resolveWorldTarget(level, state, sharedSpawn);
@@ -1203,6 +1186,21 @@ public final class NpcSpawnManager {
             return null;
         }
         return target.position();
+    }
+
+    /** Read where this resident is or where the normal spawner would recover them. */
+    static Vec3 mapPosition(ServerLevel level, String npcId) {
+        var loaded = getTrackedNpc(level, npcId);
+        if (loaded != null) return loaded.isInvisible() ? null : loaded.position();
+
+        var state = NpcRuntimeDataManager.get(level).states().get(npcId);
+        if (isMiningDimensionNpc(npcId)) {
+            var saved = state == null ? null : NpcActorPersistence.currentDayPosition(level, state);
+            return saved == null ? null : new Vec3(saved.x(), saved.y(), saved.z());
+        }
+        Vec3 position = resolveRuntimeScheduleSpawn(level, npcId);
+        if (position != null) return position;
+        return resolveConfiguredHome(level, DefaultSpawnTable.json(DefaultSpawnTable.current().strict(npcId)));
     }
 
     private static void moveNpcToScheduleTarget(ServerLevel level, StardewNpcEntity npc, Vec3 target, NpcRuntimeState state) {
@@ -1222,16 +1220,6 @@ public final class NpcSpawnManager {
         if (spawn.has("point")) return NpcRoutePlanner.pointFromConfig(level,spawn.get("point").getAsString(),null);
         if (!spawn.has("x") || !spawn.has("y") || !spawn.has("z")) return null;
         return new Vec3(spawn.get("x").getAsDouble(),spawn.get("y").getAsDouble(),spawn.get("z").getAsDouble());
-    }
-
-    private static boolean isRetiredSpawnPosition(JsonObject spawn, Vec3 position) {
-        if (spawn==null || !spawn.has("retired_positions")) return false;
-        for (var entry:spawn.getAsJsonArray("retired_positions")) {
-            var old=entry.getAsJsonObject();
-            Vec3 origin=new Vec3(old.get("x").getAsDouble(),old.get("y").getAsDouble(),old.get("z").getAsDouble());
-            if (position.distanceToSqr(origin)<=4) return true;
-        }
-        return false;
     }
 
     private static void rememberRelocatedPosition(ServerLevel level, StardewNpcEntity npc) {

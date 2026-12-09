@@ -1,5 +1,6 @@
 package com.stardew.craft.festival;
 
+import static com.stardew.craft.npc.NpcIds.canonical;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.cutscene.server.ServerCutsceneTracker;
 import com.stardew.craft.festival.client.FlowerDanceCutsceneClientState;
@@ -27,7 +28,6 @@ import java.util.Comparator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -1063,10 +1063,6 @@ public final class FlowerDanceService {
         return FestivalService.getActiveFestivalToday()
             .filter(definition -> FESTIVAL_ID.equals(definition.id()))
             .isPresent();
-    }
-
-    private static String canonical(String value) {
-        return value == null ? "" : value.trim().toLowerCase(Locale.ROOT);
     }
 
     private static void cancelPendingPlayerInvitesFor(UUID playerId) {

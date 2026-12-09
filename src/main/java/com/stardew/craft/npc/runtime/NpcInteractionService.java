@@ -135,7 +135,7 @@ public final class NpcInteractionService {
             StardewNpcEntity npc
     ) {
         if (player == null || npc == null
-                || npc.getNpcId() == null || npc.getNpcId().isBlank()) {
+                || npc.getNpcId() == null || npc.getNpcId().isBlank() || npc.isSleepingOnSchedule()) {
             return InteractionHintProbe.NONE;
         }
         String npcId = npc.getNpcId().trim().toLowerCase(Locale.ROOT);
@@ -143,7 +143,9 @@ public final class NpcInteractionService {
             return new InteractionHintProbe(com.stardew.craft.communitycenter.CinemaInvitations.canInvite(player, npcId)
                     ? InteractionHintKind.GIFT : InteractionHintKind.TALK, false);
         }
-        boolean talkedToday = hasTalkedToday(player, npcId);
+        var friendship = NpcFriendshipDataManager.get(player.serverLevel()).get(player.getUUID(), npcId);
+        int dayKey = currentDayKey();
+        boolean talkedToday = friendship != null && friendship.lastTalkDayKey() == dayKey;
         var activeFestival =
                 com.stardew.craft.festival.ActiveFestivalHandlers
                         .getParticipating(player).orElse(null);
@@ -180,10 +182,12 @@ public final class NpcInteractionService {
                             : InteractionHintKind.TALK,
                     !gift && talkedToday);
         }
+        if (com.stardew.craft.casino.CasinoAccessService.BOUNCER_NPC_ID.equals(npcId)) {
+            return new InteractionHintProbe(InteractionHintKind.TALK,
+                    com.stardew.craft.casino.CasinoAccessService.isBouncerConversationDone(player));
+        }
         if ("joja_cashier".equals(npcId)
                 || "morris".equals(npcId)
-                || com.stardew.craft.casino.CasinoAccessService
-                        .BOUNCER_NPC_ID.equals(npcId)
                 || com.stardew.craft.casino.CasinoContentService
                         .MR_QI_NPC_ID.equals(npcId)
                 || com.stardew.craft.casino.CasinoContentService
@@ -192,12 +196,12 @@ public final class NpcInteractionService {
                     InteractionHintKind.TALK, talkedToday);
         }
 
-        if (com.stardew.craft.festival.desert
-                        .DesertFestivalVendorService
-                        .shouldUseVendorDialogue(player, npcId)
-                || "willy".equals(npcId)
-                        && com.stardew.craft.festival.desert.DesertFestivalWillyFishingService
-                                .canCompleteFishingReport(player, npcId)) {
+        if ("willy".equals(npcId)
+                && com.stardew.craft.festival.desert.DesertFestivalWillyFishingService
+                        .canCompleteFishingReport(player, npcId)) {
+            return new InteractionHintProbe(InteractionHintKind.TALK, false);
+        }
+        if (DesertFestivalVendorService.shouldUseVendorDialogue(player, npcId)) {
             return new InteractionHintProbe(
                     InteractionHintKind.TALK, talkedToday);
         }
@@ -228,18 +232,25 @@ public final class NpcInteractionService {
         }
 
         return new InteractionHintProbe(
-                InteractionHintKind.TALK, talkedToday);
+                InteractionHintKind.TALK,
+                talkedToday && !hasPendingConversation(player, npc, npcId, friendship, dayKey));
     }
 
-    private static boolean hasTalkedToday(
-            ServerPlayer player,
-            String npcId
+    private static boolean hasPendingConversation(
+            ServerPlayer player, StardewNpcEntity npc, String npcId,
+            NpcFriendshipDataManager.FriendshipState friendship, int dayKey
     ) {
-        NpcFriendshipDataManager.FriendshipState state =
-                NpcFriendshipDataManager.get(player.serverLevel())
-                        .get(player.getUUID(), npcId);
-        return state != null
-                && state.lastTalkDayKey() == currentDayKey();
+        var topics = NpcDialogueEventData.get(player.server);
+        if (topics.hasQueuedDialogue(player.getUUID(), npcId)) return true;
+        if (!friendship.isDivorced() && !resolveScheduleDialogue(player, player.serverLevel(), npc, npcId).isBlank()) {
+            return true;
+        }
+        if (friendship.isMarried()) {
+            String homeLine = MarriedHomeDialogue.peek(player, npc, npcId, friendship, dialogueSheet(player, npcId));
+            if (homeLine != null) return !homeLine.isBlank();
+        }
+        return friendship.hasDeferredDailyDialogue(dayKey)
+                || pendingLeoDepartureDialogue(player, npcId, topics, dayKey) != null;
     }
 
     private static boolean isShopInteractionContext(
@@ -403,10 +414,6 @@ public final class NpcInteractionService {
         if (isLewis(npcId) && activeFestival.tryStartMainEvent(serverPlayer)) {
             return InteractionResult.SUCCESS;
         }
-        if ("spring13".equalsIgnoreCase(activeFestival.festivalId())
-            && tryHandleEggFestivalDialogue(serverPlayer, npc, npcId, state, dayContext, friendshipManager)) {
-            return InteractionResult.SUCCESS;
-        }
         if ("spring24".equalsIgnoreCase(activeFestival.festivalId())) {
             if (com.stardew.craft.festival.FlowerDanceService.canAskNpcToDance(npcId)
                 && com.stardew.craft.festival.FlowerDanceService.hasFestivalDialogueSeen(serverPlayer, npcId)
@@ -417,34 +424,8 @@ public final class NpcInteractionService {
             if (com.stardew.craft.festival.FlowerDanceService.tryOpenNpcDanceInvite(serverPlayer, npcId)) {
                 return InteractionResult.SUCCESS;
             }
-            if (tryHandleFlowerDanceDialogue(serverPlayer, npc, npcId, state, dayContext, friendshipManager)) {
-                return InteractionResult.SUCCESS;
-            }
         }
-        if ("summer11".equalsIgnoreCase(activeFestival.festivalId())
-            && tryHandleLuauDialogue(serverPlayer, npc, npcId, state, dayContext, friendshipManager)) {
-            return InteractionResult.SUCCESS;
-        }
-        if ("summer28".equalsIgnoreCase(activeFestival.festivalId())
-            && tryHandleMoonlightJelliesDialogue(serverPlayer, npc, npcId, state, dayContext, friendshipManager)) {
-            return InteractionResult.SUCCESS;
-        }
-        if ("fall16".equalsIgnoreCase(activeFestival.festivalId())
-            && tryHandleFairDialogue(serverPlayer, npc, npcId, state, dayContext, friendshipManager)) {
-            return InteractionResult.SUCCESS;
-        }
-        if ("fall27".equalsIgnoreCase(activeFestival.festivalId())
-            && tryHandleSpiritEveDialogue(serverPlayer, npc, npcId, state, dayContext, friendshipManager)) {
-            return InteractionResult.SUCCESS;
-        }
-        if ("winter8".equalsIgnoreCase(activeFestival.festivalId())
-            && tryHandleFestivalOfIceDialogue(serverPlayer, npc, npcId, state, dayContext, friendshipManager)) {
-            return InteractionResult.SUCCESS;
-        }
-        if ("winter25".equalsIgnoreCase(activeFestival.festivalId())
-            && tryHandleWinterStarDialogue(serverPlayer, npc, npcId, state, dayContext, friendshipManager)) {
-            return InteractionResult.SUCCESS;
-        }
+        tryHandleFestivalDialogue(serverPlayer, npc, npcId, activeFestival, state, dayContext, friendshipManager);
         return InteractionResult.SUCCESS;
     }
 
@@ -462,6 +443,10 @@ public final class NpcInteractionService {
         String npcId = npc.getNpcId() == null ? "" : npc.getNpcId().trim().toLowerCase(Locale.ROOT);
         if (npcId.isBlank()) {
             return InteractionResult.PASS;
+        }
+        if (npc.isSleepingOnSchedule()) {
+            PacketDistributor.sendToPlayersTrackingEntity(npc, new EmoteBroadcastPayload(npc.getId(), EmoteCatalog.SLEEP_FRAME));
+            return InteractionResult.CONSUME;
         }
         if (com.stardew.craft.communitycenter.CinemaInvitations.offer(serverPlayer, npc, npcId, hand))
             return InteractionResult.SUCCESS;
@@ -755,15 +740,11 @@ public final class NpcInteractionService {
                 syncFriendshipStatus(serverPlayer,npcId,state,dayContext);
                 return InteractionResult.SUCCESS;
             }
-            if (npcId.equals("leo")) {
-                if (topics.activeKeys(serverPlayer.getUUID(), npcId).contains("LeoDeparture")) {
-                    String reply = resolveDialogueTextByKey(dialogueSheet(serverPlayer, npcId), "LeoDeparture", currentDayKey());
-                    if (reply != null && !reply.isBlank()) {
-                        topics.markConsumed(serverPlayer.getUUID(), npcId, "LeoDeparture");
-                        sendDialoguePacket(serverPlayer, npcId, reply, state.points());
-                        return InteractionResult.SUCCESS;
-                    }
-                }
+            String leoReply = pendingLeoDepartureDialogue(serverPlayer, npcId, topics, dayContext.dayKey());
+            if (leoReply != null) {
+                topics.markConsumed(serverPlayer.getUUID(), npcId, "LeoDeparture");
+                sendDialoguePacket(serverPlayer, npcId, leoReply, state.points());
+                return InteractionResult.SUCCESS;
             }
             if (npcId.equals("dwarf")
                     && !hasGiftableHeld
@@ -833,145 +814,51 @@ public final class NpcInteractionService {
         return InteractionResult.SUCCESS;
     }
 
-    private static boolean tryHandleEggFestivalDialogue(ServerPlayer player,
-                                                        StardewNpcEntity npc,
-                                                        String npcId,
-                                                        NpcFriendshipDataManager.FriendshipState state,
-                                                        DayContext dayContext,
-                                                        NpcFriendshipDataManager friendshipManager) {
-        String dialogueText = com.stardew.craft.festival.EggFestivalNpcService.resolveDialogueKey(player, npcId);
-        if (dialogueText == null || dialogueText.isBlank()) {
-            return false;
+    private static String pendingLeoDepartureDialogue(ServerPlayer player, String npcId,
+                                                       NpcDialogueEventData topics, int dayKey) {
+        if (!npcId.equals("leo") || !topics.activeKeys(player.getUUID(), npcId).contains("LeoDeparture")) {
+            return null;
         }
-
-        openFestivalDialogueAfterFacing(player, npc, npcId, state, dayContext, friendshipManager,
-            dialogueText, true);
-        return true;
+        String line = resolveDialogueTextByKey(dialogueSheet(player, npcId), "LeoDeparture", dayKey);
+        return line == null || line.isBlank() ? null : line;
     }
 
-    private static boolean tryHandleFlowerDanceDialogue(ServerPlayer player,
-                                                        StardewNpcEntity npc,
-                                                        String npcId,
-                                                        NpcFriendshipDataManager.FriendshipState state,
-                                                        DayContext dayContext,
-                                                        NpcFriendshipDataManager friendshipManager) {
-        String dialogueText = com.stardew.craft.festival.FlowerDanceNpcService.resolveDialogueKey(player, npcId);
-        if (dialogueText == null || dialogueText.isBlank()) {
-            return false;
-        }
-
-        openFestivalDialogueAfterFacing(player, npc, npcId, state, dayContext, friendshipManager,
-            dialogueText, true);
-        return true;
-    }
-
-    private static boolean tryHandleLuauDialogue(ServerPlayer player,
-                                                 StardewNpcEntity npc,
-                                                 String npcId,
-                                                 NpcFriendshipDataManager.FriendshipState state,
-                                                 DayContext dayContext,
-                                                 NpcFriendshipDataManager friendshipManager) {
-        String dialogueText = com.stardew.craft.festival.LuauFestivalService.resolveDialogueKey(player, npcId);
-        if (dialogueText == null || dialogueText.isBlank()) {
-            return false;
-        }
-
-        openFestivalDialogueAfterFacing(player, npc, npcId, state, dayContext, friendshipManager,
-            dialogueText, true);
-        return true;
-    }
-
-    private static boolean tryHandleMoonlightJelliesDialogue(ServerPlayer player,
-                                                             StardewNpcEntity npc,
-                                                             String npcId,
-                                                             NpcFriendshipDataManager.FriendshipState state,
-                                                             DayContext dayContext,
-                                                             NpcFriendshipDataManager friendshipManager) {
-        String dialogueText = com.stardew.craft.festival.MoonlightJelliesFestivalService.resolveDialogueKey(player, npcId);
-        if (dialogueText == null || dialogueText.isBlank()) {
-            return false;
-        }
-
-        openFestivalDialogueAfterFacing(player, npc, npcId, state, dayContext, friendshipManager,
-            dialogueText, true);
-        return true;
-    }
-
-    private static boolean tryHandleFairDialogue(ServerPlayer player,
-                                                 StardewNpcEntity npc,
-                                                 String npcId,
-                                                 NpcFriendshipDataManager.FriendshipState state,
-                                                 DayContext dayContext,
-                                                 NpcFriendshipDataManager friendshipManager) {
-        String dialogueText = com.stardew.craft.festival.FairFestivalService.resolveDialogueKey(player, npcId);
-        if (dialogueText == null || dialogueText.isBlank()) {
-            return false;
-        }
-
-        openFestivalDialogueAfterFacing(player, npc, npcId, state, dayContext, friendshipManager,
-            dialogueText, true);
-        return true;
-    }
-
-    private static boolean tryHandleSpiritEveDialogue(ServerPlayer player,
-                                                      StardewNpcEntity npc,
-                                                      String npcId,
-                                                      NpcFriendshipDataManager.FriendshipState state,
-                                                      DayContext dayContext,
-                                                      NpcFriendshipDataManager friendshipManager) {
-        String dialogueText = com.stardew.craft.festival.SpiritEveFestivalService.resolveDialogueKey(player, npcId);
-        if (dialogueText == null || dialogueText.isBlank()) {
-            return false;
-        }
-
-        openFestivalDialogueAfterFacing(player, npc, npcId, state, dayContext, friendshipManager,
-            dialogueText, true);
-        return true;
-    }
-
-    private static boolean tryHandleFestivalOfIceDialogue(ServerPlayer player,
-                                                          StardewNpcEntity npc,
-                                                          String npcId,
-                                                          NpcFriendshipDataManager.FriendshipState state,
-                                                          DayContext dayContext,
-                                                          NpcFriendshipDataManager friendshipManager) {
-        String dialogueText = com.stardew.craft.festival.FestivalOfIceService.resolveDialogueKey(player, npcId);
-        if (dialogueText == null || dialogueText.isBlank()) {
-            return false;
-        }
-
-        openFestivalDialogueAfterFacing(player, npc, npcId, state, dayContext, friendshipManager,
-            dialogueText, true);
-        return true;
-    }
-
-    private static boolean tryHandleWinterStarDialogue(ServerPlayer player,
-                                                        StardewNpcEntity npc,
-                                                        String npcId,
-                                                        NpcFriendshipDataManager.FriendshipState state,
-                                                        DayContext dayContext,
-                                                        NpcFriendshipDataManager friendshipManager) {
-        String dialogueText = com.stardew.craft.festival.WinterStarFestivalService.resolveDialogueKey(player, npcId);
-        boolean formalFestivalDay = com.stardew.craft.festival.WinterStarFestivalService.isFormalFestivalDay();
-        if (com.stardew.craft.festival.WinterStarFestivalService.tryPromptSecretGift(player, npc, npcId, () -> {
-            if (formalFestivalDay && NpcSocialRules.canSocialize(npcId, player)
-                && state.lastTalkDayKey() != dayContext.dayKey()) {
-                grantConversationFriendship(npcId, state, dayContext,
-                    dialogueText == null || dialogueText.isBlank() ? "winter_star_secret_gift" : dialogueText, player);
-                NpcFriendshipRewardService.applyEligibleRewards(player, npcId, state.points());
-                friendshipManager.setDirty();
-                syncFriendshipStatus(player, npcId, state, dayContext);
-                com.stardew.craft.quest.StardewQuestEvents.fireNpcSocialized(player, npcId);
+    /**
+     * Opens the active festival's dialogue for this NPC. The key comes from the festival handler; the Feast of
+     * the Winter Star additionally offers the secret gift first and only grants friendship on its formal day.
+     */
+    private static boolean tryHandleFestivalDialogue(ServerPlayer player,
+                                                     StardewNpcEntity npc,
+                                                     String npcId,
+                                                     com.stardew.craft.festival.ActiveFestivalHandler activeFestival,
+                                                     NpcFriendshipDataManager.FriendshipState state,
+                                                     DayContext dayContext,
+                                                     NpcFriendshipDataManager friendshipManager) {
+        String dialogueText = activeFestival.npcDialogueKey(player, npcId);
+        boolean canGainFriendship = true;
+        if ("winter25".equalsIgnoreCase(activeFestival.festivalId())) {
+            boolean formalFestivalDay = com.stardew.craft.festival.WinterStarFestivalService.isFormalFestivalDay();
+            canGainFriendship = formalFestivalDay;
+            if (com.stardew.craft.festival.WinterStarFestivalService.tryPromptSecretGift(player, npc, npcId, () -> {
+                if (formalFestivalDay && NpcSocialRules.canSocialize(npcId, player)
+                    && state.lastTalkDayKey() != dayContext.dayKey()) {
+                    grantConversationFriendship(npcId, state, dayContext,
+                        dialogueText == null || dialogueText.isBlank() ? "winter_star_secret_gift" : dialogueText, player);
+                    NpcFriendshipRewardService.applyEligibleRewards(player, npcId, state.points());
+                    friendshipManager.setDirty();
+                    syncFriendshipStatus(player, npcId, state, dayContext);
+                    com.stardew.craft.quest.StardewQuestEvents.fireNpcSocialized(player, npcId);
+                }
+            })) {
+                return true;
             }
-        })) {
-            return true;
         }
         if (dialogueText == null || dialogueText.isBlank()) {
             return false;
         }
 
         openFestivalDialogueAfterFacing(player, npc, npcId, state, dayContext, friendshipManager,
-            dialogueText, formalFestivalDay);
+            dialogueText, canGainFriendship);
         return true;
     }
 
@@ -1076,6 +963,8 @@ public final class NpcInteractionService {
     public static void handleConfirmedQuestDelivery(ServerPlayer player, String npcId, String questId) {
         Level level = player.level();
         if (!(level instanceof ServerLevel serverLevel)) return;
+        StardewNpcEntity npcEntity = NpcSpawnManager.getTrackedNpc(serverLevel, npcId);
+        if (npcEntity != null && npcEntity.isSleepingOnSchedule()) return;
 
         ItemStack held = player.getMainHandItem();
         if (held.isEmpty()) held = player.getOffhandItem();
@@ -1101,7 +990,6 @@ public final class NpcInteractionService {
         // 这里不再额外播声。
 
         // 让 NPC 说一句感谢台词
-        StardewNpcEntity npcEntity = NpcSpawnManager.getTrackedNpc(serverLevel, npcId);
         if (npcEntity != null) {
             showDeliveryReply(player, npcEntity, npcId, matching);
         }
@@ -1136,7 +1024,7 @@ public final class NpcInteractionService {
                         .resolve(serverLevel, resolvedNpcId);
             }
         }
-        if (npcEntity == null) return;
+        if (npcEntity == null || npcEntity instanceof StardewNpcEntity npc && npc.isSleepingOnSchedule()) return;
 
         String giftItemId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(held.getItem()).toString();
 
@@ -1956,6 +1844,11 @@ public final class NpcInteractionService {
                 state.firstMetDayKey(),
                 state.dialogueDayKey(),
                 Math.max(0, state.dialogueInteractionsToday()));
+    }
+
+    /** Read-only gift taste for display layers: 0 loved, 1 liked, 2 neutral, 3 disliked, 4 hated. */
+    public static int giftTasteOrdinalForDisplay(ItemStack held, String npcId) {
+        return getGiftTasteForThisItem(held, npcId).taste().ordinal();
     }
 
     private static GiftTasteResult getGiftTasteForThisItem(ItemStack held, String npcId) {

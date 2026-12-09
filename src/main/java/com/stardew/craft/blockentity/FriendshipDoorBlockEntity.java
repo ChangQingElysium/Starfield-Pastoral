@@ -1,5 +1,6 @@
 package com.stardew.craft.blockentity;
 
+import com.stardew.craft.npc.NpcIds;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -18,7 +19,6 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 
 @SuppressWarnings("null")
@@ -82,17 +82,13 @@ public class FriendshipDoorBlockEntity extends BlockEntity {
         }
     }
 
-    public static String normalizeNpcId(String npcId) {
-        return npcId == null ? "" : npcId.trim().toLowerCase(Locale.ROOT);
-    }
-
     public static List<String> normalizeNpcIds(Collection<String> npcIds) {
         if (npcIds == null || npcIds.isEmpty()) {
             return List.of();
         }
         Set<String> normalized = new LinkedHashSet<>();
         for (String npcId : npcIds) {
-            String value = normalizeNpcId(npcId);
+            String value = NpcIds.canonical(npcId);
             if (!value.isBlank()) {
                 normalized.add(value);
             }

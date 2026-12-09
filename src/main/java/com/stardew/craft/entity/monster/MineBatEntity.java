@@ -139,7 +139,7 @@ public final class MineBatEntity extends StardewMonsterEntity {
             int elapsed=step==2?18:16;flight.elapsed(elapsed);
             boolean paused=steeringPauseMillis>0;
             steeringPauseMillis=Math.max(0,steeringPauseMillis-elapsed);
-            flight.steer(paused||waypoint==null?null:waypoint.subtract(position()),target!=null,!paused);
+            flight.steer(paused||waypoint==null?null:waypoint.subtract(position()),target!=null,!paused,route().direct());
             Vec3 actual=route().move(flight);
             if(actual.horizontalDistanceSqr()>1e-7){
                 float yaw=(float)Math.toDegrees(Math.atan2(-actual.x,actual.z));

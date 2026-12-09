@@ -113,7 +113,7 @@ public final class EmilyDancePerformance implements EventCommand {
             double ms=show.elapsed(story,e.getPartialTick().getGameTimeDeltaPartialTick(false))-show.pulseAt;
             pulse+=.065*(.5-.5*Math.cos(2*Math.PI*ms/420));
         }
-        p.pushPose();p.translate(10.2-cam.x,24-cam.y,23.48-cam.z);
+        p.pushPose();p.translate(10.3-cam.x,24-cam.y,23.8-cam.z); // clear of bed_2 foot (z<=23.575) and Emily at x 9.14
         p.mulPose(Axis.YP.rotationDegrees(180));p.scale((float)pulse,(float)pulse,(float)pulse);p.translate(-.5,0,-.5);
         var buffers=mc.renderBuffers().bufferSource();
         mc.getBlockRenderer().getModelRenderer().renderModel(p.last(),buffers.getBuffer(Sheets.cutoutBlockSheet()),

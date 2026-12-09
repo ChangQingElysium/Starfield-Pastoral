@@ -301,6 +301,9 @@ tools/npc/*
 
 # Only registered native model compiler inputs belong in the repository.
 /assets-src/**
+!/assets-src/tools/
+!/assets-src/tools/small_watering_can.bbmodel
+!/assets-src/tools/ore_pan.bbmodel
 !/assets-src/ginger_island/
 !/assets-src/ginger_island/10_qi_room/
 !/assets-src/ginger_island/10_qi_room/fizz/

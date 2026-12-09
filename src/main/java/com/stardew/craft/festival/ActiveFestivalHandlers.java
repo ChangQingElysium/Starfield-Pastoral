@@ -16,6 +16,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.BiConsumer;
+import java.util.function.BiFunction;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -24,6 +25,16 @@ public final class ActiveFestivalHandlers {
     private static final Map<String, ActiveFestivalHandler> HANDLERS = new LinkedHashMap<>();
     private static final String TAG_FESTIVAL_HUD_KNOWN = "stardewcraft_active_festival_hud_known";
     private static final String TAG_FESTIVAL_HUD_HIDDEN = "stardewcraft_active_festival_hud_hidden";
+    /** Matched case-insensitively against the active festival id, as the NPC interaction code always did. */
+    private static final Map<String, BiFunction<ServerPlayer, String, String>> BUILT_IN_NPC_DIALOGUE = Map.of(
+        "spring13", EggFestivalNpcService::resolveDialogueKey,
+        "spring24", FlowerDanceNpcService::resolveDialogueKey,
+        "summer11", LuauFestivalService::resolveDialogueKey,
+        "summer28", MoonlightJelliesFestivalService::resolveDialogueKey,
+        "fall16", FairFestivalService::resolveDialogueKey,
+        "fall27", SpiritEveFestivalService::resolveDialogueKey,
+        "winter8", FestivalOfIceService::resolveDialogueKey,
+        "winter25", WinterStarFestivalService::resolveDialogueKey);
 
     static {
         register(new DelegateHandler(
@@ -213,6 +224,15 @@ public final class ActiveFestivalHandlers {
     }
 
     private ActiveFestivalHandlers() {
+    }
+
+    static String builtInNpcDialogueKey(String festivalId, ServerPlayer player, String npcId) {
+        for (var entry : BUILT_IN_NPC_DIALOGUE.entrySet()) {
+            if (entry.getKey().equalsIgnoreCase(festivalId)) {
+                return entry.getValue().apply(player, npcId);
+            }
+        }
+        return null;
     }
 
     private static void register(ActiveFestivalHandler handler) {

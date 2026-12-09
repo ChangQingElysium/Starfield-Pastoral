@@ -27,7 +27,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-import static com.stardew.craft.festival.FestivalNpcActorRuntime.canonical;
+import static com.stardew.craft.npc.NpcIds.canonical;
 
 public final class SpiritEveFestivalService {
     public static final String FESTIVAL_ID = "fall27";
@@ -773,10 +773,6 @@ public final class SpiritEveFestivalService {
         CONFIRM_STATE.clearAll();
 
         actors.setDebugRequested(false);
-    }
-
-    private static String canonical(String npcId) {
-        return npcId == null ? "" : npcId.trim().toLowerCase(Locale.ROOT);
     }
 
     private static String fmt(Vec3 position) {

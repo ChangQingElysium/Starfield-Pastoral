@@ -161,6 +161,7 @@ public final class NpcRuntimeManager {
 
     public static void onServerStopped(MinecraftServer server) {
         SNAPSHOTS.remove(server);
+        NpcOffscreenLod.reset();
     }
 
     private static boolean refreshFromData(RuntimeSnapshot snapshot) {

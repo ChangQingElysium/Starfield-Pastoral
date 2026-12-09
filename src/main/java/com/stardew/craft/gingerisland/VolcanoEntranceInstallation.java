@@ -16,6 +16,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.TicketType;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
 
 /** Validate the buried template first, then install it in short slices on the server thread. */
@@ -175,6 +176,14 @@ final class VolcanoEntranceInstallation {
         var current = level.getBlockState(cell.pos);
         if (!level.getWorldBorder().isWithinBounds(cell.pos) || level.isOutsideBuildHeight(cell.pos)) return false;
         if (current == cell.state) return true;
+        // A previously flooded room still needs to renew from its saved layout.
+        if (cell.before != null && current.is(Blocks.WATER)
+                && !cell.before.hasBlockEntity() && level.getBlockEntity(cell.pos) == null) return true;
+        var waterlogged = net.minecraft.world.level.block.state.properties.BlockStateProperties.WATERLOGGED;
+        if (cell.before != null && !cell.before.hasBlockEntity() && current.hasProperty(waterlogged)
+                && current.getValue(waterlogged) && current.setValue(waterlogged, false) == cell.before) return true;
+        if (cell.before != null && cell.before.is(Blocks.LAVA)
+                && (current.is(Blocks.OBSIDIAN) || current.is(Blocks.COBBLESTONE) || current.is(Blocks.STONE))) return true;
         var owned = oldPassages.get(cell.pos.subtract(origin));
         if (owned == current && (level.getBlockEntity(cell.pos) == null
                 || level.getBlockEntity(cell.pos) instanceof com.stardew.craft.blockentity.MineLampBlockEntity)) return true;

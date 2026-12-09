@@ -36,7 +36,8 @@ public final class ChestInteractions {
     public static boolean allowed(Player player, BlockPos pos) {
         return !(player instanceof ServerPlayer server)
                 || server.level().dimension() != com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
-                || server.isCreative() || com.stardew.craft.event.FarmAreaProtectionEvents.canModifyAt(server, pos);
+                || server.isCreative() || com.stardew.craft.event.FarmAreaProtectionEvents.canModifyAt(server, pos)
+                || TownChestPlacement.isOwnedBy(server, pos);
     }
     public static boolean canOpen(Player player, ChestStorage chest) {
         if (chest instanceof StorageChestBlockEntity shared && !shared.mayAccess(player)) {
@@ -99,12 +100,14 @@ public final class ChestInteractions {
         if (!allowed(player, event.getPos())) return;
         var tool = player.getMainHandItem();
         if (!tool.is(net.minecraft.tags.ItemTags.AXES) && !tool.is(com.stardew.craft.core.ModTags.Items.PICKAXES)) return;
+        var state = level.getBlockState(event.getPos());
+        boolean ownTownChest = player instanceof ServerPlayer server && TownChestPlacement.isOwnedBy(server, event.getPos());
         Direction preferred = player.getDirection();
         for (Direction direction : new Direction[]{preferred, preferred.getClockWise(), preferred.getCounterClockWise(), preferred.getOpposite()}) {
             BlockPos destination = event.getPos().relative(direction);
-            if (!level.hasChunkAt(destination) || !allowed(player, destination) || !level.isEmptyBlock(destination)
+            if (!level.hasChunkAt(destination) || !level.isEmptyBlock(destination)
+                    || !(allowed(player, destination) || ownTownChest && TownChestPlacement.allowsAt(level, destination, state))
                     || !level.getBlockState(destination.below()).isFaceSturdy(level, destination.below(), Direction.UP)) continue;
-            var state = level.getBlockState(event.getPos());
             if (!level.noCollision(null, state.getCollisionShape(level, destination).bounds().move(destination))) continue;
             var data = ((BlockEntity) chest).saveWithoutMetadata(level.registryAccess());
             if (!level.setBlock(destination, state, Block.UPDATE_ALL)) continue;

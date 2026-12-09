@@ -56,7 +56,7 @@ public class FurnitureCatalogueScreen extends Screen {
     private static final int BG_TINT = 0xBF000000;
 
     // ── Tab categories ──────────────────────────────────────────────────────
-    enum Tab {
+    public enum Tab {
         ALL,      // ⭐ All items
         SEATS,    // 🪑 Chairs, sofas, benches, stools
         TABLES,   // 🗄 Tables, desks, counters
@@ -147,6 +147,14 @@ public class FurnitureCatalogueScreen extends Screen {
         if (key == null) return false;
         var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.get(key);
         return item instanceof net.minecraft.world.item.BlockItem placed && placed.getBlock().defaultBlockState().is(com.stardew.craft.core.ModTags.Blocks.WALL_DECOR);
+    }
+
+    /** The first catalogue tab (seats … flooring) an item falls under, or null. Also used by the JEI archive. */
+    public static Tab groupOf(String itemId) {
+        for (Tab tab : new Tab[]{Tab.SEATS, Tab.TABLES, Tab.LAMPS, Tab.WALL_DECOR, Tab.CARPETS, Tab.WALLPAPER, Tab.FLOORING}) {
+            if (matchesTab(itemId, tab)) return tab;
+        }
+        return null;
     }
 
     private static boolean matchesTab(String itemId, Tab tab) {

@@ -8,7 +8,7 @@ import net.minecraft.world.phys.AABB;
 
 import java.util.LinkedHashMap;
 
-import static com.stardew.craft.festival.FestivalNpcActorRuntime.canonical;
+import static com.stardew.craft.npc.NpcIds.canonical;
 
 public final class FestivalOfIceNpcService {
     private static final String OVERLAY_ID = "Forest-IceFestival";

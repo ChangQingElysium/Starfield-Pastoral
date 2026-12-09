@@ -18,6 +18,10 @@ public final class NativeNpcPoseRenderer {
     private final Vector3f vertex = new Vector3f();
     private final Vector3f normal = new Vector3f();
     private final Matrix3f normalMatrix = new Matrix3f();
+    private static final double CLOTH_DETAIL_DISTANCE_SQR = 48D * 48D;
+    private float[] boneAlpha;
+    private int[] quadPass = new int[0];
+    private float[] quadAlpha = new float[0];
 
     public void render(net.minecraft.world.entity.Entity entity,PoseStack stack,MultiBufferSource buffers,int light,
                             NativeNpcModel model,NativeNpcPose currentPose,float bodyYaw) {
@@ -29,7 +33,14 @@ public final class NativeNpcPoseRenderer {
         if (entity.isInvisible()) return;
         stack.pushPose();
         applyModelTransform(stack,model,bodyYaw);
-        renderGeometry(stack, buffers, light, model, currentPose, 1F, 0xffffff, null, texture);
+        // Beyond this distance a skirt hem is a few pixels tall; skip its per-frame contact solve.
+        var camera = net.minecraft.client.Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        currentPose.setClothDetail(entity.distanceToSqr(camera) <= CLOTH_DETAIL_DISTANCE_SQR);
+        try {
+            renderGeometry(stack, buffers, light, model, currentPose, 1F, 0xffffff, null, texture);
+        } finally {
+            currentPose.setClothDetail(true);
+        }
         stack.popPose();
     }
 
@@ -79,7 +90,26 @@ public final class NativeNpcPoseRenderer {
         var matrices = currentPose.matrices();
         var surface = currentPose.surfaceVertices(matrices);
         var texture = ResourceLocation.parse(texturePath);
+        // Classify every quad once per frame instead of once per pass: inherited bone opacity
+        // and the material pass are the same for all six passes.
+        int quadCount = model.quads().size();
+        boneAlpha = currentPose.boneOpacities(boneAlpha);
+        if (quadPass.length < quadCount) { quadPass = new int[quadCount]; quadAlpha = new float[quadCount]; }
+        int[] populated = new int[6];
+        for (int qi=0;qi<quadCount;qi++) {
+            var quad=model.quads().get(qi);
+            float alpha = opacity * (quad.bone() >= 0 ? boneAlpha[quad.bone()] : 1F);
+            boolean transparent = quad.translucent() || alpha < .999F;
+            int pass = alpha <= .001F ? -1 : transparent ? 2 : quad.cull() ? 1 : 0;
+            if (pass >= 0 && skin != null && quad.sourcePart().startsWith("avatar_")) {
+                pass = skin.shows(quad.sourcePart()) ? pass + 3 : -1;
+            }
+            quadPass[qi] = pass; quadAlpha[qi] = alpha;
+            if (pass >= 0) populated[pass]++;
+        }
         for (int passIndex = opacity < .999F ? 2 : 0; passIndex < (skin == null ? 3 : 6); passIndex++) {
+            // An unused pass would still switch the shared buffer and force an extra draw call.
+            if (populated[passIndex] == 0) continue;
             boolean playerSkin = passIndex >= 3;
             int pass = passIndex % 3;
             ResourceLocation material = playerSkin ? skin.texture() : texture;
@@ -87,13 +117,10 @@ public final class NativeNpcPoseRenderer {
             boolean translucent = pass == 2;
             var consumer = buffers.getBuffer(translucent ? RenderType.entityTranslucent(material)
                     : pass == 1 ? RenderType.entityCutout(material) : RenderType.entityCutoutNoCull(material));
-            for (int qi=0;qi<model.quads().size();qi++) {
+            for (int qi=0;qi<quadCount;qi++) {
+                if (quadPass[qi] != passIndex) continue;
                 var quad=model.quads().get(qi);
-                if (skin != null && (playerSkin != quad.sourcePart().startsWith("avatar_")
-                        || (playerSkin && !skin.shows(quad.sourcePart())))) continue;
-                float alpha = opacity * currentPose.opacity(quad.bone());
-                boolean transparent = quad.translucent() || alpha < .999F;
-                if (alpha <= .001F || transparent != translucent || (!translucent && quad.cull() != (pass == 1))) continue;
+                float alpha = quadAlpha[qi];
                 var deformed=surface==null?null:surface[qi];
                 normal.set(quad.normal());
                 if(deformed!=null) {

@@ -118,6 +118,8 @@ public class PlayerDataEventHandler {
             CosmeticAppearanceSync.syncAllTo(player);
             CosmeticAppearanceSync.broadcast(player, data);
             JoinAnnouncementService.schedule(player);
+            // Farmhands whose gift box was opened before it carried a bed.
+            com.stardew.craft.farm.FarmhandBed.giveMissed(player);
 
             try {
                 com.stardew.craft.network.overnight.OvernightSettlementPayload pendingShipping =
@@ -1120,6 +1122,7 @@ public class PlayerDataEventHandler {
         com.stardew.craft.farm.FarmInstanceRegistry farmRegistry = com.stardew.craft.farm.FarmInstanceRegistry.get();
         com.stardew.craft.farm.FarmInstance farm = farmRegistry.getFarmForPlayer(player.getUUID());
         packet.data().putBoolean("HasFarm", farm != null);
+        packet.data().putBoolean("QuarryBridgeOpen", com.stardew.craft.communitycenter.quarry.QuarryBridge.open(player));
         if (!data.hasMailFlag(com.stardew.craft.farm.GrandpaShrine.NOTE_READ)) {
             var shrine = com.stardew.craft.farm.GrandpaShrine.site(farm);
             if (shrine != null) packet.data().putLong("UnreadShrineNote", shrine.asLong());

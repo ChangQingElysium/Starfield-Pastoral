@@ -66,8 +66,13 @@ public class MoonlightJellyEntity extends Entity implements AnimatedModel {
     public MoonlightJellyEntity(EntityType<?> type, Level level) {
         super(type, level);
         this.noPhysics = true;
-        this.noCulling = true;
         this.setNoGravity(true);
+    }
+
+    /** Frustum-cull the whole shoal instead of drawing every jelly off screen; covers the widest glow billboard. */
+    @Override
+    public net.minecraft.world.phys.AABB getBoundingBoxForCulling() {
+        return getBoundingBox().inflate(2.0D);
     }
 
     public MoonlightJellyEntity(Level level, double x, double y, double z) {

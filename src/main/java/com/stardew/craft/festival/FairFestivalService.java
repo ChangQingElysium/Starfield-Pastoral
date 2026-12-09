@@ -74,7 +74,7 @@ import java.util.function.Supplier;
 
 import static com.stardew.craft.festival.FestivalNpcActorRuntime.actor;
 import static com.stardew.craft.festival.FestivalNpcActorRuntime.actorMap;
-import static com.stardew.craft.festival.FestivalNpcActorRuntime.canonical;
+import static com.stardew.craft.npc.NpcIds.canonical;
 import static com.stardew.craft.festival.FestivalNpcActorRuntime.point;
 
 public final class FairFestivalService {
@@ -2139,10 +2139,6 @@ public final class FairFestivalService {
         level.getEntitiesOfClass(BaseCoopAnimalEntity.class, ENTRY_EXIT_BOUNDS.inflate(8.0D),
             FairFestivalService::isFairAnimal
         ).forEach(BaseCoopAnimalEntity::discard);
-    }
-
-    private static String canonical(String npcId) {
-        return npcId == null ? "" : npcId.trim().toLowerCase(Locale.ROOT);
     }
 
     private static String fmt(Vec3 position) {

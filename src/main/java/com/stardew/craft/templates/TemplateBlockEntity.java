@@ -11,6 +11,8 @@ import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.Connection;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.model.data.ModelData;
@@ -42,7 +44,7 @@ public final class TemplateBlockEntity extends BlockEntity {
         this.material = material;
         setChanged();
         requestModelDataUpdate();
-        synchronizeMaterialProperties();
+        synchronizeMaterialProperties(true);
     }
 
     @Nullable
@@ -57,7 +59,7 @@ public final class TemplateBlockEntity extends BlockEntity {
         fillMaterial = material;
         setChanged();
         requestModelDataUpdate();
-        synchronizeMaterialProperties();
+        synchronizeMaterialProperties(true);
     }
 
     @Nullable
@@ -66,34 +68,39 @@ public final class TemplateBlockEntity extends BlockEntity {
                 ? composite.defaultFillMaterial() : null;
     }
 
-    private void synchronizeMaterialProperties() {
-        if (level != null) {
-            BlockState current = getBlockState();
-            BlockState fillMaterial = effectiveFillMaterial();
-            BlockState updated = current;
+    private void synchronizeMaterialProperties(boolean notifyMaterialChange) {
+        if (level == null) return;
+
+        BlockState current = getBlockState();
+        BlockState updated = current;
+        if (!level.isClientSide() && current.hasProperty(MaterialTemplateBlock.SOLID)) {
             BlockState effective = material == null ? TemplateMaterials.defaultMaterial() : material;
-            if (!level.isClientSide() && current.hasProperty(MaterialTemplateBlock.SOLID)) {
-                updated = current.setValue(MaterialTemplateBlock.SOLID, effective.canOcclude() && (fillMaterial == null || fillMaterial.canOcclude()))
-                        .setValue(MaterialTemplateBlock.PROPAGATES_SKYLIGHT, effective.propagatesSkylightDown(level, worldPosition)
-                                && (fillMaterial == null || fillMaterial.propagatesSkylightDown(level, worldPosition)));
-                if (current.hasProperty(RoofTemplateBlock.FILLED)) {
-                    updated = updated.setValue(RoofTemplateBlock.FILLED, fillMaterial != null);
-                }
-                if (!updated.equals(current)) {
-                    level.setBlock(worldPosition, updated, net.minecraft.world.level.block.Block.UPDATE_ALL);
-                }
+            BlockState fill = effectiveFillMaterial();
+            updated = current.setValue(MaterialTemplateBlock.SOLID, effective.canOcclude() && (fill == null || fill.canOcclude()))
+                    .setValue(MaterialTemplateBlock.PROPAGATES_SKYLIGHT, effective.propagatesSkylightDown(level, worldPosition)
+                            && (fill == null || fill.propagatesSkylightDown(level, worldPosition)));
+            if (current.hasProperty(RoofTemplateBlock.FILLED)) {
+                updated = updated.setValue(RoofTemplateBlock.FILLED, fill != null);
             }
-            level.sendBlockUpdated(worldPosition, current, updated, net.minecraft.world.level.block.Block.UPDATE_ALL);
-            updateMaterialLight();
         }
+
+        boolean stateChanged = updated != current && level.setBlock(worldPosition, updated, Block.UPDATE_ALL);
+        if (!stateChanged && notifyMaterialChange) {
+            // Queue the block-entity packet without evaluating the unchanged collision shape.
+            if (level instanceof ServerLevel serverLevel) {
+                serverLevel.getChunkSource().blockChanged(worldPosition);
+            } else {
+                level.sendBlockUpdated(worldPosition, current, current, Block.UPDATE_CLIENTS);
+            }
+        }
+        updateMaterialLight();
     }
 
     @Override
     public void onLoad() {
         super.onLoad();
-        if (level != null) {
-            synchronizeMaterialProperties();
-        }
+        // Initial chunk data already carries the materials. Repair stale state and restore light.
+        synchronizeMaterialProperties(false);
     }
 
     private void updateMaterialLight() {
@@ -120,7 +127,7 @@ public final class TemplateBlockEntity extends BlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         readMaterial(tag, registries);
-        if (level != null && !level.isClientSide()) synchronizeMaterialProperties();
+        if (level != null && !level.isClientSide()) synchronizeMaterialProperties(true);
     }
 
     private void readMaterial(CompoundTag tag, HolderLookup.Provider registries) {

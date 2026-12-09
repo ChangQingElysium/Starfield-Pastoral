@@ -9,11 +9,11 @@ import net.minecraft.world.phys.Vec3;
 /** Optional existing scene surface used by a standing activity; never creates or changes blocks. */
 public record NpcActivityTarget(BlockPos block,Vec3 surface,int splashPeriod) {
     public static boolean required(String point) {
-        var p=NpcSupportTarget.point(point);return p!=null&&p.has("activity_target");
+        var p=NpcSupportTarget.view(point);return p!=null&&p.has("activity_target");
     }
     public static NpcActivityTarget resolve(ServerLevel level,String point) {
         var activePoint = com.stardew.craft.npc.data.NpcRoutePoints.activeId(level, point);
-        var p=NpcSupportTarget.point(activePoint);if(p==null||!p.has("activity_target"))return null;
+        var p=NpcSupportTarget.view(activePoint);if(p==null||!p.has("activity_target"))return null;
         var t=p.getAsJsonObject("activity_target");var block=new BlockPos(t.get("x").getAsInt(),t.get("y").getAsInt(),t.get("z").getAsInt());
         if (!level.hasChunkAt(block)) return null;
         var state = level.getBlockState(block);

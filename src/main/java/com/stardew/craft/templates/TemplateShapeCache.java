@@ -5,6 +5,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.StairsShape;
+import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
@@ -68,7 +69,8 @@ public final class TemplateShapeCache {
                 minZ = oldMinX;
                 maxZ = oldMaxX;
             }
-            result = Shapes.or(result, Shapes.box(minX, minY, minZ, maxX, maxY, maxZ));
+            // A roof can have 256 boxes. Optimize the completed union once.
+            result = Shapes.joinUnoptimized(result, Shapes.box(minX, minY, minZ, maxX, maxY, maxZ), BooleanOp.OR);
         }
         return result.optimize();
     }

@@ -2,11 +2,17 @@
 
 This file is the durable record for release-related CI failures. A release is not considered complete until the exact candidate commit passes the full GitHub workflow from a clean, tracked-only checkout and the pushed GitHub Actions run finishes successfully.
 
+### 0.7.0 tag — duck reload timing and a mine-floor fixture (2026-12-05)
+
+The first NeoForge tag run with the corrected heap completed the suite with two test assertions. The duck reload fixture discarded the test duck and then explicitly added a replacement with the same UUID. A real livestock projection tick can restore that UUID before the explicit addition. Running the old fixture with one real projection tick in that window reproduced the same duplicate-UUID warning and assertion. The revised test waits for a new same-UUID duck from the normal service and still checks that it floats and returns to its home. The targeted NeoForge and Forge tests passed.
+
+The mine isolation fixture chose an open tile by matching ordinary earth. On seed 0, day 2, the first dangerous wing selects a STANDARD floor and legitimately converts its accessible earth to coastal earth. That yielded no candidate for the fixture. With the revised substrate predicate the normal and dangerous variants both passed actual ladder placement, other-wing isolation, reloading, and monster population ownership. Both fixes affect test fixtures only. [Tag job](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47525355748/job/145690774190)
+
 ### 0.7.0 tag — NeoForge regression server exhausted its heap (2026-12-05)
 
 On the tag at `fb2ccf88e`, the NeoForge dedicated GameTest process stopped with `OutOfMemoryError: Java heap space`. The crash report recorded a 3,996 MiB maximum heap, no explicit JVM flags, and 5,827 chunks in the affected overworld. The lighting worker failed while copying light-section storage and the server thread then failed while saving chunks. The log did not produce a completed test result. The exact tracked-only candidate had previously completed all 1,122 required tests and both installed-server cycles locally, where the JVM selected a larger heap. Fabric completed on the same tag. [Failed NeoForge job](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47520941090/job/145677094911)
 
-The same 3,996 MiB limit reproduced the heap exhaustion on a newly assigned runner. [Second attempt](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47520941090/job/145680760384)
+The same 3,996 MiB limit reproduced the heap exhaustion on a newly assigned runner. [Second attempt](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47520941090/job/145680760384) The superseded main job also logged heap exhaustion before it was cancelled. [Superseded main job](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47520940776/job/145677073998)
 
 A fresh tracked-only run of the same commit with `JAVA_TOOL_OPTIONS=-Xmx6g` passed all 1,122 required tests again, including the ordered shutdown markers. The NeoForge workflow now supplies that budget during the dedicated GameTest step.
 

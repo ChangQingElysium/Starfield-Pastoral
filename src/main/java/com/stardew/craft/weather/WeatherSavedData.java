@@ -28,9 +28,22 @@ public class WeatherSavedData extends SavedData {
      * 获取服务器级别的天气数据实例
      */
     public static WeatherSavedData get(ServerLevel level) {
-        return level.getServer()
-                .overworld()
-                .getDataStorage()
+        // Level.isRaining() lands here for every loaded valley chunk each tick. The storage hands
+        // back the same instance for its whole lifetime and nothing replaces this entry, so remember
+        // it per storage instead of building a Factory and hashing the name on every call.
+        var storage = level.getServer().overworld().getDataStorage();
+        Cached cached = CACHED;
+        if (cached != null && cached.storage().get() == storage) return cached.data();
+        WeatherSavedData data = stored(storage);
+        CACHED = new Cached(new java.lang.ref.WeakReference<>(storage), data);
+        return data;
+    }
+
+    private record Cached(java.lang.ref.WeakReference<net.minecraft.world.level.storage.DimensionDataStorage> storage, WeatherSavedData data) {}
+    private static volatile Cached CACHED;
+
+    private static WeatherSavedData stored(net.minecraft.world.level.storage.DimensionDataStorage storage) {
+        return storage
                 .computeIfAbsent(
                         new SavedData.Factory<>(
                                 WeatherSavedData::new,

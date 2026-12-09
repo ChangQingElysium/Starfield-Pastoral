@@ -218,6 +218,13 @@ public final class VolcanoPassages extends SavedData {
     public static boolean room(ServerLevel level, BlockPos p) {
         return floorAt(level, p) >= 0;
     }
+
+    public static boolean blocksWaterPlacement(Level level, BlockPos pos) {
+        if (calderaAt(level, pos)) return true;
+        if (!island(level) && !portalWorld(level)) return false;
+        var local = pos.subtract(IslandInstanceSlots.translation(level, pos));
+        return inside(local, ZERO) || VolcanoFloorRooms.at(local) != null;
+    }
     public static boolean calderaAt(Level level, BlockPos pos) {
         return ModDimensions.isCaldera(level.dimension()) || pos != null
                 && level.dimension() == IslandInstanceSlots.DIMENSION && VolcanoSummit.contains(level, pos);

@@ -1,5 +1,6 @@
 package com.stardew.craft.festival;
 
+import static com.stardew.craft.npc.NpcIds.canonical;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
 import com.stardew.craft.gingerisland.LeoMainlandArrival;
 import com.stardew.craft.npc.runtime.NpcCentralMovementService;
@@ -382,10 +383,6 @@ public final class EggFestivalNpcService {
         npc.setYRot(yaw);
         npc.setYHeadRot(yaw);
         npc.setYBodyRot(yaw);
-    }
-
-    private static String canonical(String npcId) {
-        return npcId == null ? "" : npcId.trim().toLowerCase(Locale.ROOT);
     }
 
     private static Map<String, FestivalNpcActorRuntime.ActorDefinition> createActors(boolean includeLeo, boolean evenYear) {

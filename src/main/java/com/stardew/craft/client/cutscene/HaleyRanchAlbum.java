@@ -26,40 +26,47 @@ public final class HaleyRanchAlbum {
     private record Mark(double x, double z, float yaw) {}
     private record Shot(String clip, Mark cow, Mark haley, Mark farmer, Mark extra,
                         double cameraX, double cameraY, double cameraZ, float yaw, float pitch, float fov) {}
+    // Taken inside the open bay of Marnie's barn, behind the two arches: fenced windows on the north wall.
     private static final Shot[] SHOTS = {
-            new Shot("group", new Mark(-82.05,25.96,63),new Mark(-80.34,26.02,6),new Mark(-79.15,25.95,4),
-                    new Mark(-85.14,23.39,-22),-80.71,67.80,32.01,178.8f,15.6f,52),
-            new Shot("nuzzle",new Mark(-81.56,25.82,-47),new Mark(-80.28,25.96,72),new Mark(-78.89,25.62,75),
-                    new Mark(-85.05,23.40,-21),-80.59,67.47,31.48,178.5f,15.2f,50),
-            new Shot("ride",new Mark(-80.84,26.22,3),new Mark(-80.84,26.12,3),new Mark(-79.33,25.87,68),
-                    new Mark(-84.62,22.81,-12),-80.53,67.78,31.81,179.4f,15.8f,50),
-            new Shot("toss",new Mark(-82.00,26.02,69),new Mark(-80.94,26.06,26),new Mark(-78.30,25.76,35),
-                    new Mark(-76.48,22.85,83),-80.68,67.73,31.94,179.2f,15.4f,51)
+            new Shot("group",new Mark(-77.65,14.46,-88),new Mark(-75.64,14.52,6),new Mark(-74.45,14.45,4),
+                    new Mark(-78.35,12.30,10),-76.01,67.80,19.70,180f,9f,68),
+            new Shot("nuzzle",new Mark(-77.05,14.32,-78),new Mark(-75.58,14.46,72),new Mark(-74.19,14.12,75),
+                    new Mark(-78.05,12.75,-21),-75.89,67.80,19.70,180f,9f,68),
+            new Shot("ride",new Mark(-76.14,14.72,3),new Mark(-76.14,14.62,3),new Mark(-74.63,14.37,68),
+                    new Mark(-79.92,12.60,-12),-75.83,67.80,19.70,180f,9f,68),
+            new Shot("toss",new Mark(-77.65,14.52,-70),new Mark(-76.24,14.56,26),new Mark(-73.60,14.26,35),
+                    new Mark(-71.78,12.60,83),-75.98,67.80,19.70,180f,9f,68)
     };
+    private static final double ALBUM_COW_SCALE=1.05;
     private static final Print[] prints = new Print[4];
     private static int age, index = -1;
     private static boolean active;
-    private static HaleyPhotoBarn barn;
+    private static final int FLOOR=64;
     private static final String[] SUBJECTS = {"haley","fake_player","near_cow","far_cow","ranch_right_cow"};
 
     private HaleyRanchAlbum() {}
 
     static void start() {
         clear();
-        barn=new HaleyPhotoBarn(Minecraft.getInstance().level);
         new com.stardew.craft.cutscene.command.SpawnActorCommand("ranch_right_cow","ranch_cow",
-                -77.48,barn.floor,25.02,false,8).start(EventPlayer.get());
-        for (String tag:SUBJECTS) EventPlayer.get().getActor(tag).setNoGravity(true);
+                -72.78,FLOOR,13.52,false,8).start(EventPlayer.get());
+        for (String tag:SUBJECTS) {
+            Mob actor=EventPlayer.get().getActor(tag);
+            actor.setNoGravity(true);
+            // The v2 cow is larger than the rig these prints were staged for. Keep it about Haley's chest height.
+            if (tag.endsWith("cow")) {
+                var scale=actor.getAttribute(net.minecraft.world.entity.ai.attributes.Attributes.SCALE);
+                if (scale!=null) scale.setBaseValue(ALBUM_COW_SCALE);
+            }
+        }
+        // The farmer poses empty-handed in every original print.
+        EventPlayer.get().getActor("fake_player").setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,net.minecraft.world.item.ItemStack.EMPTY);
         active = true;
         tick(0);
     }
 
     static void clear() {
         active = false;
-        if (barn!=null) {
-            barn.close();
-            barn=null;
-        }
         index = -1;
         var textures = Minecraft.getInstance().getTextureManager();
         for (int i=0;i<prints.length;i++) {
@@ -81,19 +88,19 @@ public final class HaleyRanchAlbum {
         Shot shot=SHOTS[next];
         if (index!=next) {
             index=next;
-            scene.getActor("far_cow").setInvisible(index>=2);
+            scene.getActor("far_cow").setInvisible(index>=1);
             scene.getActor("ranch_right_cow").setInvisible(index>=2);
             if (index<2) {
-                Mark edge=index==0 ? new Mark(-77.35,24.72,17) : new Mark(-78.55,28.05,32);
-                seat(scene,"ranch_right_cow",edge,edge.x,barn.floor);
+                Mark edge=index==0 ? new Mark(-72.65,13.22,17) : new Mark(-72.15,15.05,58);
+                seat(scene,"ranch_right_cow",edge,edge.x,FLOOR);
             }
-            EventCameraController.setPosition(shot.cameraX,shot.cameraY+barn.floor-64,shot.cameraZ,shot.yaw,shot.pitch);
+            EventCameraController.setPosition(shot.cameraX,shot.cameraY,shot.cameraZ,shot.yaw,shot.pitch);
             ((EventActorEntity)scene.getActor("haley")).setCustomAnimation("ranch_"+shot.clip,false);
         }
         int take=now-index*100;
         if (take>21) return;
         double progress=Mth.smoothstep(Math.clamp(take/19.0,0,1));
-        double haleyX=shot.haley.x, haleyY=barn.floor, cowX=shot.cow.x;
+        double haleyX=shot.haley.x, haleyY=FLOOR, cowX=shot.cow.x;
         if (index==1) cowX-=.34*(1-progress);
         if (index==2) haleyY+=.39;
         if (index==3) {
@@ -102,10 +109,10 @@ public final class HaleyRanchAlbum {
             haleyY+=.64*kick;
             cowX-=.19*kick;
         }
-        seat(scene,"near_cow",shot.cow,cowX,barn.floor);
-        seat(scene,"far_cow",shot.extra,shot.extra.x,barn.floor);
+        seat(scene,"near_cow",shot.cow,cowX,FLOOR);
+        seat(scene,"far_cow",shot.extra,shot.extra.x,FLOOR);
         seat(scene,"haley",shot.haley,haleyX,haleyY);
-        seat(scene,"fake_player",shot.farmer,shot.farmer.x,barn.floor);
+        seat(scene,"fake_player",shot.farmer,shot.farmer.x,FLOOR);
     }
 
     private static void seat(EventPlayer scene,String tag,Mark mark,double x,double y) {
@@ -125,8 +132,7 @@ public final class HaleyRanchAlbum {
 
     @SubscribeEvent public static void shadows(RenderLevelStageEvent event) {
         if (active && index>=0 && age<420 && event.getStage()==RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
-            RanchSunShadow.render(event,EventPlayer.get(),SUBJECTS,age,barn.floor);
-            barn.water(event);
+            RanchSunShadow.render(event,EventPlayer.get(),SUBJECTS,age,FLOOR);
         }
     }
 
@@ -228,20 +234,43 @@ public final class HaleyRanchAlbum {
         if (!active || index<0 || cow!=EventPlayer.get().getActor("near_cow")) return;
         float t=(float)Mth.smoothstep(Math.clamp((age-index*100+partial)/18,0,1));
         switch (index) {
-            case 0 -> pose.addRotation("head",0,-12*t,-3*t);
-            case 1 -> {
-                pose.addRotation("head",-18*t,7*t,8*t);
-                pose.addRotation("ear_right",3*t,0,13*t);
+            // Looking across at Haley.
+            case 0 -> {
+                turn(pose,0,-14*t,0,"neck");
+                turn(pose,4*t,-10*t,-4*t,"head");
             }
-            case 2 -> pose.addRotation("head",-6*t,-5*t,2*t);
+            // Head lowered into Haley's hand.
+            case 1 -> {
+                turn(pose,22*t,-6*t,0,"neck");
+                turn(pose,10*t,-8*t,10*t,"head");
+                turn(pose,0,0,22*t,"earr","ear_right");
+                turn(pose,0,0,-14*t,"earl","ear_left");
+            }
+            // Standing square to the camera under its rider.
+            case 2 -> {
+                turn(pose,-6*t,0,0,"neck");
+                turn(pose,-6*t,-4*t,0,"head");
+            }
+            // Bucking: weight on the forelegs, hind legs kicked up and back.
             case 3 -> {
-                pose.addRotation("body",9*t,0,0);
-                pose.addRotation("head",-14*t,6*t,0);
-                pose.addRotation("leg_left",24*t,0,0);
-                pose.addRotation("leg_right",-17*t,0,0);
-                pose.addRotation("leg2_left",-19*t,0,0);
-                pose.addRotation("leg2_right",32*t,0,0);
-                pose.addRotation("tail",-30*t,0,0);
+                turn(pose,-16*t,0,0,"body");
+                turn(pose,26*t,-12*t,0,"neck");
+                turn(pose,-10*t,0,0,"head");
+                turn(pose,22*t,0,0,"forel","leg_left");
+                turn(pose,18*t,0,0,"forer","leg_right");
+                turn(pose,-38*t,0,0,"hindl","leg2_left");
+                turn(pose,-30*t,0,0,"hindr","leg2_right");
+                turn(pose,-48*t,0,0,"tail");
+            }
+        }
+    }
+
+    /** The v2 cow renamed its ears and legs; accept either rig and never fail a frame over a missing bone. */
+    private static void turn(com.stardew.craft.client.npcnative.NativeNpcPose pose,double x,double y,double z,String... bones) {
+        for (String bone:bones) {
+            if (pose.hasBone(bone)) {
+                pose.addRotation(bone,x,y,z);
+                return;
             }
         }
     }
@@ -257,13 +286,13 @@ public final class HaleyRanchAlbum {
             model.rightArm.yRot=-.27f*reach;
             model.leftArm.xRot=-.49f*reach;
         } else if (index==3) {
-            model.head.xRot=-.10f*reach;
-            model.rightArm.xRot=-.52f*reach;
-            model.leftArm.xRot=-.32f*reach;
-            model.rightArm.zRot=.52f*reach;
-            model.leftArm.zRot=-.48f*reach;
-            model.rightLeg.zRot=.15f*reach;
-            model.leftLeg.zRot=-.15f*reach;
+            model.head.xRot=-.06f*reach;
+            model.rightArm.xRot=-2.75f*reach;
+            model.leftArm.xRot=-2.75f*reach;
+            model.rightArm.zRot=.38f*reach;
+            model.leftArm.zRot=-.38f*reach;
+            model.rightLeg.zRot=.24f*reach;
+            model.leftLeg.zRot=-.24f*reach;
         }
         model.hat.copyFrom(model.head);
         model.leftSleeve.copyFrom(model.leftArm);

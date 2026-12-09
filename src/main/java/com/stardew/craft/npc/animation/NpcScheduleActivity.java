@@ -73,7 +73,7 @@ public final class NpcScheduleActivity {
                 && !npc.isFacingOverrideActive() && !npc.isAttentionActive()
                 && !NpcInteractionService.isDialogueMovementLocked(npc.getNpcId()) && !npc.isPassenger() && !npc.isInWaterOrBubble();
         var target = available ? NpcScheduleRuntimeService.resolveWorldTarget(level,state,null) : null;
-        var furniture = NpcSupportTarget.point(point);
+        var furniture = com.stardew.craft.npc.data.NpcRoutePoints.view(point);
         var support = wanted != null && wanted.supported() && furniture!=null
                 && furniture.has("furniture") && wanted.support().equals(furniture.get("furniture").getAsString())
                 ? NpcSupportTarget.resolve(level, point, npc.getNpcId()) : null;

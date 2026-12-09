@@ -45,6 +45,7 @@ public class WarpWandItem extends Item implements IStardewItem {
             if (!ReturnScepterService.begin(serverPlayer)) {
                 return InteractionResultHolder.fail(stack);
             }
+            serverPlayer.swing(hand, true);
         }
         return InteractionResultHolder.consume(stack);
     }

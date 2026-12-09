@@ -1,7 +1,7 @@
-"""Build the three exterior states directly from each built-in farm's authored house."""
+"""Bind the workshop farmhouse exteriors to the eight built-in farm blueprints."""
 from pathlib import Path
 
-from import_farm_building_prefabs import Schematic, native_state, value, write_nbt
+from import_farm_building_prefabs import Schematic, native_state, read_nbt, value, write_nbt
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "src/main/resources/data/stardewcraft"
@@ -9,6 +9,7 @@ FARMS = DATA / "structures/farm"
 OUTPUT = DATA / "farmhouse"
 LAYOUTS = ("standard", "beach", "forest", "four_corners", "hilltop", "meadowlands", "riverland", "wilderness")
 AIR = ("minecraft:air", None, None)
+REFERENCE = Path(__file__).with_name("data") / "farmhouse_exterior_reference.nbt"
 
 
 def appearance(source, door, pos):
@@ -48,7 +49,8 @@ def shell(pos, cell):
     return z == 3 and y == 0 and state == "material_template_iron_trapdoor"
 
 
-def stages(base):
+def previous_stages(base):
+    """The shipped pre-v1.4.3 exterior, retained only to recognize old save cells."""
     def design(width):
         plan = {}
         # The west slope opens over the existing lean-to. Reuse the real slope's
@@ -120,42 +122,67 @@ def stages(base):
     return [{}, design(2), design(4)]
 
 
-def compile_layout(layout):
+def read_reference():
+    root = read_nbt(REFERENCE)
+    palette = value(root, 'palette')[1]
+    cells = value(root, 'cells')
+    return {tuple(cells[i:i+3]): tuple(palette[n] for n in cells[i+3:i+6])
+            for i in range(0, len(cells), 6)}
+
+
+def encode(finish):
+    state, material, fill = finish
+    tag = {"state": (10, native_state(state))}
+    if material:
+        tag["material"] = (10, material)
+    if fill:
+        tag["fill"] = (10, fill)
+    return tag
+
+
+def compile_layout(layout, reference):
     source = Schematic(FARMS / f"{layout}.schem")
     door = (155, 26, 94) if layout == "beach" else (199, 26, 88)
     base = {(x,y,z): appearance(source, door, (x,y,z))
-            for x in range(-13, 8) for y in range(-1, 15) for z in range(-11, 4)}
-    designs = stages(base)
+            for x in range(-14, 9) for y in range(-1, 15) for z in range(-12, 4)}
+    previous = previous_stages(base)
     palette, ids, cells = [], {}, []
+    stale = []
+
+    def index(tag):
+        key = repr(tag)
+        if key not in ids:
+            ids[key] = len(palette)
+            palette.append(tag)
+        return ids[key]
+
     for pos, old in base.items():
-        states = [plan.get(pos, old) for plan in designs]
-        if states[0] == states[1] == states[2] and not shell(pos, old):
+        old_finish = encode(old)
+        stages = reference.get(pos)
+        states = [old_finish] * 3 if stages is None else [old_finish, *(
+            old_finish if step == stages[0] else step for step in stages[1:])]
+        old_steps = [encode(plan.get(pos, old)) for plan in previous[1:]]
+        if states[0] == states[1] == states[2] and old_steps == states[1:] and not shell(pos, old):
             continue
-        if states.count(old) != 3:
-            abs_pos = tuple(a+b for a,b in zip(door, pos))
-            data = value(source.block_entities.get(abs_pos, {}), "Data", {})
-            assert not (set(data)-{"id", "material", "fill_material"}), (layout, pos, data)
-            assert old == AIR or shell(pos, old), (layout, pos, old)
-        indices = []
-        for state, material, fill in states:
-            tag = {"state": (10, native_state(state))}
-            if material:
-                tag["material"] = (10, material)
-            if fill:
-                tag["fill"] = (10, fill)
-            key = repr(tag)
-            if key not in ids:
-                ids[key] = len(palette)
-                palette.append(tag)
-            indices.append(ids[key])
-        cells.append((pos, indices))
-    # Encode position and three palette indices as a single compact table.
+        if states.count(old_finish) != 3:
+            absolute = tuple(a+b for a,b in zip(door, pos))
+            data = value(source.block_entities.get(absolute, {}), "Data", {})
+            if value(data, "id") == "minecraft:campfire":
+                assert not value(data, "Items", (0, []))[1], (layout, pos, data)
+                data = {key: tag for key, tag in data.items()
+                        if key not in {"Items", "CookingTimes", "CookingTotalTimes"}}
+            assert not (set(data) - {"id", "material", "fill_material", "components"}), (layout, pos, data)
+            assert not (set(value(data, "components", {})) - {"minecraft:block_state", "minecraft:enchantment_glint_override"}), (layout, pos, data)
+        cells.append((pos, list(map(index, states))))
+        if old_steps != states[1:]:
+            stale.extend((*pos, *map(index, old_steps)))
     entries = [n for pos, indices in cells for n in (*pos, *indices)]
-    write_nbt(OUTPUT/layout/"exterior.nbt", {"palette": (9, (10, palette)), "cells": (11, entries)})
+    write_nbt(OUTPUT/layout/"exterior.nbt", {"palette": (9, (10, palette)), "cells": (11, entries),
+              "previous": (11, stale)})
     print(layout, len(cells), [sum(row[a] != row[b] for _,row in cells) for a,b in ((0,1),(1,2))])
-    return base, designs
 
 
 if __name__ == "__main__":
+    reference = read_reference()
     for name in LAYOUTS:
-        compile_layout(name)
+        compile_layout(name, reference)

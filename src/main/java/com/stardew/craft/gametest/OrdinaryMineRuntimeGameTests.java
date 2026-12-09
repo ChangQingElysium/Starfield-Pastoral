@@ -104,8 +104,9 @@ public final class OrdinaryMineRuntimeGameTests {
         h.assertTrue(Set.of(normalData.generationId(), firstData.generationId(), secondData.generationId()).size() == 3,
                 "Floor rows share a generation");
         var ground = firstLayout.cells.stream().map(c -> firstLayout.position(first,c.x(),c.z())).filter(p ->
-                level.getBlockState(p.below()).is(ModBlocks.MINE_EARTH_SOIL.get()) &&
-                        level.isEmptyBlock(p) && level.isEmptyBlock(p.above())).findFirst().orElseThrow();
+                MineGroundConnections.rank(level.getBlockState(p.below())) >= 1 &&
+                        level.isEmptyBlock(p) && level.isEmptyBlock(p.above())).findFirst().orElse(null);
+        h.assertTrue(ground != null, "No clear mine ground for a ladder in "+first+" (difficulty "+firstData.difficulty()+")");
         var beforeNormalLadder = normalData.getLadderPos();
         var beforeSecondLadder = secondData.getLadderPos();
         h.assertTrue(OrdinaryMineRuntime.placeLadder(level,first,ground,firstData),

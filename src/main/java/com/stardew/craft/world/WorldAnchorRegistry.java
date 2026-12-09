@@ -47,12 +47,27 @@ public final class WorldAnchorRegistry {
         if (rawId == null || rawId.isBlank()) {
             return Optional.empty();
         }
+        return get(parseRawId(rawId).orElse(null));
+    }
+
+    /**
+     * Raw anchor ids are parsed on every route resolution, several times per NPC per tick. The parse depends only on
+     * the string, so remember it; the anchor itself is still looked up in the current catalog, so reloads apply.
+     */
+    private static final java.util.concurrent.ConcurrentHashMap<String, Optional<ResourceLocation>> PARSED_IDS =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static Optional<ResourceLocation> parseRawId(String rawId) {
+        Optional<ResourceLocation> parsed = PARSED_IDS.get(rawId);
+        if (parsed != null) return parsed;
         String normalized = rawId.trim().toLowerCase(java.util.Locale.ROOT);
-        ResourceLocation id = ResourceLocation.tryParse(
+        parsed = Optional.ofNullable(ResourceLocation.tryParse(
                 normalized.indexOf(':') >= 0
                         ? normalized
-                        : StardewCraft.MODID + ":" + normalized);
-        return get(id);
+                        : StardewCraft.MODID + ":" + normalized));
+        if (PARSED_IDS.size() >= 4096) PARSED_IDS.clear();
+        PARSED_IDS.put(rawId, parsed);
+        return parsed;
     }
 
     public static List<StardewWorldAnchor> all() {

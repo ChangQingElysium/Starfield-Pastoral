@@ -320,12 +320,34 @@ public final class PortalHintRenderer {
      * Scan nearby PortalTriggerBlockEntity blocks for portal hints.
     * Groups contiguous blocks with the same targetId into separate hints.
      */
-    @SuppressWarnings("null")
+    /** Grouped trigger areas from the last scan; the block-entity walk and flood fill run at most once per tick. */
+    private record CachedPortalArea(Vec3 minPos, int xBlocks, int heightBlocks, int zBlocks,
+                                    boolean isEnter, HintStyle style, String locKey, String targetId) {}
+    private static Level cachedPortalLevel;
+    private static long cachedPortalTick = Long.MIN_VALUE;
+    private static BlockPos cachedPortalCenter;
+    private static List<CachedPortalArea> cachedPortalAreas = List.of();
+
     private static void findPortalBlockHints(Player player, Vec3 playerPos, List<PortalHint> result) {
         Level level = player.level();
         if (level == null) return;
-
         BlockPos center = player.blockPosition();
+        if (level != cachedPortalLevel || level.getGameTime() != cachedPortalTick || !center.equals(cachedPortalCenter)) {
+            cachedPortalAreas = scanPortalAreas(player, level, center);
+            cachedPortalLevel = level;
+            cachedPortalTick = level.getGameTime();
+            cachedPortalCenter = center;
+        }
+        for (CachedPortalArea area : cachedPortalAreas) {
+            if (distSqToHintArea(playerPos, area.minPos(), area.xBlocks(), area.heightBlocks(), area.zBlocks()) > HINT_RANGE_SQ) continue;
+            result.add(new PortalHint(area.minPos(), area.isEnter(), area.xBlocks(), area.heightBlocks(), area.zBlocks(),
+                    area.style(), area.locKey(), area.targetId()));
+        }
+    }
+
+    @SuppressWarnings("null")
+    private static List<CachedPortalArea> scanPortalAreas(Player player, Level level, BlockPos center) {
+        List<CachedPortalArea> areas = new ArrayList<>();
         int range = (int) ENTITY_SCAN_RANGE;
 
         Map<String, Set<BlockPos>> portalBlocks = new LinkedHashMap<>();
@@ -370,11 +392,10 @@ public final class PortalHintRenderer {
                 int xBlocks = bounds.maxX() - bounds.minX() + 1;
                 int zBlocks = bounds.maxZ() - bounds.minZ() + 1;
                 int heightBlocks = bounds.maxY() - bounds.minY() + 1;
-                if (distSqToHintArea(playerPos, minPos, xBlocks, heightBlocks, zBlocks) > HINT_RANGE_SQ) continue;
-
-                result.add(new PortalHint(minPos, isEnter, xBlocks, heightBlocks, zBlocks, style, locKey, targetId));
+                areas.add(new CachedPortalArea(minPos, xBlocks, heightBlocks, zBlocks, isEnter, style, locKey, targetId));
             }
         }
+        return areas;
     }
 
     private static boolean canShowCasinoPortal(Player player, String targetId) {

@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.npc.NpcIds;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -48,7 +49,7 @@ public final class VanillaGiftTasteResolver {
             return null;
         }
 
-        TasteDecision decision = resolveTaste(data, item, normalizeNpcId(npcId));
+        TasteDecision decision = resolveTaste(data, item, NpcIds.canonical(npcId));
         return new Result(decision.taste(), decision.source());
     }
 
@@ -359,7 +360,7 @@ public final class VanillaGiftTasteResolver {
 
         Map<String, TasteTable> npcTables = new HashMap<>();
         for (Map.Entry<String, JsonElement> entry : tastesRoot.entrySet()) {
-            String npc = normalizeNpcId(entry.getKey());
+            String npc = NpcIds.canonical(entry.getKey());
             if (npc.startsWith("universal_") || !entry.getValue().isJsonPrimitive()) {
                 continue;
             }
@@ -470,10 +471,6 @@ public final class VanillaGiftTasteResolver {
         } catch (Exception ignored) {
             return null;
         }
-    }
-
-    private static String normalizeNpcId(String npcId) {
-        return npcId == null ? "" : npcId.trim().toLowerCase(Locale.ROOT);
     }
 
     private static String readString(JsonObject obj, String key, String fallback) {

@@ -20,8 +20,6 @@ import com.stardew.craft.time.StardewTimeManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.component.DataComponents;
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -36,7 +34,6 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.UseAnim;
-import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
@@ -61,10 +58,6 @@ public class HoeItem extends Item implements IStardewItem {
     // p0->p1 抬手时长（ticks）
     public static final int RAISE_TO_P1_TICKS = 6;
 
-    // 客户端第一人称动画标记（仅用于渲染，不影响服务端判定）
-    public static final String NBT_STRIKE_START_TICK = "StardewHoeStrikeStartTick";
-    public static final String NBT_STRIKE_DURATION_TICKS = "StardewHoeStrikeDurationTicks";
-    public static final String NBT_STRIKE_FROM_P1 = "StardewHoeStrikeFromP1";
     public static final int STRIKE_TOTAL_TICKS = 7;
 
     public enum Tier {
@@ -173,7 +166,7 @@ public class HoeItem extends Item implements IStardewItem {
             }
 
             if (level.isClientSide) {
-                startClientStrike(stackFromContext(context), player, false);
+                FarmToolRelease.start(player, hand, this, STRIKE_TOTAL_TICKS, 0);
             }
 
             if (!level.isClientSide && level instanceof ServerLevel serverLevel) {
@@ -222,7 +215,7 @@ public class HoeItem extends Item implements IStardewItem {
         int usedTicks = getUseDuration(stack, livingEntity) - remainingUseDuration;
 
         // 与喷壶保持一致：每级蓄力播放提示音
-        int ticksPerLevel = StardewEnchantments.has(stack, StardewEnchantments.SWIFT) ? 8 : 12;
+        int ticksPerLevel = ticksPerChargeLevel(stack);
         if (usedTicks > 0 && usedTicks % ticksPerLevel == 0) {
             int currentLevel = usedTicks / ticksPerLevel;
             int maxChargeLevel = getEffectiveMaxChargeLevel(stack);
@@ -250,6 +243,14 @@ public class HoeItem extends Item implements IStardewItem {
             chargeLevel = getChargeLevel(stack, activeTicks);
         }
 
+        // Releasing the raised hoe finishes the visual stroke even when the aimed tile cannot be tilled.
+        InteractionHand usedHand = player.getUsedItemHand();
+        if (level.isClientSide) {
+            FarmToolRelease.start(player, usedHand, this, STRIKE_TOTAL_TICKS, activeTicks);
+        } else {
+            com.stardew.craft.network.FarmToolReleasePayload.send(player, usedHand, this, STRIKE_TOTAL_TICKS, activeTicks);
+        }
+
         // 获取目标方块（以视线命中为准）
         @SuppressWarnings("null")
         BlockHitResult hitResult = getPlayerPOVHitResult(level, player, ClipContext.Fluid.NONE);
@@ -258,7 +259,6 @@ public class HoeItem extends Item implements IStardewItem {
         }
 
         BlockPos startPos = hitResult.getBlockPos();
-        InteractionHand usedHand = resolveHand(player, stack);
         List<BlockPos> targets = getAffectedBlocks(level, startPos, player, usedHand, chargeLevel);
 
         // 农场区域保护：在星露谷维度，非创造玩家不能在"自己农场以外"锄地。
@@ -300,16 +300,6 @@ public class HoeItem extends Item implements IStardewItem {
             return;
         }
 
-        if (level.isClientSide) {
-            // 蓄力锄：长按期间会到 p1；松手时从 p1 -> p2，更有“啪一下”的力度。
-            // 点按：按 direct 流程（p0->p1->p2->p0）。
-            // 注意：第一人称“抬手蓄力”会在 TAP_THRESHOLD 之后才开始，所以从 p1 起砸下去也需要加上该偏移。
-            boolean fromP1 = supportsCharging() && activeTicks >= (TAP_THRESHOLD_TICKS + RAISE_TO_P1_TICKS);
-            if (!targets.isEmpty() || mineSwing) {
-                startClientStrike(stack, player, fromP1);
-            }
-        }
-
         if (!level.isClientSide) {
             boolean tilledAny = false;
             int tilledCount = 0;
@@ -326,7 +316,9 @@ public class HoeItem extends Item implements IStardewItem {
                             .incrementStat("dirtHoed", tilledCount);
                 }
             }
-            if (tilledAny || mineSwing) applyCooldown(player);
+            if (tilledAny || mineSwing) {
+                applyCooldown(player);
+            }
         } else {
             // 客户端仅做一点粒子反馈（避免完全无反馈）
             if (chargeLevel > 0) {
@@ -343,33 +335,6 @@ public class HoeItem extends Item implements IStardewItem {
 
     private static ItemStack stackFromContext(UseOnContext context) {
         return context.getItemInHand();
-    }
-
-    private static void startClientStrike(ItemStack stack, Player player, boolean fromP1) {
-        // 纯客户端视觉：用 CustomData 记录开始 tick 与时长，mixin 在 render 时计算 progress。
-        CompoundTag tag = getCustomTag(stack);
-        tag.putInt(NBT_STRIKE_START_TICK, player.tickCount);
-        tag.putInt(NBT_STRIKE_DURATION_TICKS, STRIKE_TOTAL_TICKS);
-        tag.putBoolean(NBT_STRIKE_FROM_P1, fromP1);
-        setCustomTag(stack, tag);
-    }
-
-    private static CompoundTag getCustomTag(ItemStack stack) {
-        @SuppressWarnings("null")
-        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
-        if (data == null) {
-            return new CompoundTag();
-        }
-        return data.copyTag();
-    }
-
-    @SuppressWarnings("null")
-    private static void setCustomTag(ItemStack stack, CompoundTag tag) {
-        if (tag.isEmpty()) {
-            stack.remove(DataComponents.CUSTOM_DATA);
-            return;
-        }
-        stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
     }
 
     private void applyCooldown(Player player) {
@@ -401,8 +366,12 @@ public class HoeItem extends Item implements IStardewItem {
         return getChargeLevel(ItemStack.EMPTY, ticksUsed);
     }
 
+    public static int ticksPerChargeLevel(ItemStack stack) {
+        return StardewEnchantments.has(stack, StardewEnchantments.SWIFT) ? 8 : 12;
+    }
+
     public int getChargeLevel(ItemStack stack, int ticksUsed) {
-        int ticksPerLevel = StardewEnchantments.has(stack, StardewEnchantments.SWIFT) ? 8 : 12;
+        int ticksPerLevel = ticksPerChargeLevel(stack);
         int level = ticksUsed / ticksPerLevel;
         int maxChargeLevel = getEffectiveMaxChargeLevel(stack);
         if (level > maxChargeLevel) {
@@ -677,14 +646,6 @@ public class HoeItem extends Item implements IStardewItem {
                 && (state.is(com.stardew.craft.block.ModBlocks.YELLOW_DIRT.get()) || state.is(com.stardew.craft.block.ModBlocks.DIRT.get()))
                 && com.stardew.craft.core.FarmAreaResolver.isInStardewButNotFarm(level, pos)
                 && !com.stardew.craft.greenhouse.GreenhouseManager.isInGreenhouseInterior(level, pos);
-    }
-
-    @SuppressWarnings("null")
-    private static InteractionHand resolveHand(Player player, ItemStack stack) {
-        if (ItemStack.isSameItemSameComponents(player.getOffhandItem(), stack)) {
-            return InteractionHand.OFF_HAND;
-        }
-        return InteractionHand.MAIN_HAND;
     }
 
     @SuppressWarnings("null")

@@ -1,5 +1,6 @@
 package com.stardew.craft.festival;
 
+import static com.stardew.craft.npc.NpcIds.canonical;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.cutscene.network.CutsceneAnchorPayload;
 import com.stardew.craft.festival.MoonlightJelliesRound.Phase;
@@ -1137,10 +1138,6 @@ public final class MoonlightJelliesFestivalService {
         int maxY = Math.max(first.getY(), second.getY());
         int maxZ = Math.max(first.getZ(), second.getZ());
         return new AABB(minX, minY, minZ, maxX + 1.0D, maxY + 1.0D, maxZ + 1.0D);
-    }
-
-    private static String canonical(String npcId) {
-        return npcId == null ? "" : npcId.trim().toLowerCase(Locale.ROOT);
     }
 
     private static String fmt(Vec3 position) {

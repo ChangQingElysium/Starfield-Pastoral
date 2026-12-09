@@ -178,6 +178,57 @@ public class MapDecorStaticBlock extends Block {
         return resolvePartShape(state, level, pos, state.getValue(PART));
     }
 
+    /*
+     * Vanilla answers LAND/AIR pathfinding with the collision shape in an empty world at the origin.
+     * These blocks have dynamic shapes, so vanilla keeps no per-state cache and every path-type
+     * lookup rebuilt the shape and searched for an extension's main cell. With the base shape logic
+     * that answer depends only on the state and on caches that are never cleared, so remember it.
+     * Subclasses that change any part of the shape logic keep the vanilla computation.
+     */
+    private final Map<BlockState, Boolean> emptyWorldFullBlock = new ConcurrentHashMap<>();
+    private static final Map<Class<?>, Boolean> BASE_SHAPE_LOGIC = new ConcurrentHashMap<>();
+
+    @Override
+    protected boolean isPathfindable(@Nonnull BlockState state, @Nonnull net.minecraft.world.level.pathfinder.PathComputationType type) {
+        if (type == net.minecraft.world.level.pathfinder.PathComputationType.WATER
+                || !BASE_SHAPE_LOGIC.computeIfAbsent(getClass(), MapDecorStaticBlock::usesBaseShapeLogic)) {
+            return super.isPathfindable(state, type);
+        }
+        return !emptyWorldFullBlock.computeIfAbsent(state,
+                key -> key.isCollisionShapeFullBlock(net.minecraft.world.level.EmptyBlockGetter.INSTANCE, BlockPos.ZERO));
+    }
+
+    /**
+     * Subclasses whose shape overrides were read and depend only on the block state and immutable
+     * fields: wall decor drops support-side cells by facing, the piano clips its cached oriented
+     * shape per cell, and a TV's receiver shape is a final field.
+     */
+    private static final java.util.Set<Class<?>> STATE_ONLY_SHAPE_OVERRIDES = java.util.Set.of(
+            MapDecorWallStaticBlock.class, UprightPianoBlock.class, com.stardew.craft.block.tv.TVBlock.class);
+
+    /** True when the class's shapes come only from its state, its piece's other cells and immutable model data. */
+    public static boolean hasStateAndPieceShape(Class<?> type) {
+        return BASE_SHAPE_LOGIC.computeIfAbsent(type, MapDecorStaticBlock::usesBaseShapeLogic);
+    }
+
+    private static boolean usesBaseShapeLogic(Class<?> type) {
+        for (Class<?> c = type; c != MapDecorStaticBlock.class && c != null; c = c.getSuperclass()) {
+            if (STATE_ONLY_SHAPE_OVERRIDES.contains(c)) continue;
+            for (var method : c.getDeclaredMethods()) {
+                switch (method.getName()) {
+                    case "getShape", "getCollisionShape", "isCollisionShapeFullBlock", "isPathfindable",
+                         "shapeForPart", "canonicalShape", "findOffsetForExtension", "occupiedOffsets",
+                         "localOccupiedOffsets" -> {
+                        return false;
+                    }
+                    default -> {
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
     @Override
     public VoxelShape getCollisionShape(@Nonnull BlockState state, @Nonnull BlockGetter level, @Nonnull BlockPos pos, @Nonnull CollisionContext context) {
         if (!hasCollision) {
@@ -235,14 +286,44 @@ public class MapDecorStaticBlock extends Block {
         return boxCollision && !shape.isEmpty() ? Shapes.create(shape.bounds()) : shape;
     }
 
+    private record CellClip(Direction facing, CellOffset offset) {}
+    private final Map<CellClip, VoxelShape> cellClips = new ConcurrentHashMap<>();
+
+    /** This part's share of the whole model, clipped to its own cell; computed once per facing and cell. */
+    protected final VoxelShape clippedPartShape(Direction facing, CellOffset offset) {
+        return cellClips.computeIfAbsent(new CellClip(facing, offset), clip -> Shapes.join(
+                shapeForPartUnclipped(clip.facing(), clip.offset()), Shapes.block(), net.minecraft.world.phys.shapes.BooleanOp.AND));
+    }
+
+    private VoxelShape shapeForPartUnclipped(Direction facing, CellOffset offset) {
+        return orientedShape(facing).move(-offset.dx, -offset.dy, -offset.dz);
+    }
+
+    /** Box list + facing; callers rebuild identical shapes on every collision/outline query. */
+    private record RotationKey(Direction facing, java.util.List<net.minecraft.world.phys.AABB> boxes) {}
+    private static final Map<RotationKey, VoxelShape> ROTATIONS = new ConcurrentHashMap<>();
+
     protected static VoxelShape rotateShapeForFacing(VoxelShape shape, Direction facing) {
         if (facing == Direction.NORTH || shape.isEmpty()) {
             return shape;
         }
+        var key = new RotationKey(facing, shape.toAabbs());
+        var cached = ROTATIONS.get(key);
+        if (cached != null) return cached;
+        var rotated = rotateUncached(shape, facing);
+        if (ROTATIONS.size() >= 4096) ROTATIONS.clear();
+        ROTATIONS.put(key, rotated);
+        return rotated;
+    }
+
+    static VoxelShape rotateUncached(VoxelShape shape, Direction facing) {
+        // Shapes.or simplifies after every box, which made this quadratic in the model's box count.
+        // Accumulate the union and simplify once: the same geometry, simplified the same way.
         final VoxelShape[] out = new VoxelShape[] { Shapes.empty() };
         shape.forAllBoxes((minX, minY, minZ, maxX, maxY, maxZ) -> {
             Aabb rotated = rotateAabbY(minX, minY, minZ, maxX, maxY, maxZ, facing);
-            out[0] = Shapes.or(out[0], Shapes.box(rotated.minX, rotated.minY, rotated.minZ, rotated.maxX, rotated.maxY, rotated.maxZ));
+            out[0] = Shapes.joinUnoptimized(out[0], Shapes.box(rotated.minX, rotated.minY, rotated.minZ, rotated.maxX, rotated.maxY, rotated.maxZ),
+                    net.minecraft.world.phys.shapes.BooleanOp.OR);
         });
         return out[0].optimize();
     }

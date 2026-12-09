@@ -240,7 +240,22 @@ public final class NpcCentralMovementService {
         return reachedStepIndex;
     }
 
+    /** Last inputs and result of authoredRouteSignature per plan key; identical inputs format identically. */
+    private record AuthoredSignature(String routeId, boolean loop, List<Vec3> targets, String signature) {}
+    private static final Map<String, AuthoredSignature> AUTHORED_SIGNATURES = new HashMap<>();
+
     private static String authoredRouteSignature(String key, String routeId, List<Vec3> targets, boolean loop) {
+        AuthoredSignature last = AUTHORED_SIGNATURES.get(key);
+        if (last != null && last.loop() == loop && java.util.Objects.equals(last.routeId(), routeId)
+                && last.targets().equals(targets)) {
+            return last.signature();
+        }
+        String signature = formatAuthoredRouteSignature(key, routeId, targets, loop);
+        AUTHORED_SIGNATURES.put(key, new AuthoredSignature(routeId, loop, List.copyOf(targets), signature));
+        return signature;
+    }
+
+    private static String formatAuthoredRouteSignature(String key, String routeId, List<Vec3> targets, boolean loop) {
         StringBuilder signature = new StringBuilder(key)
             .append('#')
             .append(routeId == null ? "" : routeId.trim())
@@ -315,6 +330,7 @@ public final class NpcCentralMovementService {
         ensureServerContext(level);
         Map<String, NpcRuntimeState> runtimeStates = NpcRuntimeDataManager.get(level).states();
         Set<String> activeNpcIds = new HashSet<>();
+        NpcOffscreenLod.beginTick();
 
         int today = com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay();
         for (NpcMovementEntry movementEntry : movementEntries()) {
@@ -368,6 +384,9 @@ public final class NpcCentralMovementService {
                 {
                     updateDebugSnapshot(npcId, "interaction_pause", "<none>", "<none>", 0, 0, false, npc.position(), npc.position(), "none", 0, "<none>", null, null);
                 }
+                // A conversation or turn to face someone keeps full simulation; an activity at a workpoint stands still.
+                if (!NpcInteractionService.isDialogueMovementLocked(npcId) && !npc.isFacingOverrideActive())
+                    NpcOffscreenLod.afterStationaryTick(level, npc);
                 continue;
             }
 
@@ -389,11 +408,17 @@ public final class NpcCentralMovementService {
                 {
                     updateDebugSnapshot(npcId, "pathing_disabled", "<none>", "<none>", 0, 0, false, npc.position(), npc.position(), "none", 0, "<none>", null, null);
                 }
+                NpcOffscreenLod.afterStationaryTick(level, npc);
                 continue;
             }
 
             if (state != null && FarmhouseCommute.headingHome(state)
                     && tickFarmhouse(level, npc, state)) {
+                activeNpcIds.add(npcId);
+                continue;
+            }
+            NpcRoutePlan resting = ACTIVE_PLANS.get(npcId);
+            if (resting != null && restOffscreen(level, npc, state, resting)) {
                 activeNpcIds.add(npcId);
                 continue;
             }
@@ -424,6 +449,7 @@ public final class NpcCentralMovementService {
                         route,
                         null);
                 }
+                NpcOffscreenLod.afterStationaryTick(level, npc);
                 continue;
             }
             activeNpcIds.add(npcId);
@@ -436,7 +462,7 @@ public final class NpcCentralMovementService {
                 restoreGroundContact(level, npc);
             }
             boolean nodeChanged = markAndCheckScheduleNodeChange(npcId, state);
-            String signature = buildPlanSignature(state, route);
+            String signature = planSignature(npcId, state, route);
 
             NpcRoutePlan plan = ACTIVE_PLANS.get(npcId);
             boolean entityReplaced = plan != null && !npc.getUUID().equals(plan.boundEntityUuid);
@@ -501,6 +527,7 @@ public final class NpcCentralMovementService {
             if (plan.currentStepIndex >= plan.steps.size() && plan.arrivalPosition == null)
                 plan.arrivalPosition = npc.position();
             if(plan.currentStepIndex>=plan.steps.size()&&!tickSquare(level,npc,state,plan))executePlanTick(level,npc,plan);
+            NpcOffscreenLod.afterPlanTick(level, npc);
             if ("done".equals(plan.debugStage) || "done_nearest_reachable".equals(plan.debugStage)) {
                 applyFacing(npc, state);
             }
@@ -523,6 +550,7 @@ public final class NpcCentralMovementService {
             }
         }
 
+        NpcOffscreenLod.endTick(level);
         NpcChunkForceManager.releaseInactiveForcedChunks(level, activeNpcIds);
         NpcTravelStatus.logSummary(level.getGameTime());
 
@@ -649,6 +677,8 @@ public final class NpcCentralMovementService {
         ACTIVE_PLANS.clear();
         NpcTravelStatus.clear();
         AUTHORED_PLANS.clear();
+        AUTHORED_SIGNATURES.clear();
+        PLAN_SIGNATURES.clear();
         AUTHORED_DEBUG_SNAPSHOTS.clear();
         LAST_NODE_SIGNATURE.clear();
         DEBUG_SNAPSHOTS.clear();
@@ -1899,6 +1929,41 @@ public final class NpcCentralMovementService {
         return true;
     }
 
+    /** Last inputs and result of buildPlanSignature per NPC; equal inputs concatenate to the same text. */
+    private record PlanSignature(String scheduleKey, int checkpoint, int nodeIndex, String namedPoint, String token,
+                                 long revision, String location, NpcRoutePlanner.RouteStatus status, String diagnostic,
+                                 String missingPoint, String missingPortal, boolean noSteps, Vec3 lastTarget,
+                                 String signature) {}
+    private static final Map<String, PlanSignature> PLAN_SIGNATURES = new HashMap<>();
+
+    private static String planSignature(String npcId, NpcRuntimeState state, NpcRoutePlanner.NpcRouteContext route) {
+        boolean noSteps = route.destinationSteps.isEmpty();
+        Vec3 lastTarget = noSteps ? null : route.destinationSteps.getLast().target;
+        long revision = NpcDataRegistry.revision();
+        PlanSignature last = PLAN_SIGNATURES.get(npcId);
+        // Vec3 subclasses may print differently; only plain Vec3 (equal by Double.compare, so equal text) is reused.
+        if (last != null && last.noSteps() == noSteps
+                && (lastTarget == null || lastTarget.getClass() == Vec3.class)
+                && java.util.Objects.equals(last.lastTarget(), lastTarget)
+                && last.checkpoint() == state.scheduleCheckpoint() && last.nodeIndex() == state.scheduleNodeIndex()
+                && last.revision() == revision && last.status() == route.status
+                && java.util.Objects.equals(last.scheduleKey(), state.activeScheduleKey())
+                && java.util.Objects.equals(last.namedPoint(), state.namedPointId())
+                && java.util.Objects.equals(last.token(), state.routeBehaviorToken())
+                && java.util.Objects.equals(last.location(), route.canonicalLocation)
+                && java.util.Objects.equals(last.diagnostic(), route.diagnosticReason)
+                && java.util.Objects.equals(last.missingPoint(), route.missingPointId)
+                && java.util.Objects.equals(last.missingPortal(), route.missingPortalLinkId)) {
+            return last.signature();
+        }
+        String signature = buildPlanSignature(state, route);
+        PLAN_SIGNATURES.put(npcId, new PlanSignature(state.activeScheduleKey(), state.scheduleCheckpoint(),
+                state.scheduleNodeIndex(), state.namedPointId(), state.routeBehaviorToken(), revision,
+                route.canonicalLocation, route.status, route.diagnosticReason, route.missingPointId,
+                route.missingPortalLinkId, noSteps, lastTarget, signature));
+        return signature;
+    }
+
     private static String buildPlanSignature(NpcRuntimeState state, NpcRoutePlanner.NpcRouteContext route) {
         return state.activeScheduleKey() + "#" + state.scheduleCheckpoint() + "#" + state.scheduleNodeIndex()
             + "#" + state.namedPointId() + "#" + state.routeBehaviorToken() + "#" + NpcDataRegistry.revision()
@@ -2130,12 +2195,43 @@ public final class NpcCentralMovementService {
         return !level.getEntitiesOfClass(LivingEntity.class, doorway, LivingEntity::isAlive).isEmpty();
     }
 
+    /**
+     * An out-of-sight NPC that has finished its plan only needs the full route pass when its schedule node changes,
+     * or every {@link #OFFSCREEN_REST_REFRESH_TICKS} ticks for other changes (data reloads, residence, festivals).
+     * Its entity is not simulated meanwhile, so nothing else in the pass can change.
+     */
+    private static final int OFFSCREEN_REST_REFRESH_TICKS = 20;
+
+    private static boolean restOffscreen(ServerLevel level, StardewNpcEntity npc, NpcRuntimeState state, NpcRoutePlan plan) {
+        if (state == null || !NpcOffscreenLod.dormant(npc) || plan.square != null || plan.steps.isEmpty()
+                || plan.currentStepIndex < plan.steps.size()
+                || !npc.getUUID().equals(plan.boundEntityUuid)
+                || !("done".equals(plan.debugStage) || "done_nearest_reachable".equals(plan.debugStage))) {
+            plan.restSignature = null;
+            return false;
+        }
+        String node = scheduleNodeSignature(state);
+        long now = level.getGameTime();
+        if (!node.equals(plan.restSignature) || now - plan.restSince >= OFFSCREEN_REST_REFRESH_TICKS
+                || NpcOffscreenLod.watched(level, npc)) {
+            plan.restSignature = node;
+            plan.restSince = now;
+            return false;
+        }
+        NpcOffscreenLod.keepDormant(npc);
+        return true;
+    }
+
+    private static String scheduleNodeSignature(NpcRuntimeState state) {
+        return state.activeScheduleKey() + "#" + state.scheduleCheckpoint() + "#" + state.scheduleNodeIndex()
+            + "#" + state.locationName() + "#" + state.tileX() + "#" + state.tileY() + "#" + state.namedPointId();
+    }
+
     private static boolean markAndCheckScheduleNodeChange(String npcId, NpcRuntimeState state) {
         if (state == null || npcId == null || npcId.isBlank()) {
             return false;
         }
-        String signature = state.activeScheduleKey() + "#" + state.scheduleCheckpoint() + "#" + state.scheduleNodeIndex()
-            + "#" + state.locationName() + "#" + state.tileX() + "#" + state.tileY() + "#" + state.namedPointId();
+        String signature = scheduleNodeSignature(state);
         String previous = LAST_NODE_SIGNATURE.put(npcId, signature);
         return previous != null && !previous.equals(signature);
     }
@@ -2173,6 +2269,9 @@ public final class NpcCentralMovementService {
         private net.minecraft.world.level.pathfinder.Path failedStagedPath;
         private final String signature;
         private UUID boundEntityUuid;
+        /** Schedule node this finished plan is resting at while out of sight, and since when. */
+        private String restSignature;
+        private long restSince;
         private final List<NpcRoutePlanner.NpcRouteStep> steps;
         private int currentStepIndex;
         private long lastProgressTick;

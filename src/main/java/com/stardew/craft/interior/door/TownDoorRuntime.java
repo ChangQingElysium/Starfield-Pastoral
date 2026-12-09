@@ -121,7 +121,10 @@ public final class TownDoorRuntime {
             if (level.dimension() == ModDimensions.STARDEW_VALLEY && level.getGameTime() % 5 == 0)
                 runtime.updateFarmhouses(level);
         }
-        for (PairState pair : runtime.pairs.values()) runtime.tickPair(level, pair);
+        for (PairState pair : runtime.pairs.values()) {
+            runtime.tickPair(level, pair);
+            if (TownDoorDefinitions.isFarmhouse(pair.definition.id())) keepPlayersOnInteriorFloor(level, pair.connection);
+        }
         if (level.getGameTime() % 5 == 0) runtime.sync(level);
     }
 
@@ -639,8 +642,13 @@ public final class TownDoorRuntime {
                 player.connection.teleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
             } else if (player.connection instanceof DoorMovementQueue queue) queue.stardewcraft$flushDoorMoves();
         } else {
-            if (player.connection instanceof DoorMovementQueue queue) queue.stardewcraft$discardDoorMoves();
-            player.connection.teleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
+            boolean returned = pair != null && TownDoorDefinitions.isFarmhouse(pair.definition.id())
+                    && canCrossMouth(player) && nearThreshold(player, pair.connection, request.entering())
+                    && returnToFloor(player, pair.connection, request.entering());
+            if (!returned) {
+                if (player.connection instanceof DoorMovementQueue queue) queue.stardewcraft$discardDoorMoves();
+                player.connection.teleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
+            }
             if (askToLeave)
                 PacketDistributor.sendToPlayer(player, new TownDoorNetwork.CinemaExitQuestion(request.sequence()));
         }
@@ -714,7 +722,8 @@ public final class TownDoorRuntime {
     }
 
     private static boolean moveThrough(ServerPlayer player, DoorConnection link, TownDoorNetwork.Cross request) {
-        Vec3 destination = link.movementDestination(player.serverLevel(), player, request.after(), request.entering());
+        Vec3 destination = link.movementDestination(player.serverLevel(), player, request.after(), request.entering(),
+                TownDoorDefinitions.isFarmhouse(request.doorId()));
         if (destination == null) return false;
         AABB target = player.getBoundingBox().move(destination.subtract(player.position()));
         if (!player.serverLevel().hasChunkAt(BlockPos.containing(destination))
@@ -728,6 +737,37 @@ public final class TownDoorRuntime {
             if (runtime != null) runtime.sync(player.serverLevel());
         }
         player.serverLevel().getChunkSource().move(player);
+        return true;
+    }
+
+    private static boolean nearThreshold(ServerPlayer player, DoorConnection link, boolean entering) {
+        Vec3 center = link.origin(entering);
+        Vec3 feet = player.position();
+        return Math.abs(link.distance(feet, entering)) <= 2
+                && Math.abs(link.lateralOffset(feet, center, entering)) <= link.width() * .5 + .5
+                && Math.abs(feet.y - (center.y - link.halfHeight())) <= 2;
+    }
+
+    private static void keepPlayersOnInteriorFloor(ServerLevel level, DoorConnection link) {
+        // The physical door can already be open even if the crossing packet was never sent.
+        for (ServerPlayer player : level.players()) {
+            if (canCrossMouth(player) && !player.getAbilities().flying && link.beyondInteriorFloor(level, player))
+                returnToFloor(player, link, false);
+        }
+    }
+
+    private static boolean returnToFloor(ServerPlayer player, DoorConnection link, boolean entering) {
+        Vec3 safe = link.safePositionBefore(player.serverLevel(), player, entering);
+        if (safe == null && !entering) {
+            // A damaged room can have no walkable floor left near its exit.
+            safe = link.safePositionBefore(player.serverLevel(), player, true);
+            if (safe != null) InteriorPortalInteractionEvents.clearInteriorState(player);
+        }
+        if (safe == null) return false;
+        if (player.connection instanceof DoorMovementQueue queue) queue.stardewcraft$discardDoorMoves();
+        player.setDeltaMovement(Vec3.ZERO);
+        player.resetFallDistance();
+        player.connection.teleport(safe.x, safe.y, safe.z, player.getYRot(), player.getXRot());
         return true;
     }
 

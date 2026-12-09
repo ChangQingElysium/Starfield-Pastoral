@@ -367,6 +367,53 @@ public final class ServerCutsceneTracker {
         return state;
     }
 
+    /**
+     * Moves the spectating viewer to a distant absolute camera shot so the client loads and builds
+     * the chunks it films. Only coordinates written as an absolute camera in this event are accepted,
+     * and only while the original position will be restored when the event ends.
+     */
+    public static boolean moveViewerToCamera(ServerPlayer player, long sessionId, String eventId, String value) {
+        State state = validState(player, sessionId, eventId);
+        if (state == null || !state.restoreOriginalPosition || player.level().dimension() != state.originalDimension) {
+            return false;
+        }
+        EventData event = EventRegistry.getById(eventId);
+        if (event == null || !containsAbsoluteCamera(event.rawCommands(), value)) {
+            return false;
+        }
+        var feet = value.split(",");
+        ModTeleport.to(player, player.serverLevel(), Double.parseDouble(feet[0]), Double.parseDouble(feet[1]),
+                Double.parseDouble(feet[2]), player.getYRot(), player.getXRot());
+        return true;
+    }
+
+    private static boolean containsAbsoluteCamera(Iterable<? extends com.google.gson.JsonElement> commands, String value) {
+        if (commands == null) return false;
+        for (var element : commands) {
+            if (!element.isJsonObject()) continue;
+            var command = element.getAsJsonObject();
+            String type = command.has("cmd") ? command.get("cmd").getAsString() : "";
+            if ("camera".equals(type) && !command.has("anchor") && !command.has("target_anchor")
+                    && !(command.has("relative") && command.get("relative").getAsBoolean())
+                    && value.equals(coordinate(command, "x") + "," + coordinate(command, "y") + "," + coordinate(command, "z"))) {
+                return true;
+            }
+            if (command.has("commands") && command.get("commands").isJsonArray()
+                    && containsAbsoluteCamera(command.getAsJsonArray("commands"), value)) return true;
+            if (command.has("choices") && command.get("choices").isJsonArray()) {
+                for (var choice : command.getAsJsonArray("choices")) {
+                    if (choice.isJsonObject() && choice.getAsJsonObject().has("commands")
+                            && containsAbsoluteCamera(choice.getAsJsonObject().getAsJsonArray("commands"), value)) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static double coordinate(com.google.gson.JsonObject command, String key) {
+        return command.has(key) ? command.get(key).getAsDouble() : 0.0;
+    }
+
     public static void markServerMovedPlayer(ServerPlayer player) {
         State state = ACTIVE.get(player.getUUID());
         if (state != null) {

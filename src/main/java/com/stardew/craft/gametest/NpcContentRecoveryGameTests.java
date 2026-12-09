@@ -15,8 +15,12 @@ import com.stardew.craft.time.StardewTimeManager;
 import com.stardew.craft.world.WorldAnchorRegistry;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.common.util.FakePlayerFactory;
 import net.neoforged.neoforge.gametest.GameTestHolder;
@@ -26,6 +30,92 @@ import java.util.*;
 @GameTestHolder("stardewcraft_npc_runtime")
 @PrefixGameTestTemplate(false)
 public final class NpcContentRecoveryGameTests {
+    @GameTest(templateNamespace="stardewcraft_npc_runtime", template="ring_utilities", batch="npc_content_recovery")
+    public static void conversationHintWaitsForTheLastInteraction(GameTestHelper h) {
+        var level = h.getLevel();
+        var player = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "CarolineVisitor"));
+        var other = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "OtherVisitor"));
+        var npc = new StardewNpcEntity(ModEntities.STARDEW_NPC.get(), level);
+        npc.setNpcId("caroline");
+        var topics = NpcDialogueEventData.get(level.getServer());
+        var friendship = NpcFriendshipDataManager.get(level);
+
+        var firstHint = NpcInteractionService.probeInteractionHint(player, npc);
+        h.assertTrue(firstHint.kind() == NpcInteractionService.InteractionHintKind.TALK && !firstHint.done(),
+                "An unread greeting shows the talk hint");
+        NpcInteractionService.onInteract(player, npc, InteractionHand.MAIN_HAND);
+        var state = friendship.get(player.getUUID(), "caroline");
+        int points = state.points();
+        h.assertTrue(state.lastTalkDayKey() == StardewTimeManager.get().getAbsoluteDay() && points > 0,
+                "The first conversation counts for daily friendship");
+        String followUp = topics.peekQueuedDialogue(player.getUUID(), "caroline");
+        h.assertTrue(followUp.equals("conversation:1/2:stardewcraft.npc.caroline.introduction"),
+                "Caroline's introduction queues a second interaction");
+        friendship.getOrCreate(other.getUUID(), "caroline").setLastTalkDayKey(state.lastTalkDayKey());
+        h.assertTrue(NpcInteractionService.probeInteractionHint(other, npc).done(),
+                "One farmer's queued dialogue can't reopen the hint for another farmer");
+
+        for (int hover = 0; hover < 2; hover++) {
+            var hint = NpcInteractionService.probeInteractionHint(player, npc);
+            h.assertTrue(hint.kind() == NpcInteractionService.InteractionHintKind.TALK && !hint.done(),
+                    "A queued second interaction keeps the talk hint");
+        }
+        h.assertTrue(followUp.equals(topics.peekQueuedDialogue(player.getUUID(), "caroline")) && state.points() == points,
+                "Hovering does not consume the follow-up or change friendship");
+
+        NpcInteractionService.onInteract(player, npc, InteractionHand.MAIN_HAND);
+        h.assertTrue(NpcInteractionService.probeInteractionHint(player, npc).done() && state.points() == points,
+                "The last interaction shows the checkmark and awards no extra friendship");
+        topics.queueGiftDialogue(player.getUUID(), "caroline", "stardewcraft.npc.caroline.introduction");
+        h.assertTrue(!NpcInteractionService.probeInteractionHint(player, npc).done(),
+                "A queued gift reply makes the talk hint available again");
+        NpcInteractionService.onInteract(player, npc, InteractionHand.MAIN_HAND);
+        h.assertTrue(NpcInteractionService.probeInteractionHint(player, npc).done(),
+                "The checkmark returns once the gift reply is consumed");
+        h.succeed();
+    }
+
+    @GameTest(templateNamespace="stardewcraft_npc_runtime",template="ring_utilities",batch="npc_content_recovery")
+    public static void sleepingNpcKeepsDailyDialogueAndDoesNotAcceptGifts(GameTestHelper h) {
+        var level = h.getLevel();
+        var player = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "BedsideVisitor"));
+        var npc = new StardewNpcEntity(ModEntities.STARDEW_NPC.get(), level);
+        npc.setNpcId("sam");
+        var friendship = NpcFriendshipDataManager.get(level);
+        var activity = new CompoundTag();
+        activity.putString("action", "sleep");
+        activity.putString("support", "bed");
+        activity.putInt("enterTicks", 20);
+        activity.putLong("start", level.getGameTime());
+        npc.setScheduleActivityEvent(activity);
+        h.assertTrue(NpcInteractionService.probeInteractionHint(player, npc).visible(), "NPC is still awake during the intro");
+
+        var sleeping = activity.copy();
+        sleeping.putLong("start", level.getGameTime() - 20);
+        npc.setScheduleActivityEvent(sleeping);
+        h.assertTrue(npc.mobInteract(player, InteractionHand.MAIN_HAND) == InteractionResult.CONSUME, "First greeting must stop at the sleep reaction");
+        h.assertTrue(friendship.get(player.getUUID(), "sam") == null, "Bedside click must not count as an introduction");
+
+        var state = friendship.getOrCreate(player.getUUID(), "sam");
+        int today = StardewTimeManager.get().getAbsoluteDay();
+        state.setLastTalkDayKey(today);
+        int points = state.points();
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.APPLE));
+        h.assertTrue(!NpcInteractionService.probeInteractionHint(player, npc).visible(), "Sleep hides the gift hint");
+        h.assertTrue(npc.mobInteract(player, InteractionHand.MAIN_HAND) == InteractionResult.CONSUME, "Sleep blocks gifts after today's greeting too");
+        h.assertTrue(player.getMainHandItem().is(Items.APPLE) && player.getMainHandItem().getCount() == 1
+                        && state.lastTalkDayKey() == today && state.points() == points,
+                "Bedside click must not change the held item or friendship");
+        h.assertTrue(npc.getScheduleActivityEvent().equals(sleeping) && !npc.isFacingOverrideActive()
+                        && !NpcInteractionService.isInNpcDialogue(player), "NPC must keep the same sleep activity");
+
+        npc.setScheduleActivityEvent(new CompoundTag());
+        player.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+        var awake = NpcInteractionService.probeInteractionHint(player, npc);
+        h.assertTrue(awake.visible() && awake.done(), "Normal interaction returns as soon as the NPC is awake");
+        h.succeed();
+    }
+
     @GameTest(templateNamespace="stardewcraft_npc_runtime",template="ring_utilities",batch="npc_content_recovery")
     public static void sandyFirstContactDoesNotRequirePersonalVaultFlag(GameTestHelper h) {
         var player=FakePlayerFactory.get(h.getLevel(),new GameProfile(UUID.randomUUID(),"SandyContact"));

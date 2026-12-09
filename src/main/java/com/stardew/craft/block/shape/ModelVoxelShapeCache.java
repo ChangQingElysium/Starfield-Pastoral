@@ -44,6 +44,7 @@ public final class ModelVoxelShapeCache {
      */
     public static void clearAll() {
         SHAPE_CACHE.clear();
+        ELEMENT_SHAPES.clear();
         COLLISION_PROFILE_CACHE.clear();
         GEO_MODEL_CACHE.clear();
         GEO_BOUNDS_CACHE.clear();
@@ -309,7 +310,7 @@ public final class ModelVoxelShapeCache {
             }
         }
 
-        VoxelShape shape = Shapes.empty();
+        it.unimi.dsi.fastutil.doubles.DoubleArrayList boxes = new it.unimi.dsi.fastutil.doubles.DoubleArrayList();
         JsonArray elements = model.getAsJsonArray("elements");
         if ((elements == null || elements.isEmpty()) && parent != null && !isCrossParent(parent)) {
             VoxelShape parentShape = shapeFromModelId(parent);
@@ -358,17 +359,97 @@ public final class ModelVoxelShapeCache {
                     maxZ = minZ + 0.0625;
                 }
 
-                shape = Shapes.or(shape, Block.box(minX, minY, minZ, maxX, maxY, maxZ));
+                boxes.add(minX); boxes.add(minY); boxes.add(minZ);
+                boxes.add(maxX); boxes.add(maxY); boxes.add(maxZ);
             }
         }
+        ElementBoxes key = new ElementBoxes(boxes.toDoubleArray(), resolved.shiftDownOneBlock());
+        java.util.Set<ElementBoxes> probe = LARGE_UNION_PROBE.get();
+        if (probe != null && key.boxes().length / 6 > ACCUMULATED_UNION_MAX_BOXES) {
+            probe.add(key);
+            return Shapes.empty();
+        }
+        return ELEMENT_SHAPES.computeIfAbsent(key, ModelVoxelShapeCache::unionElementBoxes);
+    }
 
+    /**
+     * Element boxes in model order plus the one-block shift. Colour and texture variants share
+     * geometry (20,020 element models, 8,189 distinct box lists), and the union below depends only
+     * on these values, so equal keys build identical shapes.
+     */
+    record ElementBoxes(double[] boxes, boolean shiftDownOneBlock) {
+        @Override public boolean equals(Object other) {
+            return other instanceof ElementBoxes that && shiftDownOneBlock == that.shiftDownOneBlock
+                    && java.util.Arrays.equals(boxes, that.boxes);
+        }
+        @Override public int hashCode() {
+            return java.util.Arrays.hashCode(boxes) * 31 + Boolean.hashCode(shiftDownOneBlock);
+        }
+    }
+
+    private static final Map<ElementBoxes, VoxelShape> ELEMENT_SHAPES = new ConcurrentHashMap<>();
+
+    /**
+     * Set only by the union equivalence test while it walks every model file: geometries above the cap are
+     * recorded here instead of being built, because the Shapes.or chain takes hours on the largest ones.
+     * The test clears every cache afterwards, so no empty placeholder outlives it.
+     */
+    static final ThreadLocal<java.util.Set<ElementBoxes>> LARGE_UNION_PROBE = new ThreadLocal<>();
+
+    /** Geometries built so far, for the union equivalence test. */
+    static java.util.Set<ElementBoxes> elementUnionKeys() {
+        return java.util.Set.copyOf(ELEMENT_SHAPES.keySet());
+    }
+
+    /** Largest element count whose accumulated union was compared with the Shapes.or chain. */
+    static final int ACCUMULATED_UNION_MAX_BOXES = 256;
+    /** Coordinate gap above Shapes' 1e-7 merge tolerance: no two coordinates can collapse into one. */
+    private static final double SEPARATED_COORDINATE_GAP = 1.0E-6;
+
+    // Shapes.or simplifies after every element, which is quadratic in the element count. When no two
+    // coordinates on an axis are close enough for Shapes' tolerant merge to collapse them, the order of
+    // merging cannot change which coordinate survives, and accumulating the union then simplifying once
+    // gives the same shape class, coordinate grids and boxes for every such geometry in the mod
+    // (ModelElementUnionEquivalenceGameTests). Other geometries keep the Shapes.or chain.
+    static VoxelShape unionElementBoxes(ElementBoxes key) {
+        double[] b = key.boxes();
+        VoxelShape shape = Shapes.empty();
+        if (b.length / 6 <= ACCUMULATED_UNION_MAX_BOXES && separatedCoordinates(b)) {
+            for (int i = 0; i < b.length; i += 6) {
+                shape = Shapes.joinUnoptimized(shape, Block.box(b[i], b[i + 1], b[i + 2], b[i + 3], b[i + 4], b[i + 5]),
+                        net.minecraft.world.phys.shapes.BooleanOp.OR);
+            }
+            shape = shape.optimize();
+        } else {
+            for (int i = 0; i < b.length; i += 6) {
+                shape = Shapes.or(shape, Block.box(b[i], b[i + 1], b[i + 2], b[i + 3], b[i + 4], b[i + 5]));
+            }
+        }
         if (shape.isEmpty()) {
             return Shapes.empty();
         }
-        if (resolved.shiftDownOneBlock()) {
+        if (key.shiftDownOneBlock()) {
             shape = offsetY(shape, -1.0);
         }
         return shape.optimize();
+    }
+
+    /** Whether every two distinct box coordinates on each axis, as Block.box scales them, lie further apart than the merge tolerance. */
+    static boolean separatedCoordinates(double[] b) {
+        int n = b.length / 6;
+        double[] axis = new double[n * 2];
+        for (int a = 0; a < 3; a++) {
+            for (int i = 0; i < n; i++) {
+                axis[i * 2] = b[i * 6 + a] / 16.0D;
+                axis[i * 2 + 1] = b[i * 6 + 3 + a] / 16.0D;
+            }
+            java.util.Arrays.sort(axis);
+            for (int i = 1; i < axis.length; i++) {
+                double gap = axis[i] - axis[i - 1];
+                if (gap != 0.0D && !(gap > SEPARATED_COORDINATE_GAP)) return false;
+            }
+        }
+        return true;
     }
 
     private static boolean isGeoShapeModelId(String modelId) {

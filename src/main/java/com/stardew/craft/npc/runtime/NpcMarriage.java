@@ -139,6 +139,7 @@ public final class NpcMarriage {
         int today = StardewTimeManager.get().getAbsoluteDay();
         var pair = data.farmers().commitment(player.getUUID());
         if (pair != null) return pair.proposer().equals(player.getUUID()) && !pair.married()
+                && player.server.getPlayerList().getPlayer(pair.other(player.getUUID())) != null
                 && pair.weddingDay() <= today && allowsWedding(player, today);
         return state != null && !state.isRoommate() && !state.isMarried() && state.weddingDay() <= today && allowsWedding(player, today);
     }

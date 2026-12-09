@@ -1,5 +1,6 @@
 package com.stardew.craft.client.npcnative;
 
+import com.stardew.craft.npc.NpcIds;
 import com.google.gson.Gson;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.npc.data.NpcModelOwnership;
@@ -17,7 +18,7 @@ public final class NativeNpcAssets implements ResourceManagerReloadListener {
     private static volatile java.util.Map<String,NativeNpcModel> models = java.util.Map.of();
 
     public static NativeNpcModel model(String id) {
-        String key = NpcModelOwnership.normalize(id);
+        String key = NpcIds.withoutModNamespace(id);
         var model = models.get(key);
         if (model == null && NpcModelOwnership.requiresNative(key))
             throw new IllegalStateException("Required native NPC model is unavailable: " + key);
@@ -26,13 +27,19 @@ public final class NativeNpcAssets implements ResourceManagerReloadListener {
 
     /** Unknown IDs retain the existing Lewis placeholder, using his current native model. */
     public static String renderId(String id) {
-        String key = com.stardew.craft.festival.trout.DerbyAnglers.appearance(NpcModelOwnership.normalize(id));
+        String key = com.stardew.craft.festival.trout.DerbyAnglers.appearance(NpcIds.withoutModNamespace(id));
         if (NpcModelOwnership.requiresNative(key) || models.containsKey(key)) return key;
+        // Called several times per NPC per frame; the regex and pack search only change on reload.
+        return LEGACY_GEO_PRESENT.computeIfAbsent(key, NativeNpcAssets::hasLegacyGeo) ? key : "lewis";
+    }
+
+    private static final java.util.Map<String,Boolean> LEGACY_GEO_PRESENT = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static boolean hasLegacyGeo(String key) {
         var resources = net.minecraft.client.Minecraft.getInstance().getResourceManager();
-        if (!key.isEmpty() && key.matches("[a-z0-9_./-]+")
+        return !key.isEmpty() && key.matches("[a-z0-9_./-]+")
                 && resources.getResource(ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID,
-                        "geo/entity/npc/" + key + ".geo.json")).isPresent()) return key;
-        return "lewis";
+                        "geo/entity/npc/" + key + ".geo.json")).isPresent();
     }
 
     public static String legacyId(String id) {
@@ -64,6 +71,7 @@ public final class NativeNpcAssets implements ResourceManagerReloadListener {
 
     @Override
     public void onResourceManagerReload(ResourceManager resources) {
+        LEGACY_GEO_PRESENT.clear();
         var next = new java.util.LinkedHashMap<String,NativeNpcModel>();
         var textures = new java.util.LinkedHashMap<ResourceLocation,com.mojang.blaze3d.platform.NativeImage>();
         try {

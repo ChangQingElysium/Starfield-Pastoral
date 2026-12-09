@@ -1,5 +1,6 @@
 package com.stardew.craft.client.gui.menu;
 
+import com.stardew.craft.npc.NpcIds;
 import com.stardew.craft.client.gui.common.StardewGuiViewport;
 
 import com.stardew.craft.StardewCraft;
@@ -140,7 +141,7 @@ public final class StardewNpcProfileScreen extends Screen {
         int sceneY = panelY + mapping.ui(64);
         graphics.blit(DAY_BG, sceneX, sceneY, sceneW, sceneH, 0, 0, 128, 192, 128, 192);
 
-        String npcId = normalize(entry.npcId());
+        String npcId = NpcIds.canonical(entry.npcId());
         if (minecraft != null && minecraft.level != null) {
             if (previewActor == null || previewActor.level() != minecraft.level || !previewActor.getNpcId().equals(npcId)) {
                 previewActor = new com.stardew.craft.cutscene.runtime.EventActorEntity(
@@ -211,7 +212,7 @@ public final class StardewNpcProfileScreen extends Screen {
                 return null;
             }
             com.google.gson.JsonObject all = root.getAsJsonObject("birthdays");
-            com.google.gson.JsonElement element = all.get(normalize(npcId));
+            com.google.gson.JsonElement element = all.get(NpcIds.canonical(npcId));
             if (element == null || !element.isJsonObject()) {
                 return null;
             }
@@ -287,7 +288,7 @@ public final class StardewNpcProfileScreen extends Screen {
 
     private Map<VanillaGiftTasteResolver.Taste, List<GiftEntry>> groupedItems(String npcId) {
         Map<VanillaGiftTasteResolver.Taste, List<GiftEntry>> result = new EnumMap<>(VanillaGiftTasteResolver.Taste.class);
-        String prefix = normalize(npcId) + ":";
+        String prefix = NpcIds.canonical(npcId) + ":";
         for (String reveal : ClientPlayerDataCache.getRevealedGiftTastes()) {
             if (!reveal.startsWith(prefix)) continue;
             VanillaObjectCatalog.Entry source = VanillaObjectCatalog.entryByKey(reveal.substring(prefix.length()));
@@ -429,10 +430,6 @@ public final class StardewNpcProfileScreen extends Screen {
 
     private static boolean contains(double mouseX, double mouseY, int x, int y, int width, int height) {
         return mouseX >= x && mouseX < x + width && mouseY >= y && mouseY < y + height;
-    }
-
-    private static String normalize(String npcId) {
-        return npcId == null ? "" : npcId.trim().toLowerCase(Locale.ROOT);
     }
 
     private record GiftEntry(VanillaObjectCatalog.Entry source, ItemStack stack) {
