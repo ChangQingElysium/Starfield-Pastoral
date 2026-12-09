@@ -1,10 +1,9 @@
 package com.stardew.craft.block.decor;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.blockentity.DoubleSwingBlockEntity;
 import java.util.LinkedHashSet;
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -25,7 +24,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class DoubleSwingBlock extends MapDecorStaticBlock implements EntityBlock {
     public static final IntegerProperty CELL = IntegerProperty.create("cell", 0, 125);
     public static final int CENTER = 10;
-    private final Map<Integer, VoxelShape> shapes = new ConcurrentHashMap<>();
+    private final StateShapeCache<Integer, VoxelShape> shapes = new StateShapeCache<>();
 
     public DoubleSwingBlock(Properties properties) {
         super(properties, "stardewcraft:block/double_swing/collision");
@@ -93,7 +92,7 @@ public final class DoubleSwingBlock extends MapDecorStaticBlock implements Entit
     private VoxelShape frameOutline(BlockState state) {
         int cell = state.getValue(CELL);
         Direction facing = state.getValue(FACING);
-        return shapes.computeIfAbsent(cell * 4 + facing.get2DDataValue(), unused -> {
+        return shapes.get(cell * 4 + facing.get2DDataValue(), unused -> {
             BlockPos offset = localOffset(cell);
             // Clip first: rotating the entire structure for every cell is needlessly expensive.
             VoxelShape local = Shapes.join(canonicalShape()

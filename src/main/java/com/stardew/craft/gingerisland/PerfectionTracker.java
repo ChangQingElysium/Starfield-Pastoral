@@ -1,6 +1,7 @@
 package com.stardew.craft.gingerisland;
 
 import com.stardew.craft.port.PortEntities;
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.farm.StardewFarmPersistentData;
 import com.stardew.craft.api.v1.world.StardewLocations;
@@ -29,7 +30,7 @@ public final class PerfectionTracker {
     private static final String KEY = "ginger.perfection.";
     static final StardewFarmPersistentData.Key STATE = StardewFarmPersistentData.register(
             new ResourceLocation("stardewcraft:island_perfection"), 1);
-    private static final Map<ServerPlayer, Object> READING = new HashMap<>();
+    private static final Map<ServerPlayer, Object> READING = ServerScopedState.track("PerfectionTracker.READING", new HashMap<>());
 
     private PerfectionTracker() {}
 

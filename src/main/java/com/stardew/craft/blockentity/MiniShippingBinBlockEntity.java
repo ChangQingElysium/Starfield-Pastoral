@@ -1,6 +1,7 @@
 package com.stardew.craft.blockentity;
 
 import com.stardew.craft.port.PortItemStacks;
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.economy.sell.ProfessionSellPriceService;
 import com.stardew.craft.economy.sell.SellSource;
 import com.stardew.craft.menu.MiniShippingBinMenu;
@@ -32,7 +33,7 @@ import java.util.WeakHashMap;
 
 /** SDV separate-wallet inventories: each player has nine recoverable slots until overnight. */
 public final class MiniShippingBinBlockEntity extends WoodenChestBlockEntity {
-    private static final Set<MiniShippingBinBlockEntity> LOADED = Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>()));
+    private static final Set<MiniShippingBinBlockEntity> LOADED = ServerScopedState.track("MiniShippingBinBlockEntity.LOADED", Collections.synchronizedSet(Collections.newSetFromMap(new WeakHashMap<>())));
     public final com.stardew.craft.model.ShippingBinLidMotion lidMotion = new com.stardew.craft.model.ShippingBinLidMotion();
     private int viewers;
     private final Map<UUID, BinInventory> accounts = new HashMap<>();

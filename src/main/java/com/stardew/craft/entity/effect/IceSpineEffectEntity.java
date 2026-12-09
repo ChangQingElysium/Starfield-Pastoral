@@ -108,6 +108,8 @@ public class IceSpineEffectEntity extends Entity {
         super.tick();
 
         if (this.level().isClientSide) {
+            // The yeti tooth's ground waves draw their own cracks and crystals (YetiToothVisuals).
+            if (isGroundWave() && com.stardew.craft.Config.ENABLE_WEAPON_SPECIAL_EFFECTS.get()) return;
             double x = this.getX();
             double y = this.getY() + 0.2;
             double z = this.getZ();

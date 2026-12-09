@@ -1,10 +1,9 @@
 package com.stardew.craft.block.decor;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import static com.stardew.craft.block.utility.UpholsteredChairBlock.UPHOLSTERY;
 
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -30,7 +29,7 @@ public final class DogHouseBlock extends MapDecorStaticBlock implements PaintedF
     public static final IntegerProperty CELL = IntegerProperty.create("cell", 0, 2);
     private static final VoxelShape COLLISION = Shapes.or(
             Block.box(16, 0, 0, 32, 16, 20), Block.box(4, 0, 0, 12, 3, 8));
-    private final Map<Integer, VoxelShape> shapes = new ConcurrentHashMap<>();
+    private final StateShapeCache<Integer, VoxelShape> shapes = new StateShapeCache<>();
 
     public DogHouseBlock(Properties properties) {
         super(properties, "stardewcraft:block/decor/dog_house/spring/full");
@@ -86,7 +85,7 @@ public final class DogHouseBlock extends MapDecorStaticBlock implements PaintedF
     @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         int cell = state.getValue(CELL);
         Direction facing = state.getValue(FACING);
-        return shapes.computeIfAbsent(cell * 4 + facing.get2DDataValue(), ignored -> {
+        return shapes.get(cell * 4 + facing.get2DDataValue(), ignored -> {
             BlockPos p = localOffset(cell);
             VoxelShape local = Shapes.join(COLLISION.move(-p.getX(), -p.getY(), -p.getZ()), Shapes.block(), BooleanOp.AND);
             return rotateShapeForFacing(local, facing);

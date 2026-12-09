@@ -21,13 +21,21 @@ public final class ActiveFestivalConfirmState {
     private record Pending(ActiveFestivalConfirmState owner, OpenFestivalConfirmPayload.Action action, UUID id) {}
 
     // A player has a single foreground confirmation screen across all active festivals.
-    private static final Map<UUID, Pending> pendingByPlayer = new HashMap<>();
+    private static final Map<UUID, Pending> pendingByPlayer = com.stardew.craft.server.ServerScopedState.track(
+            "ActiveFestivalConfirmState.pendingByPlayer", new HashMap<>());
+    // Festival services keep aliases to these vote sets in static fields, so a stop empties the sets in place.
+    private static final java.util.List<ActiveFestivalConfirmState> INSTANCES = new java.util.concurrent.CopyOnWriteArrayList<>();
+    static {
+        com.stardew.craft.server.ServerScopedState.onStop("ActiveFestivalConfirmState.votes",
+                () -> INSTANCES.forEach(ActiveFestivalConfirmState::clearVotes));
+    }
     private final ReplyHandler replyHandler;
     private final EnumMap<OpenFestivalConfirmPayload.Action, Set<UUID>> votes = new EnumMap<>(OpenFestivalConfirmPayload.Action.class);
     private final EnumMap<OpenFestivalConfirmPayload.Action, Set<UUID>> voteParticipants = new EnumMap<>(OpenFestivalConfirmPayload.Action.class);
 
     public ActiveFestivalConfirmState(ReplyHandler replyHandler) {
         this.replyHandler = replyHandler;
+        INSTANCES.add(this);
     }
 
     public Set<UUID> votes(OpenFestivalConfirmPayload.Action action) {

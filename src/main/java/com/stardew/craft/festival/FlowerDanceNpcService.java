@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.Map;
 
 import static com.stardew.craft.festival.FestivalNpcActorRuntime.actorMap;
-import static com.stardew.craft.festival.FestivalNpcActorRuntime.canonical;
+import static com.stardew.craft.npc.NpcIds.canonical;
 import static com.stardew.craft.festival.FestivalNpcActorRuntime.point;
 
 public final class FlowerDanceNpcService {
@@ -42,6 +42,13 @@ public final class FlowerDanceNpcService {
             evenYear = nextEvenYear;
             actors = createRuntime(includeLeo, includeKent, evenYear);
         }
+    }
+
+    static {
+        // Same state a fresh server process starts with; memory only, the world is already gone.
+        com.stardew.craft.server.ServerScopedState.onStop("FlowerDanceNpcService.actorRuntime", () -> {
+            actors.clearRuntime();
+        });
     }
 
     private FlowerDanceNpcService() {

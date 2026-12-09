@@ -1,5 +1,6 @@
 package com.stardew.craft.interior;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.block.ModBlocks;
 
 import com.stardew.craft.StardewCraft;
@@ -42,8 +43,8 @@ public final class InteriorSubspaceManager {
                                    int heightBlocks, int xBlocks, int zBlocks,
                                    String markerTag, String targetTag, boolean solidOnly) {}
 
-    private static final Map<Long, PortalPlacement> PORTAL_REGISTRY = new ConcurrentHashMap<>();
-    private static final Map<ServerLevel, Map<Long, PortalPlacement>> PENDING_PORTALS = new java.util.IdentityHashMap<>();
+    private static final Map<Long, PortalPlacement> PORTAL_REGISTRY = ServerScopedState.track("InteriorSubspaceManager.PORTAL_REGISTRY", new ConcurrentHashMap<>());
+    private static final Map<ServerLevel, Map<Long, PortalPlacement>> PENDING_PORTALS = ServerScopedState.track("InteriorSubspaceManager.PENDING_PORTALS", new java.util.IdentityHashMap<>());
     private static final double REPAIR_CHECK_RANGE = 12.0;
 
     private static long portalKey(ResourceKey<Level> dim, BlockPos pos) {
@@ -1086,9 +1087,9 @@ public final class InteriorSubspaceManager {
     /** 当前结构的 chunk 是否已全部加载 */
     private static boolean currentChunksReady = false;
     /** 当前结构已强制加载的 chunk 集合（仅用于 Phase 2 检查） */
-    private static final Set<ChunkPos> currentForcedChunks = new HashSet<>();
+    private static final Set<ChunkPos> currentForcedChunks = ServerScopedState.track("InteriorSubspaceManager.currentForcedChunks", new HashSet<>());
     /** 整个批量过程中所有强制加载过的 chunk（放置结束后逐步释放） */
-    private static final Set<ChunkPos> allBatchForcedChunks = new HashSet<>();
+    private static final Set<ChunkPos> allBatchForcedChunks = ServerScopedState.track("InteriorSubspaceManager.allBatchForcedChunks", new HashSet<>());
     /** 等待 chunk 加载的 tick 计数 */
     private static int chunkWaitTicks = 0;
     /** chunk 加载超时上限（200 tick = 10 秒） */
@@ -1096,7 +1097,7 @@ public final class InteriorSubspaceManager {
     /** 批量完成后是否正在逐步释放 chunk */
     private static boolean gradualReleaseInProgress = false;
     /** 逐步释放用的列表 */
-    private static final List<ChunkPos> chunksToRelease = new ArrayList<>();
+    private static final List<ChunkPos> chunksToRelease = ServerScopedState.track("InteriorSubspaceManager.chunksToRelease", new ArrayList<>());
     /** 每批释放的 chunk 数量 */
     private static final int CHUNKS_RELEASE_PER_BATCH = 2;
     /** 每隔多少 tick 释放一批（给 IO 线程喘息时间） */

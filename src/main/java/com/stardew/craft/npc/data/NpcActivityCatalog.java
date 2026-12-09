@@ -17,15 +17,23 @@ public final class NpcActivityCatalog {
         if (behavior == null) return null;
         int end = behavior.indexOf(' ');
         if (end >= 0) behavior = behavior.substring(0, end);
+        // Every scheduled NPC asks this each tick with inputs that only change per data revision;
+        // remember the first match (or none) of the same ordered scan.
+        String key = npc + '\u0000' + behavior;
+        var cached = matches.get(key);
+        if (cached != null) return cached.orElse(null);
+        NpcActivityDefinition found = null;
         for (var definition:definitions.values())
             if (definition.actors().contains(npc) && (definition.id().equals(behavior)
-                    || definition.aliases().contains(behavior))) return definition;
-        return null;
+                    || definition.aliases().contains(behavior))) { found = definition; break; }
+        matches.put(key, java.util.Optional.ofNullable(found));
+        return found;
     }
+    private static final Map<String,java.util.Optional<NpcActivityDefinition>> matches=new java.util.concurrent.ConcurrentHashMap<>();
     public static Map<String,NpcActivityDefinition> all() { refresh(); return definitions; }
     private static void refresh() {
         if (revision==NpcDataRegistry.revision()) return;
-        definitions=compile(NpcDataRegistry.events()); revision=NpcDataRegistry.revision();
+        definitions=compile(NpcDataRegistry.events()); matches.clear(); revision=NpcDataRegistry.revision();
     }
     public static Map<String,NpcActivityDefinition> compile(Map<String,JsonObject> events) {
         Map<String,NpcActivityDefinition> result=new LinkedHashMap<>();

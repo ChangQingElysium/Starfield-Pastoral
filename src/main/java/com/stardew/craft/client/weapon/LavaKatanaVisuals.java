@@ -1,23 +1,21 @@
 package com.stardew.craft.client.weapon;
 
-import static com.stardew.craft.client.weapon.WeaponGlowGeometry.*;
-
 import com.stardew.craft.Config;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.combat.network.LavaKatanaImpactPayload;
 import com.stardew.craft.combat.network.WeaponSkillAnimPayload;
+import com.stardew.craft.client.weapon.firstperson.LavaKatanaHands;
+import com.stardew.craft.client.weapon.glow.LavaBrandLine;
+import com.stardew.craft.client.weapon.glow.LavaDetonation;
+import com.stardew.craft.client.weapon.glow.LavaHitBurst;
 import com.stardew.craft.item.weapon.IStardewWeapon;
-import java.util.ArrayList;
 import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.phys.Vec3;
@@ -26,7 +24,8 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
 import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
 import com.stardew.craft.port.net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.minecraftforge.client.event.RenderLevelStageEvent;
-import org.joml.Matrix4f;
+import org.joml.Vector2f;
+import org.joml.Vector3f;
 import org.jetbrains.annotations.Nullable;
 
 /** Lava Katana's short-lived, client-only performance: slash, confirmed impact and heat. */
@@ -35,9 +34,7 @@ public final class LavaKatanaVisuals {
     public static final String SWING = "lava_katana_swing";
     public static final String REVERB = "lava_katana_reverb";
     public static final String BRAND = "lava_katana_brand";
-    private static final int MAX_IMPACTS = 48;
     private static final double RANGE_SQR = 48 * 48;
-    private static final List<Impact> IMPACTS = new ArrayList<>();
     private static final Map<Integer, Long> SWING_SOUNDS = new HashMap<>();
     private static final Map<Integer, Long> IMPACT_SOUNDS = new HashMap<>();
     private static ClientLevel activeLevel;
@@ -86,7 +83,18 @@ public final class LavaKatanaVisuals {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
         ensureLevel(mc.level);
+        // Before the impact that follows in the same tick, so the hit can find the cut it belongs to.
+        if (mc.player != null && payload.casterEntityId() == mc.player.getId()) LavaKatanaHands.startSkill(BRAND);
+        com.stardew.craft.client.weapon.firstperson.ThirdPersonBlade.skill(payload.casterEntityId(), "lava_katana", BRAND);
         playRelease(new Vec3(payload.originX(), payload.originY() + 1, payload.originZ()), true);
+    }
+
+    public static void startReverb(WeaponSkillAnimPayload payload) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null) return;
+        ensureLevel(mc.level);
+        if (mc.player != null && payload.casterEntityId() == mc.player.getId()) LavaKatanaHands.startSkill(REVERB);
+        com.stardew.craft.client.weapon.firstperson.ThirdPersonBlade.skill(payload.casterEntityId(), "lava_katana", REVERB);
     }
 
     @SubscribeEvent
@@ -95,7 +103,6 @@ public final class LavaKatanaVisuals {
         ensureLevel(mc.level);
         if (mc.level == null || mc.player == null || mc.isPaused()) return;
         long now = mc.level.getGameTime();
-        IMPACTS.removeIf(impact -> now - impact.startTick > 8);
         SWING_SOUNDS.entrySet().removeIf(entry -> now - entry.getValue() > 20);
         IMPACT_SOUNDS.entrySet().removeIf(entry -> mc.level.getEntity(entry.getKey()) == null);
         for (var player : mc.level.players()) {
@@ -119,10 +126,13 @@ public final class LavaKatanaVisuals {
         ensureLevel(mc.level);
         Vec3 point = new Vec3(payload.x(), payload.y(), payload.z());
         if (mc.player.distanceToSqr(point) > RANGE_SQR) return;
-        Vec3 direction = new Vec3(payload.directionX(), payload.directionY(), payload.directionZ());
-        if (direction.lengthSqr() < 1.0E-6) direction = new Vec3(0, 0, 1);
+        com.stardew.craft.client.weapon.firstperson.ThirdPersonBlade.hit(payload.casterId());
         boolean firstSound = !Long.valueOf(payload.gameTick()).equals(IMPACT_SOUNDS.get(payload.casterId()));
         IMPACT_SOUNDS.put(payload.casterId(), payload.gameTick());
+        boolean own = payload.casterId() == mc.player.getId();
+        // The server settles the hit at the click; the effects wait for the blade to get there.
+        float delay = own ? LavaKatanaHands.contactDelay() : payload.brand() ? LavaKatanaHands.skillContact(BRAND) : 0;
+        if (own) LavaKatanaHands.hitStop(payload.critical());
         if (firstSound) {
             mc.level.playLocalSound(point.x, point.y, point.z,
                     payload.brand() ? SoundEvents.ANVIL_LAND
@@ -144,25 +154,34 @@ public final class LavaKatanaVisuals {
                         2, payload.brand() ? 0.8f : 0.25f);
             }
         }
-        if (mc.level.getEntity(payload.casterId()) instanceof net.minecraft.world.entity.player.Player caster
-                && LavaKatanaReverbClientState.isActive(caster)) {
-            WeaponTargetImpactClient.show(payload.casterId(), payload.targetId(), payload.gameTick(), point,
-                    WeaponTargetImpactClient.Style.MOLTEN_STRIKE);
-            return;
-        }
+        double now = (mc.level.getGameTime() + com.stardew.craft.port.net.minecraft.client.DeltaTracker.client().getGameTimeDeltaPartialTick(false)) * 50.0;
+        if (payload.brand()) LavaKatanaMarkRenderer.carve(payload.targetId(), now + delay);
         if (!Config.ENABLE_WEAPON_SPECIAL_EFFECTS.get()) return;
-        if (IMPACTS.size() >= MAX_IMPACTS) com.stardew.craft.port.PortJava.removeFirst(IMPACTS);
-        IMPACTS.add(new Impact(point, mc.level.getGameTime(),
-                payload.brand() ? 1.25f : payload.critical() ? 1.0f : 0.68f));
-        RandomSource random = RandomSource.create(payload.gameTick() * 31 + payload.targetId());
-        int count = payload.brand() ? 18 : payload.critical() ? 12 : 7;
-        for (int i = 0; i < count; i++) {
-            Vec3 velocity = direction.scale(0.08 + random.nextDouble() * 0.16).add(
-                    (random.nextDouble() - 0.5) * 0.22, random.nextDouble() * 0.19,
-                    (random.nextDouble() - 0.5) * 0.22);
-            mc.level.addParticle(i % 3 == 0 ? ParticleTypes.FLAME : ParticleTypes.CRIT,
-                    point.x, point.y, point.z, velocity.x, velocity.y, velocity.z);
+        // The burst flares along the cut: the local player's own cut as it crossed the screen,
+        // otherwise a forehand diagonal.
+        var camera = mc.gameRenderer.getMainCamera();
+        Vector3f right = new Vector3f(camera.getLeftVector()).negate(), up = new Vector3f(camera.getUpVector());
+        Vector2f screen = payload.casterId() == mc.player.getId() ? LavaKatanaHands.cutOnScreen() : null;
+        if (screen == null) screen = new Vector2f(-0.8f, -0.6f);
+        Vector3f cut = right.mul(screen.x).add(up.mul(screen.y)).normalize();
+        boolean reverb = mc.level.getEntity(payload.casterId()) instanceof net.minecraft.world.entity.player.Player caster
+                && LavaKatanaReverbClientState.isActive(caster);
+        LavaHitBurst.spawn(point, now + delay,
+                payload.brand() ? 1.3f : payload.critical() ? 1.15f : reverb ? 1.1f : 1.0f, cut,
+                payload.gameTick() * 31 + payload.targetId(), own, payload.critical() || payload.brand());
+        if (payload.brand() && mc.level.getEntity(payload.casterId()) instanceof LivingEntity caster) {
+            org.joml.Vector3f tip = own && LavaKatanaHands.drawsHand() ? LavaKatanaHands.tipAtContact() : null;
+            LavaBrandLine.spawn(point, swordHand(caster), tip, now + delay);
         }
+    }
+
+    /** Roughly where a caster's blade tip is at the end of a forehand cut. */
+    private static Vec3 swordHand(LivingEntity caster) {
+        Vec3 look = caster.getLookAngle();
+        Vec3 side = look.cross(new Vec3(0, 1, 0));
+        if (side.lengthSqr() < 1.0E-6) side = new Vec3(1, 0, 0);
+        side = side.normalize().scale(caster.getMainArm() == net.minecraft.world.entity.HumanoidArm.RIGHT ? 0.35 : -0.35);
+        return caster.getEyePosition().add(look.scale(0.9)).add(side).add(0, -0.3, 0);
     }
 
     private static void playRelease(Vec3 position, boolean brand) {
@@ -180,49 +199,23 @@ public final class LavaKatanaVisuals {
         ensureLevel(mc.level);
         if (mc.level == null || !Config.ENABLE_WEAPON_SPECIAL_EFFECTS.get()) return;
         LavaKatanaMarkRenderer.onRenderLevel(event);
-        if (IMPACTS.isEmpty()) return;
-        var stack = event.getPoseStack();
-        var camera = event.getCamera().getPosition();
-        stack.pushPose();
-        stack.translate(-camera.x, -camera.y, -camera.z);
-        Matrix4f pose = stack.last().pose();
+        // The pose stack holds the view rotation only; bursts place themselves relative to the eye.
+        double now = (mc.level.getGameTime() + event.getPartialTick()) * 50.0;
         var buffers = mc.renderBuffers().bufferSource();
-        var consumer = buffers.getBuffer(WeaponEffectRenderTypes.MOLTEN_GLOW);
-        double now = mc.level.getGameTime() + event.getPartialTick();
-        for (Impact impact : IMPACTS) {
-            float age = (float) (now - impact.startTick);
-            if (age < 0 || age > 8 || impact.point.distanceToSqr(camera) > RANGE_SQR) continue;
-            // Camera-facing accent stays readable, while emitted debris follows the hit direction.
-            Vec3 normal = camera.subtract(impact.point).normalize();
-            Vec3 right = normal.cross(new Vec3(0, 1, 0));
-            if (right.lengthSqr() < 1.0E-6) right = new Vec3(1, 0, 0);
-            right = right.normalize();
-            Vec3 up = right.cross(normal).normalize();
-            float fade = (float) Math.pow(1 - age / 8, 2);
-            Vec3 slash = right.scale(0.9).add(up.scale(0.45)).scale(impact.scale * (0.75 + age * 0.07));
-            WeaponContactGeometry.blade(consumer, pose, impact.point.subtract(slash), impact.point.add(slash),
-                    normal, 0.21, fade, false, 255, 75, 10);
-            if (age < 3) {
-                Vec3 cross = up.scale(impact.scale * 0.45);
-                WeaponContactGeometry.blade(consumer, pose, impact.point.subtract(cross), impact.point.add(cross),
-                        normal, 0.10, 1 - age / 3, false, 255, 181, 75);
-            }
-            ring(consumer, pose, impact.point, right, up,
-                    impact.scale * (0.12 + age * 0.12), 0.06 * fade, 255, 88, 8, Math.round(145 * fade));
-        }
-        stack.popPose();
-        buffers.endBatch(WeaponEffectRenderTypes.MOLTEN_GLOW);
+        LavaDetonation.renderWorld(event.getPoseStack(), buffers, event.getCamera(), now);
+        LavaBrandLine.renderWorld(event.getPoseStack(), buffers, event.getCamera(), now);
+        LavaHitBurst.renderWorld(event.getPoseStack(), buffers, event.getCamera(), now, LavaKatanaHands.drawsHand());
     }
 
     private static void ensureLevel(@Nullable ClientLevel level) {
         if (activeLevel == level) return;
-        IMPACTS.clear();
+        LavaHitBurst.clear();
+        LavaBrandLine.clear();
+        LavaDetonation.clear();
         SWING_SOUNDS.clear();
         IMPACT_SOUNDS.clear();
         freezeUntil = 0;
         frozenSkill = null;
         activeLevel = level;
     }
-
-    private record Impact(Vec3 point, long startTick, float scale) {}
 }

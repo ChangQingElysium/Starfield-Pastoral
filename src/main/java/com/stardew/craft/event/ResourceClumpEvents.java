@@ -1,5 +1,6 @@
 package com.stardew.craft.event;
 
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.block.decor.ResourceClumpBlock;
 import com.stardew.craft.block.mine.MineRockClumpBlock;
 import com.stardew.craft.mining.MineRockClumpMining;
@@ -25,7 +26,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @SuppressWarnings("null")
 public final class ResourceClumpEvents {
     private static final int TOOL_SWING_TICKS = 7;
-    private static final Map<UUID, MiningState> MINING = new ConcurrentHashMap<>();
+    private static final Map<UUID, MiningState> MINING = PlayerScopedState.track("ResourceClumpEvents.MINING", new ConcurrentHashMap<>());
 
     private ResourceClumpEvents() {
     }
@@ -132,11 +133,6 @@ public final class ResourceClumpEvents {
             }
             currentClump.breakClump(player.serverLevel(), pos, currentState, player);
         });
-    }
-
-    @SubscribeEvent
-    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        MINING.remove(event.getEntity().getUUID());
     }
 
     private static boolean consumeEnergyForClumpBreak(ServerPlayer player, ResourceClumpBlock clump, BlockPos pos) {

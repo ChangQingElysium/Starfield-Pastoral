@@ -1,5 +1,6 @@
 package com.stardew.craft.cutscene.command;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.cutscene.runtime.EventPlayer;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -21,7 +22,7 @@ import java.util.Map;
  */
 public class TemporaryBlockCommand implements EventCommand {
 
-    private static final Map<String, SavedBlock> SAVED_BLOCKS = new LinkedHashMap<>();
+    private static final Map<String, SavedBlock> SAVED_BLOCKS = ServerScopedState.track("TemporaryBlockCommand.SAVED_BLOCKS", new LinkedHashMap<>());
 
     private final String id;
     private final String blockId;

@@ -1,6 +1,7 @@
 package com.stardew.craft.gingerisland;
 
 import com.stardew.craft.port.PortEntities;
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.network.payload.HudHintPayload;
 
 import com.stardew.craft.api.v1.interaction.StardewInteractionHintType;
@@ -83,8 +84,8 @@ public final class WillyDockService {
     private record Offer(UUID nonce, UUID farm, ResourceKey<Level> level, BlockPos hit, Part part,
                          boolean ticket, long expires) {}
     private record Ride(Offer offer, GingerIslandArrivalService.Destination landing, long warpAt) {}
-    private static final Map<UUID, Offer> offers = new HashMap<>();
-    private static final Map<UUID, Ride> rides = new HashMap<>();
+    private static final Map<UUID, Offer> offers = PlayerScopedState.track("WillyDockService.offers", new HashMap<>());
+    private static final Map<UUID, Ride> rides = PlayerScopedState.track("WillyDockService.rides", new HashMap<>());
     private WillyDockService() {}
 
     private static Farm farm(ServerPlayer player) { return farm(player, true); }
@@ -335,10 +336,6 @@ public final class WillyDockService {
                 && !com.stardew.craft.mail.MailService.hasOrWillReceiveMail(player, WillyDockLanding.JOURNEY_FLAG)) {
             com.stardew.craft.mail.MailService.addMailFlagForTomorrow(player, WillyDockLanding.JOURNEY_FLAG);
         }
-    }
-    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
-        offers.remove(event.getEntity().getUUID());
-        rides.remove(event.getEntity().getUUID());
     }
     @SubscribeEvent public static void stop(ServerStoppedEvent event) { offers.clear(); rides.clear(); WillyDockView.stop(); }
 }

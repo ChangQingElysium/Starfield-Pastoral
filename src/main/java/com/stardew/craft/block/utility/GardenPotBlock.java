@@ -63,13 +63,14 @@ public final class GardenPotBlock extends FarmBlock implements EntityBlock, Port
         if (!isSupportedPlant(state)) {
             return false;
         }
-        if (level.getBlockState(pos.below()).getBlock() instanceof GardenPotBlock) {
+        // Plant shapes run on the light thread too; see LightThreadReads.
+        if (com.stardew.craft.block.shape.LightThreadReads.state(level, pos.below()).getBlock() instanceof GardenPotBlock) {
             return true;
         }
         return state.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
                 && state.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.UPPER
-                && level.getBlockState(pos.below()).getBlock() == state.getBlock()
-                && level.getBlockState(pos.below(2)).getBlock() instanceof GardenPotBlock;
+                && com.stardew.craft.block.shape.LightThreadReads.state(level, pos.below()).getBlock() == state.getBlock()
+                && com.stardew.craft.block.shape.LightThreadReads.state(level, pos.below(2)).getBlock() instanceof GardenPotBlock;
     }
 
     public static boolean isSupportedPlant(BlockState state) {

@@ -1,12 +1,11 @@
 package com.stardew.craft.block.decor;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.blockentity.BooksellerDecorBlockEntity;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -35,7 +34,7 @@ public final class BooksellerDecorBlock extends MapDecorStaticBlock implements E
             Math.max(STALL_CELLS.size(), BALLOON_CELLS.size()) - 1);
     private final String assetId;
     private final boolean balloon;
-    private final Map<Integer, VoxelShape> shapes = new ConcurrentHashMap<>();
+    private final StateShapeCache<Integer, VoxelShape> shapes = new StateShapeCache<>();
 
     public BooksellerDecorBlock(Properties properties, boolean balloon) {
         super(properties, "stardewcraft:block/bookseller/" + (balloon ? "bookseller_balloon" : "bookseller_stall") + "/empty");
@@ -129,7 +128,7 @@ public final class BooksellerDecorBlock extends MapDecorStaticBlock implements E
     @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         int cell = state.getValue(CELL); Direction facing = state.getValue(FACING);
         if (cell >= cells().size()) return Shapes.empty();
-        return shapes.computeIfAbsent(cell * 4 + facing.get2DDataValue(), ignored -> {
+        return shapes.get(cell * 4 + facing.get2DDataValue(), ignored -> {
             BlockPos p = cells().get(cell);
             return rotateShapeForFacing(Shapes.join(canonicalShape().move(-p.getX(), -p.getY(), -p.getZ()),
                     Shapes.block(), BooleanOp.AND), facing);

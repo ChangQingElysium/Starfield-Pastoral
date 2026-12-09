@@ -224,6 +224,26 @@ public class StardewNpcEntity extends PathfinderMob implements AnimatedModel {
         }
     }
 
+    /** Last vanilla gravity-step collision of a standing NPC; see NpcRestCollision (off by default). */
+    public com.stardew.craft.npc.runtime.NpcRestCollision.Record restCollision;
+
+    @Override
+    protected void checkSupportingBlock(boolean onGround, @javax.annotation.Nullable net.minecraft.world.phys.Vec3 movement) {
+        if (!com.stardew.craft.npc.runtime.NpcRestCollision.ENABLED || level().isClientSide) {
+            super.checkSupportingBlock(onGround, movement);
+            return;
+        }
+        boolean noBlocks = ((com.stardew.craft.mixin.EntityGroundNoBlocksAccessor) this).stardewcraft$onGroundNoBlocks();
+        boolean couldSkip = com.stardew.craft.npc.runtime.NpcRestCollision.canSkipSupport(this, onGround, movement, noBlocks);
+        if (couldSkip && !com.stardew.craft.npc.runtime.NpcRestCollision.VERIFY) {
+            com.stardew.craft.npc.runtime.NpcRestCollision.SUPPORT_SKIPS.incrementAndGet();
+            return;
+        }
+        java.util.Optional<net.minecraft.core.BlockPos> before = this.mainSupportingBlockPos;
+        super.checkSupportingBlock(onGround, movement);
+        com.stardew.craft.npc.runtime.NpcRestCollision.afterSupport(this, onGround, movement, before, couldSkip);
+    }
+
     @Override
     public float maxUpStep() {
         float maximum = super.maxUpStep();
@@ -814,8 +834,11 @@ public class StardewNpcEntity extends PathfinderMob implements AnimatedModel {
             // An activity with a furniture anchor plays and ends at a fixed approach.
             // A neighboring actor passing that approach must leave it in place.
             if (getScheduleActivityEvent().contains("block") || other.getScheduleActivityEvent().contains("block")) return;
+            // Stardew's schedule walker never collides with villagers: a standing villager is walked through and
+            // two walkers only yield by name (PathFindController#moveCharacter). A standing NPC is pinned to its
+            // schedule spot, so a push only drove the walker back each tick, stalling it for minutes.
             if (com.stardew.craft.npc.runtime.NpcCentralMovementService.isScheduleTravelling(this)
-                    && com.stardew.craft.npc.runtime.NpcCentralMovementService.isScheduleTravelling(other)) return;
+                    || com.stardew.craft.npc.runtime.NpcCentralMovementService.isScheduleTravelling(other)) return;
         }
         super.doPush(entity);
     }

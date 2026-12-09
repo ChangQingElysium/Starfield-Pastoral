@@ -1,5 +1,6 @@
 package com.stardew.craft.interior.door;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.communitycenter.AbandonedJojaMart;
 import com.stardew.craft.communitycenter.CinemaAdmission;
@@ -67,7 +68,7 @@ public final class TownDoorRuntime {
     private static final int QUIET_BLOCK_UPDATE = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     /** Door transitions must reach both the client block map and the neighboring shape cache. */
     private static final int DOOR_BLOCK_UPDATE = Block.UPDATE_ALL | Block.UPDATE_KNOWN_SHAPE;
-    private static final Map<ServerLevel, TownDoorRuntime> LEVELS = new IdentityHashMap<>();
+    private static final Map<ServerLevel, TownDoorRuntime> LEVELS = ServerScopedState.track("TownDoorRuntime.LEVELS", new IdentityHashMap<>());
 
     private final Map<Integer, PairState> pairs = new LinkedHashMap<>();
     private final Map<UUID, TownDoorNetwork.State> sentStates = new HashMap<>();

@@ -1,5 +1,6 @@
 package com.stardew.craft.communitycenter.quarry;
 
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.gingerisland.WillyRepairNight;
 import net.minecraft.core.BlockPos;
@@ -11,7 +12,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraftforge.event.level.ChunkWatchEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import com.stardew.craft.port.net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import java.util.HashMap;
 import java.util.Map;
@@ -23,7 +23,7 @@ public final class QuarryBridgeView {
     private static final ChunkPos CHUNK = new ChunkPos(new BlockPos(138, 80, -117));
     private record BridgeView(boolean intact, int finishedRows) {}
 
-    private static final Map<UUID, BridgeView> shown = new HashMap<>();
+    private static final Map<UUID, BridgeView> shown = PlayerScopedState.track("QuarryBridgeView.shown", new HashMap<>());
     private QuarryBridgeView() {}
 
     private static boolean intact(ServerPlayer player) {
@@ -91,7 +91,4 @@ public final class QuarryBridgeView {
             send(viewer, false, 1 + (sceneAge - 45) / 20);
     }
 
-    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
-        shown.remove(event.getEntity().getUUID());
-    }
 }

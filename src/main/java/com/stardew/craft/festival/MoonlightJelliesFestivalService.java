@@ -1,5 +1,7 @@
 package com.stardew.craft.festival;
 
+import com.stardew.craft.server.ServerScopedState;
+import static com.stardew.craft.npc.NpcIds.canonical;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.cutscene.network.CutsceneAnchorPayload;
 import com.stardew.craft.festival.MoonlightJelliesRound.Phase;
@@ -108,16 +110,25 @@ public final class MoonlightJelliesFestivalService {
         }
     }
 
-    private static final Map<UUID, Vec3> LAST_OUTSIDE_ENTRY = new LinkedHashMap<>();
-    private static final Map<UUID, Vec3> LAST_INSIDE_ENTRY = new LinkedHashMap<>();
+    private static final Map<UUID, Vec3> LAST_OUTSIDE_ENTRY = ServerScopedState.track("MoonlightJelliesFestivalService.LAST_OUTSIDE_ENTRY", new LinkedHashMap<>());
+    private static final Map<UUID, Vec3> LAST_INSIDE_ENTRY = ServerScopedState.track("MoonlightJelliesFestivalService.LAST_INSIDE_ENTRY", new LinkedHashMap<>());
     private static final ActiveFestivalConfirmState CONFIRM_STATE = new ActiveFestivalConfirmState(MoonlightJelliesFestivalService::onPlayerConfirmed);
     private static final Set<UUID> EXIT_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.EXIT);
     private static final Set<UUID> EXIT_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.EXIT);
     private static final Set<UUID> START_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.MOONLIGHT_JELLIES_START);
     private static final Set<UUID> START_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.MOONLIGHT_JELLIES_START);
-    private static final Map<Integer, UUID> JELLY_ENTITIES = new LinkedHashMap<>();
+    private static final Map<Integer, UUID> JELLY_ENTITIES = ServerScopedState.track("MoonlightJelliesFestivalService.JELLY_ENTITIES", new LinkedHashMap<>());
     private static UUID boatEntityId;
     private static UUID lanternDisplayEntityId;
+
+    static {
+        // Same state a fresh server process starts with; memory only, the world is already gone.
+        com.stardew.craft.server.ServerScopedState.onStop("MoonlightJelliesFestivalService.session", () -> {
+            clearFestivalState();
+            cleanedInactiveLevel = null;
+            actors.clearRuntime();
+        });
+    }
 
     private MoonlightJelliesFestivalService() {
     }
@@ -1137,10 +1148,6 @@ public final class MoonlightJelliesFestivalService {
         int maxY = Math.max(first.getY(), second.getY());
         int maxZ = Math.max(first.getZ(), second.getZ());
         return new AABB(minX, minY, minZ, maxX + 1.0D, maxY + 1.0D, maxZ + 1.0D);
-    }
-
-    private static String canonical(String npcId) {
-        return npcId == null ? "" : npcId.trim().toLowerCase(Locale.ROOT);
     }
 
     private static String fmt(Vec3 position) {

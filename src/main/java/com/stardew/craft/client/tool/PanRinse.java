@@ -71,7 +71,7 @@ public final class PanRinse {
 
     private static void vertex(PoseStack.Pose pose, VertexConsumer out, TextureAtlasSprite sprite,
                                int light, float x, float y, float z) {
-        PortVertex.of(out).addVertex(pose,x,y,z).setColor(142,193,228,255).setUv(sprite.getU(x/16),sprite.getV(z/16))
+        PortVertex.of(out).addVertex(pose,x,y,z).setColor(142,193,228,255).setUv(com.stardew.craft.port.PortSprites.getU(sprite, (float) (x/16)),com.stardew.craft.port.PortSprites.getV(sprite, (float) (z/16)))
                 .setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose,0,1,0).endVertex();
     }
 }

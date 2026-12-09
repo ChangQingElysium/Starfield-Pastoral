@@ -35,6 +35,9 @@ public record WeaponMeleeProfile(WeaponType type, Material material) {
     }
 
     public static boolean isSample(String weaponId) {
-        return "lava_katana".equals(weaponId) || "carving_knife".equals(weaponId) || "femur".equals(weaponId);
+        return "lava_katana".equals(weaponId) || "carving_knife".equals(weaponId) || "femur".equals(weaponId)
+                || "dragontooth_cutlass".equals(weaponId) || "yeti_tooth".equals(weaponId)
+                || "dragontooth_shiv".equals(weaponId) || "galaxy_sword".equals(weaponId)
+                || "infinity_blade".equals(weaponId);
     }
 }

@@ -1,5 +1,6 @@
 package com.stardew.craft.integration.xaero;
 
+import com.stardew.craft.npc.NpcIds;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
 import com.stardew.craft.npc.data.NpcModelOwnership;
 import net.minecraft.client.renderer.entity.EntityRenderer;
@@ -14,6 +15,6 @@ public final class XaeroNpcIcons {
     private XaeroNpcIcons() {}
 
     public static Object variant(ResourceLocation texture, EntityRenderer<?> renderer, Entity entity) {
-        return entity instanceof StardewNpcEntity npc ? "stardewcraft:" + NpcModelOwnership.normalize(npc.getNpcId()) : "default";
+        return entity instanceof StardewNpcEntity npc ? "stardewcraft:" + NpcIds.withoutModNamespace(npc.getNpcId()) : "default";
     }
 }

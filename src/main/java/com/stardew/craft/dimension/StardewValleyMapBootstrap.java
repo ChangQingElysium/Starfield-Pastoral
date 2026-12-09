@@ -1,5 +1,6 @@
 package com.stardew.craft.dimension;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import net.minecraft.core.BlockPos;
@@ -54,7 +55,7 @@ public final class StardewValleyMapBootstrap {
     private static final int MAP_PIPELINE_VERSION = 3;
     private static final int PLACE_FLAGS = 2 | 16;
 
-    private static final Map<Level, PlacementJob> ACTIVE_JOBS = new HashMap<>();
+    private static final Map<Level, PlacementJob> ACTIVE_JOBS = ServerScopedState.track("StardewValleyMapBootstrap.ACTIVE_JOBS", new HashMap<>());
     private static volatile LoadedSchematic CACHED_SCHEMATIC;
 
     public static void preGenerateAllChunksOnServerStart(ServerLevel level, long timeBudgetMillis) {

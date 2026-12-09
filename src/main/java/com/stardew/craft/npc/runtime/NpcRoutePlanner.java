@@ -1,5 +1,7 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.server.ServerScopedState;
+import com.stardew.craft.npc.NpcIds;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.stardew.craft.farm.FarmhouseUpgrades;
@@ -30,9 +32,9 @@ import java.util.Set;
  */
 @SuppressWarnings("null")
 final class NpcRoutePlanner {
-    private static final Set<String> UNKNOWN_LOCATION_LOGGED = new HashSet<>();
-    private static final Set<String> MISSING_CONFIG_POINT_LOGGED = new HashSet<>();
-    private static final Set<String> HARD_ENDPOINT_WARNED = new HashSet<>();
+    private static final Set<String> UNKNOWN_LOCATION_LOGGED = ServerScopedState.track("NpcRoutePlanner.UNKNOWN_LOCATION_LOGGED", new HashSet<>());
+    private static final Set<String> MISSING_CONFIG_POINT_LOGGED = ServerScopedState.track("NpcRoutePlanner.MISSING_CONFIG_POINT_LOGGED", new HashSet<>());
+    private static final Set<String> HARD_ENDPOINT_WARNED = ServerScopedState.track("NpcRoutePlanner.HARD_ENDPOINT_WARNED", new HashSet<>());
 
     // ── Hot-path caches ──
     private static final Map<String, String> CANONICAL_NPC_ID_CACHE = new HashMap<>();
@@ -151,7 +153,7 @@ final class NpcRoutePlanner {
         if (npcId == null || npcId.isBlank()) {
             return "";
         }
-        return CANONICAL_NPC_ID_CACHE.computeIfAbsent(npcId, k -> k.trim().toLowerCase(Locale.ROOT));
+        return CANONICAL_NPC_ID_CACHE.computeIfAbsent(npcId, NpcIds::canonical);
     }
 
     static String fixedInteriorLocationAt(BlockPos pos) {
@@ -429,8 +431,7 @@ final class NpcRoutePlanner {
             return null;
         }
 
-        // Registry getters return defensive copies. Take one private copy per revision,
-        // not the entire profile catalog for every actor on every movement tick.
+        // Look the shared, read-only profile document up once per data revision.
         if(profileRevision!=NpcDataRegistry.revision()) {
             routeProfiles=NpcDataRegistry.events().get("npc_route_profiles");
             profileRevision=NpcDataRegistry.revision();

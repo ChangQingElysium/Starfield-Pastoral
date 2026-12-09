@@ -7,8 +7,6 @@ import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
-import net.minecraft.world.phys.shapes.BooleanOp;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.Level;
@@ -22,7 +20,7 @@ public final class CinemaTrafficConeBlock extends MapDecorStaticBlock {
     }
 
     @Override protected VoxelShape shapeForPart(Direction facing, CellOffset offset) {
-        return Shapes.join(super.shapeForPart(facing, offset), Shapes.block(), BooleanOp.AND);
+        return clippedPartShape(facing, offset);
     }
 
     @Override protected boolean canPlaceAtFacing(Level level, BlockPos pos, Direction facing, BlockPlaceContext context) {

@@ -1,5 +1,6 @@
 package com.stardew.craft.shop;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.economy.StardewCosts;
 import com.stardew.craft.api.v1.economy.StardewCurrencies;
@@ -244,7 +245,7 @@ public final class BlacksmithService {
      * Build list of available tool upgrades for the player.
      * SDV parity: TOOL_UPGRADES ItemQuery — one entry per tool, showing next tier.
      */
-    private static final Map<UUID, List<Map.Entry<ResourceLocation, ToolUpgradeData.Definition>>> OPEN_UPGRADES = new HashMap<>();
+    private static final Map<UUID, List<Map.Entry<ResourceLocation, ToolUpgradeData.Definition>>> OPEN_UPGRADES = ServerScopedState.track("BlacksmithService.OPEN_UPGRADES", new HashMap<>());
 
     private static List<ShopItemEntry> buildToolUpgradeItems(ServerPlayer player) {
         var offers = ToolUpgradeData.offers(player);

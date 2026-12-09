@@ -32,6 +32,14 @@ public final class FestivalService {
     private static String debugActiveFestivalId;
     private static String debugPassiveFestivalId;
 
+    static {
+        // Same state a fresh server process starts with; memory only, the world is already gone.
+        com.stardew.craft.server.ServerScopedState.onStop("FestivalService.debugFestivals", () -> {
+            debugActiveFestivalId = null;
+            debugPassiveFestivalId = null;
+        });
+    }
+
     private FestivalService() {
     }
 

@@ -71,7 +71,9 @@ public class NpcGeoRenderer extends BlockbenchEntityRenderer<StardewNpcEntity> {
                                          int packedLight) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer localPlayer = minecraft.player;
-        if (localPlayer == null || !entity.hasLineOfSight(localPlayer) || entity.distanceToSqr(localPlayer) > 32.0D * 32.0D) {
+        // Cheap checks first: the line-of-sight raycast runs per NPC per frame.
+        if (localPlayer == null || !NpcOverheadIndicatorRegistry.hasProviders()
+                || entity.distanceToSqr(localPlayer) > 32.0D * 32.0D || !entity.hasLineOfSight(localPlayer)) {
             return;
         }
 

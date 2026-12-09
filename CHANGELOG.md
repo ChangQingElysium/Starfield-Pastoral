@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.7.0fix4
+
+- 武器技能特效大幅重做：银河剑、银河匕首、无尽之刃、无尽匕首、熔岩武士刀、龙牙短刀、雪人牙、股骨和雕刻刀等武器的挥砍、刀光、命中和技能表现重新制作。被冻住的生物保留原本的外观，只罩上一层冰蓝色。
+- Reworked weapon skill effects: swings, trails, hits and skills for the Galaxy Sword and Dagger, Infinity Blade and Dagger, Lava Katana, Dragontooth Shiv, Yeti Tooth, Femur, Carving Knife and others. Frozen creatures keep their own look under an ice-blue tint.
+- 农具、钓竿和弹弓的第一人称与第三人称动作重做，包括镰刀挥动和收竿姿势。
+- Redid first- and third-person motions for farm tools, fishing rods and the slingshot, including the scythe swing and reeling poses.
+- 每种农场都有对应原版的农舍外观；联机农场帮手的床位与加入流程已调整。
+- Every farm type has its own farmhouse exterior after the original, and the farmhand bed and join flow was adjusted.
+- 可以通过刘易斯离开当前的共享农场。农场留给其他成员；农场主离开时把农场转交给其他成员。
+- Farmers can leave a shared farm through Lewis. The farm stays with the other members; an owner who leaves hands it over.
+- 姜岛火山通道、威利的邀请和度假村访客修复；宠物领养、婚后家庭、婚礼队伍和居民地图相关修正。
+- Fixes for Ginger Island volcano passages, Willy's invitation and resort visitors, plus pet adoption, married households, the wedding procession and the resident map.
+- 镇上的剧情在玩家从任何入口进入小镇时都能触发，不再只认森林那条路。
+- Town events now start however the player enters Town, not only along the forest road.
+- 修复配偶的农舍没有门时，配偶通勤导致服务器崩溃的问题。
+- Fixed a server crash when a spouse commuted to a farmhouse that had no door.
+- 在同一个客户端里切换存档或重开服务器时，节日、NPC 和玩家临时状态不再带到下一个世界；玩家登出时统一清理该玩家的临时记录。
+- Festival, NPC and per-player session state no longer carries over when switching saves or restarting a server in the same game; a player's session records are cleared together on logout.
+- 性能：只遍历有活动的区块，空闲的告示牌不再每刻更新，寻路分页搜索，装饰方块的碰撞形状合并缓存。
+- Performance: only active chunks are visited, idle signs stop ticking, pathfinding searches in pages, and decor collision shapes are merged and cached.
+
 ## 0.7.0fix3
 
 - 蝙蝠、闹鬼骷髅、苍蝇和熔岩精灵按原版方式追击：撞到农夫后会冲过去再绕回来，不再贴在身上每秒多打一下。

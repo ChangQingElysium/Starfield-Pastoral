@@ -105,7 +105,8 @@ public abstract class GiantCropBlock extends Block {
         BlockPos main = findMainPos(level, pos, state);
         if (main == null) return Shapes.empty();
         double offset = 0;
-        BlockState support = level.getBlockState(main.below());
+        // The light engine calls this off the server thread; see LightThreadReads.
+        BlockState support = com.stardew.craft.block.shape.LightThreadReads.state(level, main.below());
         if (support.getBlock() instanceof FarmBlock) {
             VoxelShape floor = support.getCollisionShape(level, main.below());
             if (!floor.isEmpty()) offset = floor.max(Direction.Axis.Y) - 1;
@@ -154,7 +155,7 @@ public abstract class GiantCropBlock extends Block {
             if (off[0] == 0 && off[1] == 0 && off[2] == 0) continue;
             BlockPos candidate = pos.offset(-off[0], -off[1], -off[2]);
             if (level instanceof LevelReader reader && !reader.hasChunkAt(candidate)) continue;
-            BlockState s = level.getBlockState(candidate);
+            BlockState s = com.stardew.craft.block.shape.LightThreadReads.state(level, candidate);
             if (off[1] < footprintHeight() && s.is(this) && s.getValue(PART) == Part.MAIN) {
                 return candidate;
             }

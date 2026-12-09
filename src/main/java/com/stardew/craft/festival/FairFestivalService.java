@@ -1,6 +1,7 @@
 package com.stardew.craft.festival;
 
 import com.stardew.craft.port.PortItemData;
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.entity.ModEntities;
 import com.stardew.craft.cutscene.runtime.EventActorEntity;
@@ -75,7 +76,7 @@ import java.util.function.Supplier;
 
 import static com.stardew.craft.festival.FestivalNpcActorRuntime.actor;
 import static com.stardew.craft.festival.FestivalNpcActorRuntime.actorMap;
-import static com.stardew.craft.festival.FestivalNpcActorRuntime.canonical;
+import static com.stardew.craft.npc.NpcIds.canonical;
 import static com.stardew.craft.festival.FestivalNpcActorRuntime.point;
 
 public final class FairFestivalService {
@@ -211,10 +212,10 @@ public final class FairFestivalService {
     private static final Set<UUID> EXIT_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.EXIT);
     private static final Set<UUID> EXIT_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.EXIT);
     private static final String LEWIS_GREETING_DAY = "stardewcraft_fair_lewis_greeting_day";
-    private static final java.util.Map<UUID, Vec3> LAST_OUTSIDE_ENTRY = new java.util.LinkedHashMap<>();
-    private static final java.util.Map<UUID, Vec3> LAST_INSIDE_ENTRY = new java.util.LinkedHashMap<>();
+    private static final java.util.Map<UUID, Vec3> LAST_OUTSIDE_ENTRY = ServerScopedState.track("FairFestivalService.LAST_OUTSIDE_ENTRY", new java.util.LinkedHashMap<>());
+    private static final java.util.Map<UUID, Vec3> LAST_INSIDE_ENTRY = ServerScopedState.track("FairFestivalService.LAST_INSIDE_ENTRY", new java.util.LinkedHashMap<>());
     private static FairGrange judgingDisplay;
-    private static final Map<UUID, FairGrange> judgingQuestions = new LinkedHashMap<>();
+    private static final Map<UUID, FairGrange> judgingQuestions = ServerScopedState.track("FairFestivalService.judgingQuestions", new LinkedHashMap<>());
     private record GrangeScoreProfile(int quality, int price, int category) {
     }
 
@@ -267,6 +268,13 @@ public final class FairFestivalService {
         new FairAnimalSpawn(ModEntities.GOAT::get, "goat", false, new BlockPos(1, 66, -37), -90F),
         new FairAnimalSpawn(ModEntities.GOAT::get, "goat", true, new BlockPos(0, 66, -39), 90F)
     );
+
+    static {
+        // Same state a fresh server process starts with; memory only, the world is already gone.
+        com.stardew.craft.server.ServerScopedState.onStop("FairFestivalService.actorRuntime", () -> {
+            actors.clearRuntime();
+        });
+    }
 
     private FairFestivalService() {
     }
@@ -2137,10 +2145,6 @@ public final class FairFestivalService {
         level.getEntitiesOfClass(BaseCoopAnimalEntity.class, ENTRY_EXIT_BOUNDS.inflate(8.0D),
             FairFestivalService::isFairAnimal
         ).forEach(BaseCoopAnimalEntity::discard);
-    }
-
-    private static String canonical(String npcId) {
-        return npcId == null ? "" : npcId.trim().toLowerCase(Locale.ROOT);
     }
 
     private static String fmt(Vec3 position) {

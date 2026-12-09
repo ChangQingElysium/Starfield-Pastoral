@@ -1,5 +1,6 @@
 package com.stardew.craft.network.payload;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import io.netty.buffer.ByteBuf;
 import com.stardew.craft.port.net.minecraft.network.codec.ByteBufCodecs;
@@ -33,7 +34,7 @@ public record HudHintPayload(String translationKey) implements CustomPacketPaylo
 			HudHintPayload::new);
 
 	private static final long THROTTLE_TICKS = 30L;
-	private static final Map<String, Long> LAST_SENT = new ConcurrentHashMap<>();
+	private static final Map<String, Long> LAST_SENT = ServerScopedState.track("HudHintPayload.LAST_SENT", new ConcurrentHashMap<>());
 
 	@Override
 	public Type<? extends CustomPacketPayload> type() {

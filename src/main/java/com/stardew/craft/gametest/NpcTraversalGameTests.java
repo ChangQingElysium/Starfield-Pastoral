@@ -1293,7 +1293,7 @@ public final class NpcTraversalGameTests {
                 List.of(new net.minecraft.world.level.pathfinder.Node(
                         partialEndpoint.getX(),partialEndpoint.getY(),partialEndpoint.getZ())),
                 BlockPos.containing(entrance), false);
-        var followEndpoint = NpcCentralMovementService.class.getDeclaredMethod(
+        var followEndpoint = Class.forName("com.stardew.craft.npc.runtime.NpcStagedPaths").getDeclaredMethod(
                 "followReachableEndpoint", StardewNpcEntity.class, plan.getClass(),
                 net.minecraft.world.level.pathfinder.Path.class, Vec3.class, double.class);
         followEndpoint.setAccessible(true);
@@ -1328,7 +1328,7 @@ public final class NpcTraversalGameTests {
             nodes.add(new net.minecraft.world.level.pathfinder.Node(cell.getX(), cell.getY(), cell.getZ()));
         }
         var path = new net.minecraft.world.level.pathfinder.Path(nodes, BlockPos.containing(entrance), false);
-        var followEndpoint = NpcCentralMovementService.class.getDeclaredMethod(
+        var followEndpoint = Class.forName("com.stardew.craft.npc.runtime.NpcStagedPaths").getDeclaredMethod(
                 "followReachableEndpoint", StardewNpcEntity.class, plan.getClass(),
                 net.minecraft.world.level.pathfinder.Path.class, Vec3.class, double.class);
         followEndpoint.setAccessible(true);
@@ -1407,14 +1407,14 @@ public final class NpcTraversalGameTests {
         var partial = new net.minecraft.world.level.pathfinder.Path(
                 partialNodes, BlockPos.containing(target), false);
         Object plan = plan(npc, new String[]{"walk"}, target);
-        var begin = NpcCentralMovementService.class.getDeclaredMethod(
+        var begin = Class.forName("com.stardew.craft.npc.runtime.NpcStagedPaths").getDeclaredMethod(
                 "beginStagedPartialPath", net.minecraft.server.level.ServerLevel.class,
                 StardewNpcEntity.class, plan.getClass(),
                 net.minecraft.world.level.pathfinder.Path.class, Vec3.class);
         begin.setAccessible(true);
         h.assertTrue((boolean) begin.invoke(null, level, npc, plan, partial, target),
                 "Useful partial route was not retained for staged verification");
-        var continuePath = NpcCentralMovementService.class.getDeclaredMethod(
+        var continuePath = Class.forName("com.stardew.craft.npc.runtime.NpcStagedPaths").getDeclaredMethod(
                 "continueStagedPartialPath", net.minecraft.server.level.ServerLevel.class,
                 StardewNpcEntity.class, plan.getClass(), Vec3.class);
         continuePath.setAccessible(true);

@@ -1,6 +1,7 @@
 package com.stardew.craft.npc.runtime;
 
 import com.stardew.craft.port.PortEntities;
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.api.v1.world.StardewLocations;
 import com.stardew.craft.gingerisland.ParcelOverflowMenu;
 import net.minecraft.world.SimpleMenuProvider;
@@ -47,7 +48,7 @@ public final class OldMariner extends EventActorEntity {
     private static final AABB SITE = new AABB(STAND).inflate(2);
     private static final int PRICE = 5000;
     private static final ResourceLocation BEACH = new ResourceLocation("stardewcraft:beach");
-    private static final Map<UUID, Integer> visits = new HashMap<>();
+    private static final Map<UUID, Integer> visits = PlayerScopedState.track("OldMariner.visits", new HashMap<>());
     private UUID eveningVisitor;
     private final java.util.Set<UUID> checkingInventory = new HashSet<>();
 
@@ -111,10 +112,6 @@ public final class OldMariner extends EventActorEntity {
     private boolean mayServe(ServerPlayer player) {
         return eveningVisitor == null ? present(player.serverLevel()) : eveningVisitor.equals(player.getUUID())
                 && visits.getOrDefault(player.getUUID(), -1) == StardewTimeManager.get().getAbsoluteDay();
-    }
-
-    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
-        visits.remove(event.getEntity().getUUID());
     }
 
     @SubscribeEvent public static void changedLevel(PlayerEvent.PlayerChangedDimensionEvent event) {

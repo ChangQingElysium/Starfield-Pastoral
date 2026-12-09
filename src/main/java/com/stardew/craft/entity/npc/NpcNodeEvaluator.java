@@ -47,9 +47,61 @@ public class NpcNodeEvaluator extends WalkNodeEvaluator {
     private boolean desertMarketGround;
     private List<AABB> trafficBodies = List.of();
 
+    /*
+     * One A* search runs synchronously on the server thread against a fixed region, so a cell's
+     * floor height and body clearance cannot change mid-search. A cell is offered as the neighbour
+     * of up to eight parents and each edge check reads both ends, so remember them per search.
+     */
+    private final SearchCellPages searchFloors = new SearchCellPages();
+    private final SearchCellPages searchClearance = new SearchCellPages();
+    private boolean searching;
+    /**
+     * Collision cells read by this search. Within one synchronous search the world and the NPC are fixed, so a
+     * cell's collision state and shape for this NPC cannot change; the swept and standing boxes of neighbouring
+     * edges and nodes overlap, and each box query used to re-read every cell around it.
+     */
+    private final it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<CollisionCell[]> searchCells = new it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap<>();
+    /** The 8x8x8 page of {@link #searchCells} read last: a box query reads adjacent cells, mostly in one page. */
+    private long lastCellPageKey;
+    private CollisionCell[] lastCellPage;
+    private net.minecraft.world.phys.shapes.CollisionContext searchCollisionContext;
+    private final SearchCellPages searchPathTypes = new SearchCellPages();
+    private final SearchCellPages searchNeighbourVerdicts = new SearchCellPages();
+    private final SearchCellPages searchPassableProps = new SearchCellPages();
+    /**
+     * Extra cost per node whose body passes through a prop the NPC's own collision ignores (Joja shelves, rural
+     * fences, map counters). Schedule maps block NPCs at shelves and fences; the prop stays passable only so an
+     * authored point behind a counter remains reachable when no aisle leads there.
+     */
+    private static final float PROP_PASS_COST = 8.0F;
+    private static final Object NO_VERDICT = new Object();
+    private final BlockPos.MutableBlockPos neighbourPos = new BlockPos.MutableBlockPos();
+    private static final CollisionCell NO_CHUNK = new CollisionCell(null);
+    public static final boolean VERIFY_COLLISION_MEMO = System.getenv("STARDEWCRAFT_VERIFY_NPC_COLLISION_MEMO") != null;
+    public static final java.util.concurrent.atomic.AtomicLong COLLISION_MEMO_CHECKS = new java.util.concurrent.atomic.AtomicLong();
+    public static final java.util.concurrent.atomic.AtomicLong COLLISION_MEMO_MISMATCHES = new java.util.concurrent.atomic.AtomicLong();
+
+    private static final class CollisionCell {
+        final BlockState state;
+        net.minecraft.world.phys.shapes.VoxelShape shape;
+
+        CollisionCell(BlockState state) {
+            this.state = state;
+        }
+    }
+
     @Override
     public void prepare(PathNavigationRegion region, Mob mob) {
         super.prepare(region, mob);
+        searchFloors.clear();
+        searchClearance.clear();
+        searchCells.clear();
+        lastCellPage = null;
+        searchPathTypes.clear();
+        searchNeighbourVerdicts.clear();
+        searchPassableProps.clear();
+        searchCollisionContext = null;
+        searching = true;
         // At the desert market the sand itself is the pedestrian surface.
         // Pricing it as off-road makes the wooden stall counters attractive shortcuts.
         desertMarketGround = DesertConstants.isInDesertRegion(mob.blockPosition())
@@ -69,6 +121,15 @@ public class NpcNodeEvaluator extends WalkNodeEvaluator {
 
     @Override
     public void done() {
+        searching = false;
+        searchFloors.clear();
+        searchClearance.clear();
+        searchCells.clear();
+        lastCellPage = null;
+        searchPathTypes.clear();
+        searchNeighbourVerdicts.clear();
+        searchPassableProps.clear();
+        searchCollisionContext = null;
         trafficBodies = List.of();
         super.done();
     }
@@ -82,9 +143,50 @@ public class NpcNodeEvaluator extends WalkNodeEvaluator {
 
     // PORT(1.20.1): 1.21 getPathType(PathfindingContext, x, y, z) is 1.20.1 getBlockPathType(BlockGetter, x, y, z).
     @Override
-    public BlockPathTypes getBlockPathType(BlockGetter level, int x, int y, int z) {
-        BlockPathTypes type = super.getBlockPathType(level,x,y,z);
-        if (type == BlockPathTypes.BLOCKED && Double.isFinite(floorCoverSurface(level, new BlockPos(x, y, z)))) {
+    public BlockPathTypes getBlockPathType(BlockGetter context, int x, int y, int z) {
+        // A cell is classified for every node whose body covers it and again by getPathTypeOfMob's
+        // open-cell check; each classification reads up to 24 neighbours. Fixed within one search.
+        if (!searching || context != this.level) return computePathType(context, x, y, z);
+        BlockPathTypes type = (BlockPathTypes) searchPathTypes.get(x, y, z);
+        if (type == null) {
+            type = computePathType(context, x, y, z);
+            searchPathTypes.put(x, y, z, type);
+            if (VERIFY_COLLISION_MEMO) {
+                COLLISION_MEMO_CHECKS.incrementAndGet();
+                BlockPathTypes plain = adjustPathType(context, x, y, z, super.getBlockPathType(context, x, y, z));
+                if (plain != type && COLLISION_MEMO_MISMATCHES.incrementAndGet() <= 20) {
+                    org.slf4j.LoggerFactory.getLogger(NpcNodeEvaluator.class).error("NPC neighbour memo mismatch at {} {} {} for {}", x, y, z, this.mob);
+                }
+            }
+        } else if (VERIFY_COLLISION_MEMO) {
+            COLLISION_MEMO_CHECKS.incrementAndGet();
+            if (type != computePathType(context, x, y, z) && COLLISION_MEMO_MISMATCHES.incrementAndGet() <= 20) {
+                org.slf4j.LoggerFactory.getLogger(NpcNodeEvaluator.class).error("NPC path type memo mismatch at {} {} {} for {}", x, y, z, this.mob);
+            }
+        }
+        return type;
+    }
+
+    // PORT(1.20.1): no PathfindingContext type cache, so the 1.21 neighbour-verdict memo is not ported; each cell's
+    // final type is still remembered for the search in getBlockPathType.
+    private BlockPathTypes computePathType(BlockGetter context, int x, int y, int z) {
+        BlockPathTypes type = super.getBlockPathType(context, x, y, z);
+        return adjustPathType(context, x, y, z, type);
+    }
+
+    private BlockPathTypes adjustPathType(BlockGetter context, int x, int y, int z, BlockPathTypes type) {
+        BlockGetter level = context;
+        if (isNpcOnlyPassable(level, x, y, z)) {
+            // The NPC's body passes through this prop, so its cell is space above whatever lies below it.
+            // Classifying it as solid made A* stand the NPC on the prop's top, a floor its physics never meets.
+            if (isNpcOnlyPassable(level, x, y - 1, z)) return BlockPathTypes.OPEN;
+            return switch (getBlockPathTypeRaw(context, new BlockPos(x, y - 1, z))) {
+                case OPEN, WATER, LAVA, WALKABLE -> BlockPathTypes.OPEN;
+                default -> BlockPathTypes.WALKABLE;
+            };
+        }
+        if (type == BlockPathTypes.WALKABLE && isNpcOnlyPassable(level, x, y - 1, z)) return BlockPathTypes.OPEN;
+        if (type == BlockPathTypes.BLOCKED && Double.isFinite(floorCoverSurface(context, new BlockPos(x, y, z)))) {
             return BlockPathTypes.WALKABLE;
         }
         if (type == BlockPathTypes.FENCE && level.getBlockState(new BlockPos(x,y,z)).getBlock()
@@ -98,7 +200,20 @@ public class NpcNodeEvaluator extends WalkNodeEvaluator {
 
     @Override
     protected double getFloorLevel(BlockPos pos) {
-        double mat = floorCoverSurface(level, pos);
+        if (!searching) return computeFloorLevel(pos);
+        Object memo = searchFloors.get(pos.getX(), pos.getY(), pos.getZ());
+        if (memo != null) return (Double) memo;
+        double floor = computeFloorLevel(pos);
+        searchFloors.put(pos.getX(), pos.getY(), pos.getZ(), floor);
+        return floor;
+    }
+
+    private double computeFloorLevel(BlockPos pos) {
+        // Nothing to stand on at the top of a prop this NPC walks through: the floor is the one beneath it.
+        for (int depth = 0; depth < 4 && isNpcOnlyPassable(this.level, pos.getX(), pos.getY() - 1, pos.getZ()); depth++) {
+            pos = pos.below();
+        }
+        double mat = floorCoverSurface(this.level, pos);
         return Double.isNaN(mat) ? super.getFloorLevel(pos) : mat;
     }
 
@@ -165,16 +280,20 @@ public class NpcNodeEvaluator extends WalkNodeEvaluator {
     @Override
     public int getNeighbors(@javax.annotation.Nonnull Node[] buffer, @javax.annotation.Nonnull Node node) {
         int count = super.getNeighbors(buffer, node);
-        if (this.level == null) return count; // PORT(1.20.1): 1.21 currentContext.level() is NodeEvaluator#level
+        if (this.level == null) return count; // PORT(1.20.1): 1.21 this.level is NodeEvaluator#level
 
         BlockGetter level = this.level;
         int accepted = 0;
+        // The NPC does not move during a search: its fixed interior is read once per expansion, on first need.
+        String mobInterior = null;
         for (int i = 0; i < count; i++) {
             Node neighbor = buffer[i];
-            if(squareArea!=null&&(!squareArea.contains(new net.minecraft.world.phys.Vec3(neighbor.x+.5,
-                    getFloorLevel(new BlockPos(neighbor.x,neighbor.y,neighbor.z)),neighbor.z+.5),this.mob.getBbWidth()/2.)
-                    ||!com.stardew.craft.interior.InteriorRegionRegistry.fixedInteriorIdAt(this.mob.blockPosition())
-                    .equals(com.stardew.craft.interior.InteriorRegionRegistry.fixedInteriorIdAt(new BlockPos(neighbor.x,neighbor.y,neighbor.z)))))continue;
+            if(squareArea!=null){
+                if(!squareArea.contains(new net.minecraft.world.phys.Vec3(neighbor.x+.5,
+                        getFloorLevel(new BlockPos(neighbor.x,neighbor.y,neighbor.z)),neighbor.z+.5),this.mob.getBbWidth()/2.))continue;
+                if(mobInterior==null)mobInterior=com.stardew.craft.interior.InteriorRegionRegistry.fixedInteriorIdAt(this.mob.blockPosition());
+                if(!mobInterior.equals(com.stardew.craft.interior.InteriorRegionRegistry.fixedInteriorIdAt(new BlockPos(neighbor.x,neighbor.y,neighbor.z))))continue;
+            }
             // WalkNodeEvaluator may offer a diagonal between two individually valid
             // cells even though the NPC's body clips the inside corner between them.
             // That produced valid-looking saloon paths which the move controller could
@@ -212,7 +331,9 @@ public class NpcNodeEvaluator extends WalkNodeEvaluator {
             // is returned as a neighbor of multiple parent nodes. Using += would
             // accumulate the penalty each time, inflating cost to infinity and
             // making the pathfinder give up.
-            if (isYellowDirt(surfaceBlock)) {
+            // Stardew's schedule A* ranks stone paths ahead of dirt and grass. The town's
+            // laid stone (town_paving, its stairs, plaza bricks, pale paving) is that stone.
+            if (isYellowDirt(surfaceBlock) || isTownPaving(surfaceBlock)) {
                 neighbor.costMalus = YELLOW_DIRT_COST;
             } else if (isRoadBlock(surfaceBlock) || desertMarketGround && surfaceBlock == Blocks.SAND) {
                 neighbor.costMalus = ROAD_COST;
@@ -224,6 +345,10 @@ public class NpcNodeEvaluator extends WalkNodeEvaluator {
                 // Finite cost: still usable when this is the only exit. Never accumulate
                 // on cached Nodes across visits, and never change another NPC's costs.
                 neighbor.costMalus += failure.cost;
+            }
+            if (isNpcOnlyPassable(level, neighbor.x, neighbor.y, neighbor.z)
+                    || isNpcOnlyPassable(level, neighbor.x, neighbor.y + 1, neighbor.z)) {
+                neighbor.costMalus += PROP_PASS_COST;
             }
             neighbor.costMalus += trafficCost(neighbor);
             buffer[accepted++] = neighbor;
@@ -240,8 +365,46 @@ public class NpcNodeEvaluator extends WalkNodeEvaluator {
                 && level.getBlockState(floor).isCollisionShapeFullBlock(level, floor);
     }
 
+    /**
+     * A prop which plain collision (what WalkNodeEvaluator reads) treats as solid but which this NPC's own
+     * collision ignores. Doors and gates keep their door path types; rugs and other floor covers stay floors.
+     */
+    private boolean isNpcOnlyPassable(BlockGetter level, int x, int y, int z) {
+        if (this.mob == null) return false;
+        if (!searching) return computeNpcOnlyPassable(level, new BlockPos(x, y, z));
+        Object memo = searchPassableProps.get(x, y, z);
+        if (memo != null) return (Boolean) memo;
+        boolean passable = computeNpcOnlyPassable(level, new BlockPos(x, y, z));
+        searchPassableProps.put(x, y, z, passable);
+        return passable;
+    }
+
+    private boolean computeNpcOnlyPassable(BlockGetter level, BlockPos pos) {
+        BlockState state = level.getBlockState(pos);
+        if (state.isAir()) return false;
+        Block block = state.getBlock();
+        if (block instanceof net.minecraft.world.level.block.DoorBlock
+                || block instanceof net.minecraft.world.level.block.FenceGateBlock
+                || block instanceof net.minecraft.world.level.block.TrapDoorBlock) return false;
+        var plain = state.getCollisionShape(level, pos);
+        if (plain.isEmpty() || plain.max(net.minecraft.core.Direction.Axis.Y) <= 0.1875D) return false;
+        var context = searchCollisionContext != null ? searchCollisionContext
+                : net.minecraft.world.phys.shapes.CollisionContext.of(this.mob);
+        if (searching) searchCollisionContext = context;
+        return state.getCollisionShape(level, pos, context).isEmpty();
+    }
+
     private boolean hasNpcClearance(Node node) {
         if (this.mob == null) return true;
+        if (!searching) return computeNpcClearance(node);
+        Object memo = searchClearance.get(node.x, node.y, node.z);
+        if (memo != null) return (Boolean) memo;
+        boolean clear = computeNpcClearance(node);
+        searchClearance.put(node.x, node.y, node.z, clear);
+        return clear;
+    }
+
+    private boolean computeNpcClearance(Node node) {
         double halfWidth = this.mob.getBbWidth() * 0.5D;
         double x = node.x + 0.5D;
         double z = node.z + 0.5D;
@@ -257,7 +420,7 @@ public class NpcNodeEvaluator extends WalkNodeEvaluator {
         // Entity occupancy is transient and must not erase the only route through
         // a doorway. Physical NPC collision and the finite traffic cost below own
         // crowd handling; this check is strictly architectural clearance.
-        return PortLevels.noBlockCollision(this.mob.level(), this.mob, box);
+        return noBlockCollision(box);
     }
 
     private float trafficCost(Node node) {
@@ -300,8 +463,84 @@ public class NpcNodeEvaluator extends WalkNodeEvaluator {
             fromFloor + this.mob.getBbHeight(),
             from.z + 0.5D + halfWidth
         ).deflate(1.0E-7D);
-        return PortLevels.noBlockCollision(this.mob.level(), this.mob, body.expandTowards(
-                to.x - from.x, 0.0D, to.z - from.z));
+        return noBlockCollision(body.expandTowards(to.x - from.x, 0.0D, to.z - from.z));
+    }
+
+    /** Level#noBlockCollision for this NPC, reading each cell's collision once per search. */
+    private boolean noBlockCollision(AABB box) {
+        var level = this.mob.level();
+        if (!searching) return PortLevels.noBlockCollision(level, this.mob, box);
+        boolean clear = memoNoBlockCollision(level, box);
+        if (VERIFY_COLLISION_MEMO) {
+            COLLISION_MEMO_CHECKS.incrementAndGet();
+            if (clear != PortLevels.noBlockCollision(level, this.mob, box) && COLLISION_MEMO_MISMATCHES.incrementAndGet() <= 20) {
+                org.slf4j.LoggerFactory.getLogger(NpcNodeEvaluator.class).error("NPC collision memo mismatch at {} for {}", box, this.mob);
+            }
+        }
+        return clear;
+    }
+
+    // Same cells, edge rules and shape tests as BlockCollisions#computeNext, which Level#noBlockCollision
+    // walks until it meets a non-empty shape.
+    private boolean memoNoBlockCollision(net.minecraft.world.level.Level level, AABB box) {
+        if (searchCollisionContext == null) searchCollisionContext = net.minecraft.world.phys.shapes.CollisionContext.of(this.mob);
+        int minX = net.minecraft.util.Mth.floor(box.minX - 1.0E-7D) - 1;
+        int maxX = net.minecraft.util.Mth.floor(box.maxX + 1.0E-7D) + 1;
+        int minY = net.minecraft.util.Mth.floor(box.minY - 1.0E-7D) - 1;
+        int maxY = net.minecraft.util.Mth.floor(box.maxY + 1.0E-7D) + 1;
+        int minZ = net.minecraft.util.Mth.floor(box.minZ - 1.0E-7D) - 1;
+        int maxZ = net.minecraft.util.Mth.floor(box.maxZ + 1.0E-7D) + 1;
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        net.minecraft.world.phys.shapes.VoxelShape bodyShape = null;
+        for (int z = minZ; z <= maxZ; z++) {
+            for (int y = minY; y <= maxY; y++) {
+                for (int x = minX; x <= maxX; x++) {
+                    int edges = (x == minX || x == maxX ? 1 : 0) + (y == minY || y == maxY ? 1 : 0) + (z == minZ || z == maxZ ? 1 : 0);
+                    if (edges == 3) continue;
+                    pos.set(x, y, z);
+                    CollisionCell cell = collisionCell(level, pos);
+                    if (cell == NO_CHUNK) continue;
+                    BlockState state = cell.state;
+                    if (edges == 1 && !state.hasLargeCollisionShape()) continue;
+                    if (edges == 2 && !state.is(Blocks.MOVING_PISTON)) continue;
+                    var shape = cell.shape;
+                    if (shape == null) shape = cell.shape = state.getCollisionShape(level, pos, searchCollisionContext);
+                    if (shape == net.minecraft.world.phys.shapes.Shapes.block()) {
+                        if (box.intersects(x, y, z, x + 1.0D, y + 1.0D, z + 1.0D)) return false;
+                    } else {
+                        var moved = shape.move(x, y, z);
+                        if (moved.isEmpty()) continue;
+                        if (bodyShape == null) bodyShape = net.minecraft.world.phys.shapes.Shapes.create(box);
+                        if (net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(moved, bodyShape,
+                                net.minecraft.world.phys.shapes.BooleanOp.AND)) return false;
+                    }
+                }
+            }
+        }
+        return true;
+    }
+
+    private CollisionCell collisionCell(net.minecraft.world.level.Level level, BlockPos.MutableBlockPos pos) {
+        int x = pos.getX(), y = pos.getY(), z = pos.getZ();
+        long pageKey = BlockPos.asLong(x >> 3, y >> 3, z >> 3);
+        CollisionCell[] page = lastCellPage;
+        if (page == null || pageKey != lastCellPageKey) {
+            page = searchCells.get(pageKey);
+            if (page == null) {
+                page = new CollisionCell[512];
+                searchCells.put(pageKey, page);
+            }
+            lastCellPage = page;
+            lastCellPageKey = pageKey;
+        }
+        int index = ((x & 7) << 6) | ((y & 7) << 3) | (z & 7);
+        CollisionCell cell = page[index];
+        if (cell != null) return cell;
+        BlockGetter chunk = level.getChunkForCollisions(x >> 4, z >> 4);
+        cell = chunk == null ? NO_CHUNK : new CollisionCell(com.stardew.craft.world.CollisionStateOverrides.apply(
+                chunk.getBlockState(pos), pos, searchCollisionContext));
+        page[index] = cell;
+        return cell;
     }
 
     private boolean canStepBetween(Node from, Node to) {
@@ -327,6 +566,12 @@ public class NpcNodeEvaluator extends WalkNodeEvaluator {
         // Mod blocks (resolved at runtime to avoid class-load ordering issues)
         if (isYellowDirt(block)) return true;
         return false;
+    }
+
+    private static boolean isTownPaving(Block block) {
+        return block instanceof com.stardew.craft.block.terrain.TownPavingBlock
+                || block instanceof com.stardew.craft.block.terrain.PalePavingBlock
+                || block == com.stardew.craft.block.ModBlocks.TOWN_PAVING_STAIRS.get();
     }
 
     private static boolean isYellowDirt(Block block) {

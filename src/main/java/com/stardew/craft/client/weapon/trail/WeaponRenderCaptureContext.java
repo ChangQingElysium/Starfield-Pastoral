@@ -1,7 +1,6 @@
 package com.stardew.craft.client.weapon.trail;
 
 import com.stardew.craft.client.weapon.WeaponSkillAnimationClient;
-import com.stardew.craft.client.weapon.LavaKatanaVisuals;
 import com.stardew.craft.client.weapon.MeleeWeaponVisuals;
 import com.stardew.craft.combat.network.WeaponSkillAnimPayload;
 import com.stardew.craft.item.weapon.IStardewWeapon;
@@ -57,15 +56,17 @@ public final class WeaponRenderCaptureContext {
                 || !isHeldContext(capture.displayContext)) {
             return;
         }
-
+        // The shiv's breath flame burns on the tip as held, swinging or not.
         if ("dragontooth_shiv".equals(weapon.getWeaponId())
-                && com.stardew.craft.client.weapon.DragontoothShivBreathClientState.isActive(capture.entity)) {
-            var mc = Minecraft.getInstance();
+                && capture.entity instanceof net.minecraft.world.entity.player.Player holder
+                && com.stardew.craft.client.weapon.DragontoothShivBreathClientState.isActive(holder)) {
             BladeAnchors blade = SPRITE_ANCHORS.computeIfAbsent(model.getParticleIcon(), WeaponRenderCaptureContext::findAnchors);
-            com.stardew.craft.client.weapon.DragontoothShivVisuals.blade(itemTransform,
-                    new Vec3(blade.base.x, blade.base.y, blade.base.z), new Vec3(blade.tip.x, blade.tip.y, blade.tip.z),
-                    buffers, mc.level.getGameTime() + com.stardew.craft.port.net.minecraft.client.DeltaTracker.client().getGameTimeDeltaPartialTick(false));
+            com.stardew.craft.client.weapon.DragontoothShivVisuals.tipFlame(itemTransform,
+                    new org.joml.Vector3f(blade.tip.x, blade.tip.y, blade.tip.z), holder, buffers);
         }
+
+        // The sample weapons draw their own pixel trails; the old smooth ribbons are gone.
+        if (com.stardew.craft.combat.WeaponMeleeProfile.isSample(weapon.getWeaponId())) return;
 
         if ("obsidian_edge".equals(weapon.getWeaponId())
                 && capture.entity == Minecraft.getInstance().player
@@ -211,8 +212,6 @@ public final class WeaponRenderCaptureContext {
 
         WeaponSkillAnimPayload action =
                 WeaponSkillAnimationClient.getWorldAction(capture.entity.getId());
-        var molten = LavaKatanaVisuals.action(capture.entity,
-                com.stardew.craft.port.net.minecraft.client.DeltaTracker.client().getGameTimeDeltaPartialTick(false));
         var melee = MeleeWeaponVisuals.action(capture.entity,
                 com.stardew.craft.port.net.minecraft.client.DeltaTracker.client().getGameTimeDeltaPartialTick(false));
         if (com.stardew.craft.combat.skill.handler.HeavyHammerRules.isWeapon(weapon.getWeaponId())
@@ -229,7 +228,7 @@ public final class WeaponRenderCaptureContext {
                         mc.level.getGameTime()+com.stardew.craft.port.net.minecraft.client.DeltaTracker.client().getGameTimeDeltaPartialTick(false));
             }
         }
-        if (molten == null && melee == null && (action == null
+        if (melee == null && (action == null
                 || !action.weaponId().equals(weapon.getWeaponId())
                 || !WeaponTrailClient.supports(action.skillId()))) {
             return;
@@ -240,7 +239,7 @@ public final class WeaponRenderCaptureContext {
             return;
         }
         float partialTick = com.stardew.craft.port.net.minecraft.client.DeltaTracker.client().getGameTimeDeltaPartialTick(false);
-        float progress = molten != null ? molten.progress() : melee != null ? melee.progress() : WeaponSkillAnimationClient.getWorldActionProgress(
+        float progress = melee != null ? melee.progress() : WeaponSkillAnimationClient.getWorldActionProgress(
                 capture.entity.getId(),
                 partialTick
         );
@@ -249,15 +248,14 @@ public final class WeaponRenderCaptureContext {
         }
 
         Vec3 camera = minecraft.gameRenderer.getMainCamera().getPosition();
-        BladeAnchors anchors = molten == null && melee == null ? new BladeAnchors(BLADE_BASE, BLADE_TIP)
+        BladeAnchors anchors = melee == null ? new BladeAnchors(BLADE_BASE, BLADE_TIP)
                 : SPRITE_ANCHORS.computeIfAbsent(model.getParticleIcon(), WeaponRenderCaptureContext::findAnchors);
         Vec3 base = transform(itemTransform, anchors.base).add(camera);
         Vec3 tip = transform(itemTransform, anchors.tip).add(camera);
-        if (melee != null) MeleeWeaponVisuals.chargeTip(capture.entity.getId(), melee, tip);
         WeaponTrailClient.capture(
                 capture.entity.getId(),
-                molten != null ? molten.skillId() : melee != null ? melee.skillId() : action.skillId(),
-                molten != null ? molten.startTick() : melee != null ? melee.startTick() : action.startGameTick(),
+                melee != null ? melee.skillId() : action.skillId(),
+                melee != null ? melee.startTick() : action.startGameTick(),
                 progress,
                 base,
                 tip,

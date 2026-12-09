@@ -1,5 +1,6 @@
 package com.stardew.craft.sewer;
 
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.sound.ModSounds;
@@ -22,7 +23,7 @@ import java.util.UUID;
 
 @EventBusSubscriber(modid = StardewCraft.MODID)
 public final class KrobusUnsealEffectService {
-    private static final Map<UUID, Vec3> PENDING = new HashMap<>();
+    private static final Map<UUID, Vec3> PENDING = PlayerScopedState.track("KrobusUnsealEffectService.PENDING", new HashMap<>());
 
     private KrobusUnsealEffectService() {}
 

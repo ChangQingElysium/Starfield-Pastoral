@@ -59,13 +59,24 @@ public final class GalaxyWeaponVisuals {
         if (BURSTS.stream().anyMatch(b -> b.payload.casterId() == p.casterId() && b.payload.tick() == p.tick()
                 && b.payload.leap() == p.leap())) return;
         Vec3 bottom = p.to().add(0, 0.15, 0);
-        Vec3 ceiling = mc.level.clip(new ClipContext(bottom, bottom.add(0, 3.8, 0),
-                ClipContext.Block.COLLIDER, ClipContext.Fluid.NONE, mc.player)).getLocation();
-        if (BURSTS.size() >= 64) com.stardew.craft.port.PortJava.removeFirst(BURSTS);
-        BURSTS.add(new Burst(p, mc.level.getGameTime(), ceiling));
-        mc.level.playLocalSound(bottom.x, bottom.y, bottom.z,
-                p.leap() ? SoundEvents.ENDERMAN_TELEPORT : SoundEvents.AMETHYST_BLOCK_RESONATE,
-                SoundSource.PLAYERS, p.leap() ? 0.5f : 0.65f, p.leap() ? 1.4f : 0.65f, false);
+        // The sword's starfalls are drawn and sounded by GalaxySwordSkillFx as each star lands; the strike's sound
+        // is only played here when nothing is drawn.
+        if (!p.leap()) {
+            if (com.stardew.craft.client.weapon.glow.GalaxySwordSkillFx.drawsJudgement(p.casterId())) return;
+            // A star strikes: a low blast, a crack of thunder and the ground giving way.
+            mc.level.playLocalSound(bottom.x, bottom.y, bottom.z, SoundEvents.GENERIC_EXPLODE, SoundSource.PLAYERS,
+                    1.1f, 0.55f, false);
+            mc.level.playLocalSound(bottom.x, bottom.y, bottom.z, SoundEvents.LIGHTNING_BOLT_IMPACT, SoundSource.PLAYERS,
+                    0.6f, 0.6f, false);
+            mc.level.playLocalSound(bottom.x, bottom.y, bottom.z, SoundEvents.WARDEN_ATTACK_IMPACT, SoundSource.PLAYERS,
+                    0.9f, 0.5f, false);
+            return;
+        }
+        if (BURSTS.size() >= 64) BURSTS.remove(0);
+        BURSTS.add(new Burst(p, mc.level.getGameTime(), bottom));
+        mc.level.playLocalSound(bottom.x, bottom.y, bottom.z, SoundEvents.ENDERMAN_TELEPORT, SoundSource.PLAYERS, 0.5f, 1.4f, false);
+        // The star leap's gate, silhouette and wound are drawn by GalaxyDaggerSkillFx; the burst only keeps a repeat out.
+        GalaxyDaggerVisuals.leap(p);
     }
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         var mc = Minecraft.getInstance(); ensureLevel(mc.level);
@@ -120,14 +131,7 @@ public final class GalaxyWeaponVisuals {
             var p = b.payload; float age = (float) (now - b.tick), fade = fade(age, 8);
             if (fade == 0) continue;
             if (p.leap()) {
-                // Endpoint gates, not a fictitious flight path through the intervening blocks.
-                for (Vec3 point : new Vec3[]{p.from(), p.to()}) {
-                    if (point.distanceToSqr(camera) > 48 * 48) continue;
-                    point = point.add(0, 0.8, 0);
-                    Vec3 side = facingSide(point, camera);
-                    ring(out, pose, point, side, UP, 0.38 + age * 0.025, 0.065 * fade, 144, 115, 255, (int) (200 * fade));
-                    strip(out, pose, point.add(0, -0.55, 0), point.add(0, 0.55, 0), side.scale(0.025 * fade), 225, 249, 255, (int) (240 * fade));
-                }
+                continue;
             } else {
                 Vec3 point = p.to().add(0, 0.15, 0);
                 if (point.distanceToSqr(camera) > 48 * 48) continue;

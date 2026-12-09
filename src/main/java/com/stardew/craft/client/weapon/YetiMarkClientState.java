@@ -35,6 +35,12 @@ public final class YetiMarkClientState {
         MARKS.clear();
     }
 
+    /** The tick the mark on {@code entityId} ends, or {@link Long#MIN_VALUE} when it has none. */
+    public static long endTick(int entityId) {
+        Long end = MARKS.get(entityId);
+        return end == null ? Long.MIN_VALUE : end;
+    }
+
     public static boolean isMarked(int entityId, long nowTick) {
         Long end = MARKS.get(entityId);
         return end != null && nowTick < end;

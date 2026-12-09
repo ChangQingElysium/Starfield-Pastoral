@@ -66,7 +66,6 @@ public final class WeaponSkillAnimationRegistry {
         registerSkill("elf_blade", "elf_blade_leaf", new GroveWeaponAnimation("elf_blade_leaf"));
         registerSkill("steel_smallsword", "light_counter", new GuardSpineAnimation("light_counter"));
         registerSkill("steel_smallsword", "light_counter_counter", new GuardSpineAnimation("light_counter_counter"));
-        registerSkill("carving_knife", "carving_thrust", new CarvingKnifeThrustAnimation());
         for (String id : new String[]{"iridium_needle_thrust", "iridium_needle_strike", "iridium_needle_final", "iridium_needle_frenzy"})
             registerSkill("iridium_needle", id, new NeedleBurglarAnimation(id));
         registerSkill("burglars_shank", "burglar_shank", new NeedleBurglarAnimation("burglar_shank"));
@@ -80,8 +79,6 @@ public final class WeaponSkillAnimationRegistry {
             registerSkill("templars_blade", id, new SacredWeaponAnimation(id));
         for (String id : new String[]{"dark_sword_blood_debt", "dark_sword_blood_moon", "tempered_quench", "tempered_billet"})
             registerSkill(id.startsWith("dark_sword") ? "dark_sword" : "tempered_broadsword", id, new BloodForgeAnimation(id));
-        registerSkill("dragontooth_cutlass", "dragon_breath_judgement", new DragonCutlassAnimation(true));
-        registerSkill("dragontooth_cutlass", "dragon_breath_thrust", new DragonCutlassAnimation(false));
         registerSkill("crystal_dagger","crystal_dagger_layer",new CrystalVenomAnimation("crystal_dagger_layer"));
         for(String id:new String[]{"wicked_kris_venom_ripple","wicked_kris_nest_burst"})
             registerSkill("wicked_kris",id,new CrystalVenomAnimation(id));
@@ -96,10 +93,8 @@ public final class WeaponSkillAnimationRegistry {
         registerSkill("kudgel", "kudgel_sweep", new IronClubAnimation("kudgel_sweep"));
         registerSkill("wood_club", "wood_club_whirl", new WoodWeaponAnimation("wood_club_whirl"));
         registerSkill("wood_mallet", "wood_mallet_leap", new WoodWeaponAnimation("wood_mallet_leap"));
-        registerSkill("femur", "femur_slam", new FemurSlamSkillAnimation());
         for (String id : new String[]{com.stardew.craft.combat.skill.handler.HeavyHammerRules.SWEEP, com.stardew.craft.combat.skill.handler.HeavyHammerRules.QUAKE, com.stardew.craft.combat.skill.handler.HeavyHammerRules.PRESS, com.stardew.craft.combat.skill.handler.HeavyHammerRules.ENDLESS, com.stardew.craft.combat.skill.handler.HeavyHammerRules.POUND})
             registerSkill(id.startsWith("galaxy_") ? "galaxy_hammer" : "infinity_gavel", id, new HeavyHammerAnimation(id));
-        registerSkill("lava_katana", "lava_katana_brand", LavaKatanaSlashAnimation.INSTANCE);
         registerSkill("lava_katana", "lava_katana_reverb", LavaKatanaReverbAnimation.INSTANCE);
         
         registerSkill("dragontooth_shiv", "dragontooth_shiv_stab", new DragontoothShivAnimation(false));
@@ -114,8 +109,6 @@ public final class WeaponSkillAnimationRegistry {
         for (String skill : new String[]{"singularity_evolve", "singularity_release", "eternal_collapse", "infinity_dagger_ready", "infinity_dagger_singularity_stab", "infinity_dagger_singularity_backstab"}) {
             registerSkill(skill.startsWith("infinity_dagger") ? "infinity_dagger" : "infinity_blade", skill, new InfinityWeaponAnimation(skill));
         }
-        registerSkill("yeti_tooth", "yeti_tooth_mark", new YetiToothAnimation(false));
-        registerSkill("yeti_tooth", "yeti_tooth_spine", new YetiToothAnimation(true));
         registerSkill("meowmere", "meowmere_shot", new MeowmereAnimation(false));
         registerSkill("meowmere", "meowmere_symphony", new MeowmereAnimation(true));
         registerSkill("obsidian_edge", "obsidian_resonance", new NoOpWeaponSkillAnimation());

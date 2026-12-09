@@ -1,5 +1,6 @@
 package com.stardew.craft.block.utility;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import com.stardew.craft.event.FarmAreaProtectionEvents;
@@ -40,9 +41,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import java.util.ArrayDeque;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import com.stardew.craft.port.PortBlockInteraction;
 
 @SuppressWarnings("null")
@@ -84,7 +83,7 @@ public class OakTableBlock extends Block implements EntityBlock, PortBlockIntera
     private static final float TABLE_DISPLAY_ITEM_Y = 16.02f / 16.0f;
     private static final float TABLE_CLOTHED_DISPLAY_ITEM_Y = 16.10f / 16.0f;
     private static final VoxelShape FALLBACK_SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 16.0);
-    private final Map<String, VoxelShape> shapeCache = new ConcurrentHashMap<>();
+    private final StateShapeCache<String, VoxelShape> shapeCache = new StateShapeCache<>();
 
     public OakTableBlock(Properties properties) {
         this(properties, "oak_table");
@@ -506,7 +505,7 @@ public class OakTableBlock extends Block implements EntityBlock, PortBlockIntera
             + state.getValue(SOUTH_WEST_CONNECTED) + ":"
             + state.getValue(HAS_CLOTH);
 
-        return shapeCache.computeIfAbsent(key, ignored -> {
+        return shapeCache.get(key, ignored -> {
             VoxelShape shape = Shapes.empty();
 
             shape = Shapes.or(shape, ModelVoxelShapeCache.shapeFromModelId(

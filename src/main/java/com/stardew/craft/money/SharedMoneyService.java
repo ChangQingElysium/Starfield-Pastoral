@@ -1,5 +1,6 @@
 package com.stardew.craft.money;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.network.payload.OpenLewisConfirmPayload;
 import com.stardew.craft.sound.ModSounds;
 import com.stardew.craft.player.PlayerDisplayName;
@@ -19,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public final class SharedMoneyService {
     private static final int CONFIRM_KIND = OpenLewisConfirmPayload.KIND_MONEY_SHARE;
-    private static final Map<UUID, PendingShare> PENDING_SHARES = new ConcurrentHashMap<>();
+    private static final Map<UUID, PendingShare> PENDING_SHARES = ServerScopedState.track("SharedMoneyService.PENDING_SHARES", new ConcurrentHashMap<>());
 
     private SharedMoneyService() {
     }

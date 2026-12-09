@@ -1,5 +1,6 @@
 package com.stardew.craft.gingerisland;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -14,13 +15,11 @@ import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /** Wall-rooted palm. Only the six coarse trunk regions reserve cells; the crown does not. */
 public final class CliffPalmBlock extends MapDecorStaticBlock {
     private record CollisionKey(Direction facing, BlockPos offset) {}
-    private final Map<CollisionKey, VoxelShape> cellCollision = new ConcurrentHashMap<>();
+    private final StateShapeCache<CollisionKey, VoxelShape> cellCollision = new StateShapeCache<>();
 
     public CliffPalmBlock(Properties properties, String model) {
         super(properties, model);
@@ -37,7 +36,7 @@ public final class CliffPalmBlock extends MapDecorStaticBlock {
         if (main == null) return Shapes.empty();
         var key = new CollisionKey(state.getValue(FACING), pos.subtract(main));
         // Each trunk cell supplies only its own solid volume, not repeated whole-tree collision.
-        return cellCollision.computeIfAbsent(key, unused -> Shapes.joinUnoptimized(
+        return cellCollision.get(key, unused -> Shapes.joinUnoptimized(
                 super.getCollisionShape(state, level, pos, context), Shapes.block(), BooleanOp.AND));
     }
 

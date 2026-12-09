@@ -1,10 +1,9 @@
 package com.stardew.craft.block.decor;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.blockentity.PlaygroundBlockEntity;
-import java.util.Map;
 import java.util.LinkedHashSet;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
@@ -29,7 +28,7 @@ public final class PlaygroundBlock extends MapDecorStaticBlock implements Entity
     public static final int CENTER = 4;
     private final boolean slide;
     private final String modelName;
-    private final Map<Integer, VoxelShape> shapes = new ConcurrentHashMap<>();
+    private final StateShapeCache<Integer, VoxelShape> shapes = new StateShapeCache<>();
 
     public PlaygroundBlock(Properties properties, boolean slide) {
         this(properties, slide ? "playground_slide" : "climbing_frame");
@@ -99,7 +98,7 @@ public final class PlaygroundBlock extends MapDecorStaticBlock implements Entity
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         int cell = state.getValue(CELL);
         Direction facing = state.getValue(FACING);
-        return shapes.computeIfAbsent(cell * 4 + facing.get2DDataValue(), unused -> {
+        return shapes.get(cell * 4 + facing.get2DDataValue(), unused -> {
             BlockPos offset = localOffset(cell);
             VoxelShape collision = modelName.equals("bird_spring_rider") ? Block.box(3, 0, 9, 13, 16, 21) : canonicalShape();
             VoxelShape clipped = Shapes.join(collision.move(-offset.getX(), -offset.getY(), -offset.getZ()),

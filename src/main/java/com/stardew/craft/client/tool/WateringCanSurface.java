@@ -113,7 +113,7 @@ public final class WateringCanSurface {
     private static void vertex(VertexConsumer out, PoseStack.Pose pose, TextureAtlasSprite sprite,
                                Corner point, Surface surface, float normal, int light, int overlay) {
         PortVertex.of(out).addVertex(pose, point.x / 16, point.y / 16, point.z / 16).setColor(125, 193, 246, 255)
-                .setUv(sprite.getU((point.x - FRONT) / 8), sprite.getV((point.z - NEAR) / 8))
+                .setUv(com.stardew.craft.port.PortSprites.getU(sprite, (float) ((point.x - FRONT) / 8)), com.stardew.craft.port.PortSprites.getV(sprite, (float) ((point.z - NEAR) / 8)))
                 .setOverlay(overlay).setLight(light)
                 .setNormal(pose, -surface.slopeX * normal, normal, -surface.slopeZ * normal).endVertex();
     }

@@ -79,6 +79,14 @@ public interface ActiveFestivalHandler {
         return timeManager.getVirtualDayTime();
     }
 
+    /**
+     * Festival dialogue key an NPC opens for this player, or {@code null} when the festival has none.
+     * Built-in festivals answer through their own services; addon mechanics may override it.
+     */
+    default String npcDialogueKey(ServerPlayer player, String npcId) {
+        return ActiveFestivalHandlers.builtInNpcDialogueKey(festivalId(), player, npcId);
+    }
+
     default Component debugApplyMessage() {
         return Component.translatable("stardewcraft.command.festival.debug_started", displayName(), festivalId());
     }

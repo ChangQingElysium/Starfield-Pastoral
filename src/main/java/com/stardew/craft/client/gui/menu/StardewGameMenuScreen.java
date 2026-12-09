@@ -1,5 +1,6 @@
 package com.stardew.craft.client.gui.menu;
 
+import com.stardew.craft.npc.NpcIds;
 import com.stardew.craft.inventory.FarmBackpack;
 
 import com.stardew.craft.client.gui.common.BackpackSlotArt;
@@ -3876,7 +3877,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
             if (entry == null) {
                 continue;
             }
-            String npcId = normalizeNpcId(entry.npcId());
+            String npcId = NpcIds.canonicalOrEmptyIfBlank(entry.npcId());
             if (hasSocialPortraitAndCharacter(npcId)) {
                 filtered.add(entry);
             }
@@ -3915,7 +3916,7 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         com.stardew.craft.api.v1.npc.StardewNpcDisplay display =
                 com.stardew.craft.api.v1.npc.StardewNpcDisplays.resolve(
                         npcId);
-        return DATEABLE_NPCS.contains(normalizeNpcId(npcId))
+        return DATEABLE_NPCS.contains(NpcIds.canonicalOrEmptyIfBlank(npcId))
                 || display != null && display.datable();
     }
 
@@ -4167,13 +4168,6 @@ public class StardewGameMenuScreen extends AbstractContainerScreen<StardewGameMe
         float percentage = (clampedY - animalScrollRunnerY())
                 / (float) Math.max(1, animalScrollRunnerHeight());
         animalScroll = Mth.clamp((int) (total * percentage), 0, maxScroll);
-    }
-
-    private static String normalizeNpcId(String npcId) {
-        if (npcId == null || npcId.isBlank()) {
-            return "";
-        }
-        return npcId.trim().toLowerCase(Locale.ROOT);
     }
 
     private boolean hasResource(ResourceLocation location) {

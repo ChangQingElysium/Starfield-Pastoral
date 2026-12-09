@@ -13,14 +13,30 @@ public final class NpcRoutePoints {
     private static Map<String,JsonObject> points=Map.of();
     private NpcRoutePoints() {}
 
+    /** Point ids are canonicalized several times per NPC per tick; the result depends only on the string. */
+    private static final java.util.concurrent.ConcurrentHashMap<String,String> CANONICAL=new java.util.concurrent.ConcurrentHashMap<>();
     public static String canonical(String id) {
-        if(id==null || id.isBlank()) return "";
-        String value=id.trim().toLowerCase(java.util.Locale.ROOT);
-        return value.contains(":")?value:"stardewcraft:"+value;
+        if(id==null) return "";
+        String cached=CANONICAL.get(id);
+        if(cached!=null) return cached;
+        String value;
+        if(id.isBlank()) value="";
+        else {
+            value=id.trim().toLowerCase(java.util.Locale.ROOT);
+            value=value.contains(":")?value:"stardewcraft:"+value;
+        }
+        if(CANONICAL.size()>=4096) CANONICAL.clear();
+        CANONICAL.put(id,value);
+        return value;
     }
     public static JsonObject get(String id) {
         var point = lookup(id);
         return point == null ? null : point.deepCopy();
+    }
+
+    /** The loaded point itself, for callers that only read it. Never modify the result. */
+    public static JsonObject view(String id) {
+        return lookup(id);
     }
 
     public static String activeId(ServerLevel level, String id) {

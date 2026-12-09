@@ -1,9 +1,9 @@
 package com.stardew.craft.block.decor;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import java.util.List;
 import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import javax.annotation.Nullable;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -29,7 +29,7 @@ import static net.minecraft.world.level.block.state.properties.BlockStatePropert
 /** Each wall segment owns its finish and drop. Neighbours only change the rail ends. */
 public final class DecorativeLadderBlock extends DesertPrizeFurniture implements WoodFinishFurniture {
     private static final String MODEL = "stardewcraft:block/decor/decorative_ladder";
-    private static final Map<String, VoxelShape> SHAPES = new ConcurrentHashMap<>();
+    private static final StateShapeCache<String, VoxelShape> SHAPES = new StateShapeCache<>();
 
     // Keep the picking gaps between rungs, but give climbers a continuous face.
     private static final Map<Direction, VoxelShape> CLIMB_SHAPES = Map.of(
@@ -88,7 +88,7 @@ public final class DecorativeLadderBlock extends DesertPrizeFurniture implements
         int ends = (state.getValue(UP) ? 1 : 0) | (state.getValue(DOWN) ? 2 : 0);
         Direction facing = state.getValue(FACING);
         String model = ends == 0 ? MODEL : MODEL + "_join_" + ends;
-        return SHAPES.computeIfAbsent(model + facing,
+        return SHAPES.get(model + facing,
                 key -> rotateShapeForFacing(ModelVoxelShapeCache.shapeFromModelId(model), facing));
     }
 

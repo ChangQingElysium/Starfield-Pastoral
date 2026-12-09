@@ -136,6 +136,19 @@ public class NpcPathNavigation extends GroundPathNavigation {
         allowIncompleteRecomputation=allow;
     }
 
+    /**
+     * NPC routes treat hand-operable doors and gates as passable whether open or closed, so
+     * toggling one never invalidates the path. Without this, every town door the runtime opens
+     * or closes makes each nearby navigating NPC run a fresh A* search.
+     */
+    @Override
+    public boolean shouldRecomputePath(BlockPos pos) {
+        var block = level.getBlockState(pos).getBlock();
+        if (block instanceof net.minecraft.world.level.block.DoorBlock door && door.type().canOpenByHand()) return false;
+        if (block instanceof net.minecraft.world.level.block.FenceGateBlock) return false;
+        return super.shouldRecomputePath(pos);
+    }
+
     @Override
     public void recomputePath() {
         if(preserveAuthoredTargetHeight&&getTargetPos()!=null) {

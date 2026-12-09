@@ -20,6 +20,11 @@ public record NpcSupportTarget(BlockPos block, Vec3 origin, Vec3 approach, float
         return com.stardew.craft.npc.data.NpcRoutePoints.get(id);
     }
 
+    /** Read-only view of a named point; see NpcRoutePoints#view. */
+    static JsonObject view(String id) {
+        return com.stardew.craft.npc.data.NpcRoutePoints.view(id);
+    }
+
     public static NpcSupportTarget resolve(ServerLevel level, String id) {
         return resolve(level, id, "");
     }
@@ -31,7 +36,7 @@ public record NpcSupportTarget(BlockPos block, Vec3 origin, Vec3 approach, float
                     com.stardew.craft.farm.SpouseResidence.of(level, npcId));
         }
         id = com.stardew.craft.npc.data.NpcRoutePoints.activeId(level, id);
-        var point = point(id);
+        var point = view(id);
         if (point == null || !point.has("furniture")) return null;
         var anchor = com.stardew.craft.api.v1.world.StardewWorldAnchors.resolve(id);
         if (anchor.isPresent() && !anchor.get().dimension().equals(level.dimension().location())) return null;

@@ -1,5 +1,6 @@
 package com.stardew.craft.event;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.enchantment.StardewEnchantments;
 import com.stardew.craft.item.tool.StardewAxeItem;
 import com.stardew.craft.tree.WildTrees;
@@ -39,7 +40,7 @@ public final class WildTreeChopEvents {
 	private static final int MODERN_BRANCH_HEALTH = 12;
 	private static final double HEALTH_DENOM_BASE = 2.2;
 	private static final double HEALTH_DENOM_PER = 0.035;
-	private static final Map<UUID, Long> LAST_EXHAUST_WARN_TICK = new ConcurrentHashMap<>();
+	private static final Map<UUID, Long> LAST_EXHAUST_WARN_TICK = ServerScopedState.track("WildTreeChopEvents.LAST_EXHAUST_WARN_TICK", new ConcurrentHashMap<>());
 
 	public static void removePlayer(UUID playerId) {
 		LAST_EXHAUST_WARN_TICK.remove(playerId);

@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.client.gui.common.StardewConfirmDialogScreen;
 import com.stardew.craft.client.gui.common.StardewQuestionDialogSpec;
@@ -16,7 +17,7 @@ import java.util.*;
 
 public final class BeachOffer {
     private record Pending(UUID token, boolean pendant, long expires) {}
-    private static final Map<UUID, Pending> offers = new HashMap<>();
+    private static final Map<UUID, Pending> offers = ServerScopedState.track("BeachOffer.offers", new HashMap<>());
     private BeachOffer() {}
 
     record Question(UUID token, boolean pendant, boolean male) implements CustomPacketPayload {

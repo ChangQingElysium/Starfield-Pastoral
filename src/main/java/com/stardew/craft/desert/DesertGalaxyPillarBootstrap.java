@@ -48,6 +48,12 @@ public final class DesertGalaxyPillarBootstrap {
             return;
         }
         tickCounter = 0;
+        // The periodic repair only needs to hold while someone can see the pillars. Reading an
+        // unloaded chunk here loaded it from disk every second; startup and dimension entry still
+        // place them unconditionally, and the next check after the chunk loads repairs it.
+        if (!level.hasChunkAt(NORTH_PILLAR_POS)) {
+            return;
+        }
         ensurePlaced(level, "level_tick");
     }
 

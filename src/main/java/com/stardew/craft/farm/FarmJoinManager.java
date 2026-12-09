@@ -189,6 +189,8 @@ public final class FarmJoinManager {
                     Component.translatable("stardewcraft.farm.join.welcome",
                             farmName, PlayerDisplayName.get(owner)));
                         CrossDimensionTeleporter.wizardInteriorToStardewOutdoor(requester, true);
+            // A player whose gift box came with an earlier farm still needs a bed of their own here.
+            FarmhandBed.giveMissed(requester);
         }
 
         StardewCraft.LOGGER.info("[FARM_JOIN] {} accepted {}'s join request -> farm '{}'",

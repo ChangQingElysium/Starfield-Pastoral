@@ -184,7 +184,11 @@ public final class MutantBugLairService {
     }
 
     private static void ensureRewardChest(ServerLevel level) {
-        level.getChunkAt(REWARD_CHEST_POS);
+        // Repair the chest only while its chunk is loaded: loading it from disk every two seconds
+        // for a chest nobody can see cost more than the rest of the idle mod together.
+        if (!level.hasChunkAt(REWARD_CHEST_POS)) {
+            return;
+        }
         BlockState state = level.getBlockState(REWARD_CHEST_POS);
         if (!state.is(ModBlocks.WOODEN_CHEST.get())) {
             state = ModBlocks.WOODEN_CHEST.get().defaultBlockState()

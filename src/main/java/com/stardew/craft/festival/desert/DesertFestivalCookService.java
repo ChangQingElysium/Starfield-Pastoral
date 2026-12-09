@@ -1,5 +1,6 @@
 package com.stardew.craft.festival.desert;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.network.payload.OpenDesertFestivalQuestionPayload;
@@ -26,7 +27,7 @@ public final class DesertFestivalCookService {
     private record Order(int day, String stage, int ingredient) {}
     private static final java.util.Map<ServerPlayer, Order> ORDERS = new java.util.WeakHashMap<>();
     private record Serving(ServerPlayer guest, Dish dish, long started) {}
-    private static final java.util.Map<java.util.UUID, Serving> SERVINGS = new java.util.HashMap<>();
+    private static final java.util.Map<java.util.UUID, Serving> SERVINGS = ServerScopedState.track("DesertFestivalCookService.SERVINGS", new java.util.HashMap<>());
     private static final String START = "cook_start";
 
     static boolean preparing(net.minecraft.server.level.ServerLevel level) {

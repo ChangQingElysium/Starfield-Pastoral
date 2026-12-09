@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.server.ServerScopedState;
 import net.minecraft.server.MinecraftServer;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
@@ -7,7 +8,7 @@ import java.util.Map;
 
 /** FIFO admission for expensive local path searches, shared by ordinary and scripted NPCs. */
 public final class NpcNavigationBudget {
-    private static final Map<MinecraftServer,NpcNavigationBudget> SERVERS=new IdentityHashMap<>();
+    private static final Map<MinecraftServer,NpcNavigationBudget> SERVERS=ServerScopedState.track("NpcNavigationBudget.SERVERS", new IdentityHashMap<>());
     private final LinkedHashMap<String,Long> waiting=new LinkedHashMap<>();
     private long tick=Long.MIN_VALUE;
     private int used;

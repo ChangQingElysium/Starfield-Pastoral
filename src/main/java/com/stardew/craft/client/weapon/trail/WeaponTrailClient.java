@@ -3,7 +3,6 @@ package com.stardew.craft.client.weapon.trail;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.stardew.craft.Config;
-import com.stardew.craft.client.weapon.LavaKatanaVisuals;
 import com.stardew.craft.client.weapon.MeleeWeaponVisuals;
 import com.stardew.craft.client.weapon.WeaponGlowGeometry;
 import com.stardew.craft.combat.WeaponMeleeProfile;
@@ -119,14 +118,9 @@ public final class WeaponTrailClient {
             Map.entry(MeleeWeaponVisuals.TEMPLAR_STRIKE, new TrailProfile(0, 0.5f, 2.7f, Glow.TEMPLAR)),
             Map.entry("crescent_slash", new TrailProfile(0.20f, 0.625f, 3.0f, Glow.CRESCENT)),
             Map.entry("forest_blessing", new TrailProfile(0, 0.58f, 2.6f, Glow.GROVE)),
-            Map.entry(LavaKatanaVisuals.SWING, new TrailProfile(0.0f, 0.60f, 3.0f, Glow.LAVA)),
-            Map.entry(LavaKatanaVisuals.BRAND, new TrailProfile(0.0f, 0.60f, 3.5f, Glow.LAVA)),
             Map.entry(MeleeWeaponVisuals.SWORD_SWING, new TrailProfile(0.0f, 0.60f, 3.0f, Glow.SWORD)),
             Map.entry(MeleeWeaponVisuals.CARVING_SWING, new TrailProfile(0.0f, 0.42f, 1.5f, Glow.DAGGER)),
-            Map.entry(MeleeWeaponVisuals.CARVING_STRIKE, new TrailProfile(0.0f, 0.60f, 1.2f, Glow.DAGGER)),
-            Map.entry(MeleeWeaponVisuals.CARVING_BONUS, new TrailProfile(0.0f, 0.52f, 1.7f, Glow.DAGGER)),
             Map.entry(MeleeWeaponVisuals.FEMUR_SWING, new TrailProfile(0.04f, 0.35f, 3.2f, Glow.BONE)),
-            Map.entry(MeleeWeaponVisuals.FEMUR_SLAM, new TrailProfile(0.0f, 0.28f, 3.5f, Glow.BONE)),
             Map.entry(MeleeWeaponVisuals.SHIV_SWING, new TrailProfile(0, 0.42f, 1.3f, Glow.SHIV)),
             Map.entry(MeleeWeaponVisuals.SHIV_EMPOWERED, new TrailProfile(0, 0.46f, 1.8f, Glow.SHIV)),
             Map.entry(MeleeWeaponVisuals.SHIV_STAB, new TrailProfile(0, 0.46f, 1.8f, Glow.SHIV)),
@@ -233,13 +227,6 @@ public final class WeaponTrailClient {
         }
         while (state.samples.size() > MAX_SAMPLES) {
             state.samples.removeFirst();
-        }
-        if (profile.glow == Glow.LAVA && sampleTime - state.lastSparkTime >= 0.75
-                && bladeTip.distanceToSqr(minecraft.gameRenderer.getMainCamera().getPosition()) < 24 * 24) {
-            state.lastSparkTime = sampleTime;
-            Vec3 drift = bladeTip.subtract(previous.tip).normalize().scale(0.025);
-            minecraft.level.addParticle(net.minecraft.core.particles.ParticleTypes.SMALL_FLAME,
-                    bladeTip.x, bladeTip.y, bladeTip.z, drift.x, 0.012, drift.z);
         }
     }
 
@@ -607,7 +594,7 @@ public final class WeaponTrailClient {
         return SAMPLE_INTERVAL_TICKS;
     }
 
-    private enum Glow { SLAMMER, DWARF_HAMMER, KUDGEL, LAVA, DAGGER, BONE, SWORD, DRAGON, SHIV, GALAXY, STAR_NEEDLE, INFINITY, INFINITY_NEEDLE, TIDE, TIDE_NEEDLE, GROVE, HOLY, TEMPLAR, MEOW, OBSIDIAN, OSSIFIED, BLOOD, FORGE, CRYSTAL, VENOM, SHADOW, INSECT, NEEDLE, BURGLAR, DWARF_SWORD, DWARF_DAGGER, BONE_SWORD, CLAYMORE, IRON, WIND, PIRATE, SILVER, SPINE, RUST, WOOD, CRESCENT, FALCHION }
+    private enum Glow { SLAMMER, DWARF_HAMMER, KUDGEL, DAGGER, BONE, SWORD, DRAGON, SHIV, GALAXY, STAR_NEEDLE, INFINITY, INFINITY_NEEDLE, TIDE, TIDE_NEEDLE, GROVE, HOLY, TEMPLAR, MEOW, OBSIDIAN, OSSIFIED, BLOOD, FORGE, CRYSTAL, VENOM, SHADOW, INSECT, NEEDLE, BURGLAR, DWARF_SWORD, DWARF_DAGGER, BONE_SWORD, CLAYMORE, IRON, WIND, PIRATE, SILVER, SPINE, RUST, WOOD, CRESCENT, FALCHION }
 
     private record TrailProfile(
             float startProgress,
@@ -623,7 +610,6 @@ public final class WeaponTrailClient {
         private long actionStartTick;
         private boolean firstPerson;
         private String weaponId;
-        private double lastSparkTime;
         private final ArrayDeque<TrailSample> samples = new ArrayDeque<>();
 
         private TrailState(TrailProfile profile, long actionStartTick, boolean firstPerson, String weaponId) {

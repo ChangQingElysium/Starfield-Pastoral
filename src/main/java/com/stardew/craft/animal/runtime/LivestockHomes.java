@@ -236,8 +236,22 @@ public final class LivestockHomes {
         return !level.getEntitiesOfClass(net.minecraft.world.entity.PathfinderMob.class, box,
                 mob -> mob instanceof LivestockEntity || mob instanceof com.stardew.craft.entity.animal.BaseCoopAnimalEntity).isEmpty();
     }
+    /**
+     * Unloaded-livestock simulation reads these chunks every 100 ticks. Without a ticket each
+     * synchronous load was dropped right after and read back from disk on the next pass, a
+     * recurring main-thread stall. The non-ticking (level 33) ticket refreshes on every load
+     * and expires 15 s after the last one, so no random ticks, entities or spawning are added.
+     */
+    private static final net.minecraft.server.level.TicketType<net.minecraft.world.level.ChunkPos> SIMULATION =
+            net.minecraft.server.level.TicketType.create("stardewcraft_livestock_simulation",
+                    Comparator.comparingLong(net.minecraft.world.level.ChunkPos::toLong), 300);
+
     public static void load(ServerLevel level, BuildingBounds bounds) {
         for (int x = bounds.min().getX() >> 4; x <= bounds.maxInclusive().getX() >> 4; x++)
-            for (int z = bounds.min().getZ() >> 4; z <= bounds.maxInclusive().getZ() >> 4; z++) level.getChunk(x, z);
+            for (int z = bounds.min().getZ() >> 4; z <= bounds.maxInclusive().getZ() >> 4; z++) {
+                var chunk = new net.minecraft.world.level.ChunkPos(x, z);
+                level.getChunkSource().addRegionTicket(SIMULATION, chunk, 0, chunk);
+                level.getChunk(x, z);
+            }
     }
 }

@@ -118,6 +118,8 @@ public class PlayerDataEventHandler {
             CosmeticAppearanceSync.syncAllTo(player);
             CosmeticAppearanceSync.broadcast(player, data);
             JoinAnnouncementService.schedule(player);
+            // Farmhands whose gift box was opened before it carried a bed.
+            com.stardew.craft.farm.FarmhandBed.giveMissed(player);
 
             try {
                 com.stardew.craft.network.overnight.OvernightSettlementPayload pendingShipping =

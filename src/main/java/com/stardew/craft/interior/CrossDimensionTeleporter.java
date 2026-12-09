@@ -1,5 +1,6 @@
 package com.stardew.craft.interior;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.network.payload.NpcVisibilityPayload;
 import com.stardew.craft.core.ModDimensions;
@@ -42,7 +43,7 @@ public final class CrossDimensionTeleporter {
      * 当 CrossDimensionTeleporter 主动传送玩家到星露谷维度时，
      * DimensionEventHandler 不应再覆盖传送目标。
      */
-    private static final Set<UUID> SKIP_AUTO_TELEPORT = ConcurrentHashMap.newKeySet();
+    private static final Set<UUID> SKIP_AUTO_TELEPORT = ServerScopedState.track("CrossDimensionTeleporter.SKIP_AUTO_TELEPORT", ConcurrentHashMap.newKeySet());
 
     // 巫师塔内部坐标（与 InteriorSubspaceManager 一致）
     private static final BlockPos WIZARD_TOWER_ORIGIN = BlockPos.ZERO;
@@ -292,12 +293,14 @@ public final class CrossDimensionTeleporter {
             com.stardew.craft.inventory.FarmBackpack.storeOverflow(player);
             return;
         }
-        if (!com.stardew.craft.inventory.FarmBackpack.deliverStarter(player, createStarterTools(), directToInventory)) return;
+        boolean farmhand = com.stardew.craft.farm.FarmhandBed.isFarmhand(player);
+        if (!com.stardew.craft.inventory.FarmBackpack.deliverStarter(player, createStarterTools(farmhand), directToInventory)) return;
         data.setStarterToolsGiven(true);
+        if (farmhand) com.stardew.craft.farm.FarmhandBed.markReceived(data);
         sendStarterArrivalNotifications(player);
     }
 
-    private static ItemStack[] createStarterTools() {
+    private static ItemStack[] createStarterTools(boolean farmhand) {
         java.util.List<ItemStack> starterItems = new java.util.ArrayList<>();
         starterItems.add(new ItemStack(ModItems.PICKAXE.get()));
         starterItems.add(new ItemStack(ModItems.AXE.get()));
@@ -306,6 +309,8 @@ public final class CrossDimensionTeleporter {
         starterItems.add(new ItemStack(ModItems.SCYTHE.get()));
         starterItems.add(new ItemStack(ModItems.PARSNIP_SEEDS.get(), 15));
         starterItems.add(new ItemStack(ModItems.MAILBOX.get()));
+        // The host sleeps in the farmhouse; a farmhand's gift box brings the bed a cabin would have had.
+        if (farmhand) starterItems.add(new ItemStack(ModItems.BED_1.get()));
 
         boolean isWinter = com.stardew.craft.time.StardewTimeManager.get().getCurrentSeason() == 3;
         if (isWinter) {

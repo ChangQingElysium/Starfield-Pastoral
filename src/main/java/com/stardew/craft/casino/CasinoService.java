@@ -1,5 +1,6 @@
 package com.stardew.craft.casino;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.network.ObjectDialogueService;
 import com.stardew.craft.network.payload.CasinoGameActionPayload;
 import com.stardew.craft.network.payload.CasinoGameStatePayload;
@@ -27,7 +28,7 @@ public final class CasinoService {
     private static final int CALICO_NORMAL_BET = 100;
     private static final int CALICO_HIGH_STAKES_BET = 1000;
     private static final AtomicLong NEXT_SESSION_ID = new AtomicLong();
-    private static final Map<UUID, CasinoSession> SESSIONS = new ConcurrentHashMap<>();
+    private static final Map<UUID, CasinoSession> SESSIONS = ServerScopedState.track("CasinoService.SESSIONS", new ConcurrentHashMap<>());
 
     private CasinoService() {
     }

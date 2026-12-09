@@ -1,12 +1,11 @@
 package com.stardew.craft.block.decor;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.gingerisland.IslandClimate;
 import com.stardew.craft.blockentity.PlazaDisplayBlockEntity;
 import com.stardew.craft.time.StardewTimeManager;
 import java.util.LinkedHashSet;
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -30,7 +29,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class PlazaDisplayBlock extends MapDecorStaticBlock implements EntityBlock {
     public static final IntegerProperty CELL = IntegerProperty.create("cell", 0, 23);
     private static volatile int clientSeason;
-    private final Map<Integer, VoxelShape> shapes = new ConcurrentHashMap<>();
+    private final StateShapeCache<Integer, VoxelShape> shapes = new StateShapeCache<>();
     private static final VoxelShape[] COLLISIONS = {
         Shapes.or(Block.box(0, 0, 14, 20, 20, 34), Block.box(17, 0, 34, 31, 16, 48), Block.box(19, 0, 2, 31, 11, 14)),
         Shapes.or(Block.box(1, 0, 14, 19, 12, 32), Block.box(17, 0, 33, 31, 10, 47), Block.box(19, 0, 1, 31, 9, 13)),
@@ -91,7 +90,7 @@ public final class PlazaDisplayBlock extends MapDecorStaticBlock implements Enti
     private VoxelShape shape(BlockState state, BlockGetter level, BlockPos pos, boolean outline) {
         int cell = state.getValue(CELL), season = level instanceof Level world ? IslandClimate.seasonAt(world, pos, season(level)) : season(level); Direction facing = state.getValue(FACING);
         int key = (((season * 24 + cell) * 4 + facing.get2DDataValue()) * 2) + (outline ? 1 : 0);
-        return shapes.computeIfAbsent(key, ignored -> {
+        return shapes.get(key, ignored -> {
             BlockPos p = localOffset(cell);
             VoxelShape whole = (outline ? OUTLINES : COLLISIONS)[season];
             return rotateShapeForFacing(Shapes.join(whole.move(-p.getX(), -p.getY(), -p.getZ()), Shapes.block(), BooleanOp.AND), facing);

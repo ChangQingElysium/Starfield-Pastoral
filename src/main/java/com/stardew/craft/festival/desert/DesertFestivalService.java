@@ -1,6 +1,7 @@
 package com.stardew.craft.festival.desert;
 
 import com.stardew.craft.port.PortEntities;
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.network.ObjectDialogueService;
 import com.stardew.craft.festival.FestivalInteractionBlocks;
 import com.stardew.craft.festival.FestivalService;
@@ -37,7 +38,7 @@ public final class DesertFestivalService {
     public static final String EGG_SHOP_TARGET_ID = "desert_festival_egg_shop";
     public static final String EGG_SHOP_MARKER_TAG = "sdv_festival_marker:desert_egg_shop";
     public static final BlockPos EGG_SHOP_INTERACTION_POS = DesertFestivalMap.tile(37, 13).above(1);
-    private static final Set<UUID> CURRENCY_HUD_PLAYERS = new HashSet<>();
+    private static final Set<UUID> CURRENCY_HUD_PLAYERS = ServerScopedState.track("DesertFestivalService.CURRENCY_HUD_PLAYERS", new HashSet<>());
 
     private DesertFestivalService() {
     }

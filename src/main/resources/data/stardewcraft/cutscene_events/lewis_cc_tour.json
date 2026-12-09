@@ -5,7 +5,7 @@
   ],
   "skippable": true,
   "trigger": {
-    "type": "stardewcraft:bus_stop_to_town"
+    "type": "stardewcraft:in_town"
   },
   "preconditions": [
     {
