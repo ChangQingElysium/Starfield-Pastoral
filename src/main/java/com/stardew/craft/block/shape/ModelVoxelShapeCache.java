@@ -50,6 +50,7 @@ public final class ModelVoxelShapeCache {
         GEO_BOUNDS_CACHE.clear();
         BLOCKSTATE_VARIANTS_CACHE.clear();
         SHAPES_LOADING.remove();
+        StateShapeCache.invalidateAll();
     }
 
     @SuppressWarnings("null")

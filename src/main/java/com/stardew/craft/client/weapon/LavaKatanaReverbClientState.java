@@ -51,6 +51,13 @@ public final class LavaKatanaReverbClientState {
         return window == null || activeLevel == null ? 1 : window.progress(activeLevel.getGameTime() + partialTick);
     }
 
+    /** Milliseconds since the caster's window opened on this client, or 0 without one. */
+    public static float elapsedMs(int casterId, float partialTick) {
+        Window window = WINDOWS.get(casterId);
+        return window == null || activeLevel == null ? 0
+                : (float) ((activeLevel.getGameTime() + partialTick - window.playbackTick) * 50.0);
+    }
+
     public static boolean isActive(Player player) {
         clearIfNoPlayer();
         Window window = player == null ? null : WINDOWS.get(player.getId());

@@ -14,7 +14,7 @@ public final class TemplarMarkRenderer {
     public static void onRenderLevel(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
         var mc = Minecraft.getInstance();
-        if (mc.level == null || !Config.ENABLE_WEAPON_SPECIAL_EFFECTS.getAsBoolean()) return;
+        if (mc.level == null || !Config.ENABLE_WEAPON_SPECIAL_EFFECTS.getAsBoolean() || !TemplarMarkClientState.hasAny()) return;
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
         double now = mc.level.getGameTime() + partial;
         var camera = event.getCamera().getPosition(); var stack = event.getPoseStack();

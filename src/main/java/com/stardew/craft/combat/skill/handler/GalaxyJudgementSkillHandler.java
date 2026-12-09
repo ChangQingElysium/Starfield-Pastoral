@@ -25,7 +25,9 @@ import net.minecraft.world.phys.Vec3;
 public final class GalaxyJudgementSkillHandler
         implements RuntimeWeaponSkillHandler {
     public static final double MAIN_SLASH_RADIUS = 4.0D;
-    public static final int STARFALL_STRIKE_INTERVAL_TICKS = 10;
+    /** The first star lands this long after the cast, so it can be seen breaking out of the rift and bearing down. */
+    public static final int STARFALL_FIRST_STRIKE_TICKS = 32;
+    public static final int STARFALL_STRIKE_INTERVAL_TICKS = 12;
     public static final int STARFALL_STRIKE_COUNT = 3;
     public static final int MAX_STARFALL_EXTRA_HITS = 3;
     public static final double STARFALL_RADIUS = 4.0D;

@@ -43,6 +43,8 @@ public class IceSpineEffectRenderer extends EntityRenderer<IceSpineEffectEntity>
     @Override
     public void render(@SuppressWarnings("null") IceSpineEffectEntity entity, float entityYaw, float partialTicks,
                        @SuppressWarnings("null") PoseStack poseStack, @SuppressWarnings("null") MultiBufferSource buffer, int packedLight) {
+        // The yeti tooth's ground waves are drawn as cracks and crystals by YetiToothVisuals.
+        if (entity.isGroundWave() && com.stardew.craft.Config.ENABLE_WEAPON_SPECIAL_EFFECTS.getAsBoolean()) return;
         poseStack.pushPose();
         float age = entity.tickCount + partialTicks;
         float pulse = 1.0f + 0.12f * Mth.sin(age * 0.6f);

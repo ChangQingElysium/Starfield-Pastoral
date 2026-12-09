@@ -145,7 +145,6 @@ public final class MeleeWeaponVisuals {
     private static final List<GroundPulse> GROUND = new ArrayList<>();
     private static final Map<Integer, Action> RELEASES = new HashMap<>();
     private static final Map<Integer, Long> HIT_SOUNDS = new HashMap<>();
-    private static final Map<Integer, Long> CHARGE_SPARKS = new HashMap<>();
     private static ClientLevel activeLevel;
     private static Freeze freeze;
 
@@ -333,14 +332,21 @@ public final class MeleeWeaponVisuals {
             TideWeaponVisuals.start(payload);
             return true;
         }
-        if (("infinity_blade".equals(payload.weaponId()) || "infinity_dagger".equals(payload.weaponId()))
-                && supportsSkill(payload.weaponId(), payload.skillId())) {
-            InfinityWeaponVisuals.start(payload);
+        if ("infinity_blade".equals(payload.weaponId()) && supportsSkill(payload.weaponId(), payload.skillId())) {
+            InfinityBladeVisuals.start(payload);
             return true;
         }
-        if (("galaxy_sword".equals(payload.weaponId()) || "galaxy_dagger".equals(payload.weaponId()))
-                && supportsSkill(payload.weaponId(), payload.skillId())) {
-            GalaxyWeaponVisuals.start(payload);
+        if ("infinity_dagger".equals(payload.weaponId()) && supportsSkill(payload.weaponId(), payload.skillId())) {
+            InfinityWeaponVisuals.start(payload);
+            InfinityDaggerVisuals.start(payload);
+            return true;
+        }
+        if ("galaxy_sword".equals(payload.weaponId()) && supportsSkill(payload.weaponId(), payload.skillId())) {
+            GalaxySwordVisuals.start(payload);
+            return true;
+        }
+        if ("galaxy_dagger".equals(payload.weaponId()) && supportsSkill(payload.weaponId(), payload.skillId())) {
+            GalaxyDaggerVisuals.start(payload);
             return true;
         }
         if ("dragontooth_shiv".equals(payload.weaponId()) && supportsSkill(payload.weaponId(), payload.skillId())) {
@@ -348,10 +354,20 @@ public final class MeleeWeaponVisuals {
             return true;
         }
         if ("yeti_tooth".equals(payload.weaponId()) && supportsSkill(payload.weaponId(), payload.skillId())) {
+            Minecraft mc = Minecraft.getInstance();
+            com.stardew.craft.client.weapon.firstperson.ThirdPersonBlade.skill(payload.casterEntityId(), payload.weaponId(), payload.skillId());
+            if (mc.player != null && payload.casterEntityId() == mc.player.getId()) {
+                com.stardew.craft.client.weapon.firstperson.YetiToothHands.skill(payload.skillId());
+            }
             YetiToothVisuals.start(payload);
             return true;
         }
         if ("dragontooth_cutlass".equals(payload.weaponId()) && supportsSkill(payload.weaponId(), payload.skillId())) {
+            Minecraft mc = Minecraft.getInstance();
+            com.stardew.craft.client.weapon.firstperson.ThirdPersonBlade.skill(payload.casterEntityId(), payload.weaponId(), payload.skillId());
+            if (mc.player != null && payload.casterEntityId() == mc.player.getId()) {
+                com.stardew.craft.client.weapon.firstperson.DragonCutlassHands.skill(payload.skillId());
+            }
             DragonCutlassVisuals.start(payload);
             return true;
         }
@@ -359,6 +375,14 @@ public final class MeleeWeaponVisuals {
                 || !supportsSkill(payload.weaponId(), payload.skillId())) return false;
         Minecraft mc = Minecraft.getInstance();
         ensureLevel(mc.level);
+        com.stardew.craft.client.weapon.firstperson.ThirdPersonBlade.skill(payload.casterEntityId(), payload.weaponId(), payload.skillId());
+        if ("carving_knife".equals(payload.weaponId()) && mc.player != null
+                && payload.casterEntityId() == mc.player.getId()) {
+            com.stardew.craft.client.weapon.firstperson.CarvingKnifeHands.skill(payload.skillId());
+        }
+        if ("femur".equals(payload.weaponId()) && mc.player != null && payload.casterEntityId() == mc.player.getId()) {
+            com.stardew.craft.client.weapon.firstperson.FemurHands.skill(payload.skillId());
+        }
         if (mc.level == null || CARVING_READY.equals(payload.skillId())) return true;
         playRelease(new Vec3(payload.originX(), payload.originY() + 1, payload.originZ()), payload.skillId());
         return true;
@@ -375,7 +399,6 @@ public final class MeleeWeaponVisuals {
         RELEASES.entrySet().removeIf(entry -> mc.level.getEntity(entry.getKey()) == null
                 || now - entry.getValue().startTick > 40);
         HIT_SOUNDS.keySet().removeIf(id -> mc.level.getEntity(id) == null);
-        CHARGE_SPARKS.keySet().removeIf(id -> mc.level.getEntity(id) == null);
         for (var player : mc.level.players()) {
             if (player.distanceToSqr(mc.player) > RANGE_SQR) continue;
             Action current = action(player, 1);
@@ -402,19 +425,6 @@ public final class MeleeWeaponVisuals {
                 charge ? 0.55f : bone ? 0.58f : CLAYMORE_SWING.equals(skill) ? .78f : sword ? 1.05f : CARVING_BONUS.equals(skill) ? 1.45f : 1.85f, false);
     }
 
-    public static void chargeTip(int entityId, Action action, Vec3 tip) {
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || mc.isPaused() || !FEMUR_CHARGE.equals(action.skillId)
-                || !Config.ENABLE_WEAPON_SPECIAL_EFFECTS.getAsBoolean()
-                || tip.distanceToSqr(mc.gameRenderer.getMainCamera().getPosition()) > 24 * 24) return;
-        ensureLevel(mc.level);
-        long now = mc.level.getGameTime();
-        Long prior = CHARGE_SPARKS.get(entityId);
-        if (prior != null && now - prior < (action.progress > 0.7f ? 1 : 3)) return;
-        CHARGE_SPARKS.put(entityId, now);
-        mc.level.addParticle(ParticleTypes.END_ROD, tip.x, tip.y, tip.z, 0, 0.012, 0);
-    }
-
     public static void impact(MeleeImpactPayload payload) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null || mc.player == null) return;
@@ -422,6 +432,11 @@ public final class MeleeWeaponVisuals {
         Vec3 point = new Vec3(payload.x(), payload.y(), payload.z());
         if (mc.player.distanceToSqr(point) > RANGE_SQR) return;
         if (payload.kind() == Kind.GROUND) {
+            // The femur's slam lays its own fan, ring and cracks.
+            if ("femur".equals(payload.weaponId())) {
+                FemurVisuals.ground(payload, point);
+                return;
+            }
             if (Config.ENABLE_WEAPON_SPECIAL_EFFECTS.getAsBoolean()) addGroundPulse(point);
             return;
         }
@@ -556,12 +571,99 @@ public final class MeleeWeaponVisuals {
             return;
         }
         if (payload.kind() == Kind.SHIV_HIT || payload.kind() == Kind.SHIV_STAB || payload.kind() == Kind.SHIV_BREATH_HIT) {
-            WeaponTargetImpactClient.show(payload.casterId(), payload.targetId(), payload.gameTick(), point,
-                    payload.kind() == Kind.SHIV_STAB ? WeaponTargetImpactClient.Style.SHIV_STAB
-                            : payload.kind() == Kind.SHIV_BREATH_HIT ? WeaponTargetImpactClient.Style.SHIV_BREATH
-                            : WeaponTargetImpactClient.Style.SHIV_HIT);
             boolean first = !Long.valueOf(payload.gameTick()).equals(HIT_SOUNDS.put(payload.casterId(), payload.gameTick()));
-            if (first && payload.casterId() == mc.player.getId()) freezeHit(payload, false, payload.kind() != Kind.SHIV_HIT);
+            if (first) {
+                boolean stab = payload.kind() == Kind.SHIV_STAB;
+                mc.level.playLocalSound(point.x, point.y, point.z, SoundEvents.BONE_BLOCK_BREAK, SoundSource.PLAYERS,
+                        stab ? 0.55f : 0.3f, stab ? 1.1f : 1.5f, false);
+                if (stab || payload.critical()) mc.level.playLocalSound(point.x, point.y, point.z,
+                        SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, stab ? 0.4f : 0.25f, 1.4f, false);
+                if (payload.casterId() == mc.player.getId()) freezeHit(payload, false, payload.kind() != Kind.SHIV_HIT);
+            }
+            DragontoothShivVisuals.impact(payload, point);
+            return;
+        }
+        if ("galaxy_sword".equals(payload.weaponId()) && (payload.kind() == Kind.SWORD
+                || payload.kind() == Kind.GALAXY_RIFT || payload.kind() == Kind.GALAXY_JUDGEMENT)) {
+            boolean first = !Long.valueOf(payload.gameTick()).equals(HIT_SOUNDS.put(payload.casterId(), payload.gameTick()));
+            if (first) {
+                boolean skill = payload.kind() != Kind.SWORD;
+                if (skill) {
+                    mc.level.playLocalSound(point.x, point.y, point.z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS,
+                            0.8f, 0.6f, false);
+                    mc.level.playLocalSound(point.x, point.y, point.z, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS,
+                            0.5f, 0.55f, false);
+                } else {
+                    mc.level.playLocalSound(point.x, point.y, point.z, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS,
+                            0.35f, 1.35f, false);
+                    if (payload.critical()) mc.level.playLocalSound(point.x, point.y, point.z,
+                            SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.25f, 1.3f, false);
+                }
+                if (payload.casterId() == mc.player.getId()) freezeHit(payload, false, skill || payload.critical());
+            }
+            GalaxySwordVisuals.impact(payload, point);
+            return;
+        }
+        if ("infinity_blade".equals(payload.weaponId()) && (payload.kind() == Kind.SWORD || payload.kind() == Kind.INFINITY_EVOLVE
+                || payload.kind() == Kind.INFINITY_COLLAPSE || payload.kind() == Kind.INFINITY_RIFT)) {
+            boolean first = !Long.valueOf(payload.gameTick()).equals(HIT_SOUNDS.put(payload.casterId(), payload.gameTick()));
+            if (first) {
+                boolean skill = payload.kind() != Kind.SWORD;
+                if (skill) {
+                    mc.level.playLocalSound(point.x, point.y, point.z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS,
+                            0.75f, 0.55f, false);
+                    mc.level.playLocalSound(point.x, point.y, point.z, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS,
+                            0.5f, 0.5f, false);
+                } else {
+                    mc.level.playLocalSound(point.x, point.y, point.z, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS,
+                            0.35f, 1.2f, false);
+                    if (payload.critical()) mc.level.playLocalSound(point.x, point.y, point.z,
+                            SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.25f, 1.2f, false);
+                }
+                if (payload.casterId() == mc.player.getId() && payload.kind() != Kind.INFINITY_COLLAPSE
+                        && payload.kind() != Kind.INFINITY_RIFT) freezeHit(payload, false, skill || payload.critical());
+            }
+            InfinityBladeVisuals.impact(payload, point);
+            return;
+        }
+        if ("infinity_dagger".equals(payload.weaponId()) && (payload.kind() == Kind.DAGGER || payload.kind() == Kind.SWORD
+                || payload.kind() == Kind.INFINITY_STAB || payload.kind() == Kind.INFINITY_BACK)) {
+            boolean first = !Long.valueOf(payload.gameTick()).equals(HIT_SOUNDS.put(payload.casterId(), payload.gameTick()));
+            if (first) {
+                boolean basic = payload.kind() == Kind.DAGGER || payload.kind() == Kind.SWORD;
+                // The skills voice their own hits (InfinityDaggerFx); a basic hit is a thin glassy tick.
+                if (basic) {
+                    mc.level.playLocalSound(point.x, point.y, point.z, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS,
+                            0.3f, 1.45f, false);
+                    mc.level.playLocalSound(point.x, point.y, point.z, SoundEvents.GLASS_HIT, SoundSource.PLAYERS, 0.35f, 1.6f, false);
+                    if (payload.critical()) mc.level.playLocalSound(point.x, point.y, point.z,
+                            SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.25f, 1.4f, false);
+                }
+                if (payload.casterId() == mc.player.getId())
+                    freezeHit(payload, false, payload.kind() == Kind.INFINITY_BACK || basic && payload.critical());
+            }
+            InfinityDaggerVisuals.impact(payload, point);
+            return;
+        }
+        if ("galaxy_dagger".equals(payload.weaponId()) && (payload.kind() == Kind.DAGGER
+                || payload.kind() == Kind.GALAXY_STAB || payload.kind() == Kind.GALAXY_LEAP)) {
+            boolean first = !Long.valueOf(payload.gameTick()).equals(HIT_SOUNDS.put(payload.casterId(), payload.gameTick()));
+            if (first) {
+                boolean skill = payload.kind() != Kind.DAGGER;
+                if (payload.kind() == Kind.GALAXY_LEAP) {
+                    mc.level.playLocalSound(point.x, point.y, point.z, SoundEvents.PLAYER_ATTACK_STRONG, SoundSource.PLAYERS,
+                            0.8f, 0.75f, false);
+                    mc.level.playLocalSound(point.x, point.y, point.z, SoundEvents.AMETHYST_CLUSTER_BREAK, SoundSource.PLAYERS,
+                            0.7f, 0.7f, false);
+                } else {
+                    mc.level.playLocalSound(point.x, point.y, point.z, SoundEvents.AMETHYST_BLOCK_BREAK, SoundSource.PLAYERS,
+                            skill ? 0.45f : 0.3f, skill ? 1.6f : 1.5f, false);
+                    if (payload.critical()) mc.level.playLocalSound(point.x, point.y, point.z,
+                            SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.25f, 1.4f, false);
+                }
+                if (payload.casterId() == mc.player.getId()) freezeHit(payload, false, skill || payload.critical());
+            }
+            GalaxyDaggerVisuals.impact(payload, point);
             return;
         }
         if (payload.kind() == Kind.GALAXY_RIFT || payload.kind() == Kind.GALAXY_JUDGEMENT
@@ -628,24 +730,37 @@ public final class MeleeWeaponVisuals {
                         default -> WeaponTargetImpactClient.Style.INFINITY_RIFT;
                     });
             boolean first = !Long.valueOf(payload.gameTick()).equals(HIT_SOUNDS.put(payload.casterId(), payload.gameTick()));
+            if (payload.kind() == Kind.INFINITY_STAB) com.stardew.craft.client.weapon.glow.InfinityDaggerFx.stabHit(payload.casterId(), payload.targetId());
+            if (payload.kind() == Kind.INFINITY_BACK && first)
+                com.stardew.craft.client.weapon.glow.InfinityDaggerFx.backHit(payload.casterId(), payload.targetId());
             if (first && payload.casterId() == mc.player.getId() && payload.kind() != Kind.INFINITY_COLLAPSE && payload.kind() != Kind.INFINITY_RIFT)
                 freezeHit(payload, false, payload.kind() != Kind.INFINITY_STAB);
             return;
         }
         if (payload.kind() == Kind.YETI_MARK || payload.kind() == Kind.YETI_SPINE) {
-            WeaponTargetImpactClient.show(payload.casterId(), payload.targetId(), payload.gameTick(), point,
-                    payload.kind() == Kind.YETI_MARK ? WeaponTargetImpactClient.Style.FROST_MARK
-                            : WeaponTargetImpactClient.Style.FROST_SPINE);
             boolean first = !Long.valueOf(payload.gameTick()).equals(HIT_SOUNDS.put(payload.casterId(), payload.gameTick()));
-            if (first && payload.casterId() == mc.player.getId() && payload.kind() == Kind.YETI_MARK) freezeHit(payload, false, true);
+            if (first) {
+                boolean spine = payload.kind() == Kind.YETI_SPINE;
+                mc.level.playLocalSound(point.x, point.y, point.z, SoundEvents.GLASS_BREAK, SoundSource.PLAYERS,
+                        spine ? 0.85f : 0.2f, spine ? 0.72f : 1.1f, false);
+                if (spine) mc.level.playLocalSound(point.x, point.y, point.z, SoundEvents.AMETHYST_BLOCK_BREAK,
+                        SoundSource.PLAYERS, 0.65f, 0.7f, false);
+                if (!spine && payload.casterId() == mc.player.getId()) freezeHit(payload, false, true);
+            }
+            YetiToothVisuals.impact(payload, point);
             return;
         }
         if (payload.kind() == Kind.DRAGON_PIERCE || payload.kind() == Kind.DRAGON_JUDGEMENT) {
-            WeaponTargetImpactClient.show(payload.casterId(), payload.targetId(), payload.gameTick(), point,
-                    payload.kind() == Kind.DRAGON_JUDGEMENT ? WeaponTargetImpactClient.Style.DRAGON_JUDGEMENT
-                            : WeaponTargetImpactClient.Style.DRAGON_PIERCE);
             boolean first = !Long.valueOf(payload.gameTick()).equals(HIT_SOUNDS.put(payload.casterId(), payload.gameTick()));
-            if (first && payload.casterId() == mc.player.getId()) freezeHit(payload, true, payload.kind() == Kind.DRAGON_JUDGEMENT);
+            if (first) {
+                boolean judgement = payload.kind() == Kind.DRAGON_JUDGEMENT;
+                mc.level.playLocalSound(point.x, point.y, point.z, SoundEvents.BONE_BLOCK_BREAK, SoundSource.PLAYERS,
+                        0.6f, judgement ? 0.75f : 0.9f, false);
+                if (judgement || payload.critical()) mc.level.playLocalSound(point.x, point.y, point.z,
+                        SoundEvents.PLAYER_ATTACK_CRIT, SoundSource.PLAYERS, 0.35f, 1.3f, false);
+                if (payload.casterId() == mc.player.getId()) freezeHit(payload, true, judgement);
+            }
+            DragonCutlassVisuals.impact(payload, point);
             return;
         }
         boolean bone = payload.kind() == Kind.CLUB || payload.kind() == Kind.SLAM;
@@ -667,6 +782,26 @@ public final class MeleeWeaponVisuals {
                     bone ? SoundEvents.STONE_BREAK : SoundEvents.PLAYER_ATTACK_CRIT,
                     SoundSource.PLAYERS, bone ? 0.5f : 0.32f, bone ? 0.65f : 1.5f, false);
             if (payload.casterId() == mc.player.getId()) freezeHit(payload, bone, strong);
+        }
+        // The femur draws its own hits.
+        if ("femur".equals(payload.weaponId())) {
+            FemurVisuals.impact(payload, point);
+            return;
+        }
+        // The carving knife draws its own hits and carve marks.
+        if ("carving_knife".equals(payload.weaponId())) {
+            CarvingKnifeVisuals.impact(payload, point);
+            return;
+        }
+        // So does the dragontooth cutlass.
+        if ("dragontooth_cutlass".equals(payload.weaponId())) {
+            DragonCutlassVisuals.impact(payload, point);
+            return;
+        }
+        // And the yeti tooth.
+        if ("yeti_tooth".equals(payload.weaponId())) {
+            YetiToothVisuals.impact(payload, point);
+            return;
         }
         if (!Config.ENABLE_WEAPON_SPECIAL_EFFECTS.getAsBoolean()) return;
         if (IMPACTS.size() >= 48) IMPACTS.removeFirst();
@@ -779,8 +914,6 @@ public final class MeleeWeaponVisuals {
             case "holy_blade" -> WeaponTargetImpactClient.Style.HOLY_CUT;
             case "templars_blade" -> WeaponTargetImpactClient.Style.TEMPLAR_CUT;
             case "forest_sword" -> WeaponTargetImpactClient.Style.FOREST_CUT;
-            case "yeti_tooth" -> WeaponTargetImpactClient.Style.FROST_CUT;
-            case "dragontooth_cutlass" -> WeaponTargetImpactClient.Style.DRAGON_CUT;
             case "galaxy_sword", "galaxy_dagger" -> WeaponTargetImpactClient.Style.GALAXY_CUT;
             case "infinity_blade", "infinity_dagger" -> WeaponTargetImpactClient.Style.INFINITY_CUT;
             case "neptunes_glaive", "broken_trident" -> WeaponTargetImpactClient.Style.TIDE_CUT;
@@ -927,7 +1060,7 @@ public final class MeleeWeaponVisuals {
 
     private static void ensureLevel(@Nullable ClientLevel level) {
         if (activeLevel == level) return;
-        IMPACTS.clear(); GROUND.clear(); RELEASES.clear(); HIT_SOUNDS.clear(); CHARGE_SPARKS.clear();
+        IMPACTS.clear(); GROUND.clear(); RELEASES.clear(); HIT_SOUNDS.clear();
         freeze = null;
         activeLevel = level;
     }

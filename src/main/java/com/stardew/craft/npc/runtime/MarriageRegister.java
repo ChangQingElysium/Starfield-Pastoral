@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.network.payload.OpenObjectDialoguePayload;
@@ -16,7 +17,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.level.block.Block;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -28,7 +28,7 @@ public final class MarriageRegister {
     private static final BlockPos BOOK = new BlockPos(50, 52, 21);
     private static final int FEE = 50_000;
     private record Question(UUID token, String partner, boolean cancel, int day) {}
-    private static final Map<UUID, Question> questions = new HashMap<>();
+    private static final Map<UUID, Question> questions = PlayerScopedState.track("MarriageRegister.questions", new HashMap<>());
     private MarriageRegister() {}
 
     @SubscribeEvent public static void nearRegister(PlayerTickEvent.Post event) {
@@ -94,6 +94,5 @@ public final class MarriageRegister {
         PacketDistributor.sendToPlayer(player, new OpenObjectDialoguePayload(component(key, "")));
     }
 
-    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e) { questions.remove(e.getEntity().getUUID()); }
     @SubscribeEvent public static void stop(ServerStoppedEvent e) { questions.clear(); }
 }

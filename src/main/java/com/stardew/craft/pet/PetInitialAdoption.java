@@ -1,5 +1,6 @@
 package com.stardew.craft.pet;
 
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.farm.FarmInstanceRegistry;
 import com.stardew.craft.player.PlayerDataManager;
@@ -17,7 +18,7 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 /** Old farms without an initial choice get one owner questionnaire per login, after other setup. */
 @EventBusSubscriber(modid = StardewCraft.MODID)
 public final class PetInitialAdoption {
-    private static final Set<UUID> pending = new HashSet<>();
+    private static final Set<UUID> pending = PlayerScopedState.track("PetInitialAdoption.pending", new HashSet<>());
     private PetInitialAdoption() {}
 
     public static boolean needed(ServerPlayer player) {
@@ -28,7 +29,7 @@ public final class PetInitialAdoption {
         if (event.getEntity() instanceof ServerPlayer player && needed(player)) pending.add(player.getUUID());
     }
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
-        pending.remove(event.getEntity().getUUID()); PetManagement.clear(event.getEntity().getUUID());
+        PetManagement.clear(event.getEntity().getUUID());
     }
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) { pending.clear(); }
     @SubscribeEvent public static void tick(ServerTickEvent.Post event) {

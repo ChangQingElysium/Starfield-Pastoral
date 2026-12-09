@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.core.BlockPos;
@@ -31,7 +32,7 @@ public final class NpcChunkForceManager {
                 helper.getEntityTickets().keySet().forEach(helper::removeAllTickets);
                 helper.getBlockTickets().keySet().forEach(helper::removeAllTickets);
             });
-    private static final Map<ServerLevel,Map<String,Lease>> LEVELS=new IdentityHashMap<>();
+    private static final Map<ServerLevel,Map<String,Lease>> LEVELS=ServerScopedState.track("NpcChunkForceManager.LEVELS", new IdentityHashMap<>());
     private NpcChunkForceManager() {}
     @SubscribeEvent public static void register(RegisterTicketControllersEvent event) { event.register(TICKETS); }
 

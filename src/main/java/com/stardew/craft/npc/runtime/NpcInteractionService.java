@@ -1,5 +1,14 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.server.ServerScopedState;
+import static com.stardew.craft.npc.runtime.NpcDialogueText.*;
+
+import static com.stardew.craft.npc.runtime.NpcQuestDelivery.*;
+
+import static com.stardew.craft.npc.runtime.NpcCourtshipService.*;
+
+import static com.stardew.craft.npc.runtime.NpcGiftRules.*;
+
 import com.stardew.craft.shop.IceCreamCounter;
 import com.stardew.craft.festival.desert.DesertFestivalVendorService;
 import com.stardew.craft.shop.BlacksmithService;
@@ -16,21 +25,13 @@ import com.stardew.craft.shop.ShopInteractionBindings;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
-import com.stardew.craft.item.quality.QualityHelper;
-import com.stardew.craft.item.trinket.StardewTrinketItem;
 import com.stardew.craft.gingerisland.BirdieTrades;
 import com.stardew.craft.emote.EmoteCatalog;
 import com.stardew.craft.emote.EmoteType;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
 import com.stardew.craft.book.BookPowerEffects;
-import com.stardew.craft.api.v1.item.StardewItemDataApi;
-import com.stardew.craft.core.ModTags;
-import com.stardew.craft.npc.data.NpcCapabilityProfile;
 import com.stardew.craft.npc.data.NpcDialoguePart;
-import com.stardew.craft.npc.data.NpcActivityCatalog;
 import com.stardew.craft.npc.data.NpcDataRegistry;
-import com.stardew.craft.npc.data.NpcScheduleDialogueSource;
 import com.stardew.craft.npc.data.NpcSocialRules;
 import com.stardew.craft.network.payload.EmoteBroadcastPayload;
 import com.stardew.craft.network.payload.OpenNpcDialogueScreenPayload;
@@ -41,7 +42,6 @@ import com.stardew.craft.time.StardewTimeManager;
 import com.stardew.craft.weather.WeatherManager;
 import com.stardew.craft.api.v1.npc.StardewNpcGifts;
 import com.stardew.craft.item.ModItems;
-import com.stardew.craft.network.payload.OpenObjectDialoguePayload;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
@@ -52,16 +52,11 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.UUID;
 
 @SuppressWarnings("null")
@@ -76,30 +71,10 @@ public final class NpcInteractionService {
     static final int DAYS_PER_YEAR = SEASONS_PER_YEAR * DAYS_PER_SEASON;
 
     private static final String[] WEEKDAY_SHORT = {"Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"};
-    private static final String STARDROP_TEA_ID = "stardewcraft:stardrop_tea";
-    private static final String GOLDEN_PUMPKIN_ID = "stardewcraft:golden_pumpkin";
-    private static final String MAGIC_ROCK_CANDY_ID = "stardewcraft:magic_rock_candy";
-    private static final String VANILLA_OBJECTS_RESOURCE = "data/stardewcraft/npc/vanilla/data/objects.json";
-    private static final Set<String> NON_GIFTABLE_TYPE_KEYS = Set.of(
-        "stardewcraft.type.tool",
-        "stardewcraft.type.weapon",
-        "stardewcraft.type.weapon.sword",
-        "stardewcraft.type.weapon.dagger",
-        "stardewcraft.type.weapon.club",
-        "stardewcraft.type.weapon.slingshot",
-        "stardewcraft.type.ring",
-        "stardewcraft.type.boots",
-        "stardewcraft.type.furniture",
-        "stardewcraft.type.special_furniture",
-        "stardewcraft.type.furniture_painting",
-        "stardewcraft.type.utility",
-        "stardewcraft.type.scarecrow",
-        "stardewcraft.type.special"
-    );
-    private static final Map<UUID, String> ACTIVE_DIALOGUE_NPC_BY_PLAYER = new HashMap<>();
-    private static final Map<String, Integer> ACTIVE_DIALOGUE_LOCK_COUNTS = new HashMap<>();
+    private static final Map<UUID, String> ACTIVE_DIALOGUE_NPC_BY_PLAYER = ServerScopedState.track("NpcInteractionService.ACTIVE_DIALOGUE_NPC_BY_PLAYER", new HashMap<>());
+    private static final Map<String, Integer> ACTIVE_DIALOGUE_LOCK_COUNTS = ServerScopedState.track("NpcInteractionService.ACTIVE_DIALOGUE_LOCK_COUNTS", new HashMap<>());
     private record DialogueBinding(net.minecraft.resources.ResourceKey<Level> dimension,UUID actor) {}
-    private static final Map<UUID,DialogueBinding> DIALOGUE_BINDINGS=new HashMap<>();
+    private static final Map<UUID,DialogueBinding> DIALOGUE_BINDINGS=ServerScopedState.track("NpcInteractionService.DIALOGUE_BINDINGS", new HashMap<>());
 
     /** Reading a dialogue has no arbitrary deadline; invalid actor/player contexts do. */
     public static void tickDialogueSessions(net.minecraft.server.MinecraftServer server) {
@@ -121,7 +96,6 @@ public final class NpcInteractionService {
             }
         }
     }
-    private static volatile Map<String, Boolean> vanillaObjectGiftabilityByName;
 
     private NpcInteractionService() {
     }
@@ -885,114 +859,13 @@ public final class NpcInteractionService {
         });
     }
 
-    private static boolean isLewis(String npcId) {
+    static boolean isLewis(String npcId) {
         return "lewis".equals(npcId == null ? "" : npcId.trim().toLowerCase(Locale.ROOT));
     }
 
     private static void markActiveFestivalDialogueSeen(ServerPlayer player, String npcId) {
         com.stardew.craft.festival.ActiveFestivalHandlers.getParticipating(player)
             .ifPresent(handler -> handler.onNpcDialogueSeen(player, npcId));
-    }
-
-    /** LostItemQuest.OnNpcSocialized accepts the lost item from the farmer's inventory. */
-    private static boolean returnLostItem(ServerPlayer player, StardewNpcEntity npc, String npcId, ItemStack held,
-                                          String questId, net.minecraft.world.item.Item item) {
-        var quests = com.stardew.craft.quest.QuestManager.of(player);
-        var quest = quests == null ? null : quests.getQuest(questId);
-        String itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(item).toString();
-        if (quest == null || !quest.matchesItemDelivery(npcId, itemId)) return false;
-        var inventory = player.getInventory();
-        int ordinarySlot = -1;
-        for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
-            if (inventory.getItem(slot).is(item)) {
-                ordinarySlot = slot;
-                break;
-            }
-        }
-        // LostItemQuest.OnNpcSocialized runs before NPC.tryToReceiveActiveObject.
-        if (ordinarySlot < 0 && !(isLewis(npcId) && held.is(ModItems.TRIMMED_LUCKY_PURPLE_SHORTS.get()))) {
-            return false;
-        }
-        if (!quests.deliverQuestItem(quest, player, npcId, itemId, 1)) return false;
-        if (ordinarySlot >= 0) {
-            inventory.removeItem(ordinarySlot, 1);
-        } else {
-            held.shrink(1);
-            if ("IslandSouth".equals(com.stardew.craft.gingerisland.IslandClimate.authoredCoast(player.level(), player.blockPosition()))) {
-                NpcDialogueEventData.get(player.server).activate(player.getUUID(),
-                        com.stardew.craft.gingerisland.ResortVisitors.LEWIS_SHORTS_DIALOGUE, 28);
-            }
-        }
-        inventory.setChanged();
-        showDeliveryReply(player, npc, npcId, quest);
-        return true;
-    }
-
-    /**
-     * 找到当前玩家已接受、未完成、未销毁、且 target NPC + itemId 与手上物品匹配的
-     * 交付任务。返回第一个匹配，没有则返回 null。
-     */
-    @javax.annotation.Nullable
-    private static com.stardew.craft.quest.StardewQuest findMatchingDeliveryQuest(
-            ServerPlayer player, String npcId, ItemStack held) {
-        if (held.isEmpty()) return null;
-        String itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(held.getItem()).toString();
-        com.stardew.craft.quest.QuestManager mgr = com.stardew.craft.quest.QuestManager.of(player);
-        if (mgr == null) return null;
-        for (com.stardew.craft.quest.StardewQuest q : mgr.getQuestLog()) {
-            if (q.matchesItemDelivery(npcId, itemId)
-                    && held.getCount() >= requiredDeliveryCount(q)) {
-                return q;
-            }
-        }
-        return null;
-    }
-
-    static int requiredDeliveryCount(com.stardew.craft.quest.StardewQuest quest) {
-        int total = quest.getTotalObjectiveCount();
-        if (total <= 1) {
-            return 1;
-        }
-        return Math.max(1, total - Math.max(0, quest.getCurrentObjectiveCount()));
-    }
-
-    /**
-     * 玩家在 "送X给Y完成任务?" 对话框点"是"后，服务端执行交付。
-     * 重新校验（手上还拿着、任务还在）后消耗物品 + 完成任务 + 播 SDV questComplete 音效。
-     */
-    public static void handleConfirmedQuestDelivery(ServerPlayer player, String npcId, String questId) {
-        Level level = player.level();
-        if (!(level instanceof ServerLevel serverLevel)) return;
-        StardewNpcEntity npcEntity = NpcSpawnManager.getTrackedNpc(serverLevel, npcId);
-        if (npcEntity != null && npcEntity.isSleepingOnSchedule()) return;
-
-        ItemStack held = player.getMainHandItem();
-        if (held.isEmpty()) held = player.getOffhandItem();
-        if (held.isEmpty()) return;
-
-        com.stardew.craft.quest.StardewQuest matching = findMatchingDeliveryQuest(player, npcId, held);
-        if (matching == null || !com.stardew.craft.quest.QuestDataLoader.idsEqual(matching.getId(), questId)) {
-            // 玩家在等对话框期间换了物品 / 改了任务 — 静默丢弃
-            return;
-        }
-
-        String itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(held.getItem()).toString();
-        int deliveryCount = requiredDeliveryCount(matching);
-        if (!com.stardew.craft.quest.QuestManager.of(player).deliverQuestItem(matching, player, npcId, itemId, deliveryCount)) {
-            return;
-        }
-        if (!player.getAbilities().instabuild) {
-            held.shrink(deliveryCount);
-        }
-
-        // SDV parity: "questComplete" — QuestCompletePayload.handleClient 会广播给
-        // 完成任务的玩家自己（在 QuestManager.cleanupDestroyed 发包时触发），
-        // 这里不再额外播声。
-
-        // 让 NPC 说一句感谢台词
-        if (npcEntity != null) {
-            showDeliveryReply(player, npcEntity, npcId, matching);
-        }
     }
 
     /**
@@ -1281,19 +1154,6 @@ public final class NpcInteractionService {
         syncFriendshipStatus(player, npcId, state, currentDayContext(level));
     }
 
-    public static boolean canBuyBouquet(ServerPlayer player) {
-        var friendships = NpcFriendshipDataManager.get(player.serverLevel()).getPointsForPlayer(player.getUUID());
-        return friendships.entrySet().stream().anyMatch(entry ->
-                entry.getValue() >= 8 * POINTS_PER_HEART && isDatableNpc(entry.getKey()));
-    }
-
-    static boolean isDatableNpc(String npcId) {
-        NpcCapabilityProfile profile = NpcDataRegistry.capabilities().get(npcId);
-        return com.stardew.craft.api.v1.npc.StardewNpcProfiles.resolve(npcId)
-                .map(definition -> definition.profile().datable())
-                .orElse(profile != null && profile.datable());
-    }
-
     public static int getMaxFriendshipPointsFor(String npcId) {
         return getMaxFriendshipPointsFor(npcId, null);
     }
@@ -1324,7 +1184,7 @@ public final class NpcInteractionService {
                 net.minecraft.sounds.SoundSource.NEUTRAL, 1, 1);
     }
 
-    private static void syncFriendshipStatus(ServerPlayer player,
+    static void syncFriendshipStatus(ServerPlayer player,
                                              String npcId,
                                              NpcFriendshipDataManager.FriendshipState state,
                                              DayContext dayContext) {
@@ -1345,7 +1205,7 @@ public final class NpcInteractionService {
         ));
     }
 
-    private static void grantConversationFriendship(String npcId,
+    static void grantConversationFriendship(String npcId,
                                                     NpcFriendshipDataManager.FriendshipState state,
                                                     DayContext dayContext,
                                                     String dialogueText,
@@ -1372,43 +1232,8 @@ public final class NpcInteractionService {
         state.addPoints(amount, getMaxFriendshipPointsFor(npcId, state));
     }
 
-    private static boolean isStardropTea(ItemStack held) {
-        return STARDROP_TEA_ID.equals(normalizeItemId(held));
-    }
 
-    private static boolean isAlwaysGiftableSpecial(ItemStack held) {
-        String id = normalizeItemId(held);
-        return STARDROP_TEA_ID.equals(id)
-            || GOLDEN_PUMPKIN_ID.equals(id)
-            || MAGIC_ROCK_CANDY_ID.equals(id);
-    }
 
-    public static boolean canBeGivenAsGift(ItemStack held) {
-        if (BirdieTrades.isQuestItem(held)) return false;
-        if (held.isEmpty()) {
-            return false;
-        }
-        if (held.is(ModItems.MERMAIDS_PENDANT.get()) || held.is(ModItems.VOID_GHOST_PENDANT.get()) || isAlwaysGiftableSpecial(held)) {
-            return true;
-        }
-        if (held.is(ModTags.Items.TOOLS)) {
-            return false;
-        }
-
-        String typeKey = StardewItemDataApi.getTypeKey(held);
-        if (!typeKey.isBlank()) {
-            String normalizedTypeKey = typeKey.trim().toLowerCase(Locale.ROOT);
-            if (normalizedTypeKey.startsWith("stardewcraft.tool.")
-                    || NON_GIFTABLE_TYPE_KEYS.contains(normalizedTypeKey)) {
-                return false;
-            }
-        } else {
-            return false;
-        }
-
-        Boolean vanillaGiftability = findVanillaObjectGiftability(held);
-        return vanillaGiftability == null || vanillaGiftability;
-    }
 
     private static String serializeGiftItemDisplayName(ItemStack held, ServerLevel level) {
         try {
@@ -1419,290 +1244,22 @@ public final class NpcInteractionService {
         }
     }
 
-    private static Boolean findVanillaObjectGiftability(ItemStack held) {
-        Map<String, Boolean> giftabilityByName = vanillaObjectGiftabilityByName;
-        if (giftabilityByName == null) {
-            giftabilityByName = loadVanillaObjectGiftabilityByName();
-            vanillaObjectGiftabilityByName = giftabilityByName;
-        }
-        if (giftabilityByName.isEmpty()) {
-            return null;
-        }
 
-        ResourceLocation itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(held.getItem());
-        String path = itemId.getPath();
-        Boolean found = giftabilityByName.get(normalizeVanillaObjectName(path));
-        if (found != null) {
-            return found;
-        }
-        if (path.endsWith("_item")) {
-            found = giftabilityByName.get(normalizeVanillaObjectName(path.substring(0, path.length() - "_item".length())));
-        }
-        return found;
+
+
+    public static boolean canBeGivenAsGift(ItemStack held) {
+        return NpcGiftRules.canBeGivenAsGift(held);
     }
 
-    private static Map<String, Boolean> loadVanillaObjectGiftabilityByName() {
-        try (InputStream stream = NpcInteractionService.class.getClassLoader().getResourceAsStream(VANILLA_OBJECTS_RESOURCE)) {
-            if (stream == null) {
-                return Collections.emptyMap();
-            }
-            try (InputStreamReader reader = new InputStreamReader(stream, StandardCharsets.UTF_8)) {
-                JsonObject root = JsonParser.parseReader(reader).getAsJsonObject();
-                Map<String, Boolean> out = new HashMap<>();
-                for (Map.Entry<String, JsonElement> entry : root.entrySet()) {
-                    if (!entry.getValue().isJsonObject()) {
-                        continue;
-                    }
-                    JsonObject objectData = entry.getValue().getAsJsonObject();
-                    boolean canBeGift = !objectData.has("CanBeGivenAsGift")
-                            || objectData.get("CanBeGivenAsGift").getAsBoolean();
-                    String normalizedKey = normalizeVanillaObjectName(entry.getKey());
-                    if (!normalizedKey.isBlank()) {
-                        out.put(normalizedKey, canBeGift);
-                    }
-                    if (objectData.has("Name") && objectData.get("Name").isJsonPrimitive()) {
-                        String normalizedName = normalizeVanillaObjectName(objectData.get("Name").getAsString());
-                        if (!normalizedName.isBlank()) {
-                            out.merge(normalizedName, canBeGift, (oldValue, newValue) -> oldValue && newValue);
-                        }
-                    }
-                }
-                return Collections.unmodifiableMap(out);
-            }
-        } catch (Exception exception) {
-            return Collections.emptyMap();
-        }
-    }
-
-    private static String normalizeVanillaObjectName(String raw) {
-        if (raw == null || raw.isBlank()) {
-            return "";
-        }
-        StringBuilder normalized = new StringBuilder(raw.length());
-        for (int i = 0; i < raw.length(); i++) {
-            char c = Character.toLowerCase(raw.charAt(i));
-            if (Character.isLetterOrDigit(c)) {
-                normalized.append(c);
-            }
-        }
-        return normalized.toString();
-    }
-
-    private static boolean isProposalPendant(ItemStack held, String npcId) {
-        return held.is(ModItems.MERMAIDS_PENDANT.get())
-                || ("krobus".equals(npcId) && held.is(ModItems.VOID_GHOST_PENDANT.get()));
+    /** Read-only gift taste for display layers: 0 loved, 1 liked, 2 neutral, 3 disliked, 4 hated. */
+    public static int giftTasteOrdinalForDisplay(ItemStack held, String npcId) {
+        return NpcGiftRules.giftTasteOrdinalForDisplay(held, npcId);
     }
 
     static boolean canOfferGift(ServerPlayer player, String npcId, ItemStack held) {
         if (!"krobus".equals(npcId) || !held.is(ModItems.VOID_GHOST_PENDANT.get())) return canBeGivenAsGift(held);
         String reason = roommateRefusal(player);
         return reason == null || relationshipLine(dialogueSheet(player, npcId), reason, "RejectRoommateProposal", null) != null;
-    }
-
-    private static String roommateRefusal(ServerPlayer player) {
-        var data = NpcFriendshipDataManager.get(player.serverLevel());
-        var id = player.getUUID();
-        if ("krobus".equals(data.committedPartner(id))) return "RejectRoommateProposal_AlreadyAccepted";
-        if (data.isClaimed("krobus")) return "RejectRoommateProposal_NpcWithSomeoneElse";
-        if (data.hasCommitment(id)) return "RejectRoommateProposal_PlayerWithSomeoneElse";
-        var state = data.get(id, "krobus");
-        if (state == null || state.points() < 2500) return "RejectRoommateProposal_LowFriendship";
-        return NpcMarriage.hasUpgradedHome(player) ? null : "RejectRoommateProposal_SmallHouse";
-    }
-
-    private static GiftProcessResult offerRoommatePendant(ServerPlayer player, ItemStack held, String npcId,
-                                                         NpcFriendshipDataManager.FriendshipState state) {
-        var gift = held.copy();
-        var data = NpcFriendshipDataManager.get(player.serverLevel());
-        var home = NpcMarriage.proposalHome(player);
-        String reason = roommateRefusal(player);
-        if (reason != null) return GiftProcessResult.rejected(
-                relationshipLine(dialogueSheet(player, npcId), reason, "RejectRoommateProposal", null),
-                gift, StardewNpcGifts.Status.REJECTED_RELATIONSHIP, state.points());
-        if (home == null || !data.engage(player.getUUID(), npcId, NpcMarriage.nextWeddingDay(player), home.getInstanceId()))
-            return GiftProcessResult.rejected(null, gift, StardewNpcGifts.Status.REJECTED_RELATIONSHIP, state.points());
-        var topics = NpcDialogueEventData.get(player.server);
-        topics.replaceCurrentDialogue(player.getUUID(), npcId, "stardewcraft.marriage.krobus0");
-        topics.removeRelationshipTopic(player.getUUID(), datingTopic(npcId));
-        state.clearDeferredDailyDialogue();
-        int before = state.points();
-        state.addPoints(1, getMaxFriendshipPointsFor(npcId, state));
-        held.shrink(1);
-        return new GiftProcessResult("stardewcraft.marriage.krobus_accept", gift, StardewNpcGifts.Status.RELATIONSHIP_CHANGED,
-                null, "", false, state.points() - before, state.points());
-    }
-
-    private static GiftProcessResult offerPendant(ServerPlayer player, ItemStack held, String npcId,
-                                                  NpcFriendshipDataManager.FriendshipState state) {
-        var data = NpcFriendshipDataManager.get(player.serverLevel());
-        int before = state.points();
-        var gift = held.copy();
-        boolean accepted = false;
-        String reply;
-        var sheet = dialogueSheet(player, npcId);
-        var partner = data.committedPartner(player.getUUID());
-        boolean male = com.stardew.craft.api.v1.npc.StardewNpcProfiles.resolve(npcId)
-                .map(def -> def.profile().gender() == 0).orElse(true);
-        var home = NpcMarriage.proposalHome(player);
-        boolean objectRefusal = false;
-        if (npcId.equals(partner)) {
-            reply = relationshipLine(sheet, "RejectMermaidPendant_AlreadyAccepted_" + (state.isMarried() ? "Married" : "Engaged"),
-                    "RejectMermaidPendant_AlreadyAccepted", null);
-        } else if (data.hasCommitment(player.getUUID())) {
-            boolean married = data.marriedPartnerKey(player.getUUID()) != null;
-            int line = (married ? 3967 : 3965) + player.getRandom().nextInt(2);
-            reply = relationshipLine(sheet, "RejectMermaidPendant_PlayerWithSomeoneElse", "RejectMermaidPendant", pendantLine(line, male));
-        } else if (!isDatableNpc(npcId) || data.isClaimed(npcId) || state.isDivorced() || before < 1500) {
-            objectRefusal = player.getRandom().nextBoolean();
-            String key = !isDatableNpc(npcId) ? "NotDatable" : state.isDivorced() ? "Divorced"
-                    : data.isClaimed(npcId) ? "NpcWithSomeoneElse" : "Under8Hearts";
-            reply = relationshipLine(sheet, "RejectMermaidPendant_" + key, "RejectMermaidPendant",
-                    male ? "stardewcraft.marriage.unavailable" : pendantLine(3970, false));
-        } else if (before < 2500) {
-            boolean again = state.wasProposalRejected();
-            int line = (again ? 3974 : 3972) + player.getRandom().nextInt(2);
-            reply = relationshipLine(sheet, "RejectMermaidPendant_Under10Hearts", again ? "RejectMermaidPendant" : null,
-                    pendantLine(line, male));
-            if (again) reply = relationshipLine(sheet, "RejectMermaidPendant_Under10Hearts_AskedAgain", null, reply);
-            state.rejectProposal(getMaxFriendshipPointsFor(npcId, state));
-        } else if (home == null) {
-            objectRefusal = player.getRandom().nextBoolean();
-            reply = relationshipLine(sheet, "RejectMermaidPendant_NeedHouseUpgrade", "RejectMermaidPendant",
-                    "stardewcraft.marriage.need_home");
-        } else {
-            accepted = data.engage(player.getUUID(), npcId, NpcMarriage.nextWeddingDay(player), home.getInstanceId());
-            reply = accepted ? "stardewcraft.marriage.accept" : "stardewcraft.marriage.unavailable";
-            if (accepted) {
-                if (player.server.isDedicatedServer() || player.server.getPlayerCount() > 1) {
-                    var display = com.stardew.craft.api.v1.npc.StardewNpcDisplays.resolve(npcId);
-                    var name = display == null ? Component.literal(npcId) : Component.translatable(display.nameTranslationKey());
-                    player.server.getPlayerList().broadcastSystemMessage(Component.translatable(
-                            "stardewcraft.marriage.chat_engaged", com.stardew.craft.player.PlayerDisplayName.get(player), name), false);
-                }
-                state.addPoints(1, getMaxFriendshipPointsFor(npcId, state));
-                var topics = NpcDialogueEventData.get(player.server);
-                // engagementResponse clears CurrentDialogue before pushing the fiancé's first personal line.
-                topics.replaceCurrentDialogue(player.getUUID(),npcId,engagementDialogue(sheet,0));
-                state.clearDeferredDailyDialogue();
-                topics.removeRelationshipTopic(player.getUUID(), datingTopic(npcId));
-                if (!player.getAbilities().instabuild) {
-                    held.shrink(1);
-                }
-            }
-        }
-        if (objectRefusal) {
-            var display = com.stardew.craft.api.v1.npc.StardewNpcDisplays.resolve(npcId);
-            var name = display == null ? Component.literal(npcId) : Component.translatable(display.nameTranslationKey());
-            PacketDistributor.sendToPlayer(player, new OpenObjectDialoguePayload(Component.translatable("stardewcraft.marriage.declined", name)));
-            reply = null;
-        }
-        return new GiftProcessResult(reply, gift, accepted ? StardewNpcGifts.Status.RELATIONSHIP_CHANGED
-                : StardewNpcGifts.Status.REJECTED_RELATIONSHIP, null, "", false, state.points() - before, state.points());
-    }
-
-    private static String relationshipLine(JsonObject sheet, String key, String alternate, String fallback) {
-        String reply = resolveDialogueTextByKey(sheet, key, currentDayKey());
-        if (reply == null && alternate != null) reply = resolveDialogueTextByKey(sheet, alternate, currentDayKey());
-        return reply == null ? fallback : reply;
-    }
-
-    private static String pendantLine(int line, boolean male) {
-        return switch (line) {
-            case 3972 -> "stardewcraft.marriage.need_home";
-            case 3973 -> "stardewcraft.marriage.low";
-            case 3974 -> "stardewcraft.marriage.again";
-            case 3965, 3966, 3968, 3975 -> "stardewcraft.marriage.line_" + line + (male ? "_male" : "_female");
-            default -> "stardewcraft.marriage.line_" + line;
-        };
-    }
-
-    private static GiftProcessResult offerBouquet(ServerPlayer player, net.minecraft.world.entity.Entity npc,
-                                                  ItemStack held, String npcId, NpcFriendshipDataManager.FriendshipState state) {
-        boolean wilted = held.is(ModItems.WILTED_BOUQUET.get());
-        boolean datable = isDatableNpc(npcId);
-        boolean claimed = NpcFriendshipDataManager.get(player.serverLevel()).isClaimed(npcId);
-        boolean accepted = datable && !state.isDivorced() && (wilted
-                ? state.isDating() && !state.isMarried()
-                : !claimed && !state.isDating() && state.points() >= 2000);
-        int before = state.points();
-        var gift = held.copy();
-        var sheet = dialogueSheet(player, npcId);
-        Component name = npc.getName();
-        String dialogue = null;
-        String notice = null;
-
-        if (accepted) {
-            var topics = NpcDialogueEventData.get(player.server);
-            String topic = datingTopic(npcId);
-            int emote = 20;
-            if (wilted) {
-                state.endDating();
-                topics.replaceCurrentDialogue(player.getUUID(), npcId, null);
-                state.clearDeferredDailyDialogue();
-                topics.removeRelationshipTopic(player.getUUID(), topic);
-                dialogue = resolveDialogueTextByKey(sheet, "breakUp", currentDayKey());
-                player.displayClientMessage(Component.translatable("stardewcraft.bouquet.ended", name), true);
-                emote = switch (npcId) {
-                    case "maru", "haley" -> 12;
-                    case "shane", "alex" -> -1;
-                    default -> 28;
-                };
-            } else {
-                state.beginDating();
-                state.addPoints(BookPowerEffects.applyFriendshipGain(PlayerDataManager.getPlayerData(player), 25),
-                        getMaxFriendshipPointsFor(npcId, state));
-                topics.activate(player.getUUID(), topic);
-                topics.activate(player.getUUID(), "dating");
-                dialogue = bouquetReply(player, npcId, sheet, "AcceptBouquet", null, 3962);
-                if (dialogue.startsWith("stardewcraft.bouquet.line_")) {
-                    var first = new NpcDialoguePart(dialogue, 0, 2);
-                    topics.queueDialogue(player.getUUID(), npcId, first.next().reference());
-                    dialogue = first.reference();
-                }
-            }
-            if (!player.getAbilities().instabuild) held.shrink(1);
-            if (emote >= 0) PacketDistributor.sendToPlayersTrackingEntity(npc, new EmoteBroadcastPayload(npc.getId(), emote));
-            if (player.server.isDedicatedServer() || player.server.getPlayerCount() > 1) {
-                String key = wilted ? "stardewcraft.bouquet.chat_breakup" : "stardewcraft.bouquet.chat_dating";
-                player.server.getPlayerList().broadcastSystemMessage(Component.translatable(key,
-                        com.stardew.craft.player.PlayerDisplayName.get(player), name), false);
-            }
-        } else if (wilted) {
-            notice = "stardewcraft.bouquet.meaningless";
-        } else if ((!datable || claimed && state.weddingDay() == 0) && player.getRandom().nextBoolean()) {
-            notice = "stardewcraft.bouquet.cannot_date";
-        } else if (!datable || claimed && state.weddingDay() == 0) {
-            dialogue = bouquetReply(player, npcId, sheet, datable ? "RejectBouquet_NpcAlreadyMarried" : "RejectBouquet_NotDatable", "RejectBouquet", 3956);
-        } else if (state.isDating()) {
-            dialogue = resolveDialogueTextByKey(sheet, "RejectBouquet_AlreadyAccepted_" + (state.isMarried() ? "Married" : state.weddingDay() > 0 ? "Engaged" : "Dating"), currentDayKey());
-            if (dialogue == null) dialogue = resolveDialogueTextByKey(sheet, "RejectBouquet_AlreadyAccepted", currentDayKey());
-            if (dialogue == null) notice = "stardewcraft.bouquet.already_dating";
-        } else if (state.isDivorced()) {
-            dialogue = relationshipLine(sheet, "RejectBouquet_Divorced", "RejectBouquet", "stardewcraft.bouquet.divorced");
-        } else if (before < 1000) {
-            dialogue = bouquetReply(player, npcId, sheet, "RejectBouquet_VeryLowHearts", "RejectBouquet", 3958);
-        } else {
-            dialogue = bouquetReply(player, npcId, sheet, "RejectBouquet_LowHearts", "RejectBouquet", 3960);
-        }
-        if (notice != null) PacketDistributor.sendToPlayer(player,
-                new OpenObjectDialoguePayload(Component.translatable(notice, name)));
-        return new GiftProcessResult(dialogue, gift, accepted ? StardewNpcGifts.Status.RELATIONSHIP_CHANGED
-                : StardewNpcGifts.Status.REJECTED_RELATIONSHIP, null, "", false, state.points() - before, state.points());
-    }
-
-    private static String bouquetReply(ServerPlayer player, String npcId, JsonObject sheet, String key,
-                                       String alternate, int firstSourceLine) {
-        String text = resolveDialogueTextByKey(sheet, key, currentDayKey());
-        if (text == null && alternate != null) text = resolveDialogueTextByKey(sheet, alternate, currentDayKey());
-        if (text != null) return text;
-        int line = firstSourceLine + player.getRandom().nextInt(2);
-        boolean gendered = line == 3957 || line == 3959 || line >= 3962;
-        int gender = com.stardew.craft.api.v1.npc.StardewNpcProfiles.resolve(npcId)
-                .map(definition -> definition.profile().gender()).orElseGet(() -> {
-                    var profile = NpcDataRegistry.capabilities().get(npcId);
-                    return profile == null ? 0 : profile.gender();
-                });
-        return "stardewcraft.bouquet.line_" + line + (gendered ? (gender == 0 ? "_male" : "_female") : "");
     }
 
     // NPC.tryToReceiveActiveObject. The core relationship system currently supports dating.
@@ -1825,11 +1382,6 @@ public final class NpcInteractionService {
         syncFriendshipStatus(player,spouse,spouseState,day);
     }
 
-    static boolean weeklyGiftLimitBlocks(int giftsThisWeek, boolean birthday) {
-        // NPC.tryToReceiveActiveObject: birthdays bypass GiftsThisWeek < 2,
-        // while the separate GiftsToday check still applies.
-        return giftsThisWeek >= 2 && !birthday;
-    }
 
     private static com.stardew.craft.api.v1.npc.StardewNpcFriendshipSnapshot
             friendshipSnapshot(
@@ -1846,637 +1398,20 @@ public final class NpcInteractionService {
                 Math.max(0, state.dialogueInteractionsToday()));
     }
 
-    /** Read-only gift taste for display layers: 0 loved, 1 liked, 2 neutral, 3 disliked, 4 hated. */
-    public static int giftTasteOrdinalForDisplay(ItemStack held, String npcId) {
-        return getGiftTasteForThisItem(held, npcId).taste().ordinal();
-    }
-
-    private static GiftTasteResult getGiftTasteForThisItem(ItemStack held, String npcId) {
-        String key = normalizeItemId(held);
-        if (STARDROP_TEA_ID.equals(key)) {
-            return new GiftTasteResult(GiftTaste.LOVED, "stardrop_tea_special");
-        }
 
 
-        // 1. NPC-specific item match (highest priority)
-        JsonObject npcTastes = NpcDataRegistry.tastes().get(npcId);
-        GiftTaste npcResult = findTasteInTable(npcTastes, key);
-        if (npcResult != null) {
-            return new GiftTasteResult(npcResult, "npc");
-        }
 
-        // 2. NPC-specific category match
-        String itemCategory = resolveItemCategory(held);
-        if (itemCategory != null) {
-            GiftTaste npcCatResult = findTasteByCategory(npcTastes, itemCategory);
-            if (npcCatResult != null) {
-                return new GiftTasteResult(npcCatResult, "npc-category");
-            }
-        }
 
-        if (npcTastes != null && npcTastes.has("use_vanilla_tastes") && npcTastes.get("use_vanilla_tastes").getAsBoolean()) {
-            var original = VanillaGiftTasteResolver.resolve(held, npcId);
-            if (original != null) return new GiftTasteResult(fromVanillaTaste(original.taste()), original.source());
-        }
 
-        // 3. Universal item match
-        JsonObject universalTastes = NpcDataRegistry.tastes().get("universal");
-        GiftTaste universalResult = findTasteInTable(universalTastes, key);
-        if (universalResult != null) {
-            return new GiftTasteResult(universalResult, "universal");
-        }
 
-        // 4. Universal category match
-        if (itemCategory != null) {
-            GiftTaste univCatResult = findTasteByCategory(universalTastes, itemCategory);
-            if (univCatResult != null) {
-                return new GiftTasteResult(univCatResult, "universal-category");
-            }
-        }
 
-        VanillaGiftTasteResolver.Result vanillaResult = VanillaGiftTasteResolver.resolve(held, npcId);
-        if (vanillaResult != null) {
-            return new GiftTasteResult(fromVanillaTaste(vanillaResult.taste()), vanillaResult.source());
-        }
-
-        return new GiftTasteResult(GiftTaste.NEUTRAL, "fallback-neutral");
-    }
-
-    private static GiftTaste fromVanillaTaste(VanillaGiftTasteResolver.Taste taste) {
-        return switch (taste) {
-            case LOVED -> GiftTaste.LOVED;
-            case LIKED -> GiftTaste.LIKED;
-            case NEUTRAL -> GiftTaste.NEUTRAL;
-            case DISLIKED -> GiftTaste.DISLIKED;
-            case HATED -> GiftTaste.HATED;
-        };
-    }
-
-    private static GiftTaste findTasteInTable(JsonObject tastes, String key) {
-        if (containsTaste(tastes, "loved", key)) {
-            return GiftTaste.LOVED;
-        }
-        if (containsTaste(tastes, "liked", key)) {
-            return GiftTaste.LIKED;
-        }
-        if (containsTaste(tastes, "neutral", key)) {
-            return GiftTaste.NEUTRAL;
-        }
-        if (containsTaste(tastes, "disliked", key)) {
-            return GiftTaste.DISLIKED;
-        }
-        if (containsTaste(tastes, "hated", key)) {
-            return GiftTaste.HATED;
-        }
-        return null;
-    }
-
-    private static boolean containsTaste(JsonObject tastes, String category, String itemId) {
-        if (tastes == null || !tastes.has(category) || !tastes.get(category).isJsonArray()) {
-            return false;
-        }
-        JsonArray arr = tastes.getAsJsonArray(category);
-        for (JsonElement el : arr) {
-            if (el.isJsonPrimitive() && itemId.equals(el.getAsString().toLowerCase(Locale.ROOT))) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Check taste table for category-based entries.
-     * Checks "loved_categories", "liked_categories", etc. arrays against the item's category tag.
-     */
-    private static GiftTaste findTasteByCategory(JsonObject tastes, String category) {
-        if (tastes == null || category == null) {
-            return null;
-        }
-        if (containsTaste(tastes, "loved_categories", category)) return GiftTaste.LOVED;
-        if (containsTaste(tastes, "hated_categories", category)) return GiftTaste.HATED;
-        if (containsTaste(tastes, "liked_categories", category)) return GiftTaste.LIKED;
-        if (containsTaste(tastes, "disliked_categories", category)) return GiftTaste.DISLIKED;
-        if (containsTaste(tastes, "neutral_categories", category)) return GiftTaste.NEUTRAL;
-        return null;
-    }
-
-    /**
-     * Resolve item category from NBT custom data tag "StardewCategory".
-     * Returns a lowercase category string (e.g. "fish", "gem", "cooking", "archaeology")
-     * or null if no category is set.
-     */
-    private static String resolveItemCategory(ItemStack held) {
-        if (held.isEmpty()) return null;
-        net.minecraft.world.item.component.CustomData customData =
-            held.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
-                              net.minecraft.world.item.component.CustomData.EMPTY);
-        net.minecraft.nbt.CompoundTag tag = customData.copyTag();
-        if (tag.contains("StardewCategory")) {
-            String cat = tag.getString("StardewCategory");
-            return (cat != null && !cat.isBlank()) ? cat.toLowerCase(Locale.ROOT) : null;
-        }
-        return null;
-    }
-
-    private static void faceForConversation(StardewNpcEntity npc, ServerPlayer player, Runnable showDialogue) {
+    static void faceForConversation(StardewNpcEntity npc, ServerPlayer player, Runnable showDialogue) {
         // Character.faceTowardFarmerForPeriod leaves a stationary sprite animation playing.
         if (npc.continuesActivityDuringConversation()) {
             showDialogue.run();
         } else {
             npc.facePlayerTemporarily(player, 60, showDialogue);
         }
-    }
-
-    private static String resolveScheduleDialogue(ServerPlayer player, ServerLevel level, StardewNpcEntity npc, String npcId) {
-        NpcRuntimeState runtimeState = NpcRuntimeDataManager.get(level).states().get(npcId);
-        if (runtimeState == null || SpousePatio.POINT.equals(runtimeState.namedPointId())) {
-            return "";
-        }
-        var resortGuest = ResortGuest.of(npcId);
-        boolean onHoliday = resortGuest != null && "island".equals(runtimeState.activeScheduleKey())
-                && com.stardew.craft.gingerisland.IslandClimate.contains(level.dimension(),npc.blockPosition());
-        var dialogueSheet = onHoliday ? NpcDataRegistry.dialogues().get(npcId) : null;
-        var resortEntries = dialogueSheet != null && dialogueSheet.has("entries")
-                ? dialogueSheet.getAsJsonObject("entries") : new JsonObject();
-        String beachGreeting = resortEntries.has("Resort") ? resortEntries.get("Resort").getAsString() : "";
-        if (onHoliday) {
-            int minutes = com.stardew.craft.time.StardewTimeManager.get().getCurrentTime();
-            if (minutes >= 1080 && resortEntries.has("Resort_Leaving")) return resortEntries.get("Resort_Leaving").getAsString();
-            if (minutes < 720 || resortGuest.hasIslandAttire(level, npcId) && !npc.wearsBeachAttire() && minutes < 1050)
-                return resortEntries.has("Resort_Entering") ? resortEntries.get("Resort_Entering").getAsString() : beachGreeting;
-        }
-        String behavior = runtimeState.routeBehaviorToken();
-        String prefix = "dialogue:";
-        if (behavior == null) return beachGreeting;
-        var event = npc.getScheduleActivityEvent();
-        var activity = NpcActivityCatalog.find(npcId, behavior);
-        boolean performing = activity != null && activityDialogueReady(event, activity.id(),
-                runtimeState.namedPointId(), level.getGameTime());
-        for (String token : behavior.split(" ")) {
-            if (!token.startsWith(prefix)) continue;
-            if (activity != null ? !performing : !NpcCentralMovementService.hasReachedScheduleTarget(level, npc, runtimeState))
-                return beachGreeting;
-            String line = resolveScheduleLine(player, token.substring(prefix.length()));
-            return line.isBlank() ? beachGreeting : line;
-        }
-        if (com.stardew.craft.farm.FarmhouseUpgrades.ROBIN_WORK_POINT.equals(runtimeState.namedPointId())) {
-            var work = com.stardew.craft.farm.FarmhouseUpgrades.activeRobinWork(level);
-            if (work == null || npc.position().distanceToSqr(work.position()) > .01) return beachGreeting;
-            return work.daysLeft() == 1 ? "stardewcraft.robin.construction.tomorrow"
-                    : "stardewcraft.robin.construction.working";
-        }
-        if (performing && !activity.dialogue().isBlank()) return resolveScheduleLine(player, activity.dialogue());
-        return beachGreeting;
-    }
-
-    static boolean activityDialogueReady(net.minecraft.nbt.CompoundTag event, String definition, String point, long now) {
-        return definition.equals(event.getString("definition")) && point.equals(event.getString("point"))
-                && !event.contains("exit") && now - event.getLong("start") >= event.getInt("enterTicks");
-    }
-
-    private static String nextScheduleDialogue(ServerPlayer player, String npcId, String line) {
-        if (line.isEmpty()) return line;
-        var first = NpcDialoguePart.parse(line);
-        String checkpoint = "";
-        // The resort saves the chosen translation key with the day's activity.
-        String prefix = "stardewcraft.npc." + npcId + ".";
-        if (line.startsWith(prefix + "resort")) {
-            var sheet = NpcDataRegistry.dialogues().get(npcId);
-            if (sheet == null || !(sheet.get("interactions") instanceof JsonObject sequences)) return line;
-            String key = findKeyCaseInsensitive(sequences, line.substring(prefix.length()));
-            if (key == null) return line;
-            first = new NpcDialoguePart(line, 0, sequences.getAsJsonObject(key).get("count").getAsInt());
-            var state = NpcRuntimeDataManager.get(player.serverLevel()).states().get(npcId);
-            if (state != null) checkpoint = "/" + state.scheduleCheckpoint();
-        }
-        if (first == null) return line;
-        var runtime = NpcRuntimeDataManager.get(player.serverLevel()).states().get(npcId);
-        if (runtime != null && runtime.activeScheduleKey().startsWith("marriage")) {
-            // The same line can start a fresh conversation at several stops on a single outing.
-            checkpoint = "/" + runtime.scheduleNodeIndex();
-        }
-        String route = npcId + "/schedule/" + first.translationKey() + checkpoint;
-        var events = NpcDialogueEventData.get(player.server);
-        String continuation = events.takeQueuedDialogue(player.getUUID(), route);
-        if (!continuation.isEmpty()) return continuation;
-        var next = first.next();
-        if (next != null) events.queueDialogue(player.getUUID(), route, next.reference());
-        return first.reference();
-    }
-
-    private static String resolveScheduleLine(ServerPlayer player, String value) {
-        if (!value.startsWith(NpcScheduleDialogueSource.PREFIX)) return value;
-        String text = NpcScheduleDialogueSource.resolve(value, player.clientInformation().language());
-        if (text.isBlank()) return "";
-        String encoded = OpenNpcDialogueScreenPayload.directText(text);
-        return encoded.length() <= 32767 ? encoded : "";
-    }
-
-    static String groupDatingKey(ServerPlayer player, String npcId, NpcDialogueEventData topics, boolean cold) {
-        String prefix = cold ? "dumped_" : "secondChance_";
-        for (String group : java.util.List.of("Girls", "Guys")) {
-            String key = prefix + group;
-            if (topics.activeKeys(player.getUUID(), npcId).contains(key)
-                    && resolveDialogueTextByKey(dialogueSheet(player, npcId), key, currentDayKey()) != null) return key;
-        }
-        return null;
-    }
-
-    private static boolean tryGroupDatingReaction(ServerPlayer player, StardewNpcEntity npc,
-                                                  NpcFriendshipDataManager.FriendshipState state, DayContext day,
-                                                  NpcDialogueEventData topics) {
-        var id = player.getUUID();
-        String npcId = npc.getNpcId();
-        String refusal = groupDatingKey(player, npcId, topics, true);
-        boolean cold = refusal != null;
-        String key = cold ? refusal : groupDatingKey(player, npcId, topics, false);
-        if (key == null) return false;
-        if (WeatherManager.isGreenRainAt(player.serverLevel(), npc.blockPosition())) return false;
-        String text = resolveDialogueTextByKey(dialogueSheet(player, npcId), key, day.dayKey());
-        if (text == null) return false;
-        faceForConversation(npc, player, () -> {
-            if (currentDayKey() != day.dayKey() || !topics.activeKeys(id, npcId).contains(key)) return;
-            if (!cold) topics.markConsumed(id, npcId, key);
-            grantConversationFriendship(npcId, state, day, text, player);
-            NpcFriendshipDataManager.get(player.serverLevel()).setDirty();
-            NpcFriendshipRewardService.applyEligibleRewards(player, npcId, state.points());
-            syncFriendshipStatus(player, npcId, state, day);
-            com.stardew.craft.quest.StardewQuestEvents.fireNpcSocialized(player, npcId);
-            sendDialoguePacket(player, npcId, text, state.points());
-        });
-        return true;
-    }
-
-    private static String datingTopic(String npcId) {
-        return "dating_" + Character.toUpperCase(npcId.charAt(0)) + npcId.substring(1);
-    }
-
-    static String engagementDialogue(JsonObject sheet, int variant) {
-        if (sheet == null || !sheet.has("engagement") || !sheet.get("engagement").isJsonArray()) return null;
-        var entries = sheet.getAsJsonArray("engagement");
-        return variant < entries.size() && entries.get(variant).isJsonPrimitive() ? entries.get(variant).getAsString() : null;
-    }
-
-    // A personal dating topic may replace the bouquet continuation after today's greeting.
-    private static boolean tryDatingReaction(ServerPlayer player, StardewNpcEntity npc,
-                                                NpcFriendshipDataManager.FriendshipState state, DayContext day,
-                                                NpcDialogueEventData topics) {
-        var id = player.getUUID();
-        String npcId = npc.getNpcId();
-        String topic = datingTopic(npcId);
-        if (WeatherManager.isGreenRainAt(player.serverLevel(), npc.blockPosition())) return false;
-        String queued = topics.peekQueuedDialogue(id, npcId);
-        var part = NpcDialoguePart.parse(queued);
-        if (!queued.isEmpty() && (part == null || !part.translationKey().startsWith("stardewcraft.bouquet.line_"))) {
-            return false;
-        }
-
-        for (String key : topics.activeKeys(id, npcId)) {
-            if (!key.equals(topic) && !key.equals(topic + "_memory_oneday")) continue;
-            String text = resolveDialogueTextByKey(dialogueSheet(player, npcId), key, day.dayKey());
-            if (text == null) continue;
-            faceForConversation(npc, player, () -> {
-                // A turn can be interrupted or queue two clicks before it finishes.
-                if (!state.isDating() || currentDayKey() != day.dayKey() || !topics.activeKeys(id, npcId).contains(key)) return;
-                topics.markConsumed(id, npcId, key);
-                if (!queued.isEmpty() && queued.equals(topics.peekQueuedDialogue(id, npcId))) topics.clearQueuedDialogue(id, npcId);
-                grantConversationFriendship(npcId, state, day, text, player);
-                NpcFriendshipDataManager.get(player.serverLevel()).setDirty();
-                NpcFriendshipRewardService.applyEligibleRewards(player, npcId, state.points());
-                syncFriendshipStatus(player, npcId, state, day);
-                com.stardew.craft.quest.StardewQuestEvents.fireNpcSocialized(player, npcId);
-                sendDialoguePacket(player, npcId, text, state.points());
-            });
-            return true;
-        }
-        return false;
-    }
-
-    private static JsonObject dialogueSheet(ServerPlayer player, String npcId) {
-        var sheet = NpcDataRegistry.dialogues().get(npcId);
-        if ("leo".equals(npcId) && sheet != null && sheet.has("mainland")
-                && com.stardew.craft.gingerisland.LeoMainlandArrival.hasDeparted(player.serverLevel())) {
-            return sheet.getAsJsonObject("mainland");
-        }
-        return sheet;
-    }
-
-    private static String loadCurrentDialogue(ServerPlayer player,
-                                              String npcId,
-                                              NpcFriendshipDataManager.FriendshipState state,
-                                              DayContext dayContext) {
-        JsonObject dialogueRoot = dialogueSheet(player, npcId);
-        if (dialogueRoot == null) {
-            return "...";
-        }
-        int hearts = Math.max(0, Math.min(14, state.points() / POINTS_PER_HEART));
-        NpcRuntimeState runtimeState = NpcRuntimeDataManager.get(player.serverLevel())
-                .states().get(npcId);
-        String locationName = runtimeState == null ? "" : runtimeState.locationName();
-        int tileX = runtimeState == null ? 0 : runtimeState.tileX();
-        int tileY = runtimeState == null ? 0 : runtimeState.tileY();
-        String weather = dayContext.weatherLower();
-        boolean greenRain = WeatherManager.isGreenRainAt(player.serverLevel(), player.blockPosition());
-        boolean raining = weather.equals("rain") || weather.equals("storm");
-        com.stardew.craft.util.StardewDeterministicRandom dailyRandom = vanillaDialogueRandom(
-                player.serverLevel(), dayContext.dayKey(), tileX, tileY);
-        // NPC.loadCurrentDialogue consumes the gossip roll before choosing engagement or rain dialogue.
-        dailyRandom.nextDouble();
-        if (!greenRain && state.weddingDay() > 0 && !state.isMarried()) {
-            String line = engagementDialogue(dialogueRoot, dailyRandom.nextInt(2));
-            if (line != null) {
-                var first = NpcDialoguePart.parse(line);
-                if (first != null && first.next() != null)
-                    NpcDialogueEventData.get(player.server).queueDialogue(player.getUUID(), npcId, first.next().reference());
-                return line;
-            }
-        }
-        if (state.isDivorced()) {
-            String line = resolveDialogueTextByKey(dialogueRoot,"divorced",dayContext.dayKey());
-            if (line != null) {
-                var first = NpcDialoguePart.parse(line);
-                if (first != null && first.next() != null)
-                    NpcDialogueEventData.get(player.server).queueDialogue(player.getUUID(),npcId,first.next().reference());
-                return line;
-            }
-        }
-        var playerData = com.stardew.craft.player.PlayerDataManager.getPlayerData(player);
-        boolean useRainDialogue = raining
-                && dailyRandom.nextDouble() < 0.5D
-                && !(npcId.equals("krobus") && dayContext.weekdayShort().equals("Fri"))
-                && !(npcId.equals("penny") && playerData.hasMailFlag("pamHouseUpgrade"))
-                && !(npcId.equals("emily")
-                        && dayContext.seasonLower().equals("fall")
-                        && dayContext.dayInSeason() == 15);
-        boolean communityCenterAccessible = com.stardew.craft.cutscene.server.EventSeenData.get(player.serverLevel())
-                .hasSeen(player.getUUID(), OpenNpcDialogueScreenPayload.CC_OPEN_EVENT_ID);
-        boolean isFirstMeeting = state.lastTalkDayKey() == Integer.MIN_VALUE;
-        NpcDialogueEventData dialogueEvents = NpcDialogueEventData.get(player.getServer());
-        // Save migration: events watched before this vanilla dialogue-event
-        // ledger existed must still produce their NPC reactions exactly once.
-        for (String seenEvent : com.stardew.craft.cutscene.server.EventSeenData
-                .get(player.serverLevel())
-                .getSeenEvents(player.getUUID())) {
-            dialogueEvents.activateEventSeen(player.getUUID(), seenEvent);
-        }
-        NpcDialogueResolver.Context context = new NpcDialogueResolver.Context(
-                npcId,
-                dayContext.dayInSeason(),
-                dayContext.dayKey(),
-                StardewTimeManager.get().getCurrentYear(),
-                dayContext.seasonLower(),
-                dayContext.weekdayShort(),
-                hearts,
-                isFirstMeeting,
-                greenRain,
-                raining,
-                useRainDialogue,
-                locationName,
-                tileX,
-                tileY,
-                playerData.hasMailFlag("pamHouseUpgrade"),
-                communityCenterAccessible,
-                dialogueEvents.activeKeys(player.getUUID(), npcId));
-        NpcDialogueResolver.Selection selection = NpcDialogueResolver.select(
-                dialogueRoot,
-                NpcDataRegistry.dialogues().get("rainy"),
-                context);
-        if (selection.source() == NpcDialogueResolver.Source.ACTIVE_EVENT && !"dumped_Guys".equals(selection.key()) && !"dumped_Girls".equals(selection.key())) {
-            dialogueEvents.markConsumed(player.getUUID(), npcId, selection.key());
-        }
-        if (selection.present() && dialogueRoot.get("interactions") instanceof JsonObject interactions
-                && interactions.get(selection.key()) instanceof JsonObject sequence) {
-            String line = selection.text();
-            if (sequence.has("weekly_alternatives")) {
-                var alternatives = sequence.getAsJsonArray("weekly_alternatives");
-                int week = Math.max(1, dayContext.dayKey()) / 7;
-                sequence = alternatives.get(week % alternatives.size()).getAsJsonObject();
-            } else if (sequence.has("player_relationship")) {
-                var branches = sequence.getAsJsonObject("player_relationship");
-                boolean married = NpcFriendshipDataManager.get(player.serverLevel()).hasMarriedPartner(player.getUUID());
-                sequence = branches.getAsJsonObject(married ? "married" : "unmarried");
-            } else if (sequence.has("farm_mail") || sequence.has("world_mail")) {
-                boolean received = sequence.has("farm_mail")
-                        ? com.stardew.craft.communitycenter.state.CCStoryFlags.farmHasFlag(player, sequence.get("farm_mail").getAsString())
-                        : com.stardew.craft.communitycenter.state.CCStoryFlags.anyPlayerHasFlag(sequence.get("world_mail").getAsString());
-                sequence = sequence.getAsJsonObject(received ? "received" : "missing");
-            } else if (sequence.has("event_seen_any")) {
-                boolean seen = com.stardew.craft.cutscene.server.EventSeenData.get(player.serverLevel())
-                        .hasAnyPlayerSeen(sequence.get("event_seen_any").getAsString());
-                sequence = sequence.getAsJsonObject(seen ? "seen" : "unseen");
-            } else if (sequence.has("married_npc")) {
-                // The original "any" query includes other farmers and excludes engagements.
-                boolean married = NpcFriendshipDataManager.get(player.serverLevel())
-                        .isMarriedToOther(null, sequence.get("married_npc").getAsString());
-                sequence = sequence.getAsJsonObject(married ? "married" : "unmarried");
-            }
-            if (sequence.has("text")) line = sequence.get("text").getAsString();
-            int count = sequence.get("count").getAsInt();
-            int index = 0;
-            if (sequence.has("first_time_flag")) {
-                String flag = sequence.get("first_time_flag").getAsString();
-                if (playerData.hasMailFlag(flag)) {
-                    index = 1;
-                } else {
-                    playerData.addMailFlag(flag);
-                    com.stardew.craft.player.PlayerDataEventHandler.syncPlayerData(player, playerData);
-                    count = 1;
-                }
-            }
-            var part = new NpcDialoguePart(line, index, count);
-            var next = part.next();
-            if (next != null) dialogueEvents.queueDialogue(player.getUUID(), npcId, next.reference());
-            return part.reference();
-        }
-        // The original $e ends this interaction. Its next line belongs to a
-        // second talk with the same player that day, with no extra friendship.
-        if (selection.present() && dialogueRoot.get("next_interaction") instanceof JsonObject followUps
-                && followUps.get(selection.key()) instanceof com.google.gson.JsonPrimitive next && next.isString()) {
-            dialogueEvents.queueDialogue(player.getUUID(), npcId, next.getAsString());
-        }
-        return selection.present() ? selection.text() : "...";
-    }
-
-    private static com.stardew.craft.util.StardewDeterministicRandom vanillaDialogueRandom(
-            ServerLevel level,
-            int dayKey,
-            int tileX,
-            int tileY
-    ) {
-        long daysPlayed = Math.max(0L, dayKey - 1L);
-        // Utility.CreateDaySaveRandom(DaysPlayed * 77,
-        //     2 + defaultPosition.X * 77, defaultPosition.Y * 777)
-        return com.stardew.craft.util.StardewDeterministicRandom.create(
-                daysPlayed,
-                level.getSeed() / 2L,
-                daysPlayed * 77L,
-                2L + (long) tileX * 77L,
-                (long) tileY * 777L);
-    }
-
-    private static String buildGiftResponseText(ServerPlayer player, String npcId,
-                                                ItemStack held,
-                                                GiftTaste taste,
-                                                boolean birthday,
-                                                int finalDelta) {
-        JsonObject dialogueRoot = dialogueSheet(player, npcId);
-        NpcCapabilityProfile profile = NpcDataRegistry.capabilities().get(npcId);
-        int manners = com.stardew.craft.api.v1.npc.StardewNpcProfiles.resolve(npcId)
-                .map(definition -> definition.profile().manners())
-                .orElse(profile != null
-                        ? profile.manners()
-                        : NpcCapabilityProfile.MANNERS_NEUTRAL);
-
-        String dialoguePrefix = birthday ? "AcceptBirthdayGift" : "AcceptGift";
-        String specificDialogue = resolveGiftDialogueText(
-                dialogueRoot,
-                dialoguePrefix,
-                qualifiedGiftId(held),
-                VanillaGiftTasteResolver.contextTags(held),
-                taste,
-                currentDayKey());
-        if (specificDialogue != null && !specificDialogue.isBlank()) {
-            if (taste == GiftTaste.HATED || taste == GiftTaste.DISLIKED) return "$s" + specificDialogue;
-            if (isStardropTea(held) || (birthday && (taste == GiftTaste.LOVED || taste == GiftTaste.LIKED))) {
-                return "$h" + specificDialogue;
-            }
-            return specificDialogue;
-        }
-
-        if (birthday) {
-            // Personality-branched birthday responses (vanilla NPC.cs parity)
-            boolean positive = (taste == GiftTaste.LOVED || taste == GiftTaste.LIKED);
-            boolean negative = (taste == GiftTaste.DISLIKED || taste == GiftTaste.HATED);
-
-            if (positive) {
-                String variant = player.getRandom().nextBoolean() ? "_alt" : "";
-                String base = manners == NpcCapabilityProfile.MANNERS_RUDE ? "positive_rude" : "positive";
-                return "$h" + "stardewcraft.npc.generic.birthday." + base + variant;
-            }
-            if (negative) {
-                return manners == NpcCapabilityProfile.MANNERS_RUDE
-                        ? "$sstardewcraft.npc.generic.birthday.negative_rude"
-                        : "$sstardewcraft.npc.generic.birthday.negative";
-            }
-            // Neutral birthday
-            if (manners == NpcCapabilityProfile.MANNERS_RUDE) {
-                return "stardewcraft.npc.generic.birthday.neutral_rude";
-            }
-            return "stardewcraft.npc.generic.birthday.neutral";
-        }
-
-        // NPC-specific taste response messages from taste data (vanilla parity)
-        String tasteMsg = findNpcTasteMessage(player, npcId, taste);
-        if (tasteMsg != null && !tasteMsg.isBlank()) {
-            String emotionPrefix = switch (taste) {
-                case LOVED, LIKED -> "$h";
-                case HATED, DISLIKED -> "$s";
-                case NEUTRAL -> "";
-            };
-            return emotionPrefix + tasteMsg;
-        }
-
-        // Generic fallback with portrait emotion tags
-        return switch (taste) {
-            case LOVED -> "$h" + "stardewcraft.npc.generic.gift.loved";
-            case LIKED -> "$h" + "stardewcraft.npc.generic.gift.liked";
-            case NEUTRAL -> "stardewcraft.npc.generic.gift.neutral";
-            case DISLIKED -> "$s" + "stardewcraft.npc.generic.gift.disliked";
-            case HATED -> "$s" + "stardewcraft.npc.generic.gift.hated";
-        };
-    }
-
-    /** Mirrors NPC.GetGiftReaction's item, taste/context-tag, tag, and taste key priority. */
-    static String resolveGiftDialogueText(
-            JsonObject dialogueRoot,
-            String prefix,
-            String qualifiedItemId,
-            Set<String> contextTags,
-            GiftTaste taste,
-            int dayKey
-    ) {
-        if (dialogueRoot == null || prefix == null || prefix.isBlank()) {
-            return null;
-        }
-        if (qualifiedItemId != null && !qualifiedItemId.isBlank()) {
-            String exact = resolveDialogueTextByKey(
-                    dialogueRoot, prefix + "_" + qualifiedItemId, dayKey);
-            if (exact != null && !exact.isBlank()) {
-                return exact;
-            }
-        }
-
-        Set<String> tags = contextTags == null ? Set.of() : contextTags;
-        for (String tag : tags) {
-            for (String tasteLabel : giftTasteDialogueLabels(taste)) {
-                String taggedTaste = resolveDialogueTextByKey(
-                        dialogueRoot, prefix + "_" + tasteLabel + "_" + tag, dayKey);
-                if (taggedTaste != null && !taggedTaste.isBlank()) {
-                    return taggedTaste;
-                }
-            }
-        }
-        for (String tag : tags) {
-            String tagged = resolveDialogueTextByKey(dialogueRoot, prefix + "_" + tag, dayKey);
-            if (tagged != null && !tagged.isBlank()) {
-                return tagged;
-            }
-        }
-        for (String tasteLabel : giftTasteDialogueLabels(taste)) {
-            String tasteDialogue = resolveDialogueTextByKey(
-                    dialogueRoot, prefix + "_" + tasteLabel, dayKey);
-            if (tasteDialogue != null && !tasteDialogue.isBlank()) {
-                return tasteDialogue;
-            }
-        }
-        return resolveDialogueTextByKey(dialogueRoot, prefix, dayKey);
-    }
-
-    private static List<String> giftTasteDialogueLabels(GiftTaste taste) {
-        if (taste == null) {
-            return List.of("Neutral", "Positive");
-        }
-        return switch (taste) {
-            case LOVED -> List.of("Loved", "Positive");
-            case LIKED -> List.of("Liked", "Positive");
-            case NEUTRAL -> List.of("Neutral", "Positive");
-            case DISLIKED -> List.of("Disliked", "Negative");
-            case HATED -> List.of("Hated", "Negative");
-        };
-    }
-
-    /**
-     * Look up NPC-specific taste response message from the taste data table.
-     * Vanilla NPCGiftTastes stores per-NPC messages for each taste level.
-     * Our taste JSON supports optional "loved_msg", "liked_msg", "neutral_msg", "disliked_msg", "hated_msg" fields.
-     */
-    private static String findNpcTasteMessage(ServerPlayer player, String npcId, GiftTaste taste) {
-        JsonObject npcTastes = NpcDataRegistry.tastes().get(npcId);
-        if (npcTastes == null) {
-            return null;
-        }
-        String msgKey = switch (taste) {
-            case LOVED -> "loved_msg";
-            case LIKED -> "liked_msg";
-            case NEUTRAL -> "neutral_msg";
-            case DISLIKED -> "disliked_msg";
-            case HATED -> "hated_msg";
-        };
-        if (npcTastes.has(msgKey) && npcTastes.get(msgKey).isJsonPrimitive()) {
-            String msg = npcTastes.get(msgKey).getAsString();
-            if (!msg.isBlank()) {
-                // Wrap in translatable with NPC-specific key
-                String langKey = "stardewcraft.npc." + npcId + ".gift_taste." + taste.name().toLowerCase(Locale.ROOT);
-                int count = msg.split(java.util.regex.Pattern.quote("#$e#"), -1).length;
-                if (count > 1) {
-                    var first = new NpcDialoguePart(langKey, 0, count);
-                    NpcDialogueEventData.get(player.server).queueGiftDialogue(player.getUUID(), npcId, first.next().reference());
-                    return first.reference();
-                }
-                return langKey;
-            }
-        }
-        return null;
     }
 
     /**
@@ -2500,85 +1435,7 @@ public final class NpcInteractionService {
         }
     }
 
-    static int giftFriendshipDelta(ItemStack gift, GiftTaste taste, float occasionMultiplier) {
-        if (isStardropTea(gift)) {
-            return Math.min(750, (int) (250 * occasionMultiplier));
-        }
-        return switch (taste) {
-            case LOVED -> (int) (80 * occasionMultiplier * qualityMultiplier(gift));
-            case LIKED -> (int) (45 * occasionMultiplier * qualityMultiplier(gift));
-            case NEUTRAL -> (int) (20 * occasionMultiplier);
-            case DISLIKED -> (int) (-20 * occasionMultiplier);
-            case HATED -> (int) (-40 * occasionMultiplier);
-        };
-    }
 
-    private static float qualityMultiplier(ItemStack held) {
-        if (held.isEmpty()) return 1f;
-        net.minecraft.world.item.component.CustomData customData =
-            held.getOrDefault(net.minecraft.core.component.DataComponents.CUSTOM_DATA,
-                              net.minecraft.world.item.component.CustomData.EMPTY);
-        net.minecraft.nbt.CompoundTag tag = customData.copyTag();
-        if (tag.contains(QualityHelper.QUALITY_NBT_KEY)) {
-            return switch (tag.getInt(QualityHelper.QUALITY_NBT_KEY)) {
-                case QualityHelper.SILVER -> 1.1F;
-                case QualityHelper.GOLD -> 1.25F;
-                case QualityHelper.IRIDIUM -> 1.5F;
-                default -> 1F;
-            };
-        }
-        // Older stacks may carry Stardew's raw quality number (iridium = 4).
-        return switch (tag.getInt("StardewQuality")) {
-            case 1 -> 1.1F;
-            case 2 -> 1.25F;
-            case 4 -> 1.5F;
-            default -> 1F;
-        };
-    }
-
-    private static String resolveDialogueTextByKey(JsonObject root, String key, int dayKey) {
-        if (root == null || key == null || key.isBlank()) {
-            return null;
-        }
-        JsonObject scope = dialogueScope(root);
-        String actual = findKeyCaseInsensitive(scope, key);
-        if (actual == null) {
-            return null;
-        }
-        return pickTextFromEntry(scope.get(actual), dayKey);
-    }
-
-    private static JsonObject dialogueScope(JsonObject root) {
-        if (root != null && root.has("entries") && root.get("entries").isJsonObject()) {
-            return root.getAsJsonObject("entries");
-        }
-        return root;
-    }
-
-    private static String pickTextFromEntry(JsonElement entry, int dayKey) {
-        if (entry == null) {
-            return null;
-        }
-        if (entry.isJsonPrimitive()) {
-            return entry.getAsString();
-        }
-        if (entry.isJsonObject()) {
-            JsonObject obj = entry.getAsJsonObject();
-            if (obj.has("translate") && obj.get("translate").isJsonPrimitive()) {
-                return obj.get("translate").getAsString();
-            }
-            return null;
-        }
-        if (entry.isJsonArray()) {
-            JsonArray arr = entry.getAsJsonArray();
-            if (arr.isEmpty()) {
-                return null;
-            }
-            JsonElement el = arr.get(Math.floorMod(dayKey, arr.size()));
-            return pickTextFromEntry(el, dayKey);
-        }
-        return null;
-    }
 
     /**
      * Send dialogue to client. Accepts either a plain translate key or the
@@ -2589,33 +1446,13 @@ public final class NpcInteractionService {
         sendDialoguePacket(player, npcId, translateKey, points, dwarvish);
     }
 
-    public static String dialogueEntry(ServerPlayer player, String npcId, String key) {
-        return resolveDialogueTextByKey(dialogueSheet(player, npcId), key, StardewTimeManager.get().getAbsoluteDay());
-    }
-
     public static void showInvitationReply(ServerPlayer player, StardewNpcEntity npc, String line) {
         String id = npc.getNpcId();
         int points = NpcFriendshipDataManager.get(player.serverLevel()).getPointsForNpc(player.getUUID(), id);
         faceForConversation(npc, player, () -> sendDialoguePacket(player, id, line, points));
     }
 
-    private static void showDeliveryReply(ServerPlayer player, net.minecraft.world.entity.Entity actor,
-            String npcId, com.stardew.craft.quest.StardewQuest quest) {
-        int points = NpcFriendshipDataManager.get(player.serverLevel()).getPointsForNpc(player.getUUID(), npcId);
-        boolean garbled = npcId.equals("dwarf") && !com.stardew.craft.shop.DwarfService.canUnderstandDwarves(player);
-        Runnable reply = () -> sendDialoguePacket(player, npcId, questDeliveryDialogueText(quest), points, garbled);
-        if (actor instanceof StardewNpcEntity npc) faceForConversation(npc, player, reply);
-        else reply.run();
-    }
-
-    private static String questDeliveryDialogueText(com.stardew.craft.quest.StardewQuest quest) {
-        String targetMessage = quest != null ? quest.getDeliveryTargetMessage() : "";
-        return targetMessage == null || targetMessage.isBlank()
-            ? "stardewcraft.npc.generic.quest_delivery_thanks"
-            : targetMessage;
-    }
-
-    private static void sendDialoguePacket(ServerPlayer player, String npcId, String translateKey, int points, boolean garbleDwarvish) {
+    static void sendDialoguePacket(ServerPlayer player, String npcId, String translateKey, int points, boolean garbleDwarvish) {
         if (translateKey == null || translateKey.isBlank()) {
             translateKey = "...";
         }
@@ -2732,27 +1569,6 @@ public final class NpcInteractionService {
         endDialogueSession(player.getUUID(), npcId);
     }
 
-    private static String decodeDirectDialogue(String encoded) {
-        if (encoded == null || encoded.isBlank()) {
-            return "";
-        }
-        try {
-            byte[] bytes = java.util.Base64.getUrlDecoder().decode(encoded);
-            return new String(bytes, StandardCharsets.UTF_8);
-        } catch (IllegalArgumentException ignored) {
-            return "";
-        }
-    }
-
-    private static String findKeyCaseInsensitive(JsonObject obj, String candidate) {
-        for (String key : obj.keySet()) {
-            if (key.equalsIgnoreCase(candidate)) {
-                return key;
-            }
-        }
-        return null;
-    }
-
     private static boolean isNpcBirthday(String npcId, DayContext dayContext) {
         JsonObject root = NpcDataRegistry.events().get("npc_birthdays");
         if (root == null || !root.has("birthdays") || !root.get("birthdays").isJsonObject()) {
@@ -2776,16 +1592,7 @@ public final class NpcInteractionService {
         return day == dayContext.dayInSeason() && season.equals(dayContext.seasonLower());
     }
 
-    private static String normalizeItemId(ItemStack held) {
-        ResourceLocation itemId = net.minecraft.core.registries.BuiltInRegistries.ITEM.getKey(held.getItem());
-        return itemId == null ? "minecraft:air" : itemId.toString().toLowerCase(Locale.ROOT);
-    }
 
-    private static String qualifiedGiftId(ItemStack held) {
-        var trinket = StardewTrinketItem.getType(held);
-        if (trinket != null) return "(TR)" + trinket.sdvId();
-        return "(O)" + VanillaGiftTasteResolver.objectToken(held);
-    }
 
     private static DayContext currentDayContext(ServerLevel level) {
         StardewTimeManager tm = StardewTimeManager.get();
@@ -2799,13 +1606,13 @@ public final class NpcInteractionService {
         return new DayContext(dayInSeason, dayKey, weekKey, seasonLower, weekdayShort, weatherLower);
     }
 
-    private static int currentDayKey() {
+    static int currentDayKey() {
         StardewTimeManager tm = StardewTimeManager.get();
         if (tm == null) return 1;
         return (tm.getCurrentYear() - 1) * DAYS_PER_YEAR + tm.getCurrentSeason() * DAYS_PER_SEASON + tm.getCurrentDay();
     }
 
-    private record GiftProcessResult(
+    record GiftProcessResult(
             String responseText,
             ItemStack gift,
             com.stardew.craft.api.v1.npc.StardewNpcGifts.Status status,
@@ -2815,7 +1622,7 @@ public final class NpcInteractionService {
             int friendshipDelta,
             int resultingPoints
     ) {
-        private GiftProcessResult {
+        GiftProcessResult {
             gift = gift.copy();
         }
 
@@ -2824,7 +1631,7 @@ public final class NpcInteractionService {
             return gift.copy();
         }
 
-        private static GiftProcessResult rejected(
+        static GiftProcessResult rejected(
                 String responseText,
                 ItemStack gift,
                 com.stardew.craft.api.v1.npc.StardewNpcGifts.Status status,
@@ -2842,21 +1649,9 @@ public final class NpcInteractionService {
         }
     }
 
-    enum GiftTaste {
-        LOVED,
-        LIKED,
-        NEUTRAL,
-        DISLIKED,
-        HATED
-    }
 
-    private record GiftTasteResult(
-        GiftTaste taste,
-        String source
-    ) {
-    }
 
-    private record DayContext(
+    record DayContext(
         int dayInSeason,
         int dayKey,
         int weekKey,
@@ -2864,5 +1659,25 @@ public final class NpcInteractionService {
         String weekdayShort,
         String weatherLower
     ) {
+    }
+
+    public static boolean canBuyBouquet(ServerPlayer player) {
+        return NpcCourtshipService.canBuyBouquet(player);
+    }
+
+    static boolean isDatableNpc(String npcId) {
+        return NpcCourtshipService.isDatableNpc(npcId);
+    }
+
+    public static void handleConfirmedQuestDelivery(ServerPlayer player, String npcId, String questId) {
+        NpcQuestDelivery.handleConfirmedQuestDelivery(player, npcId, questId);
+    }
+
+    static String groupDatingKey(ServerPlayer player, String npcId, NpcDialogueEventData topics, boolean cold) {
+        return NpcDialogueText.groupDatingKey(player, npcId, topics, cold);
+    }
+
+    public static String dialogueEntry(ServerPlayer player, String npcId, String key) {
+        return NpcDialogueText.dialogueEntry(player, npcId, key);
     }
 }

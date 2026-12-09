@@ -1,5 +1,6 @@
 package com.stardew.craft.festival.fair;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.entity.projectile.SlingshotProjectile;
@@ -47,7 +48,7 @@ public final class FairSlingshotGameService {
     private static final String RETURN = "stardewcraft:fair_gallery_return";
     private static final int[] ROOMS = {-34,-14,6,26};
     private static final FairTargetCourse COURSE = new FairTargetCourse();
-    private static final Map<UUID, Game> games = new HashMap<>();
+    private static final Map<UUID, Game> games = ServerScopedState.track("FairSlingshotGameService.games", new HashMap<>());
 
     private FairSlingshotGameService() {}
 

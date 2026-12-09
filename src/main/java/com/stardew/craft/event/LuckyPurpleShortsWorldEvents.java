@@ -1,5 +1,6 @@
 package com.stardew.craft.event;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.utility.LuckyPurpleShortsBlock;
@@ -45,7 +46,7 @@ public final class LuckyPurpleShortsWorldEvents {
     private static final BlockPos BASEMENT_SHORTS_POS = new BlockPos(81, 44, 32);
     private static final BlockPos BASEMENT_EXIT_PORTAL_POS = new BlockPos(68, 44, 20);
     private static final AABB LEWIS_BASEMENT_BOUNDS = new AABB(64, 43, 19, 84, 49, 36);
-    private static final Set<UUID> BASEMENT_COLLECTED_THIS_VISIT = ConcurrentHashMap.newKeySet();
+    private static final Set<UUID> BASEMENT_COLLECTED_THIS_VISIT = ServerScopedState.track("LuckyPurpleShortsWorldEvents.BASEMENT_COLLECTED_THIS_VISIT", ConcurrentHashMap.newKeySet());
     private static long lastBasementCleanupTick = -1L;
 
     private LuckyPurpleShortsWorldEvents() {

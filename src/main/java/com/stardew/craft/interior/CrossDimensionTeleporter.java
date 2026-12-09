@@ -1,5 +1,6 @@
 package com.stardew.craft.interior;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.network.payload.NpcVisibilityPayload;
 import com.stardew.craft.core.ModDimensions;
@@ -42,7 +43,7 @@ public final class CrossDimensionTeleporter {
      * 当 CrossDimensionTeleporter 主动传送玩家到星露谷维度时，
      * DimensionEventHandler 不应再覆盖传送目标。
      */
-    private static final Set<UUID> SKIP_AUTO_TELEPORT = ConcurrentHashMap.newKeySet();
+    private static final Set<UUID> SKIP_AUTO_TELEPORT = ServerScopedState.track("CrossDimensionTeleporter.SKIP_AUTO_TELEPORT", ConcurrentHashMap.newKeySet());
 
     // 巫师塔内部坐标（与 InteriorSubspaceManager 一致）
     private static final BlockPos WIZARD_TOWER_ORIGIN = BlockPos.ZERO;

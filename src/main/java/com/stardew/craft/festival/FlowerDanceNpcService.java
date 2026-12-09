@@ -44,6 +44,13 @@ public final class FlowerDanceNpcService {
         }
     }
 
+    static {
+        // Same state a fresh server process starts with; memory only, the world is already gone.
+        com.stardew.craft.server.ServerScopedState.onStop("FlowerDanceNpcService.actorRuntime", () -> {
+            actors.clearRuntime();
+        });
+    }
+
     private FlowerDanceNpcService() {
     }
 

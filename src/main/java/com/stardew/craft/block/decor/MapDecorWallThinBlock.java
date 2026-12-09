@@ -1,5 +1,6 @@
 package com.stardew.craft.block.decor;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -21,14 +22,12 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 @SuppressWarnings("null")
 public class MapDecorWallThinBlock extends Block {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final VoxelShape FALLBACK_SHAPE = Block.box(0.0, 0.0, 15.0, 16.0, 16.0, 16.0);
-    private static final Map<String, VoxelShape> SHAPE_CACHE = new ConcurrentHashMap<>();
+    private static final StateShapeCache<String, VoxelShape> SHAPE_CACHE = new StateShapeCache<>();
 
     public MapDecorWallThinBlock(Properties properties) {
         super(properties);
@@ -113,7 +112,7 @@ public class MapDecorWallThinBlock extends Block {
     private VoxelShape resolveShape(BlockState state) {
         String variant = "facing=" + state.getValue(FACING).getSerializedName();
         String blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
-        return SHAPE_CACHE.computeIfAbsent(blockId + "|" + variant, key -> {
+        return SHAPE_CACHE.get(blockId + "|" + variant, key -> {
             VoxelShape shape = ModelVoxelShapeCache.variantShape(blockId, variant);
             return shape.isEmpty() ? FALLBACK_SHAPE : shape;
         });

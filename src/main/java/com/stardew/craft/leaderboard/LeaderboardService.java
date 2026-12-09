@@ -1,5 +1,6 @@
 package com.stardew.craft.leaderboard;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.animal.data.AnimalWorldData;
 import com.stardew.craft.mining.MiningDataManager;
 import com.stardew.craft.mining.MiningPlayerData;
@@ -22,7 +23,7 @@ import java.util.UUID;
 public final class LeaderboardService {
     private static final int DEFAULT_LIMIT = 10;
     private static final long CACHE_TTL_MILLIS = 5000L;
-    private static final Map<CacheKey, CachedSnapshot> CACHE = new HashMap<>();
+    private static final Map<CacheKey, CachedSnapshot> CACHE = ServerScopedState.track("LeaderboardService.CACHE", new HashMap<>());
 
     private LeaderboardService() {
     }

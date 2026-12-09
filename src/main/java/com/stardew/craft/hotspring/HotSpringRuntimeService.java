@@ -1,5 +1,6 @@
 package com.stardew.craft.hotspring;
 
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.player.PlayerDataEventHandler;
 import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.player.PlayerStardewData;
@@ -29,7 +30,7 @@ public final class HotSpringRuntimeService {
     private static final int SLOSH_COOLDOWN_TICKS = 16;    // 原版 ~800ms 移动 slosh
     private static final double STILL_THRESHOLD = 0.001;   // 水平移动判定阈值（block）
 
-    private static final Map<UUID, State> STATES = new HashMap<>();
+    private static final Map<UUID, State> STATES = PlayerScopedState.track("HotSpringRuntimeService.STATES", new HashMap<>());
 
     private static final class State {
         boolean inHotSpring;

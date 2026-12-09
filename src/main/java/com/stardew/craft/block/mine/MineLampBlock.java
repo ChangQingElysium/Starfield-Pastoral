@@ -1,5 +1,6 @@
 package com.stardew.craft.block.mine;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.mojang.serialization.MapCodec;
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import com.stardew.craft.blockentity.MineLampBlockEntity;
@@ -39,7 +40,7 @@ public final class MineLampBlock extends BaseEntityBlock {
         public int lightColor() { return lightColor; }
     }
 
-    private static final java.util.Map<Theme, VoxelShape[]> SHAPES = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final StateShapeCache<Theme, VoxelShape[]> SHAPES = new StateShapeCache<>();
 
     public MineLampBlock(Properties properties) {
         super(properties);
@@ -88,7 +89,7 @@ public final class MineLampBlock extends BaseEntityBlock {
         return InteractionResult.sidedSuccess(level.isClientSide);
     }
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPES.computeIfAbsent(state.getValue(THEME), theme -> ModelVoxelShapeCache.horizontalShapes("stardewcraft:block/mine/lantern/" + theme.id, Direction.NORTH))[state.getValue(FACING).get2DDataValue()];
+        return SHAPES.get(state.getValue(THEME), theme -> ModelVoxelShapeCache.horizontalShapes("stardewcraft:block/mine/lantern/" + theme.id, Direction.NORTH))[state.getValue(FACING).get2DDataValue()];
     }
     @Override public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state) {
         ItemStack stack = new ItemStack(this);

@@ -28,6 +28,12 @@ public final class OssifiedMarkClientState {
         }
     }
 
+    /** Lets the renderer skip its per-frame entity query when nothing is marked. */
+    public static boolean hasAny() {
+        ensureLevel(Minecraft.getInstance().level);
+        return !MARKS.isEmpty();
+    }
+
     public static boolean isMarked(int entityId, long nowTick) {
         ensureLevel(Minecraft.getInstance().level);
         Long end = MARKS.get(entityId);

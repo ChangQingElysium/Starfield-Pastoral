@@ -1,5 +1,6 @@
 package com.stardew.craft.mining;
 
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.mine.SkullLobbyAssemblyBlock;
@@ -28,7 +29,7 @@ public final class MineChallengeShrine {
     public static final int FLOOR = 120;
     public static final String TEXT = "ginger.qi.mine_shrine.";
     private static final Direction FACING = Direction.SOUTH;
-    private static final Map<UUID, Prompt> prompts = new HashMap<>();
+    private static final Map<UUID, Prompt> prompts = PlayerScopedState.track("MineChallengeShrine.prompts", new HashMap<>());
 
     private record Prompt(UUID id, BlockPos target, MineFloorAddress room, int day, Action action) {}
     enum Action { LOCKED, QI_CHALLENGE, PENDING, ASK_TO_ENABLE, ASK_TO_DISABLE }
@@ -131,10 +132,6 @@ public final class MineChallengeShrine {
         refresh(player.serverLevel(), prompt.room(), mine);
         player.serverLevel().playSound(null, prompt.target(), ModSounds.FIREBALL.get(), SoundSource.BLOCKS, 1, 1);
         ObjectDialogueService.show(player, TEXT + "queued");
-    }
-
-    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
-        prompts.remove(event.getEntity().getUUID());
     }
 
     @SubscribeEvent public static void changedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {

@@ -1,5 +1,6 @@
 package com.stardew.craft.shop;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.inventory.FarmBackpack;
 
 import com.stardew.craft.farm.FarmInstanceRegistry;
@@ -29,7 +30,7 @@ public class GeodeLootService {
      * Stored here until the client sends GeodeClaimPayload after animation finishes.
      */
     private record PendingGeode(ItemStack stack, boolean firstCoconut, Optional<UUID> farm) {}
-    private static final Map<UUID, PendingGeode> pendingTreasure = new ConcurrentHashMap<>();
+    private static final Map<UUID, PendingGeode> pendingTreasure = ServerScopedState.track("GeodeLootService.pendingTreasure", new ConcurrentHashMap<>());
 
     public static void handleGeodeCrack(ServerPlayer player, int slot) {
         if (pendingTreasure.containsKey(player.getUUID())) return;

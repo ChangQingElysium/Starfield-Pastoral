@@ -77,6 +77,11 @@ public record SpouseResidence(FarmInstance farm, BuildingRecord building, CabinR
         var door = cabin == null ? farm.farmhouseFrontDoor() : CabinRoom.outside(building);
         return door.relative(porchFacing());
     }
+    /** The porch cell, or null while the farmhouse front door cannot be resolved (an uninitialized or unsupported farm). */
+    public BlockPos porchOrNull() {
+        var door = cabin == null ? farm.farmhouseFrontDoor() : CabinRoom.outside(building);
+        return door == null ? null : door.relative(porchFacing());
+    }
     public Direction porchFacing() {
         return cabin == null ? (farm.westFacingHouse() ? Direction.WEST : Direction.SOUTH) : building.facing();
     }

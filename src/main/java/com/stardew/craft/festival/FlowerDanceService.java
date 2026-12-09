@@ -1,5 +1,6 @@
 package com.stardew.craft.festival;
 
+import com.stardew.craft.server.ServerScopedState;
 import static com.stardew.craft.npc.NpcIds.canonical;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.cutscene.server.ServerCutsceneTracker;
@@ -63,18 +64,27 @@ public final class FlowerDanceService {
     private static final String TAG_HUD_HIDDEN = "stardewcraft_flower_dance_hud_hidden";
 
     private static final ActiveFestivalConfirmState CONFIRM_STATE = new ActiveFestivalConfirmState(FlowerDanceService::onPlayerConfirmed);
-    private static final Map<UUID, Vec3> LAST_OUTSIDE_ENTRY = new LinkedHashMap<>();
-    private static final Map<UUID, Vec3> LAST_INSIDE_ENTRY = new LinkedHashMap<>();
+    private static final Map<UUID, Vec3> LAST_OUTSIDE_ENTRY = ServerScopedState.track("FlowerDanceService.LAST_OUTSIDE_ENTRY", new LinkedHashMap<>());
+    private static final Map<UUID, Vec3> LAST_INSIDE_ENTRY = ServerScopedState.track("FlowerDanceService.LAST_INSIDE_ENTRY", new LinkedHashMap<>());
     private static FlowerDanceRound round = new FlowerDanceRound();
     private static FestivalSessionState boundSession;
     private static ServerLevel cleanedInactiveLevel;
-    private static final Map<UUID, DanceAsk> pendingAsks = new LinkedHashMap<>();
-    private static final Map<UUID, PendingPlayerInvite> PENDING_PLAYER_INVITES = new LinkedHashMap<>();
+    private static final Map<UUID, DanceAsk> pendingAsks = ServerScopedState.track("FlowerDanceService.pendingAsks", new LinkedHashMap<>());
+    private static final Map<UUID, PendingPlayerInvite> PENDING_PLAYER_INVITES = ServerScopedState.track("FlowerDanceService.PENDING_PLAYER_INVITES", new LinkedHashMap<>());
     private static final Set<UUID> START_DANCE_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.START_DANCE);
     private static final Set<UUID> START_DANCE_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.START_DANCE);
     private static final Set<UUID> EXIT_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.EXIT);
     private static final Set<UUID> EXIT_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.EXIT);
     private static MainEventPhase mainEventPhase = MainEventPhase.FREE;
+
+    static {
+        // Same state a fresh server process starts with; memory only, the world is already gone.
+        com.stardew.craft.server.ServerScopedState.onStop("FlowerDanceService.session", () -> {
+            resetVisit();
+            CONFIRM_STATE.clearAll();
+            cleanedInactiveLevel = null;
+        });
+    }
 
     private FlowerDanceService() {
     }

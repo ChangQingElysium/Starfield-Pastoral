@@ -1,5 +1,6 @@
 package com.stardew.craft.block.decor;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.block.utility.WoodenChestColorPalette;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -7,8 +8,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.BlockItemStateProperties;
 import net.minecraft.world.level.storage.loot.LootParams;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -63,7 +62,7 @@ public class BedDecorBlock extends MapDecorStaticBlock {
     ).optimize();
 
     private record BedCell(Direction facing, CellOffset offset) {}
-    private final Map<BedCell, VoxelShape> cellShapes = new ConcurrentHashMap<>();
+    private final StateShapeCache<BedCell, VoxelShape> cellShapes = new StateShapeCache<>();
     private final boolean doubleBed;
     private final boolean modelCollision;
 
@@ -142,7 +141,7 @@ public class BedDecorBlock extends MapDecorStaticBlock {
 
     @Override
     protected VoxelShape shapeForPart(Direction facing, CellOffset offset) {
-        return cellShapes.computeIfAbsent(new BedCell(facing, offset), cell ->
+        return cellShapes.get(new BedCell(facing, offset), cell ->
                 Shapes.join(super.shapeForPart(cell.facing(), cell.offset()), Shapes.block(), BooleanOp.AND));
     }
 

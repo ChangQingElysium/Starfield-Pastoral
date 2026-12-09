@@ -21,6 +21,11 @@ public final class TemplarMarkClientState {
         if (MARKS.size() >= 256) MARKS.remove(MARKS.keySet().iterator().next());
         MARKS.put(key(p), p);
     }
+    /** Lets the renderer skip its per-frame entity query when nothing is marked. */
+    public static boolean hasAny() {
+        ensureLevel(Minecraft.getInstance().level);
+        return !MARKS.isEmpty();
+    }
     public static boolean isMarked(int entityId, long now) { return progress(entityId, now) >= 0; }
     public static float progress(int entityId, double now) {
         ensureLevel(Minecraft.getInstance().level);

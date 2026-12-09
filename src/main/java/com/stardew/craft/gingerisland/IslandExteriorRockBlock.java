@@ -1,5 +1,6 @@
 package com.stardew.craft.gingerisland;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.block.Block;
@@ -38,7 +39,7 @@ public final class IslandExteriorRockBlock extends GingerIslandStateDecorBlock {
     @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         VoxelShape shape = super.getShape(state, level, pos, context);
         if (state.getValue(HALF) == Half.BOTTOM) return shape;
-        return flipped.computeIfAbsent(shape, source -> {
+        return flipped.get(shape, source -> {
             VoxelShape result = Shapes.empty();
             for (var box : source.toAabbs()) result = Shapes.or(result,
                     Shapes.box(box.minX, 1 - box.maxY, box.minZ, box.maxX, 1 - box.minY, box.maxZ));
@@ -46,7 +47,7 @@ public final class IslandExteriorRockBlock extends GingerIslandStateDecorBlock {
         });
     }
 
-    private final java.util.Map<VoxelShape, VoxelShape> flipped = new java.util.concurrent.ConcurrentHashMap<>();
+    private final StateShapeCache<VoxelShape, VoxelShape> flipped = new StateShapeCache<>();
 
     @Override public VoxelShape getOcclusionShape(BlockState state, BlockGetter level, BlockPos pos) {
         return getShape(state, level, pos, CollisionContext.empty());

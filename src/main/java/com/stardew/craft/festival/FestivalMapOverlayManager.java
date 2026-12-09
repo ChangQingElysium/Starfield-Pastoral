@@ -1,5 +1,6 @@
 package com.stardew.craft.festival;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
 import com.stardew.craft.floor.SurfaceFloorData;
@@ -20,7 +21,7 @@ public final class FestivalMapOverlayManager {
     private static final int BLOCKS_PER_TICK = 1500;
     private static final int BULK_REPLACE_FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS;
     private static final Set<String> MISSING_RECOVERY_WARNINGS =
-            new HashSet<>();
+            ServerScopedState.track("FestivalMapOverlayManager.MISSING_RECOVERY_WARNINGS", new HashSet<>());
 
     private FestivalMapOverlayManager() {
     }

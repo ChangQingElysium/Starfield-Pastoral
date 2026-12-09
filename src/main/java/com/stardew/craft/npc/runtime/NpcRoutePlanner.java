@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.npc.NpcIds;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -31,9 +32,9 @@ import java.util.Set;
  */
 @SuppressWarnings("null")
 final class NpcRoutePlanner {
-    private static final Set<String> UNKNOWN_LOCATION_LOGGED = new HashSet<>();
-    private static final Set<String> MISSING_CONFIG_POINT_LOGGED = new HashSet<>();
-    private static final Set<String> HARD_ENDPOINT_WARNED = new HashSet<>();
+    private static final Set<String> UNKNOWN_LOCATION_LOGGED = ServerScopedState.track("NpcRoutePlanner.UNKNOWN_LOCATION_LOGGED", new HashSet<>());
+    private static final Set<String> MISSING_CONFIG_POINT_LOGGED = ServerScopedState.track("NpcRoutePlanner.MISSING_CONFIG_POINT_LOGGED", new HashSet<>());
+    private static final Set<String> HARD_ENDPOINT_WARNED = ServerScopedState.track("NpcRoutePlanner.HARD_ENDPOINT_WARNED", new HashSet<>());
 
     // ── Hot-path caches ──
     private static final Map<String, String> CANONICAL_NPC_ID_CACHE = new HashMap<>();

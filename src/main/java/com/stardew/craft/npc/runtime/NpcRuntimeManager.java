@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.core.ModMiningDimensions;
 import com.stardew.craft.npc.data.NpcCapabilityProfile;
@@ -20,7 +21,7 @@ public final class NpcRuntimeManager {
     /** Opt-in hook for dedicated-server map audits; normal servers never set it. */
     private static final boolean HEADLESS_SCHEDULE_TEST =
             Boolean.getBoolean("stardewcraft.npcHeadlessScheduleTest");
-    private static final Map<MinecraftServer, RuntimeSnapshot> SNAPSHOTS = new ConcurrentHashMap<>();
+    private static final Map<MinecraftServer, RuntimeSnapshot> SNAPSHOTS = ServerScopedState.track("NpcRuntimeManager.SNAPSHOTS", new ConcurrentHashMap<>());
 
     private NpcRuntimeManager() {
     }

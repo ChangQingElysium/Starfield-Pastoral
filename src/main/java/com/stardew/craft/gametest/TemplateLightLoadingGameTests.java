@@ -8,7 +8,6 @@ import com.stardew.craft.templates.TemplateContent;
 import com.stardew.craft.templates.TemplateShape;
 import com.stardew.craft.templates.TemplateShapeCache;
 import java.lang.reflect.Proxy;
-import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.gametest.framework.GameTest;
@@ -44,7 +43,7 @@ public final class TemplateLightLoadingGameTests {
         var collision = savedState.getCollisionShape(level, pos);
         var cacheField = TemplateShapeCache.class.getDeclaredField("CACHE");
         cacheField.setAccessible(true);
-        var cache = (Map<?, ?>) cacheField.get(null);
+        var cache = ((com.stardew.craft.block.shape.StateShapeCache<?, ?>) cacheField.get(null)).view();
         var key = cache.entrySet().stream().filter(entry -> entry.getValue() == collision)
                 .findFirst().orElseThrow().getKey();
         cache.remove(key);

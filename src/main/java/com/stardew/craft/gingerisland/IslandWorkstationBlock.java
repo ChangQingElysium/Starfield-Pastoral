@@ -1,5 +1,6 @@
 package com.stardew.craft.gingerisland;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
 import com.stardew.craft.cooking.service.CookingPotService;
 import com.stardew.craft.menu.MiniForgeMenu;
@@ -32,7 +33,7 @@ public final class IslandWorkstationBlock extends MapDecorStaticBlock {
     public enum Kind { KITCHEN, FORGE }
     private final Kind kind;
     private record Cell(Direction facing, BlockPos offset) {}
-    private final java.util.Map<Cell, VoxelShape> collisions = new java.util.concurrent.ConcurrentHashMap<>();
+    private final StateShapeCache<Cell, VoxelShape> collisions = new StateShapeCache<>();
 
     public IslandWorkstationBlock(Properties properties, String model, Kind kind) {
         super(properties, model);
@@ -55,7 +56,7 @@ public final class IslandWorkstationBlock extends MapDecorStaticBlock {
         if (!isForge()) return super.getCollisionShape(state, level, pos, context);
         BlockPos main = findMainPos(level, pos, state);
         if (main == null) return Shapes.empty();
-        return collisions.computeIfAbsent(new Cell(state.getValue(FACING), pos.subtract(main)),
+        return collisions.get(new Cell(state.getValue(FACING), pos.subtract(main)),
                 ignored -> Shapes.joinUnoptimized(getShape(state, level, pos, context), Shapes.block(), BooleanOp.AND).optimize());
     }
 

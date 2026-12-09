@@ -24,6 +24,8 @@ public final class RiftPathEffectClient {
     private RiftPathEffectClient() {}
 
     public static void add(float x, float y, float z, float yaw, float length, int durationTicks, int color) {
+        // Only the infinity blade's evolve sends rift paths, and InfinityEvolveFx now draws its tear.
+        if (color == color) return;
         if (!Config.ENABLE_WEAPON_SPECIAL_EFFECTS.getAsBoolean()) {
             return;
         }

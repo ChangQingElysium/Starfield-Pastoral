@@ -1,5 +1,6 @@
 package com.stardew.craft.festival;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.npc.NpcIds;
 import com.stardew.craft.inventory.FarmBackpack;
 
@@ -59,10 +60,10 @@ public final class WinterStarFestivalService {
     private static final ActiveFestivalConfirmState CONFIRM_STATE = new ActiveFestivalConfirmState(WinterStarFestivalService::onPlayerConfirmed);
     private static final Set<UUID> EXIT_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.EXIT);
     private static final Set<UUID> EXIT_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.EXIT);
-    private static final Map<UUID, Vec3> LAST_OUTSIDE_ENTRY = new LinkedHashMap<>();
-    private static final Map<UUID, Vec3> LAST_INSIDE_ENTRY = new LinkedHashMap<>();
-    private static final Map<UUID, Boolean> RETURN_GIFT_CUTSCENES = new LinkedHashMap<>();
-    private static final Set<UUID> RESUME_ON_LOGIN = new java.util.LinkedHashSet<>();
+    private static final Map<UUID, Vec3> LAST_OUTSIDE_ENTRY = ServerScopedState.track("WinterStarFestivalService.LAST_OUTSIDE_ENTRY", new LinkedHashMap<>());
+    private static final Map<UUID, Vec3> LAST_INSIDE_ENTRY = ServerScopedState.track("WinterStarFestivalService.LAST_INSIDE_ENTRY", new LinkedHashMap<>());
+    private static final Map<UUID, Boolean> RETURN_GIFT_CUTSCENES = ServerScopedState.track("WinterStarFestivalService.RETURN_GIFT_CUTSCENES", new LinkedHashMap<>());
+    private static final Set<UUID> RESUME_ON_LOGIN = ServerScopedState.track("WinterStarFestivalService.RESUME_ON_LOGIN", new java.util.LinkedHashSet<>());
     public static final String RETURN_GIFT_CUTSCENE_ID = "winter_star_secret_santa";
     // Data/Characters order is part of the per-player deterministic draw.
     private static final List<String> SECRET_FRIEND_CANDIDATES = List.of(

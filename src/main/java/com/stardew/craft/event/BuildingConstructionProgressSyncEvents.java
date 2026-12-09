@@ -1,5 +1,6 @@
 package com.stardew.craft.event;
 
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.client.StardewConstructionOrderSnapshot;
 import com.stardew.craft.api.v1.client.StardewConstructionProgressSnapshot;
@@ -10,7 +11,6 @@ import com.stardew.craft.network.payload.BuildingConstructionProgressSyncPayload
 import net.minecraft.server.level.ServerPlayer;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
@@ -24,7 +24,7 @@ import java.util.UUID;
 /** Synchronizes player-scoped Robin orders without exposing building-world internals. */
 @EventBusSubscriber(modid = StardewCraft.MODID)
 public final class BuildingConstructionProgressSyncEvents {
-    private static final Map<UUID, StardewConstructionProgressSnapshot> SENT = new HashMap<>();
+    private static final Map<UUID, StardewConstructionProgressSnapshot> SENT = PlayerScopedState.track("BuildingConstructionProgressSyncEvents.SENT", new HashMap<>());
 
     private BuildingConstructionProgressSyncEvents() {
     }
@@ -67,11 +67,6 @@ public final class BuildingConstructionProgressSyncEvents {
                 .toList();
         return new StardewConstructionProgressSnapshot(
                 player.getUUID(), visible.size(), orders);
-    }
-
-    @SubscribeEvent
-    public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {
-        SENT.remove(event.getEntity().getUUID());
     }
 
     @SubscribeEvent

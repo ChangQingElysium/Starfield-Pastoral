@@ -121,6 +121,13 @@ public final class EggFestivalNpcService {
     private static boolean huntStageActive;
     private static boolean mainEventStageActive;
 
+    static {
+        // Same state a fresh server process starts with; memory only, the world is already gone.
+        com.stardew.craft.server.ServerScopedState.onStop("EggFestivalNpcService.actorRuntime", () -> {
+            actors.clearRuntime();
+        });
+    }
+
     private EggFestivalNpcService() {
     }
 

@@ -1,10 +1,9 @@
 package com.stardew.craft.block.decor;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -26,7 +25,7 @@ public final class BlacksmithToolDecorBlock extends MapDecorStaticBlock {
     private static final List<BlockPos> SHOVEL_CELLS = List.of(BlockPos.ZERO, new BlockPos(0, 1, 0));
     private static final List<BlockPos> PLANK_CELLS = List.of(BlockPos.ZERO, new BlockPos(-1, 0, 0), new BlockPos(1, 0, 0));
     private final boolean shovel;
-    private final Map<Integer, VoxelShape> shapes = new ConcurrentHashMap<>();
+    private final StateShapeCache<Integer, VoxelShape> shapes = new StateShapeCache<>();
 
     public BlacksmithToolDecorBlock(Properties properties, boolean shovel) {
         super(properties, "stardewcraft:block/decor/blacksmith_tools/" + (shovel ? "leaning_shovel" : "old_plank"), true);
@@ -68,7 +67,7 @@ public final class BlacksmithToolDecorBlock extends MapDecorStaticBlock {
     @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         int cell = state.getValue(CELL); Direction facing = state.getValue(FACING);
         if (cell >= cells().size()) return Shapes.empty();
-        return shapes.computeIfAbsent(cell * 4 + facing.get2DDataValue(), ignored -> {
+        return shapes.get(cell * 4 + facing.get2DDataValue(), ignored -> {
             BlockPos p = cells().get(cell);
             return rotateShapeForFacing(Shapes.join(canonicalShape().move(-p.getX(), -p.getY(), -p.getZ()),
                     Shapes.block(), BooleanOp.AND), facing);

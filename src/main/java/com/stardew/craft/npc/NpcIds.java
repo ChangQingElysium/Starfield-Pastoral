@@ -1,7 +1,5 @@
 package com.stardew.craft.npc;
 
-import com.stardew.craft.StardewCraft;
-
 import java.util.Locale;
 
 /**
@@ -11,7 +9,8 @@ import java.util.Locale;
  * Pure functions, safe on any thread; callers that need memoisation keep their own cache.
  */
 public final class NpcIds {
-    private static final String MOD_NAMESPACE = StardewCraft.MODID + ":";
+    // Literal rather than StardewCraft.MODID so the standalone native NPC checks can compile this class alone.
+    private static final String MOD_NAMESPACE = "stardewcraft:";
 
     private NpcIds() {
     }

@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
 import com.stardew.craft.mixin.PathNavigationSpeedAccessor;
 import net.minecraft.core.BlockPos;
@@ -41,10 +42,10 @@ public final class NpcOffscreenLod {
     /** Ground steering on friction-0.6 floors: displacement per tick = 2.2026 * (attribute * modifier)^2. */
     private static final double SPEED_FACTOR = 0.216D / (0.6D * 0.6D * 0.6D) / (1.0D - 0.91D * 0.6D);
 
-    private static final Set<StardewNpcEntity> DORMANT = Collections.newSetFromMap(new IdentityHashMap<>());
-    private static final Set<StardewNpcEntity> WATCHED = Collections.newSetFromMap(new IdentityHashMap<>());
+    private static final Set<StardewNpcEntity> DORMANT = ServerScopedState.track("NpcOffscreenLod.DORMANT", Collections.newSetFromMap(new IdentityHashMap<>()));
+    private static final Set<StardewNpcEntity> WATCHED = ServerScopedState.track("NpcOffscreenLod.WATCHED", Collections.newSetFromMap(new IdentityHashMap<>()));
     /** Schedule NPCs whose plan ran this tick; any other dormant NPC is now owned by another controller. */
-    private static final Set<StardewNpcEntity> PLANNED = Collections.newSetFromMap(new IdentityHashMap<>());
+    private static final Set<StardewNpcEntity> PLANNED = ServerScopedState.track("NpcOffscreenLod.PLANNED", Collections.newSetFromMap(new IdentityHashMap<>()));
     /**
      * Last place a dormant NPC stood that was checked to fit its body on a floor: the position it went dormant at, or
      * the last path node it reached. Waking puts it back there, never between two nodes (inside a stair or mid-drop).
@@ -69,7 +70,7 @@ public final class NpcOffscreenLod {
 
     private static ServerLevel viewersLevel;
     private static long viewersTick = Long.MIN_VALUE;
-    private static final List<Viewer> VIEWERS = new ArrayList<>();
+    private static final List<Viewer> VIEWERS = ServerScopedState.track("NpcOffscreenLod.VIEWERS", new ArrayList<>());
 
     private record Viewer(double x, double y, double z, String interior, boolean spectator) {}
 

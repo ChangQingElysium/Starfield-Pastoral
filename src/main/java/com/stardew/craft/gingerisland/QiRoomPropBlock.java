@@ -1,10 +1,9 @@
 package com.stardew.craft.gingerisland;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
 import java.util.LinkedHashSet;
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
@@ -27,7 +26,7 @@ public final class QiRoomPropBlock extends MapDecorStaticBlock {
     private final boolean computer;
     private final Set<CellOffset> legacyOffsets;
     private record Cell(boolean fitted, Direction facing, BlockPos offset) {}
-    private final Map<Cell, VoxelShape> collisions = new ConcurrentHashMap<>();
+    private final StateShapeCache<Cell, VoxelShape> collisions = new StateShapeCache<>();
 
     public QiRoomPropBlock(Properties properties, String model, boolean computer) {
         super(properties, model);
@@ -90,7 +89,7 @@ public final class QiRoomPropBlock extends MapDecorStaticBlock {
     @Override public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         var main = findMainPos(level,pos,state);
         if (main==null) return Shapes.empty();
-        return collisions.computeIfAbsent(new Cell(state.getValue(FITTED),state.getValue(FACING),pos.subtract(main)),
+        return collisions.get(new Cell(state.getValue(FITTED),state.getValue(FACING),pos.subtract(main)),
                 ignored -> Shapes.joinUnoptimized(getShape(state,level,pos,context),Shapes.block(),BooleanOp.AND).optimize());
     }
 

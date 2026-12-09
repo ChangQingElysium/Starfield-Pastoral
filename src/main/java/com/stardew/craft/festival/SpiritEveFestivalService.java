@@ -1,5 +1,6 @@
 package com.stardew.craft.festival;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.entity.minecart.MinecartStationEntity;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
@@ -65,12 +66,19 @@ public final class SpiritEveFestivalService {
         ));
     }
 
-    private static final Map<UUID, Vec3> LAST_OUTSIDE_ENTRY = new LinkedHashMap<>();
-    private static final Map<UUID, Vec3> LAST_INSIDE_ENTRY = new LinkedHashMap<>();
+    private static final Map<UUID, Vec3> LAST_OUTSIDE_ENTRY = ServerScopedState.track("SpiritEveFestivalService.LAST_OUTSIDE_ENTRY", new LinkedHashMap<>());
+    private static final Map<UUID, Vec3> LAST_INSIDE_ENTRY = ServerScopedState.track("SpiritEveFestivalService.LAST_INSIDE_ENTRY", new LinkedHashMap<>());
     private static final ActiveFestivalConfirmState CONFIRM_STATE = new ActiveFestivalConfirmState(SpiritEveFestivalService::onPlayerConfirmed);
     private static final Set<UUID> EXIT_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.EXIT);
     private static final Set<UUID> EXIT_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.EXIT);
 
+
+    static {
+        // Same state a fresh server process starts with; memory only, the world is already gone.
+        com.stardew.craft.server.ServerScopedState.onStop("SpiritEveFestivalService.actorRuntime", () -> {
+            actors.clearRuntime();
+        });
+    }
 
     private SpiritEveFestivalService() {
     }

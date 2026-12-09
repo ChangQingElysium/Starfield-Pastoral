@@ -1,5 +1,6 @@
 package com.stardew.craft.event;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.core.ModMiningDimensions;
@@ -34,7 +35,7 @@ public final class SleepInteractionHandler {
     }
 
     /** 玩家右键床后暂存的床位置，确认睡觉时取出使用 */
-    private static final Map<UUID, BlockPos> pendingBedPositions = new ConcurrentHashMap<>();
+    private static final Map<UUID, BlockPos> pendingBedPositions = ServerScopedState.track("SleepInteractionHandler.pendingBedPositions", new ConcurrentHashMap<>());
 
     /** 保存玩家待确认的床位置 */
     public static void storePendingBedPos(ServerPlayer player, BlockPos bedPos) {

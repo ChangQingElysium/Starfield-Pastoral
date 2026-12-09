@@ -1,5 +1,6 @@
 package com.stardew.craft.block.decor;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -272,10 +273,10 @@ public class MapDecorStaticBlock extends Block {
         return orientedShape(facing).move(-offsetFromMain.dx, -offsetFromMain.dy, -offsetFromMain.dz);
     }
 
-    private final Map<Direction, VoxelShape> wholeShapes = new ConcurrentHashMap<>();
+    private final StateShapeCache<Direction, VoxelShape> wholeShapes = new StateShapeCache<>();
 
     private VoxelShape orientedShape(Direction facing) {
-        return wholeShapes.computeIfAbsent(facing, unused -> rotateShapeForFacing(canonicalShape(), facing));
+        return wholeShapes.get(facing, unused -> rotateShapeForFacing(canonicalShape(), facing));
     }
 
     /** One shape defines collision, outline and occupied cells for every renderer. */
@@ -287,11 +288,11 @@ public class MapDecorStaticBlock extends Block {
     }
 
     private record CellClip(Direction facing, CellOffset offset) {}
-    private final Map<CellClip, VoxelShape> cellClips = new ConcurrentHashMap<>();
+    private final StateShapeCache<CellClip, VoxelShape> cellClips = new StateShapeCache<>();
 
     /** This part's share of the whole model, clipped to its own cell; computed once per facing and cell. */
     protected final VoxelShape clippedPartShape(Direction facing, CellOffset offset) {
-        return cellClips.computeIfAbsent(new CellClip(facing, offset), clip -> Shapes.join(
+        return cellClips.get(new CellClip(facing, offset), clip -> Shapes.join(
                 shapeForPartUnclipped(clip.facing(), clip.offset()), Shapes.block(), net.minecraft.world.phys.shapes.BooleanOp.AND));
     }
 
@@ -301,14 +302,14 @@ public class MapDecorStaticBlock extends Block {
 
     /** Box list + facing; callers rebuild identical shapes on every collision/outline query. */
     private record RotationKey(Direction facing, java.util.List<net.minecraft.world.phys.AABB> boxes) {}
-    private static final Map<RotationKey, VoxelShape> ROTATIONS = new ConcurrentHashMap<>();
+    private static final StateShapeCache<RotationKey, VoxelShape> ROTATIONS = new StateShapeCache<>();
 
     protected static VoxelShape rotateShapeForFacing(VoxelShape shape, Direction facing) {
         if (facing == Direction.NORTH || shape.isEmpty()) {
             return shape;
         }
         var key = new RotationKey(facing, shape.toAabbs());
-        var cached = ROTATIONS.get(key);
+        var cached = ROTATIONS.getIfPresent(key);
         if (cached != null) return cached;
         var rotated = rotateUncached(shape, facing);
         if (ROTATIONS.size() >= 4096) ROTATIONS.clear();

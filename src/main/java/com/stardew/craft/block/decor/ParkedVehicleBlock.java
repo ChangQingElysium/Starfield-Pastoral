@@ -1,5 +1,6 @@
 package com.stardew.craft.block.decor;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.blockentity.ParkedVehicleBlockEntity;
 import com.stardew.craft.desert.DesertBusService;
 import com.stardew.craft.desert.DesertConstants;
@@ -8,9 +9,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.phys.BlockHitResult;
 import java.util.LinkedHashSet;
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -37,7 +36,7 @@ public final class ParkedVehicleBlock extends MapDecorStaticBlock implements Ent
     private final String assetId;
     private final boolean jojaTruck;
     private final boolean longWheelbase;
-    private final Map<Integer, VoxelShape> shapes = new ConcurrentHashMap<>();
+    private final StateShapeCache<Integer, VoxelShape> shapes = new StateShapeCache<>();
     private VoxelShape collision;
 
     public ParkedVehicleBlock(Properties properties, boolean bus) {
@@ -130,7 +129,7 @@ public final class ParkedVehicleBlock extends MapDecorStaticBlock implements Ent
     }
     @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         int cell = state.getValue(CELL); Direction facing = state.getValue(FACING);
-        return shapes.computeIfAbsent(cell * 4 + facing.get2DDataValue(), ignored -> {
+        return shapes.get(cell * 4 + facing.get2DDataValue(), ignored -> {
             BlockPos p = localOffset(cell);
             VoxelShape clipped = Shapes.join(canonicalShape().move(-p.getX(), -p.getY(), -p.getZ()), Shapes.block(), BooleanOp.AND);
             return rotateShapeForFacing(clipped, facing);

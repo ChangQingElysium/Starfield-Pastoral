@@ -1,5 +1,6 @@
 package com.stardew.craft.festival;
 
+import com.stardew.craft.server.ServerScopedState;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.server.level.ServerPlayer;
@@ -14,7 +15,7 @@ import java.util.UUID;
 /** The pair, gift and receipt travel with the same player save as the inventory. */
 final class WinterStarExchange {
     private static final String ROOT = "WinterStarExchanges";
-    private static final Map<UUID, CompoundTag> DEBUG = new LinkedHashMap<>();
+    private static final Map<UUID, CompoundTag> DEBUG = ServerScopedState.track("WinterStarExchange.DEBUG", new LinkedHashMap<>());
 
     private WinterStarExchange() {}
 

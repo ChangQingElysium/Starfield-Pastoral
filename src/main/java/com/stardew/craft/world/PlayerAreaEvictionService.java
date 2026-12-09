@@ -1,5 +1,6 @@
 package com.stardew.craft.world;
 
+import com.stardew.craft.server.ServerScopedState;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.phys.Vec3;
@@ -19,7 +20,7 @@ import java.util.UUID;
 public final class PlayerAreaEvictionService {
     private static final double MAX_SAFE_ROLLBACK_DISTANCE_SQR = 8.0D * 8.0D;
     private static final int MESSAGE_INTERVAL_TICKS = 20;
-    private static final Map<UUID, Map<String, GateState>> STATES = new HashMap<>();
+    private static final Map<UUID, Map<String, GateState>> STATES = ServerScopedState.track("PlayerAreaEvictionService.STATES", new HashMap<>());
 
     private PlayerAreaEvictionService() {
     }

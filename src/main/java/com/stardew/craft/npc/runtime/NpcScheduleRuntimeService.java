@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.stardew.craft.farm.FarmhouseInterior;
@@ -46,9 +47,9 @@ public final class NpcScheduleRuntimeService {
     private static final String[] WEEKDAY_NAMES = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"};
     private static final String[] WEEKDAY_SHORT = {"mon", "tue", "wed", "thu", "fri", "sat", "sun"};
     private static boolean warnedMissingTownAnchor;
-    private static final Map<String, ScheduleKeyTrace> LAST_KEY_TRACE = new LinkedHashMap<>();
-    private static final Set<String> MAIL_POLICY_LOGGED = new HashSet<>();
-    private static final Set<String> UNKNOWN_CONDITION_LOGGED = new HashSet<>();
+    private static final Map<String, ScheduleKeyTrace> LAST_KEY_TRACE = ServerScopedState.track("NpcScheduleRuntimeService.LAST_KEY_TRACE", new LinkedHashMap<>());
+    private static final Set<String> MAIL_POLICY_LOGGED = ServerScopedState.track("NpcScheduleRuntimeService.MAIL_POLICY_LOGGED", new HashSet<>());
+    private static final Set<String> UNKNOWN_CONDITION_LOGGED = ServerScopedState.track("NpcScheduleRuntimeService.UNKNOWN_CONDITION_LOGGED", new HashSet<>());
 
     // Schedule resolution cache: only re-resolve when game clock changes.
     private static long cachedClockRevision = -1;
@@ -60,7 +61,7 @@ public final class NpcScheduleRuntimeService {
     private static boolean cachedSquidFestDay;
     private static long cachedDataRevision = -1;
     private static long lastResolutionTick = Long.MIN_VALUE;
-    private static final Map<String, CursorEntry> CURSORS = new java.util.HashMap<>();
+    private static final Map<String, CursorEntry> CURSORS = ServerScopedState.track("NpcScheduleRuntimeService.CURSORS", new java.util.HashMap<>());
     private record CursorEntry(String plan, NpcScheduleCursor cursor) {}
 
     public static void clearExecutionState() { CURSORS.clear(); invalidateCache(); }

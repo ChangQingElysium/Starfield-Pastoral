@@ -1,5 +1,6 @@
 package com.stardew.craft.building;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.api.v1.building.StardewBuildingBlueprint;
 import com.stardew.craft.network.payload.OpenCarpenterMenuPayload;
 import com.stardew.craft.player.PlayerStardewDataAPI;
@@ -24,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class BuildingCatalogService {
     private static final long SESSION_TICKS = 20L * 60L;
     private static final Map<UUID, Session> SESSIONS =
-            new ConcurrentHashMap<>();
+            ServerScopedState.track("BuildingCatalogService.SESSIONS", new ConcurrentHashMap<>());
 
     private BuildingCatalogService() {
     }

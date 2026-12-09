@@ -1,5 +1,6 @@
 package com.stardew.craft.shop;
 
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.network.ObjectDialogueService;
@@ -20,7 +21,6 @@ import net.minecraft.world.phys.shapes.EntityCollisionContext;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -44,7 +44,7 @@ public final class GuildBackRoom {
     }
 
     private static final int REQUIRED = 1000;
-    private static final Set<UUID> TOUCHING = new HashSet<>();
+    private static final Set<UUID> TOUCHING = PlayerScopedState.track("GuildBackRoom.TOUCHING", new HashSet<>());
     private GuildBackRoom() {}
 
     public static boolean doorCell(BlockPos pos) {
@@ -95,6 +95,4 @@ public final class GuildBackRoom {
         else if (player.horizontalCollision && closed.inflate(.01).intersects(body) && TOUCHING.add(id)) explain(player);
     }
 
-    @SubscribeEvent
-    public static void logout(PlayerEvent.PlayerLoggedOutEvent event) { TOUCHING.remove(event.getEntity().getUUID()); }
 }

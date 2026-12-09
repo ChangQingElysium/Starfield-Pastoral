@@ -1,5 +1,6 @@
 package com.stardew.craft.desert;
 
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.item.ModItems;
@@ -16,7 +17,6 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -36,7 +36,7 @@ public final class DesertGalaxySwordEventHandler {
     private static final long EMPTY_TRIGGER_SOUND_COOLDOWN_TICKS = 20L;
     private static final String TAG_LAST_EMPTY_TRIGGER_SOUND = "stardewcraft_galaxy_pillar_empty_sound";
 
-    private static final Map<UUID, RitualState> ACTIVE_RITUALS = new HashMap<>();
+    private static final Map<UUID, RitualState> ACTIVE_RITUALS = PlayerScopedState.track("DesertGalaxySwordEventHandler.ACTIVE_RITUALS", new HashMap<>());
 
     private DesertGalaxySwordEventHandler() {}
 
@@ -75,11 +75,6 @@ public final class DesertGalaxySwordEventHandler {
             player.getPersistentData().putLong(TAG_LAST_EMPTY_TRIGGER_SOUND, now);
             player.playNotifySound(ModSounds.SPRING_BIRDS.get(), SoundSource.PLAYERS, 0.6f, 1.0f);
         }
-    }
-
-    @SubscribeEvent
-    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        ACTIVE_RITUALS.remove(event.getEntity().getUUID());
     }
 
     @SubscribeEvent

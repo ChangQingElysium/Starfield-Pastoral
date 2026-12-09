@@ -41,6 +41,8 @@ public record LewisConfirmResponsePayload(UUID requestId, int kind, boolean acce
                 SharedMoneyService.handleConfirm(player, payload.requestId(), payload.accepted());
             } else if (payload.kind() == OpenLewisConfirmPayload.KIND_FARM_CANCEL) {
                 FarmCancellationService.handleConfirm(player, payload.requestId(), payload.accepted());
+            } else if (payload.kind() == OpenLewisConfirmPayload.KIND_FARM_LEAVE) {
+                com.stardew.craft.npc.runtime.FarmLeaveService.handleConfirm(player, payload.requestId(), payload.accepted());
             } else if (payload.kind() == OpenLewisConfirmPayload.KIND_MONEY_CONTRACT_CLAIM) {
                 LewisCivicService.handleMoneyContractClaimConfirm(player, payload.accepted());
             } else if (payload.kind() == OpenLewisConfirmPayload.KIND_AUCTION_START) {

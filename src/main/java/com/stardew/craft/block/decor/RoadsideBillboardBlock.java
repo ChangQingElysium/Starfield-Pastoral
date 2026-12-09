@@ -1,11 +1,10 @@
 package com.stardew.craft.block.decor;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -26,7 +25,7 @@ public class RoadsideBillboardBlock extends MapDecorStaticBlock {
     private static final List<BlockPos> CELLS = createCells();
     public static final IntegerProperty CELL = IntegerProperty.create("cell", 0, CELLS.size() - 1);
     private final VoxelShape collision;
-    private final Map<Integer, VoxelShape> shapes = new ConcurrentHashMap<>();
+    private final StateShapeCache<Integer, VoxelShape> shapes = new StateShapeCache<>();
 
     public RoadsideBillboardBlock(Properties properties, String model, VoxelShape collision) {
         super(properties, model);
@@ -75,7 +74,7 @@ public class RoadsideBillboardBlock extends MapDecorStaticBlock {
     }
     @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         int cell = state.getValue(CELL); Direction facing = state.getValue(FACING);
-        return shapes.computeIfAbsent(cell * 4 + facing.get2DDataValue(), ignored -> {
+        return shapes.get(cell * 4 + facing.get2DDataValue(), ignored -> {
             BlockPos p = localOffset(cell);
             return rotateShapeForFacing(Shapes.join(collision.move(-p.getX(), -p.getY(), -p.getZ()),
                     Shapes.block(), BooleanOp.AND), facing);

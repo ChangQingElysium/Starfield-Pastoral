@@ -43,6 +43,8 @@ public final class InfinityWeaponVisuals {
         Vec3 point = new Vec3(p.originX(), p.originY() + 0.8, p.originZ());
         if (mc.player.distanceToSqr(point) > 48 * 48) return;
         boolean stab = INFINITY_STAB.equals(p.skillId()) || INFINITY_BACK.equals(p.skillId());
+        // The dagger's stabs and leap are voiced by InfinityDaggerFx on the hits themselves.
+        if (stab) return;
         mc.level.playLocalSound(point.x, point.y, point.z, stab || INFINITY_RELEASE.equals(p.skillId())
                         ? SoundEvents.PLAYER_ATTACK_SWEEP : SoundEvents.AMETHYST_BLOCK_CHIME,
                 SoundSource.PLAYERS, stab ? 0.3f : 0.4f, stab ? 1.7f : 0.75f, false);
@@ -52,6 +54,17 @@ public final class InfinityWeaponVisuals {
     public static void phase(InfinityPhasePayload p) {
         var mc = Minecraft.getInstance(); ensureLevel(mc.level);
         if (mc.level == null) return;
+        if (p.phase() != Phase.LEAP) {
+            // The blade's stages are drawn by InfinityBladeVisuals; only its sounds stay here.
+            InfinityBladeVisuals.phase(p);
+            bladeSound(p);
+            return;
+        }
+        if (p.phase() == Phase.LEAP) {
+            if (mc.player != null && Math.min(mc.player.distanceToSqr(p.from()), mc.player.distanceToSqr(p.to())) <= 48 * 48)
+                com.stardew.craft.client.weapon.glow.InfinityDaggerFx.leap(p.casterId(), p.from(), p.to(), p.evolved());
+            return;
+        }
         boolean evolve = p.phase() == Phase.EVOLVE || p.phase() == Phase.RELEASE || p.phase() == Phase.END_EVOLVE;
         Key key = new Key(p.casterId(), evolve);
         if (p.phase() == Phase.EVOLVE || p.phase() == Phase.COLLAPSE) {
@@ -75,6 +88,17 @@ public final class InfinityWeaponVisuals {
         Vec3 point = p.to();
         mc.level.playLocalSound(point.x, point.y, point.z, p.phase() == Phase.LEAP ? SoundEvents.ENDERMAN_TELEPORT
                         : p.phase() == Phase.FINISH ? SoundEvents.RESPAWN_ANCHOR_DEPLETE.value() : SoundEvents.AMETHYST_BLOCK_RESONATE,
+                SoundSource.PLAYERS, p.phase() == Phase.FINISH ? 0.65f : 0.4f, p.phase() == Phase.PULSE ? 1.2f : 0.7f, false);
+    }
+    private static void bladeSound(InfinityPhasePayload p) {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return;
+        // The collapse's pulses and finale are voiced by InfinityCollapseFx on its own timeline.
+        if (p.phase() != Phase.RELEASE) return;
+        if (mc.player.distanceToSqr(p.to()) > 48 * 48 || mc.level.getGameTime() > p.tick() + p.duration()) return;
+        Vec3 point = p.to();
+        mc.level.playLocalSound(point.x, point.y, point.z, p.phase() == Phase.FINISH ? SoundEvents.RESPAWN_ANCHOR_DEPLETE.value()
+                        : SoundEvents.AMETHYST_BLOCK_RESONATE,
                 SoundSource.PLAYERS, p.phase() == Phase.FINISH ? 0.65f : 0.4f, p.phase() == Phase.PULSE ? 1.2f : 0.7f, false);
     }
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {

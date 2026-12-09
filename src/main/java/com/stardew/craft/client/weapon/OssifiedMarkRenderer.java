@@ -30,7 +30,8 @@ public final class OssifiedMarkRenderer {
         }
 
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || !com.stardew.craft.Config.ENABLE_WEAPON_SPECIAL_EFFECTS.getAsBoolean()) {
+        if (mc.level == null || !com.stardew.craft.Config.ENABLE_WEAPON_SPECIAL_EFFECTS.getAsBoolean()
+                || !OssifiedMarkClientState.hasAny()) {
             return;
         }
 

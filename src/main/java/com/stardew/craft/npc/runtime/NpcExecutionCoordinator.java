@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
 import net.minecraft.server.MinecraftServer;
 import java.util.HashMap;
@@ -15,7 +16,7 @@ public final class NpcExecutionCoordinator {
         String owner=owner(npc);
         return owner.isEmpty() || owner.equals(SCHEDULE) || owner.equals(ACTIVITY) || owner.equals(DIALOGUE);
     }
-    private static final Map<MinecraftServer,Map<String,NpcControlState>> SERVERS=new IdentityHashMap<>();
+    private static final Map<MinecraftServer,Map<String,NpcControlState>> SERVERS=ServerScopedState.track("NpcExecutionCoordinator.SERVERS", new IdentityHashMap<>());
     private NpcExecutionCoordinator() {}
 
     public static long claim(StardewNpcEntity npc,String owner,int priority,int duration) {

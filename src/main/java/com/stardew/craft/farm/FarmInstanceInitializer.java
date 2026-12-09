@@ -1,5 +1,6 @@
 package com.stardew.craft.farm;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.farm.StardewFarmLayout;
 import com.stardew.craft.api.v1.internal.farm.StardewFarmLayoutRegistry;
@@ -48,7 +49,7 @@ public class FarmInstanceInitializer {
     private static final int CLEAR_RADIUS = 5;
     private static final int EXIT_CURTAIN_HEIGHT = 6;
     private static final Set<UUID> PREPARING_FARMS =
-            ConcurrentHashMap.newKeySet();
+            ServerScopedState.track("FarmInstanceInitializer.PREPARING_FARMS", ConcurrentHashMap.newKeySet());
     private static final ResourceLocation TOTEM_ORIENTATION_STEP =
             ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "farm_totem_south");
     private static final ResourceLocation TOTEM_BUSHES_STEP =
