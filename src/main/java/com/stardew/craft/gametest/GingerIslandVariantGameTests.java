@@ -161,7 +161,8 @@ public final class GingerIslandVariantGameTests {
                     for (BlockPos cell : cells) {
                         h.assertTrue(h.getBounds().contains(Vec3.atCenterOf(cell)), "Functional fixture escaped its bounds");
                         var part = level.getBlockState(cell);
-                        h.assertTrue(part.is(block) && block.modelForState(part).equals(asset.state_models().get(defaultValue)),
+                        h.assertTrue(part.is(block) && block.modelForState(part).equals(asset.state_models().get(
+                                        GingerIslandPlacementGameTests.expectedPlacedValue(h, block, main, defaultValue))),
                                 "Extension retained a forged process state: " + asset.id() + " / " + cell);
                         if (!cell.equals(main)) extension = cell;
                     }

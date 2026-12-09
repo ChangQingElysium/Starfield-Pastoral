@@ -47,9 +47,22 @@ public final class ModCostBenchGameTests {
 
     private ModCostBenchGameTests() {}
 
+    /**
+     * The benchmarks log a real player in, move the shared valley clock and open festivals, which would leak into
+     * every later test of a full run. The template namespace still enables them there, so they only run when
+     * selected by name (tools/perf/run_bench.sh sets STARDEWCRAFT_GAMETEST_CASES on a fresh world).
+     */
+    private static boolean skipOutsideBench(GameTestHelper h) {
+        String cases = System.getenv().getOrDefault("STARDEWCRAFT_GAMETEST_CASES", "");
+        if (cases.contains(ModCostBenchGameTests.class.getName() + "#")) return false;
+        h.succeed();
+        return true;
+    }
+
     /** One player outside every Stardew dimension: the mod should cost nothing here. */
     @GameTest(templateNamespace = "stardewcraft_login", template = "ring_utilities", timeoutTicks = TIMEOUT)
     public static void idle(GameTestHelper h) {
+        if (skipOutsideBench(h)) return;
         ServerPlayer player = prepare(h);
         measure(h, "idle", player);
     }
@@ -57,6 +70,7 @@ public final class ModCostBenchGameTests {
     /** Control: idle plus 40 vanilla pigs beside the player, to price vanilla's own per-mob update. */
     @GameTest(templateNamespace = "stardewcraft_login", template = "ring_utilities", timeoutTicks = TIMEOUT)
     public static void vanillapigs(GameTestHelper h) {
+        if (skipOutsideBench(h)) return;
         ServerPlayer player = prepare(h);
         spawnControlMobs(h, net.minecraft.world.entity.EntityType.PIG);
         measure(h, "vanillapigs", player);
@@ -65,6 +79,7 @@ public final class ModCostBenchGameTests {
     /** Control: idle plus 40 vanilla villagers beside the player. */
     @GameTest(templateNamespace = "stardewcraft_login", template = "ring_utilities", timeoutTicks = TIMEOUT)
     public static void vanillavillagers(GameTestHelper h) {
+        if (skipOutsideBench(h)) return;
         ServerPlayer player = prepare(h);
         spawnControlMobs(h, net.minecraft.world.entity.EntityType.VILLAGER);
         measure(h, "vanillavillagers", player);
@@ -83,6 +98,7 @@ public final class ModCostBenchGameTests {
     /** An ordinary spring weekday morning with one player standing in the town square. */
     @GameTest(templateNamespace = "stardewcraft_login", template = "ring_utilities", timeoutTicks = TIMEOUT)
     public static void town(GameTestHelper h) {
+        if (skipOutsideBench(h)) return;
         ServerPlayer player = prepare(h);
         ServerLevel valley = valley(h);
         StardewTimeManager time = StardewTimeManager.get();
@@ -96,6 +112,7 @@ public final class ModCostBenchGameTests {
     /** The same weekday morning with the player on their own farm, where most villagers are out of sight. */
     @GameTest(templateNamespace = "stardewcraft_login", template = "ring_utilities", timeoutTicks = TIMEOUT)
     public static void farm(GameTestHelper h) {
+        if (skipOutsideBench(h)) return;
         ServerPlayer player = prepare(h);
         ServerLevel valley = valley(h);
         StardewTimeManager time = StardewTimeManager.get();
@@ -114,6 +131,7 @@ public final class ModCostBenchGameTests {
     /** The Egg Festival after its venue has been laid out, with the player inside it. */
     @GameTest(templateNamespace = "stardewcraft_login", template = "ring_utilities", timeoutTicks = TIMEOUT)
     public static void festival(GameTestHelper h) {
+        if (skipOutsideBench(h)) return;
         ServerPlayer player = prepare(h);
         ServerLevel valley = valley(h);
         StardewTimeManager time = StardewTimeManager.get();
