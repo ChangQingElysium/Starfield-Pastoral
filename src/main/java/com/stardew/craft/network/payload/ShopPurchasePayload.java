@@ -122,6 +122,10 @@ public record ShopPurchasePayload(
                 return;
             }
 
+            if (!com.stardew.craft.shop.BooksellerService.shopAvailable(player, payload.shopId())) {
+                sendResult(player, payload.shopId(), false, PlayerStardewDataAPI.getMoney(player), "", 0, payload.itemIndex());
+                return;
+            }
             if (com.stardew.craft.shop.IceCreamCounter.isShop(payload.shopId())
                     && !com.stardew.craft.shop.IceCreamCounter.canBuy(player)) {
                 sendResult(player, payload.shopId(), false, com.stardew.craft.player.PlayerStardewDataAPI.getMoney(player), "", 0, payload.itemIndex());
@@ -151,6 +155,10 @@ public record ShopPurchasePayload(
             if (shop == null) return;
             if (CinemaTicketWindowBlock.SHOP.equals(shop.shopId())
                     && (payload.quantity() < 1 || payload.quantity() > 999 || !CinemaTicketWindowBlock.canBuy(player))) {
+                sendResult(player, payload.shopId(), false, PlayerStardewDataAPI.getMoney(player), "", 0, payload.itemIndex());
+                return;
+            }
+            if ("Raccoon".equals(shop.shopId()) && !com.stardew.craft.forest.ForestRaccoon.canTrade(player)) {
                 sendResult(player, payload.shopId(), false, PlayerStardewDataAPI.getMoney(player), "", 0, payload.itemIndex());
                 return;
             }

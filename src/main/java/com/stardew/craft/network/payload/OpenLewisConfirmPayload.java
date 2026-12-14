@@ -23,6 +23,7 @@ public record OpenLewisConfirmPayload(UUID requestId, int kind, String questionK
     public static final int KIND_MONEY_CONTRACT_CLAIM = 2;
     public static final int KIND_AUCTION_START = 3;
     public static final int KIND_AUCTION_CANCEL = 4;
+    public static final int KIND_FARM_LEAVE = 5;
 
     public static final Type<OpenLewisConfirmPayload> TYPE =
         new Type<>(new ResourceLocation(StardewCraft.MODID, "open_lewis_confirm"));

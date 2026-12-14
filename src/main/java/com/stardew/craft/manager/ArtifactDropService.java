@@ -705,6 +705,10 @@ public final class ArtifactDropService {
     public static ItemStack rollSeedDrop(int season, int day, double averageLuck, RandomSource random) {
         int count = 2 + random.nextInt(2);
         while (random.nextDouble() < .1 + averageLuck) count++;
+        return seasonalSeeds(season, day, count);
+    }
+
+    public static ItemStack seasonalSeeds(int season, int day, int count) {
         Item item = switch (seedSeason(season, day)) {
             case 0 -> ModItems.CARROT_SEEDS.get();
             case 1 -> ModItems.SUMMER_SQUASH_SEEDS.get();

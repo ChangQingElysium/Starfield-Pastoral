@@ -1,4 +1,34 @@
 {
   "parent": "minecraft:item/generated",
-  "textures": { "layer0": "minecraft:item/map" }
+  "textures": { "layer0": "minecraft:item/map" },
+  "overrides": [
+    {
+      "predicate": { "stardewcraft:sebastian_computer": 1 },
+      "model": "stardewcraft:item/sebastian_computer"
+    },
+    {
+      "predicate": { "stardewcraft:mayor_pickup": 1 },
+      "model": "stardewcraft:item/mayor_pickup"
+    },
+    {
+      "predicate": { "stardewcraft:bookseller_stall": 1 },
+      "model": "stardewcraft:item/bookseller_stall"
+    },
+    {
+      "predicate": { "stardewcraft:bookseller_balloon": 1 },
+      "model": "stardewcraft:item/bookseller_balloon"
+    },
+    {
+      "predicate": { "stardewcraft:ginger_volcano_dwarf_lantern": 1 },
+      "model": "stardewcraft:item/ginger_volcano_dwarf_lantern"
+    },
+    {
+      "predicate": { "stardewcraft:ginger_volcano_dragon_skull": 1 },
+      "model": "stardewcraft:item/ginger_volcano_dragon_skull"
+    },
+    {
+      "predicate": { "stardewcraft:ginger_volcano_femur_in_rock": 1 },
+      "model": "stardewcraft:item/ginger_volcano_femur_in_rock"
+    }
+  ]
 }

@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
- * PORT(1.20.1): NeoForge 21.1 frustum-culls block entities with the renderer's
+ * PORT(1.20.1): MinecraftForge 21.1 frustum-culls block entities with the renderer's
  * {@code BlockEntityRenderer#getRenderBoundingBox(T)} (default: unit cube at the block position); Forge 1.20.1 uses
  * {@code BlockEntity#getRenderBoundingBox()} (default: collision-shape bounds, infinite when there is none). For
  * StardewCraft renderers the 1.21 renderer bounds are used; vanilla and other mods keep Forge's behaviour.

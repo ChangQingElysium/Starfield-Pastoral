@@ -63,7 +63,8 @@ public final class GingerIslandGemPedestalBlock extends GingerIslandStateDecorBl
             boolean shrine = GemBirdShrine.isStand(level, pos);
             level.playSound(null, pos, shrine ? com.stardew.craft.sound.ModSounds.WOODY_STEP.get() : SoundEvents.ITEM_FRAME_ADD_ITEM,
                     SoundSource.BLOCKS, .7F, 1);
-            if (shrine) GemBirdShrine.evaluate((net.minecraft.server.level.ServerLevel) level);
+            if (shrine) GemBirdShrine.evaluate((net.minecraft.server.level.ServerLevel) level,
+                    IslandInstanceSlots.translation(level, pos));
         }
         return ItemInteractionResult.sidedSuccess(level.isClientSide);
     }

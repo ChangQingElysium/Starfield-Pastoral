@@ -239,9 +239,8 @@ public final class BuildingLedgerScreen extends SdvCarpenterScreen {
             rangeButton(upgrading ? 3 : 1);
             columnButton(tr("recheck"), upgrading ? 4 : 2, () -> send("refresh")).active = !pending;
             if (data.contains("Obstruction")) {
-                var pos = net.minecraft.core.BlockPos.of(data.getLong("Obstruction"));
                 columnButton(tr("locate"), upgrading ? 5 : 3, () -> BuildingPlacementPreview.locate(
-                        data.getCompound("UpgradePreview"), data.getString("ObstacleBlock"), java.util.List.of(pos)));
+                        data.getCompound("UpgradePreview"), data));
             }
             return;
         }

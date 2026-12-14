@@ -4,10 +4,14 @@ import com.stardew.craft.network.payload.OpenMailPayload;
 import com.stardew.craft.blockentity.LuauFestivalDecorBlockEntity;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.BlockParticleOption;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.RenderShape;
@@ -108,7 +112,7 @@ public class GeoFestivalDecorBlock extends MapDecorStaticBlock implements Entity
             public boolean addHitEffects(BlockState state, Level level, net.minecraft.world.phys.HitResult target,
                                          net.minecraft.client.particle.ParticleEngine manager) {
                 if (target instanceof net.minecraft.world.phys.BlockHitResult blockHit) {
-                    spawnItemCrack(level, blockHit.getLocation().x, blockHit.getLocation().y, blockHit.getLocation().z,
+                    spawnFragments(level, fragmentParticle(state), blockHit.getLocation().x, blockHit.getLocation().y, blockHit.getLocation().z,
                         blockHit.getDirection(), 4);
                 }
                 return true;
@@ -121,10 +125,11 @@ public class GeoFestivalDecorBlock extends MapDecorStaticBlock implements Entity
                 BlockPos mainPos = GeoFestivalDecorBlock.this.findMainPos(level, pos, state);
                 BlockPos origin = mainPos != null ? mainPos : pos;
                 Direction facing = state.hasProperty(FACING) ? state.getValue(FACING) : Direction.NORTH;
+                var particle = fragmentParticle(state);
                 Random random = new Random();
                 for (CellOffset offset : GeoFestivalDecorBlock.this.occupiedOffsets(facing)) {
                     BlockPos particlePos = origin.offset(offset.dx(), offset.dy(), offset.dz());
-                    spawnItemCrack(level,
+                    spawnFragments(level, particle,
                         particlePos.getX() + 0.1D + random.nextDouble() * 0.8D,
                         particlePos.getY() + 0.1D + random.nextDouble() * 0.8D,
                         particlePos.getZ() + 0.1D + random.nextDouble() * 0.8D,
@@ -133,9 +138,15 @@ public class GeoFestivalDecorBlock extends MapDecorStaticBlock implements Entity
                 return true;
             }
 
-            private void spawnItemCrack(Level level, double x, double y, double z, @Nullable Direction face, int count) {
-                net.minecraft.core.particles.ItemParticleOption option = new net.minecraft.core.particles.ItemParticleOption(
-                    net.minecraft.core.particles.ParticleTypes.ITEM, new ItemStack(GeoFestivalDecorBlock.this));
+            private ParticleOptions fragmentParticle(BlockState state) {
+                var stack = new ItemStack(GeoFestivalDecorBlock.this);
+                // Map-only props use the main model's material, including when hit on an extension cell.
+                return stack.isEmpty() ? new BlockParticleOption(ParticleTypes.BLOCK, state.setValue(PART, Part.MAIN))
+                        : new ItemParticleOption(ParticleTypes.ITEM, stack);
+            }
+
+            private void spawnFragments(Level level, ParticleOptions particle, double x, double y, double z,
+                                        @Nullable Direction face, int count) {
                 Random random = new Random();
                 for (int i = 0; i < count; i++) {
                     double dx = x;
@@ -146,7 +157,7 @@ public class GeoFestivalDecorBlock extends MapDecorStaticBlock implements Entity
                         dy += face.getStepY() * 0.05D;
                         dz += face.getStepZ() * 0.05D;
                     }
-                    level.addParticle(option, dx, dy, dz,
+                    level.addParticle(particle, dx, dy, dz,
                         (random.nextDouble() - 0.5D) * 0.25D,
                         random.nextDouble() * 0.15D,
                         (random.nextDouble() - 0.5D) * 0.25D);

@@ -41,6 +41,14 @@ public final class StardewCropRuntimeRegistry {
     @Nullable
     public static StardewCropDailyContext activeDay() { return ACTIVE_DAY.get(); }
 
+    /** Evaluates crop rules as if the given season were active, for read-only displays (JEI archive). */
+    public static <T> T withDisplaySeason(int season, java.util.function.Supplier<T> action) {
+        var previous = ACTIVE_DAY.get();
+        ACTIVE_DAY.set(new StardewCropDailyContext(false, season, false, season * 28 + 1, false));
+        try { return action.get(); }
+        finally { if (previous == null) ACTIVE_DAY.remove(); else ACTIVE_DAY.set(previous); }
+    }
+
     private StardewCropRuntimeRegistry() {
     }
 

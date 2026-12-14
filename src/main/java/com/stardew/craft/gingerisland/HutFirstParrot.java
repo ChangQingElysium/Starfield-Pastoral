@@ -188,6 +188,11 @@ public final class HutFirstParrot {
         return owner != null && (owner.hasMailFlag(RECRUITED) || owner.hasMailFlagForTomorrow(RECRUITED));
     }
 
+    /** Leo has joined this farm's island copy (its hut meeting is done). */
+    public static boolean leoLivesOnIsland(ServerLevel level, UUID farm) {
+        return recruited(level, farm);
+    }
+
     public static boolean leoLivesOnIsland(ServerLevel level) {
         var valley = level.getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         return valley != null && owner(valley).filter(id -> recruited(valley, id)).isPresent();

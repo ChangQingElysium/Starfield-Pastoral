@@ -2,12 +2,18 @@ package com.stardew.craft.pet;
 
 import com.stardew.craft.gingerisland.IslandClimate;
 import com.stardew.craft.block.ModBlocks;
+import com.stardew.craft.block.decor.BedDecorBlock;
+import com.stardew.craft.entity.decor.CarpetEntity;
+import com.stardew.craft.farm.FarmhouseInterior;
+import com.stardew.craft.farm.SpouseResidence;
 import com.stardew.craft.farm.FarmInstance;
 import com.stardew.craft.floor.SurfaceFloorData;
 import com.stardew.craft.floor.SurfaceFloorType;
+import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -42,40 +48,61 @@ public final class PetHomes {
                         "wood", SurfaceFloorType.WOOD);
     }
     public static BlockPos authoredBowl(FarmInstance farm) { return site(farm).bowl(); }
-    public static BlockPos home(FarmInstance farm) { return site(farm).home(); }
+    static boolean inside(ServerLevel level, FarmInstance farm, BlockPos feet) {
+        if (farm.farmhouseFrontDoor() != null) return FarmhouseInterior.isFurnishedRoomFloor(level, farm, feet);
+        // Layouts with their own house still use their authored shelter.
+        return farm.contains(feet) && level.hasChunkAt(feet) && feet.closerThan(site(farm).home(), 8) && !level.canSeeSky(feet);
+    }
 
-    public static Vec3 rest(ServerLevel level, FarmInstance farm, PetRecord pet, net.minecraft.util.RandomSource random) {
-        BlockPos home = home(farm), bed = null;
-        for (var player : level.players()) if (farm.isFarmer(player.getUUID())) {
-            var saved = com.stardew.craft.player.PlayerStardewDataAPI.getData(player).getLastSleepPoint().orElse(null);
-            if (saved != null && farm.contains(saved) && level.hasChunkAt(saved)
-                    && level.getBlockState(saved).getBlock() instanceof com.stardew.craft.block.decor.BedDecorBlock) { bed = saved; home = saved; break; }
+    static boolean belongs(ServerLevel level, FarmInstance farm, BlockPos feet) {
+        return farm.contains(feet) || inside(level, farm, feet);
+    }
+
+    static Vec3 rest(ServerLevel level, FarmInstance farm, PetRecord pet, boolean night, RandomSource random) {
+        if (farm.farmhouseFrontDoor() == null) {
+            var found = near(level, farm, site(farm).home(), pet.variant, 4);
+            return found != null && inside(level, farm, found) ? Vec3.atBottomCenterOf(found) : null;
         }
-        // A small search around the authored home also covers its unchanged default bed and rugs.
-        if (bed == null) for (var pos : BlockPos.betweenClosed(home.offset(-4, -1, -4), home.offset(4, 1, 4))) {
-            if (level.hasChunkAt(pos) && level.getBlockState(pos).getBlock() instanceof com.stardew.craft.block.decor.BedDecorBlock) { bed = pos.immutable(); break; }
-        }
-        if (bed != null && random.nextDouble() < pet.variant.bedChance()) {
-            for (var pos : BlockPos.betweenClosed(bed.offset(-1, 0, -1), bed.offset(1, 0, 1))) {
-                if (!level.hasChunkAt(pos) || !(level.getBlockState(pos).getBlock() instanceof com.stardew.craft.block.decor.BedDecorBlock)) continue;
-                Vec3 top = Vec3.atBottomCenterOf(pos).add(0, .5, 0);
-                if (safePosition(level, farm, top, pet.variant)) return top;
+        var home = SpouseResidence.main(farm);
+        if (!level.hasChunkAt(home.position(9, 1, 6))) return null;
+        // The room is installed through its normal entrance flow. Wait if its chunks are still arriving.
+        var beds = FarmhouseInterior.furnishedFloorLocations(level, home)
+                .filter(p -> inside(level, farm, p) && BedDecorBlock.isPlayerBed(level.getBlockState(p))).toList();
+        var bed = level.players().stream().filter(p -> p.getUUID().equals(farm.getOwnerUUID())).findFirst()
+                .flatMap(p -> com.stardew.craft.player.PlayerStardewDataAPI.getData(p).getLastSleepPointIn(level.dimension()))
+                .filter(beds::contains).orElseGet(() -> beds.stream().min(java.util.Comparator
+                        .comparingDouble(p -> p.distSqr(home.position(20, 1, 2)))).orElse(null));
+        if (bed != null && night && random.nextDouble() < pet.variant.bedChance()) {
+            for (var cell : beds) {
+                if (!cell.closerThan(bed, 2)) continue;
+                var shape = level.getBlockState(cell).getCollisionShape(level, cell);
+                if (shape.isEmpty()) continue;
+                var top = Vec3.atBottomCenterOf(cell).add(0, shape.max(Direction.Axis.Y), 0);
+                if (availableRest(level, farm, pet, top)) return top;
             }
+        } else if (bed != null && random.nextDouble() < .3) {
+            var foot = near(level, farm, bed, pet.variant, 2);
+            if (foot != null && availableRest(level, farm, pet, Vec3.atBottomCenterOf(foot))) return Vec3.atBottomCenterOf(foot);
         }
-        if (bed != null && random.nextDouble() < .3) {
-            var near = near(level, farm, bed, pet.variant, 2); if (near != null) return Vec3.atBottomCenterOf(near);
+        var spots = FarmhouseInterior.furnishedFloorLocations(level, home).map(Vec3::atBottomCenterOf)
+                .filter(point -> availableRest(level, farm, pet, point)).toList();
+        if (random.nextDouble() < .5 && !spots.isEmpty()) {
+            var room = new AABB(home.position(-15, 1, -20).getCenter(), home.position(61, 8, 29).getCenter()).inflate(1);
+            var rugs = level.getEntitiesOfClass(CarpetEntity.class, room);
+            var covered = spots.stream().filter(p -> rugs.stream().anyMatch(rug -> rug.getBoundingBox().inflate(0, .3, 0).contains(p))).toList();
+            if (!covered.isEmpty()) return select(covered, random);
         }
-        if (random.nextDouble() < .5) for (var pos : BlockPos.betweenClosed(home.offset(-4, -1, -4), home.offset(4, 1, 4))) {
-            if (!level.hasChunkAt(pos)) continue;
-            String path = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock()).getPath();
-            if (!path.startsWith("carpet_") && !path.endsWith("_carpet")) continue;
-            var shape = level.getBlockState(pos).getCollisionShape(level, pos);
-            double top = shape.isEmpty() ? 0 : shape.max(Direction.Axis.Y);
-            var point = Vec3.atBottomCenterOf(pos).add(0, top, 0);
-            if (safePosition(level, farm, point, pet.variant)) return point;
-        }
-        var near = near(level, farm, home, pet.variant, 4);
-        return near == null ? null : Vec3.atBottomCenterOf(near);
+        return select(spots, random);
+    }
+
+    private static Vec3 select(List<Vec3> spots, RandomSource random) {
+        return spots.isEmpty() ? null : spots.get(random.nextInt(spots.size()));
+    }
+
+    static boolean availableRest(ServerLevel level, FarmInstance farm, PetRecord pet, Vec3 point) {
+        var feet = BlockPos.containing(point);
+        if (!inside(level, farm, feet) || !level.isPositionEntityTicking(feet) || !safePosition(level, farm, point, pet.variant)) return false;
+        return level.getEntitiesOfClass(PetEntity.class, new AABB(feet), other -> !other.getUUID().equals(pet.id)).isEmpty();
     }
 
     public static void prepare(ServerLevel level, FarmInstance farm) {
@@ -142,7 +169,7 @@ public final class PetHomes {
         return null;
     }
     public static boolean safe(ServerLevel level, FarmInstance farm, BlockPos pos, PetVariant variant) {
-        if (!farm.contains(pos) || !level.hasChunkAt(pos) || !level.getFluidState(pos).isEmpty()
+        if (!belongs(level, farm, pos) || !level.hasChunkAt(pos) || !level.getFluidState(pos).isEmpty()
                 || !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)) return false;
         double width = variant.species().width();
         double height = variant.species().height();
@@ -153,7 +180,7 @@ public final class PetHomes {
 
     public static boolean safePosition(ServerLevel level, FarmInstance farm, Vec3 point, PetVariant variant) {
         var pos = BlockPos.containing(point);
-        if (!farm.contains(pos) || !level.hasChunkAt(pos) || !level.getFluidState(pos).isEmpty()) return false;
+        if (!belongs(level, farm, pos) || !level.hasChunkAt(pos) || !level.getFluidState(pos).isEmpty()) return false;
         double width = variant.species().width();
         double height = variant.species().height();
         var box = new AABB(point.x - width / 2, point.y, point.z - width / 2, point.x + width / 2, point.y + height, point.z + width / 2);

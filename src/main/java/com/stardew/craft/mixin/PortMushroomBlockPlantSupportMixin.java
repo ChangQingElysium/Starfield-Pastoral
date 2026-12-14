@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** PORT(1.20.1): NeoForge 1.21.1 {@code MushroomBlock#canSurvive} (soil decision, then dark + solid-render soil). */
+/** PORT(1.20.1): MinecraftForge 1.21.1 {@code MushroomBlock#canSurvive} (soil decision, then dark + solid-render soil). */
 @Mixin(MushroomBlock.class)
 public abstract class PortMushroomBlockPlantSupportMixin {
     @Shadow

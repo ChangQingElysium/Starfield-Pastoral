@@ -28,6 +28,9 @@ public final class TemperedRingClient {
         if(level!=next) {level=next;RINGS.clear();}
     }
     public static void receive(TemperedRingPayload p) {
+        // The fire ring is ForgeSkillFx's now
+        TemperedBroadswordVisuals.ring(p);
+        if(true) return;
         ensureLevel(); if(!p.active()) {RINGS.remove(p.id());return;}
         var player=Minecraft.getInstance().player;
         if(level==null||player==null||!Config.ENABLE_WEAPON_SPECIAL_EFFECTS.get()

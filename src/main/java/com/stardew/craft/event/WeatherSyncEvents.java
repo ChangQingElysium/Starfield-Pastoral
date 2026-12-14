@@ -44,7 +44,7 @@ public class WeatherSyncEvents {
     
     @SuppressWarnings("null")
     private static void syncWeatherToPlayer(ServerPlayer player, ServerLevel level) {
-        if (!ModDimensions.STARDEW_VALLEY.equals(level.dimension())) {
+        if (!syncsWeather(level.dimension())) {
             return;
         }
 
@@ -54,9 +54,14 @@ public class WeatherSyncEvents {
     @SubscribeEvent
     public static void onWeatherContextTick(PlayerTickEvent.Post event) {
         if (event.getEntity() instanceof ServerPlayer player && player.tickCount % 10 == 0
-                && ModDimensions.STARDEW_VALLEY.equals(player.level().dimension())) {
+                && syncsWeather(player.level().dimension())) {
             WeatherManager.syncPlayer(player, false);
         }
+    }
+
+    /** The valley and the per-farm island instances both have visible weather. */
+    static boolean syncsWeather(net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level> dimension) {
+        return ModDimensions.STARDEW_VALLEY.equals(dimension) || ModDimensions.GINGER_ISLAND.equals(dimension);
     }
 
     /**
@@ -69,7 +74,7 @@ public class WeatherSyncEvents {
          * 客户端断开连接时清空天气缓存
          */
         @SubscribeEvent
-        public static void onClientDisconnect(PlayerEvent.PlayerLoggedOutEvent event) {
+        public static void onClientDisconnect(net.minecraftforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
             ClientWeatherCache.clear();
             StardewCraft.LOGGER.info("Client disconnected, clearing weather cache");
         }

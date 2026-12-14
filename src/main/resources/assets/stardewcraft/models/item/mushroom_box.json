@@ -1,3 +1,6 @@
 {
-  "parent": "stardewcraft:block/mushroom_box_empty"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/mushroom_box"
+  }
 }

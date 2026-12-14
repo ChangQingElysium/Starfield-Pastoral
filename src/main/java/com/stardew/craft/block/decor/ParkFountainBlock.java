@@ -1,10 +1,9 @@
 package com.stardew.craft.block.decor;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.blockentity.ParkFountainBlockEntity;
 import java.util.LinkedHashSet;
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -25,7 +24,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class ParkFountainBlock extends MapDecorStaticBlock implements EntityBlock {
     public static final IntegerProperty CELL = IntegerProperty.create("cell", 0, 99);
     public static final int CENTER = 12;
-    private final Map<Integer, VoxelShape> shapes = new ConcurrentHashMap<>();
+    private final StateShapeCache<Integer, VoxelShape> shapes = new StateShapeCache<>();
 
     public ParkFountainBlock(Properties properties) {
         super(properties, "stardewcraft:block/park_fountain/collision");
@@ -91,7 +90,7 @@ public final class ParkFountainBlock extends MapDecorStaticBlock implements Enti
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         int cell = state.getValue(CELL);
         Direction facing = state.getValue(FACING);
-        return shapes.computeIfAbsent(cell * 4 + facing.get2DDataValue(), unused -> {
+        return shapes.get(cell * 4 + facing.get2DDataValue(), unused -> {
             BlockPos offset = localOffset(cell);
             // Clip first: rotating the entire 5x5 structure for every cell is needlessly expensive.
             VoxelShape local = Shapes.join(canonicalShape()

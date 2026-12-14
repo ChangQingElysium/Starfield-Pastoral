@@ -1,6 +1,7 @@
 package com.stardew.craft.festival.fair;
 
 import com.stardew.craft.port.PortItemStacks;
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.festival.FairFestivalService;
 import com.stardew.craft.festival.FairBoothVendor;
@@ -48,7 +49,7 @@ public final class FairFishingGameService {
     private static final int GAME_DURATION_TICKS = 20 * 100;
     private static final int START_DELAY_TICKS = 20;
     private static final int END_DELAY_TICKS = 20;
-    private static final Map<UUID, ActiveFishingGame> ACTIVE_GAMES = new HashMap<>();
+    private static final Map<UUID, ActiveFishingGame> ACTIVE_GAMES = ServerScopedState.track("FairFishingGameService.ACTIVE_GAMES", new HashMap<>());
     private static final String LOAN = "stardewcraft:fair_fishing_loan";
     private static final String REWARD = "stardewcraft:fair_fishing_reward";
 

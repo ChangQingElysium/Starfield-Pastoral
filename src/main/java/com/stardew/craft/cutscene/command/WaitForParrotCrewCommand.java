@@ -13,6 +13,11 @@ public final class WaitForParrotCrewCommand implements EventCommand {
         this.site = IslandParrotWorks.valueOf(site);
     }
 
-    @Override public void tick(EventPlayer player) { done = HutActors.crewDeparted(site.perch); }
+    @Override public void tick(EventPlayer player) {
+        // Island instances are shifted copies; the crew works at this copy's perch.
+        var origin = com.stardew.craft.cutscene.runtime.CutsceneAnchorRegistry.get("ginger_island_origin");
+        var perch = origin == null ? site.perch : site.perch.offset((int) origin.x, (int) origin.y, (int) origin.z);
+        done = HutActors.crewDeparted(perch);
+    }
     @Override public boolean isComplete() { return done; }
 }

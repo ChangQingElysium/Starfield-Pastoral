@@ -47,18 +47,34 @@ public final class IslandTigerGrove {
 
     @SubscribeEvent
     public static void tick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || !level.dimension().equals(ModDimensions.STARDEW_VALLEY)
-                || level.getGameTime() % 20 != 0 || !level.hasNearbyAlivePlayer(CENTER.getX() + .5, CENTER.getY(),
-                CENTER.getZ() + .5, 40)) return;
-        refresh(level);
+        if (!(event.getLevel() instanceof ServerLevel level) || level.getGameTime() % 20 != 0) return;
+        if (level.dimension().equals(ModDimensions.STARDEW_VALLEY)) {
+            if (level.hasNearbyAlivePlayer(CENTER.getX() + .5, CENTER.getY(), CENTER.getZ() + .5, 40)) refresh(level);
+        } else if (level.dimension().equals(IslandInstanceSlots.DIMENSION)) {
+            var seen = new HashSet<BlockPos>();
+            for (var player : level.players()) {
+                var offset = IslandInstanceSlots.translation(level, player.blockPosition());
+                if (IslandInstanceSlots.get(level.getServer()).owner(player.blockPosition()).isEmpty() || !seen.add(offset)) continue;
+                var center = CENTER.offset(offset);
+                if (level.hasNearbyAlivePlayer(center.getX() + .5, center.getY(), center.getZ() + .5, 40)) refresh(level, offset);
+            }
+        }
     }
 
     static void refresh(ServerLevel level) {
-        if (!level.dimension().equals(ModDimensions.STARDEW_VALLEY)
-                || !ready(level, START) || !ready(level, END)) return;
-        var owner = IslandParrotWorks.WEST.farm(level).filter(IslandParrotWorks.WEST::completed);
+        if (!level.dimension().equals(ModDimensions.STARDEW_VALLEY)) return;
+        refresh(level, BlockPos.ZERO);
+    }
+
+    private static void refresh(ServerLevel level, BlockPos offset) {
+        var start = START.offset(offset);
+        if (!level.hasChunkAt(start) || !level.hasChunkAt(END.offset(offset))
+                || !ready(level, start) || !ready(level, END.offset(offset))) return;
+        var owner = (level.dimension() != IslandInstanceSlots.DIMENSION ? IslandParrotWorks.WEST.farm(level) : IslandContext.farm(level, start))
+                .filter(IslandParrotWorks.WEST::completed);
         if (owner.isEmpty()) return;
-        IslandBuriedTreasure.fitGroveClue(level);
+        // The grove clue fitting still addresses the authored copy only.
+        if (level.dimension().equals(ModDimensions.STARDEW_VALLEY)) IslandBuriedTreasure.fitGroveClue(level);
         if (level.getDifficulty() == Difficulty.PEACEFUL) return;
         UUID farm = owner.get().getInstanceId();
         int day = StardewTimeManager.get().getAbsoluteDay();
@@ -71,7 +87,7 @@ public final class IslandTigerGrove {
                 farm.getLeastSignificantBits(), 12);
         var context = MonsterSpawnContext.capture(level, MonsterSpawnContext.Source.WORLD, 1);
         for (int i = 0; i < 5; i++) {
-            var pos = START.offset(random.nextInt(WIDTH), 0, random.nextInt(DEPTH));
+            var pos = start.offset(random.nextInt(WIDTH), 0, random.nextInt(DEPTH));
             if (!chosen.add(pos) || !level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())
                     || !level.getBlockState(pos.below()).is(ModBlocks.GRASS_BLOCK.get())
                     || IslandWeather.host(level, pos).filter(farm::equals).isEmpty()
@@ -92,6 +108,7 @@ public final class IslandTigerGrove {
         if (!(slime.level() instanceof ServerLevel level)) return false;
         var entry = cohort(slime);
         return entry != null && (!level.dimension().equals(ModDimensions.STARDEW_VALLEY)
+                && !level.dimension().equals(IslandInstanceSlots.DIMENSION)
                 || entry.day != StardewTimeManager.get().getAbsoluteDay());
     }
 

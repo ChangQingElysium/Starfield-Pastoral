@@ -59,7 +59,10 @@ public class FriendshipDoorItem extends DoubleHighBlockItem implements IStardewI
     public static void applyBinding(ItemStack stack, List<String> npcIds, int requiredPoints) {
         CompoundTag tag = PortItemData.getOrDefault(stack, DataComponents.CUSTOM_DATA, CustomData.EMPTY).copyTag();
         List<String> normalized = FriendshipDoorBlockEntity.normalizeNpcIds(npcIds);
-        if (!normalized.isEmpty()) {
+        if (normalized.isEmpty()) {
+            tag.remove(FriendshipDoorBlockEntity.TAG_NPC_ID);
+            tag.remove(FriendshipDoorBlockEntity.TAG_NPC_IDS);
+        } else {
             tag.putString(FriendshipDoorBlockEntity.TAG_NPC_ID, com.stardew.craft.port.PortJava.getFirst(normalized));
             ListTag list = new ListTag();
             for (String npcId : normalized) {

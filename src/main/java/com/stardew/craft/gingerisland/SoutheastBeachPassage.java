@@ -43,7 +43,13 @@ public final class SoutheastBeachPassage extends MapDecorStaticBlock {
 
     @SubscribeEvent
     public static void tick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ModDimensions.STARDEW_VALLEY) return;
+        if (!(event.getLevel() instanceof ServerLevel level)) return;
+        if (level.dimension() == IslandInstanceSlots.DIMENSION) {
+            // Shore eviction for instance copies is enforced by IslandInstanceSlots.guardVisitor.
+            if (level.getGameTime() % 20 == 0) for (var offset : sites(level)) tickSite(level, offset);
+            return;
+        }
+        if (level.dimension() != ModDimensions.STARDEW_VALLEY) return;
         if (level.getGameTime() % 20 == 0) CoveMoonlightJellies.updateShore(level);
         boolean updateProp = level.getGameTime() % 20 == 0 && level.isPositionEntityTicking(ROOT);
         boolean updateLight = level.getGameTime() % 20 == 0 && level.isPositionEntityTicking(SHORE_LIGHT);
@@ -63,13 +69,52 @@ public final class SoutheastBeachPassage extends MapDecorStaticBlock {
         }
     }
 
+    private static void tickSite(ServerLevel level, BlockPos offset) {
+        var root = ROOT.offset(offset);
+        var light = SHORE_LIGHT.offset(offset);
+        var backing = INSIDE_BACKING.offset(offset);
+        boolean updateProp = level.hasChunkAt(root) && level.isPositionEntityTicking(root);
+        boolean updateLight = level.hasChunkAt(light) && level.isPositionEntityTicking(light);
+        if (level.hasChunkAt(backing) && level.isPositionEntityTicking(backing)) repairLintel(level, offset);
+        boolean open = resortCompleted(level, offset);
+        CoveMoonlightJellies.updateShore(level, offset, open);
+        if (!updateProp && !updateLight) return;
+        if (updateProp) ModBlocks.SOUTHEAST_DRIFTWOOD.get().reconcile(level, offset, open);
+        if (updateLight) updateShoreLight(level, offset, open && PirateCoveParty.isPartyTime(level, light));
+    }
+
+    /** Distinct reserved island instance sites with a player on them. */
+    private static java.util.Set<BlockPos> sites(ServerLevel level) {
+        var sites = new java.util.LinkedHashSet<BlockPos>();
+        for (var player : level.players()) {
+            var offset = IslandInstanceSlots.translation(level, player.blockPosition());
+            if (IslandInstanceSlots.get(level.getServer()).owner(player.blockPosition()).isPresent()) sites.add(offset);
+        }
+        return sites;
+    }
+
+    private static boolean resortCompleted(ServerLevel level, BlockPos offset) {
+        if (level.dimension() != IslandInstanceSlots.DIMENSION) return IslandParrotWorks.RESORT.completed(level);
+        return IslandContext.farm(level, IslandParrotWorks.RESORT.perch.offset(offset))
+                .map(IslandParrotWorks.RESORT::completed).orElse(false);
+    }
+
     private static void repairLintel(ServerLevel level) {
+        repairLintel(level, BlockPos.ZERO);
+    }
+
+    private static void repairLintel(ServerLevel level, BlockPos offset) {
         var key = new net.minecraft.resources.ResourceLocation("stardewcraft", "ginger_island/cove_lintel");
+        if (level.dimension() == IslandInstanceSlots.DIMENSION) {
+            var farm = IslandContext.farmInstance(level, INSIDE_BACKING.offset(offset));
+            if (farm.isEmpty()) return;
+            key = key.withSuffix("/" + farm.get());
+        }
         var storage = level.getServer().getCommandStorage();
         if (storage.get(key).getBoolean("installed")) return;
         // The lower two rows are still required by hasBacking.
         for (int dz = 0; dz < 2; dz++) {
-            var top = INSIDE_BACKING.south(dz).above(2);
+            var top = INSIDE_BACKING.offset(offset).south(dz).above(2);
             if (level.getBlockState(top).is(Blocks.BLACK_CONCRETE)
                     && level.getBlockState(top.below()).is(Blocks.BLACK_CONCRETE))
                 level.setBlockAndUpdate(top, ModBlocks.MINE_EARTH_WALL.get().defaultBlockState());
@@ -107,17 +152,25 @@ public final class SoutheastBeachPassage extends MapDecorStaticBlock {
 
     public static DoorConnection covePortal(ServerPlayer player) {
         var level = player.serverLevel();
-        if (level.dimension() != ModDimensions.STARDEW_VALLEY
-                || !VolcanoPassages.trackedPassage(player, OUTSIDE_BACKING, INSIDE_BACKING)
-                || !IslandParrotWorks.RESORT.completed(level)) return null;
-        return hasBacking(level, OUTSIDE_BACKING) && hasBacking(level, INSIDE_BACKING) ? COVE : null;
+        if (level.dimension() != ModDimensions.STARDEW_VALLEY && level.dimension() != IslandInstanceSlots.DIMENSION) return null;
+        var offset = IslandInstanceSlots.translation(level, player.blockPosition());
+        var outside = OUTSIDE_BACKING.offset(offset);
+        var inside = INSIDE_BACKING.offset(offset);
+        if (!VolcanoPassages.trackedPassage(player, outside, inside)
+                || !resortCompleted(level, offset)) return null;
+        if (!hasBacking(level, outside, offset) || !hasBacking(level, inside, offset)) return null;
+        if (level.dimension() != IslandInstanceSlots.DIMENSION) return COVE;
+        var shift = Vec3.atLowerCornerOf(offset);
+        return new DoorConnection(COVE.outside().add(shift), COVE.inside().add(shift), COVE.width(),
+                COVE.outsideSign(), COVE.insideSign(), COVE.height(), COVE.eastWest(), COVE.turns());
     }
 
     /** The opening event lands one tile farther out than the ordinary exterior threshold, facing east. */
     @javax.annotation.Nullable
     static Vec3 partyLanding(ServerPlayer player) {
         var level = player.serverLevel();
-        Vec3 foot = Vec3.atBottomCenterOf(OUTSIDE_BACKING.west(3)).add(0, 0, .5);
+        var offset = IslandInstanceSlots.translation(level, player.blockPosition());
+        Vec3 foot = Vec3.atBottomCenterOf(OUTSIDE_BACKING.offset(offset).west(3)).add(0, 0, .5);
         for (int step = 0; step <= 2; step++) {
             var candidate = foot.add(-step, 0, 0);
             var ground = BlockPos.containing(candidate).below();
@@ -128,53 +181,69 @@ public final class SoutheastBeachPassage extends MapDecorStaticBlock {
     }
 
     private static boolean hasBacking(ServerLevel level, BlockPos foot) {
+        return hasBacking(level, foot, BlockPos.ZERO);
+    }
+
+    private static boolean hasBacking(ServerLevel level, BlockPos foot, BlockPos offset) {
         var corner = level.getBlockState(foot.south().above());
         return level.getBlockState(foot).is(Blocks.BLACK_CONCRETE)
                 && level.getBlockState(foot.above()).is(Blocks.BLACK_CONCRETE)
                 && level.getBlockState(foot.south()).is(Blocks.BLACK_CONCRETE)
-                && (corner.is(Blocks.BLACK_CONCRETE) || foot.equals(OUTSIDE_BACKING) && corner.is(ModBlocks.LIT_COVE_BACKING.get()));
+                && (corner.is(Blocks.BLACK_CONCRETE) || foot.subtract(offset).equals(OUTSIDE_BACKING) && corner.is(ModBlocks.LIT_COVE_BACKING.get()));
     }
 
     // The party entrance in IslandSouthEast lights its wooden approach from inside the opening.
     private static void updateShoreLight(ServerLevel level, boolean party) {
-        var state = level.getBlockState(SHORE_LIGHT);
+        updateShoreLight(level, BlockPos.ZERO, party);
+    }
+
+    private static void updateShoreLight(ServerLevel level, BlockPos shift, boolean party) {
+        var light = SHORE_LIGHT.offset(shift);
+        var state = level.getBlockState(light);
         var lit = ModBlocks.LIT_COVE_BACKING.get();
-        boolean visible = party && hasBacking(level, OUTSIDE_BACKING) && hasBacking(level, INSIDE_BACKING);
+        boolean visible = party && hasBacking(level, OUTSIDE_BACKING.offset(shift), shift)
+                && hasBacking(level, INSIDE_BACKING.offset(shift), shift);
         if (visible && state.is(Blocks.BLACK_CONCRETE)) {
-            level.setBlockAndUpdate(SHORE_LIGHT, lit.defaultBlockState());
+            level.setBlockAndUpdate(light, lit.defaultBlockState());
         } else if (!visible && state.is(lit)) {
-            level.setBlockAndUpdate(SHORE_LIGHT, Blocks.BLACK_CONCRETE.defaultBlockState());
+            level.setBlockAndUpdate(light, Blocks.BLACK_CONCRETE.defaultBlockState());
         }
     }
 
     private void reconcile(ServerLevel level, boolean open) {
+        reconcile(level, BlockPos.ZERO, open);
+    }
+
+    private void reconcile(ServerLevel level, BlockPos shift, boolean open) {
+        var root = ROOT.offset(shift);
+        var passage = PASSAGE.move(Vec3.atLowerCornerOf(shift));
         var cells = occupiedOffsets(FACING_SHORE);
         // The model straddles two chunks. Wait until the entire assembly can be updated.
         for (var offset : cells) {
-            if (!level.hasChunkAt(ROOT.offset(offset.dx(), offset.dy(), offset.dz()))) return;
+            if (!level.hasChunkAt(root.offset(offset.dx(), offset.dy(), offset.dz()))) return;
         }
         var main = defaultBlockState().setValue(FACING, FACING_SHORE);
         if (open) {
             for (var offset : cells) {
-                var pos = ROOT.offset(offset.dx(), offset.dy(), offset.dz());
+                var pos = root.offset(offset.dx(), offset.dy(), offset.dz());
                 if (level.getBlockState(pos).is(this))
                     replaceStructureCell(level, pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
             }
             return;
         }
-        if (!level.getBlockState(ROOT.below()).isFaceSturdy(level, ROOT.below(), Direction.UP)) return;
+        if (!level.getBlockState(root.below()).isFaceSturdy(level, root.below(), Direction.UP)) return;
         boolean incomplete = false;
         for (var offset : cells) {
-            var pos = ROOT.offset(offset.dx(), offset.dy(), offset.dz());
+            var pos = root.offset(offset.dx(), offset.dy(), offset.dz());
             var state = level.getBlockState(pos);
             if (!state.is(this) && !state.isAir()) return;
             if (state.isAir()) incomplete = true;
         }
-        if (!incomplete || !level.getEntities((Entity) null, PASSAGE, e -> !e.isSpectator()).isEmpty()) return;
+        if (!incomplete || !level.getEntities((Entity) null, passage, e -> !e.isSpectator()).isEmpty()) return;
         for (var offset : cells) {
-            var pos = ROOT.offset(offset.dx(), offset.dy(), offset.dz());
+            var pos = root.offset(offset.dx(), offset.dy(), offset.dz());
             if (level.isEmptyBlock(pos)) {
-                var state = pos.equals(ROOT) ? main : main.setValue(PART, Part.EXTENSION);
+                var state = pos.equals(root) ? main : main.setValue(PART, Part.EXTENSION);
                 replaceStructureCell(level, pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
         }

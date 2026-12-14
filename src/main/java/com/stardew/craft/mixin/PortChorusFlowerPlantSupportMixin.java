@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * PORT(1.20.1): NeoForge 1.21.1 asks the soil's TriState hook in {@code ChorusFlowerBlock#canSurvive} (first) and in the
+ * PORT(1.20.1): MinecraftForge 1.21.1 asks the soil's TriState hook in {@code ChorusFlowerBlock#canSurvive} (first) and in the
  * two soil checks of {@code randomTick} (the block below the flower, and the block below the plant column). A non-DEFAULT
  * answer there takes the place of the END_STONE test, which is exactly where 1.20.1 tests END_STONE.
  */

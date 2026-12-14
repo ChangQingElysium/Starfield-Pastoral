@@ -17,6 +17,55 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("stardewcraft_volcano_party")
 @PrefixGameTestTemplate(false)
 public final class VolcanoPartyGameTests {
+    @GameTest(template = "empty")
+    public static void bucketsCannotEmptyInTheVolcano(GameTestHelper test) {
+        var level = test.getLevel().getServer().getLevel(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY);
+        test.assertTrue(level != null, "Missing valley");
+        var player = new FakePlayer(level, new GameProfile(UUID.randomUUID(), "VolcanoBucket"));
+        var target = VolcanoPassages.ZERO.offset(24, 12, 24);
+        var before = level.getBlockState(target);
+        var stairs = net.minecraft.world.level.block.Blocks.OAK_STAIRS.defaultBlockState();
+        try {
+            level.setBlockAndUpdate(target, stairs);
+            for (var item : List.of(net.minecraft.world.item.Items.WATER_BUCKET, net.minecraft.world.item.Items.SALMON_BUCKET)) {
+                var bucket = (net.minecraft.world.item.BucketItem) item;
+                test.assertTrue(!bucket.emptyContents(player, level, target, null)
+                        && level.getBlockState(target) == stairs, "Water bucket can waterlog a volcano cell");
+            }
+        } finally {
+            level.setBlockAndUpdate(target, before);
+        }
+        test.succeed();
+    }
+
+    @GameTest(template = "empty")
+    public static void eachVolcanoGenerationRetiresOnlyItsOldEnemies(GameTestHelper test) {
+        var level = test.getLevel();
+        var origin = test.absolutePos(new net.minecraft.core.BlockPos(1, 1, 1));
+        var old = net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+        var current = net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+        var unrelated = net.minecraft.world.entity.EntityType.ZOMBIE.create(level);
+        var visitors = List.of(old, current, unrelated);
+        for (var mob : visitors) {
+            mob.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(origin.above()));
+            level.addFreshEntity(mob);
+        }
+        old.getPersistentData().putInt(VolcanoEncounters.BORN_DAY, 13);
+        current.getPersistentData().putInt(VolcanoEncounters.BORN_DAY, 14);
+        var encounters = new VolcanoEncounters();
+        encounters.plannedBirths = new int[0];
+        encounters.sourceMarks = true;
+        try {
+            var start = net.minecraft.core.BlockPos.ZERO;
+            encounters.update(level, origin, 0, start, start, "zero", 14, false);
+            test.assertTrue(old.isRemoved() && !current.isRemoved() && !unrelated.isRemoved(),
+                    "New generation retained yesterday's monster or removed an unrelated entity");
+        } finally {
+            visitors.forEach(net.minecraft.world.entity.Entity::discard);
+        }
+        test.succeed();
+    }
+
     /** Load a saved floor-five fixture and use the normal resident-spawning path for a shop transaction. */
     public static void visitSupplyShop(GameTestHelper h, java.util.function.Consumer<VolcanoMerchantEntity> visit) {
         var level = h.getLevel();

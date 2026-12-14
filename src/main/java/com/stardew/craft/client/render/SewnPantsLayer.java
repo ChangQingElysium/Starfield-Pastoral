@@ -3,13 +3,11 @@ package com.stardew.craft.client.render;
 import com.stardew.craft.port.PortItemData;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.stardew.craft.StardewCraft;
-import com.stardew.craft.client.ClientPlayerDataCache;
 import com.stardew.craft.item.ModItems;
 import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.*;
-import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
@@ -18,7 +16,8 @@ import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.ResourceLocation;
 import com.stardew.craft.port.net.minecraft.world.item.component.DyedItemColor;
 
-public final class SewnPantsLayer extends RenderLayer<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> {
+public final class SewnPantsLayer<T extends net.minecraft.world.entity.LivingEntity> extends RenderLayer<T, PlayerModel<T>> {
+    private final java.util.function.Function<T, net.minecraft.world.item.ItemStack> outfit;
     private record Pattern(ResourceLocation texture, ModelPart waist, ModelPart left, ModelPart right) {}
     private final Pattern longPants = pattern("farmer_pants", true);
     private final ModelPart dinosaurTail = bakeDinosaurTail();
@@ -51,8 +50,10 @@ public final class SewnPantsLayer extends RenderLayer<AbstractClientPlayer, Play
     private final Pattern polkaDotShorts = new Pattern(new ResourceLocation(
             StardewCraft.MODID, "textures/entity/player/polka_dot_shorts.png"), shorts.waist, shorts.left, shorts.right);
 
-    public SewnPantsLayer(RenderLayerParent<AbstractClientPlayer, PlayerModel<AbstractClientPlayer>> parent) {
+    public SewnPantsLayer(RenderLayerParent<T, PlayerModel<T>> parent,
+                         java.util.function.Function<T, net.minecraft.world.item.ItemStack> outfit) {
         super(parent);
+        this.outfit = outfit;
     }
 
     private static Pattern pattern(String name, boolean fullLength) {
@@ -97,10 +98,11 @@ public final class SewnPantsLayer extends RenderLayer<AbstractClientPlayer, Play
     }
 
     @Override
-    public void render(PoseStack poses, MultiBufferSource buffers, int light, AbstractClientPlayer player,
+    public void render(PoseStack poses, MultiBufferSource buffers, int light, T player,
                        float swing, float amount, float partial, float age, float yaw, float pitch) {
         if (player.isInvisible()) return;
-        var pants = ClientPlayerDataCache.getEquippedPantsStack(player.getUUID());
+        var pants = outfit.apply(player);
+        if (pants.isEmpty()) return;
         int color = com.stardew.craft.port.PortItemProperties.has(pants.getItem(), com.stardew.craft.port.net.minecraft.core.component.DataComponents.DYED_COLOR)
                 ? 0xFF000000 | DyedItemColor.getOrDefault(pants, 0xFFEBCB) : 0xFFFFFFFF;
         PanelGarment garment = null;
@@ -132,11 +134,7 @@ public final class SewnPantsLayer extends RenderLayer<AbstractClientPlayer, Play
         else if (pants.is(ModItems.POLKA_DOT_SHORTS.get())) {
             cut = polkaDotShorts;
             color = 0xFFFFEBCB;
-        } else if (pants.isEmpty() && ClientPlayerDataCache.hasCosmeticAppearance(player.getUUID())) {
-            // Farmer.GetDisplayPants uses index 14 with white tint when nothing is equipped.
-            cut = polkaDotShorts;
-        }
-        else if (pants.is(ModItems.DINOSAUR_PANTS.get())) cut = dinosaurPants;
+        } else if (pants.is(ModItems.DINOSAUR_PANTS.get())) cut = dinosaurPants;
         else return;
         var parent = getParentModel();
         cut.waist.copyFrom(parent.body);

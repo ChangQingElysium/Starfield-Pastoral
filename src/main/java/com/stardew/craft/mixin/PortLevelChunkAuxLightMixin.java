@@ -10,7 +10,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * PORT(1.20.1): NeoForge 1.21.1 patches {@code LevelChunk} so that whenever a block entity is retired
+ * PORT(1.20.1): MinecraftForge 1.21.1 patches {@code LevelChunk} so that whenever a block entity is retired
  * ({@code removeBlockEntity}, or replaced by a different one in {@code setBlockEntity}) the chunk's auxiliary light
  * value at that position is removed right after {@code BlockEntity#setRemoved()} ({@code auxLightManager.removeLightAt}).
  * The port keeps auxiliary light in {@link PortAuxLight}; this restores the same cleanup point.

@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** PORT(1.20.1): NeoForge 1.21.1 {@code PitcherCropBlock#canSurvive}/{@code mayPlaceOn}. */
+/** PORT(1.20.1): MinecraftForge 1.21.1 {@code PitcherCropBlock#canSurvive}/{@code mayPlaceOn}. */
 @Mixin(PitcherCropBlock.class)
 public abstract class PortPitcherCropBlockPlantSupportMixin extends DoublePlantBlock {
     protected PortPitcherCropBlockPlantSupportMixin(Properties properties) {

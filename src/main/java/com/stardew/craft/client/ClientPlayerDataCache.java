@@ -65,6 +65,7 @@ public class ClientPlayerDataCache {
 
     // 农场名
     private static boolean hasFarm = false;
+    private static boolean quarryBridgeOpen;
     private static String farmName = "";
     private static net.minecraft.core.BlockPos unreadShrineNote;
     public static net.minecraft.core.BlockPos unreadShrineNote() { return unreadShrineNote; }
@@ -265,6 +266,8 @@ public class ClientPlayerDataCache {
 
         // 农场信息
         hasFarm = nbt.getBoolean("HasFarm");
+        quarryBridgeOpen = nbt.contains("QuarryBridgeOpen") ? nbt.getBoolean("QuarryBridgeOpen")
+                : hasMailFlag(com.stardew.craft.communitycenter.state.CCStoryFlags.CC_CRAFTS_ROOM);
         if (hasFarm && nbt.contains("FarmName")) {
             farmName = nbt.getString("FarmName");
         } else {
@@ -431,6 +434,10 @@ public class ClientPlayerDataCache {
         return hasFarm;
     }
 
+    public static boolean quarryBridgeOpen() {
+        return quarryBridgeOpen;
+    }
+
     public static boolean isStoryHost() {
         if (!hasFarm) {
             return true;
@@ -536,6 +543,12 @@ public class ClientPlayerDataCache {
 
     public static int getFishCatchCount(String itemId) {
         return itemId == null ? 0 : Math.max(0, fishCatchCounts.getOrDefault(itemId, 0));
+    }
+
+    public static int getShippedCount(String itemId) {
+        if (itemId == null) return 0;
+        int count = Math.max(0, itemsShipped.getOrDefault(itemId, 0));
+        return count == 0 && shippedBasic.contains(itemId) ? 1 : count;
     }
 
     public static boolean hasShipped(String itemId) {
@@ -754,6 +767,7 @@ public class ClientPlayerDataCache {
         lostBooksFound = 0;
         lostBookMarkers.clear();
         hasFarm = false;
+        quarryBridgeOpen = false;
         unreadShrineNote = null;
         farmName = "";
         farmOwnerUuid = "";

@@ -99,7 +99,7 @@ public record OvernightSettlementPayload(
             int newYear,
             String previousWeather,
             boolean boatRepair, boolean treehouse, int goldenParrotBags, String boulderScene, String bridgeScene, String minecartScene, String busScene, String greenhouseScene, boolean abandonedStrike, String cinemaScene,
-            java.util.UUID witchFarm, String lostAnimal
+            java.util.UUID witchFarm, String lostAnimal, boolean windstorm
     ) {
         public OvernightContext(int previousDay, int previousSeason, int previousYear, int newDay,
                                 int newSeason, int newYear, String previousWeather, boolean boatRepair,
@@ -108,13 +108,29 @@ public record OvernightSettlementPayload(
                                 String cinemaScene, java.util.UUID witchFarm) {
             this(previousDay, previousSeason, previousYear, newDay, newSeason, newYear, previousWeather,
                     boatRepair, treehouse, goldenParrotBags, boulderScene, bridgeScene, minecartScene, busScene,
-                    greenhouseScene, abandonedStrike, cinemaScene, witchFarm, "");
+                    greenhouseScene, abandonedStrike, cinemaScene, witchFarm, "", false);
+        }
+
+        public OvernightContext(int previousDay, int previousSeason, int previousYear, int newDay,
+                                int newSeason, int newYear, String previousWeather, boolean boatRepair,
+                                boolean treehouse, int goldenParrotBags, String boulderScene, String bridgeScene,
+                                String minecartScene, String busScene, String greenhouseScene, boolean abandonedStrike,
+                                String cinemaScene, java.util.UUID witchFarm, String lostAnimal) {
+            this(previousDay, previousSeason, previousYear, newDay, newSeason, newYear, previousWeather,
+                    boatRepair, treehouse, goldenParrotBags, boulderScene, bridgeScene, minecartScene, busScene,
+                    greenhouseScene, abandonedStrike, cinemaScene, witchFarm, lostAnimal, false);
+        }
+
+        public OvernightContext withWindstorm() {
+            return new OvernightContext(previousDay, previousSeason, previousYear, newDay, newSeason, newYear,
+                    previousWeather, boatRepair, treehouse, goldenParrotBags, boulderScene, bridgeScene,
+                    minecartScene, busScene, greenhouseScene, abandonedStrike, cinemaScene, witchFarm, lostAnimal, true);
         }
 
         public OvernightContext withAnimalLoss(String name) {
             return new OvernightContext(previousDay, previousSeason, previousYear, newDay, newSeason, newYear,
                     previousWeather, boatRepair, treehouse, goldenParrotBags, boulderScene, bridgeScene,
-                    minecartScene, busScene, greenhouseScene, abandonedStrike, cinemaScene, witchFarm, name);
+                    minecartScene, busScene, greenhouseScene, abandonedStrike, cinemaScene, witchFarm, name, windstorm);
         }
 
         public OvernightContext(int previousDay, int previousSeason, int previousYear, int newDay,
@@ -225,6 +241,7 @@ public record OvernightSettlementPayload(
                     buffer.writeUtf(value.cinemaScene());
                     buffer.writeNullable(value.witchFarm(), (out, id) -> out.writeUUID(id));
                     buffer.writeUtf(value.lostAnimal());
+                    buffer.writeBoolean(value.windstorm());
                 },
                 buffer -> new OvernightContext(
                         ByteBufCodecs.VAR_INT.decode(buffer),
@@ -233,7 +250,7 @@ public record OvernightSettlementPayload(
                         ByteBufCodecs.VAR_INT.decode(buffer),
                         ByteBufCodecs.VAR_INT.decode(buffer),
                         ByteBufCodecs.VAR_INT.decode(buffer),
-                        ByteBufCodecs.STRING_UTF8.decode(buffer), buffer.readBoolean(), buffer.readBoolean(), buffer.readVarInt(), buffer.readUtf(), buffer.readUtf(), buffer.readUtf(), buffer.readUtf(), buffer.readUtf(), buffer.readBoolean(), buffer.readUtf(), buffer.readNullable(in -> in.readUUID()), buffer.readUtf()
+                        ByteBufCodecs.STRING_UTF8.decode(buffer), buffer.readBoolean(), buffer.readBoolean(), buffer.readVarInt(), buffer.readUtf(), buffer.readUtf(), buffer.readUtf(), buffer.readUtf(), buffer.readUtf(), buffer.readBoolean(), buffer.readUtf(), buffer.readNullable(in -> in.readUUID()), buffer.readUtf(), buffer.readBoolean()
                 )
         );
 

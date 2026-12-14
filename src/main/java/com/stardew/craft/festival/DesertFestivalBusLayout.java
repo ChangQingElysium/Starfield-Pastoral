@@ -2,6 +2,7 @@ package com.stardew.craft.festival;
 
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
+import com.stardew.craft.block.decor.ParkedVehicleBlock;
 import com.stardew.craft.blockentity.ParkedVehicleBlockEntity;
 import com.stardew.craft.core.ModDimensions;
 import java.util.LinkedHashMap;
@@ -17,7 +18,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /** Upgrade the festival's retired block-built bus without replacing its surrounding map or saved backup. */
 public final class DesertFestivalBusLayout {
-    public static final BlockPos BUS_ANCHOR = new BlockPos(-224, 64, -180);
+    public static final BlockPos BUS_ANCHOR = com.stardew.craft.desert.BusLayout.DESERT;
     public static final BlockPos LEGACY_ORIGIN = new BlockPos(-227, 64, -183);
     public static final String LEGACY_SCHEMATIC_PATH =
             "data/stardewcraft/structures/festivals/desert_festival_legacy_bus.schem";
@@ -59,7 +60,7 @@ public final class DesertFestivalBusLayout {
             var blockEntity = level.getBlockEntity(pos);
             if (state.equals(entry.getValue())) {
                 if (blockEntity != null && !(blockEntity instanceof ParkedVehicleBlockEntity)) return false;
-            } else if (!(state.isAir() && blockEntity == null) && !isOwnedLegacy(level, pos)) {
+            } else if (!(blockEntity == null && (state.isAir() || ParkedVehicleBlock.coveredStripe(BUS_ANCHOR, pos, state))) && !isOwnedLegacy(level, pos)) {
                 // A player or add-on changed a necessary cell. Preserve it and the old bus atomically.
                 return false;
             }

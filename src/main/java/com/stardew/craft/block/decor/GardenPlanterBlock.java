@@ -60,7 +60,8 @@ public final class GardenPlanterBlock extends Block implements com.stardew.craft
         if (plant.hasProperty(BlockStateProperties.DOUBLE_BLOCK_HALF)
                 && plant.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF)
                 == net.minecraft.world.level.block.state.properties.DoubleBlockHalf.UPPER) root = pos.below();
-        return level.getBlockState(root.below()).getBlock() instanceof GardenPlanterBlock;
+        // Dynamic-shape plants reach this from the light thread; see LightThreadReads.
+        return com.stardew.craft.block.shape.LightThreadReads.state(level, root.below()).getBlock() instanceof GardenPlanterBlock;
     }
 
     @Override

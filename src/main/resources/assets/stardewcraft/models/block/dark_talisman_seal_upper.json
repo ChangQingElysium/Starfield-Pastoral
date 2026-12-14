@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "stardewcraft:block/dark_talisman_seal_particle"
+  },
+  "elements": []
+}

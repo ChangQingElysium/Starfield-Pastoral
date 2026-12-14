@@ -47,6 +47,7 @@ public final class MagmaSpriteEntity extends StardewMonsterEntity {
         }
         void parameters(int speed, int slip) {
             configure(3, 7, speed, 0);
+            pursuit(3, 1.05, 0);
             slipperiness(slip);
         }
     }
@@ -110,7 +111,8 @@ public final class MagmaSpriteEntity extends StardewMonsterEntity {
             flight.elapsed(elapsed);
             Vec3 aim = target == null ? null : target.getBoundingBox().getCenter().subtract(getBoundingBox().getCenter());
             if (!sparker() || !lungeStep(aim, elapsed))
-                flight.steer(waypoint == null ? null : waypoint.subtract(position()), target != null, flight.hitMilliseconds() == 0);
+                flight.steer(waypoint == null ? null : waypoint.subtract(position()), target != null,
+                        flight.hitMilliseconds() == 0, route.direct());
             var moved = route.move(flight);
             if (moved.horizontalDistanceSqr() > 1e-7) {
                 setYRot(Mth.rotLerp(.3F, getYRot(), (float) Math.toDegrees(Math.atan2(-moved.x, moved.z))));

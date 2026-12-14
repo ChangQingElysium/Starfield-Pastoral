@@ -65,13 +65,17 @@ public final class FishingBobberModels {
 
     /** Preserve the animated orientation and native scale; attach the selected shell's own top. */
     public static Matrix4f transform(Model model,Matrix4f attachment,Vec3 end,float stowed,Double waterY) {
+        return transform(model, attachment, end, stowed, waterY == null ? 0 : waterY, waterY == null ? 0 : 1);
+    }
+
+    static Matrix4f transform(Model model,Matrix4f attachment,Vec3 end,float stowed,double waterY,float waterContact) {
         var matrix=new Matrix4f(attachment);
         var offset=new Vector3f(model.mainLine()).sub(new Vector3f(model.stowedOffset()).mul(stowed));
         matrix.transformDirection(offset);
         matrix.setTranslation((float)end.x-offset.x,(float)end.y-offset.y,(float)end.z-offset.z);
-        if(waterY!=null) {
+        if(waterContact>0) {
             var water=matrix.transformPosition(new Vector3f(model.waterline()));
-            matrix.m31(matrix.m31()+(float)(waterY-water.y));
+            matrix.m31(matrix.m31()+(float)(waterY-water.y)*waterContact);
         }
         return matrix;
     }
@@ -93,7 +97,7 @@ public final class FishingBobberModels {
     static void render(Model model, Matrix4f matrix, ResourceLocation texture, PoseStack pose, MultiBufferSource buffers, int light) {
         pose.pushPose();
         try {
-            PortVertex.mulPose(pose, matrix);boolean reflected=matrix.determinant()<0;
+            pose.mulPoseMatrix(matrix);boolean reflected=matrix.determinant()<0;
             var out=buffers.getBuffer(RenderType.entityCutout(texture));
             for(var face:model.faces()) {
                 var normal=normal(face).normalize();

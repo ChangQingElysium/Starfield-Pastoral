@@ -14,7 +14,7 @@ import net.minecraft.world.level.block.CocoaBlock;
 import net.minecraft.world.level.block.MangrovePropaguleBlock;
 import org.spongepowered.asm.mixin.Shadow;
 
-/** PORT(1.20.1): NeoForge 1.21.1 asks the supporting block's TriState hook first (cocoa side, hanging propagule). */
+/** PORT(1.20.1): MinecraftForge 1.21.1 asks the supporting block's TriState hook first (cocoa side, hanging propagule). */
 @Mixin(MangrovePropaguleBlock.class)
 public abstract class PortMangrovePropagulePlantSupportMixin {
     @Shadow

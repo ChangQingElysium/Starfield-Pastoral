@@ -52,8 +52,7 @@ public class QuestIconHud {
                 && !FestivalCurrencyHudState.active()) return;
 
         @SuppressWarnings("null")
-        boolean isStardew = mc.level.dimension() == ModDimensions.STARDEW_VALLEY
-                || mc.level.dimension() == ModMiningDimensions.STARDEW_MINING;
+        boolean isStardew = ModDimensions.isStardewWorld(mc.level.dimension());
         if (!isStardew) return;
 
         int elapsed = (int) (com.stardew.craft.port.net.minecraft.client.DeltaTracker.client().getRealtimeDeltaTicks() * 50);

@@ -3,7 +3,6 @@ package com.stardew.craft.gingerisland;
 import com.stardew.craft.port.PortEntities;
 import com.stardew.craft.network.GlobalHudMessagePayload;
 
-import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.farm.FarmInstance;
 import com.stardew.craft.network.ObjectDialogueService;
 import com.stardew.craft.player.PlayerDataManager;
@@ -58,20 +57,24 @@ public final class Fizz {
     }
 
     public static boolean aims(Player player) {
-        if (!ProfessorCave.indoors(player.blockPosition()) || player.level().dimension() != ModDimensions.STARDEW_VALLEY) return false;
+        // Client and server: the translation is zero outside the island-instance dimension.
+        if (!ProfessorCave.indoors(player.level(), player.blockPosition())) return false;
+        var offset = IslandInstanceSlots.translation(player.level(), player.blockPosition());
         var eye = player.getEyePosition();
-        var hit = BODY.clip(eye, eye.add(player.getLookAngle().scale(player.getBlockReach())));
+        var hit = BODY.move(offset).clip(eye, eye.add(player.getLookAngle().scale(player.getBlockReach())));
         return hit.isPresent() && player.level().clip(new ClipContext(eye, hit.get(), ClipContext.Block.OUTLINE,
                 ClipContext.Fluid.NONE, player)).getType() == HitResult.Type.MISS;
     }
 
     private static FarmInstance host(ServerPlayer player) {
         if (player.hasDisconnected() || !player.isAlive() || player.isSpectator()
-                || player.level().dimension() != ModDimensions.STARDEW_VALLEY || !ProfessorCave.indoors(player.blockPosition())
+                || !ProfessorCave.indoors(player.level(), player.blockPosition())
                 || !PlayerDataManager.getPlayerData(player).hasMailFlag(PerfectionTracker.FIZZ_LETTER)) return null;
         var bridge = IslandParrotWorks.DIG_SITE;
-        return bridge.farm(player.serverLevel()).filter(bridge::completed).filter(ProfessorCave::open)
-                .filter(farm -> farm.isFarmer(player.getUUID())).orElse(null);
+        var level = player.serverLevel();
+        var farm = level.dimension() == IslandInstanceSlots.DIMENSION ? bridge.farmAt(level, player.blockPosition()) : bridge.farm(level);
+        return farm.filter(bridge::completed).filter(ProfessorCave::open)
+                .filter(candidate -> candidate.isFarmer(player.getUUID())).orElse(null);
     }
 
     @SubscribeEvent public static void nearby(PlayerTickEvent.Post event) {
@@ -98,7 +101,7 @@ public final class Fizz {
 
     private static void checkProgress(ServerPlayer p, UUID purchaseFarm) {
         var farm = host(p);
-        if (farm == null || !PortEntities.canInteractWithBlock(p, STAND, .5) || checking.containsKey(p)
+        if (farm == null || !PortEntities.canInteractWithBlock(p, stand(p), .5) || checking.containsKey(p)
                 || purchaseFarm != null && !purchaseFarm.equals(farm.getInstanceId())) return;
         offers.remove(p);
         var level = p.serverLevel();
@@ -107,7 +110,7 @@ public final class Fizz {
         PerfectionBuildings.survey(level, farm).whenComplete((buildings, error) -> {
             if (!checking.remove(p, request)) return;
             var current = host(p);
-            if (current == null || !current.getInstanceId().equals(farm.getInstanceId()) || !PortEntities.canInteractWithBlock(p, STAND, .5)) return;
+            if (current == null || !current.getInstanceId().equals(farm.getInstanceId()) || !PortEntities.canInteractWithBlock(p, stand(p), .5)) return;
             if (error != null) {
                 ObjectDialogueService.show(p, "ginger.perfection.read_error");
                 return;
@@ -139,6 +142,10 @@ public final class Fizz {
                 PacketDistributor.sendToPlayer(p, new Message(Reaction.OFFER, nonce));
             }
         });
+    }
+
+    private static BlockPos stand(ServerPlayer player) {
+        return STAND.offset(IslandInstanceSlots.translation(player.level(), player.blockPosition()));
     }
 
     private Fizz() {}

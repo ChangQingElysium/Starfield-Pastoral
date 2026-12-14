@@ -1,5 +1,6 @@
 package com.stardew.craft.interior.door;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.communitycenter.AbandonedJojaMart;
 import com.stardew.craft.communitycenter.CinemaAdmission;
@@ -67,13 +68,18 @@ public final class TownDoorRuntime {
     private static final int QUIET_BLOCK_UPDATE = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     /** Door transitions must reach both the client block map and the neighboring shape cache. */
     private static final int DOOR_BLOCK_UPDATE = Block.UPDATE_ALL | Block.UPDATE_KNOWN_SHAPE;
-    private static final Map<ServerLevel, TownDoorRuntime> LEVELS = new IdentityHashMap<>();
+    private static final Map<ServerLevel, TownDoorRuntime> LEVELS = ServerScopedState.track("TownDoorRuntime.LEVELS", new IdentityHashMap<>());
 
     private final Map<Integer, PairState> pairs = new LinkedHashMap<>();
     private final Map<UUID, TownDoorNetwork.State> sentStates = new HashMap<>();
     private static final Definition TREEHOUSE = TownDoorDefinitions.ALL.stream()
             .filter(d -> d.name().equals("leo_treehouse")).findFirst().orElseThrow();
-    private final Map<BlockPos,PairState> islandTreehouses = new HashMap<>();
+    /** Town doors on the authored island; every farm instance has its own translated pair. */
+    private static final List<Definition> ISLAND_DOORS = TownDoorDefinitions.ALL.stream()
+            .filter(d -> d.name().equals("leo_treehouse") || d.name().equals("island_farmhouse")
+                    || d.name().equals("qi_walnut_room")).toList();
+    private record IslandDoor(BlockPos site, int id) {}
+    private final Map<IslandDoor,PairState> islandDoors = new HashMap<>();
     private record CinemaExit(CinemaAdmission venue, TownDoorNetwork.Cross crossing, Vec3 waitingPosition) {}
     private final Map<UUID, CinemaExit> cinemaExits = new HashMap<>();
     private final Map<UUID, Integer> sequences = new HashMap<>();
@@ -115,13 +121,16 @@ public final class TownDoorRuntime {
                 || !VolcanoPassages.portalWorld(level) && level.dimension() != Level.OVERWORLD) return;
         TownDoorRuntime runtime = LEVELS.computeIfAbsent(level, TownDoorRuntime::new);
         if (level.dimension() == com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION) {
-            runtime.tickTreehouses(level);
+            runtime.tickIslandDoors(level);
         } else {
             runtime.updatePamHouse(level);
             if (level.dimension() == ModDimensions.STARDEW_VALLEY && level.getGameTime() % 5 == 0)
                 runtime.updateFarmhouses(level);
         }
-        for (PairState pair : runtime.pairs.values()) runtime.tickPair(level, pair);
+        for (PairState pair : runtime.pairs.values()) {
+            runtime.tickPair(level, pair);
+            if (TownDoorDefinitions.isFarmhouse(pair.definition.id())) keepPlayersOnInteriorFloor(level, pair.connection);
+        }
         if (level.getGameTime() % 5 == 0) runtime.sync(level);
     }
 
@@ -169,17 +178,19 @@ public final class TownDoorRuntime {
         pairs.put(definition.id(), pair);
     }
 
-    private void tickTreehouses(ServerLevel level) {
-        var active = new java.util.HashSet<BlockPos>();
+    private void tickIslandDoors(ServerLevel level) {
+        var active = new java.util.HashSet<IslandDoor>();
         for (var player : level.players()) {
             var offset = com.stardew.craft.gingerisland.IslandInstanceSlots.translation(level, player.blockPosition());
             var here = player.position().subtract(Vec3.atLowerCornerOf(offset));
-            var mouth = TREEHOUSE.authoredConnection();
-            if (Math.min(here.distanceToSqr(mouth.inside()), here.distanceToSqr(mouth.outside())) > SYNC_RANGE * SYNC_RANGE) continue;
-            if (active.add(offset)) tickPair(level,islandTreehouses.computeIfAbsent(offset,
-                    key -> new PairState(TREEHOUSE.translated(key))));
+            for (var door : ISLAND_DOORS) {
+                var mouth = door.authoredConnection();
+                if (Math.min(here.distanceToSqr(mouth.inside()), here.distanceToSqr(mouth.outside())) > SYNC_RANGE * SYNC_RANGE) continue;
+                var key = new IslandDoor(offset, door.id());
+                if (active.add(key)) tickPair(level, islandPair(key, door));
+            }
         }
-        islandTreehouses.entrySet().removeIf(entry -> {
+        islandDoors.entrySet().removeIf(entry -> {
             if (active.contains(entry.getKey())) return false;
             var pair = entry.getValue();
             if (pair.open && chunksLoaded(level,pair.definition)) setOpen(level,pair,false);
@@ -187,11 +198,21 @@ public final class TownDoorRuntime {
         });
     }
 
+    private PairState islandPair(IslandDoor key, Definition authored) {
+        return islandDoors.computeIfAbsent(key, k -> new PairState(authored.translated(k.site())));
+    }
+
+    private static Definition islandDoorAt(BlockPos authored) {
+        for (var door : ISLAND_DOORS) if (door.containsDoor(authored)) return door;
+        return null;
+    }
+
     private java.util.Collection<PairState> playerPairs(ServerPlayer player) {
         if (player.level().dimension() != com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION) return pairs.values();
         var offset = com.stardew.craft.gingerisland.IslandInstanceSlots.translation(player.level(),player.blockPosition());
-        var pair = islandTreehouses.get(offset);
-        return pair == null ? List.of() : List.of(pair);
+        var here = new java.util.ArrayList<PairState>();
+        islandDoors.forEach((key, pair) -> { if (key.site().equals(offset)) here.add(pair); });
+        return here;
     }
 
     private void updatePamHouse(ServerLevel level) {
@@ -249,7 +270,7 @@ public final class TownDoorRuntime {
                 && level.players().stream().anyMatch(player -> nearby(player, pair.connection, 4)
                         && canTraverse(player, pair, true))) setOpen(level, pair, true);
         if (pair.open && QiWalnutRoom.ENTER.equals(pair.definition.enterTarget())
-                && QiWalnutRoom.closedReason(level) != null) setOpen(level, pair, false);
+                && QiWalnutRoom.closedReason(level, com.stardew.craft.port.PortJava.getFirst(pair.definition.outsideDoors())) != null) setOpen(level, pair, false);
         if (pair.open && !npcHoldingOpen
                 && level.players().stream().noneMatch(player -> nearby(player, pair.connection, KEEP_OPEN_RANGE))) {
             setOpen(level, pair, false);
@@ -369,11 +390,25 @@ public final class TownDoorRuntime {
 
     private static void interact(PlayerInteractEvent.RightClickBlock event) {
         if (event.getLevel().dimension() == com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION) {
-            var local = com.stardew.craft.gingerisland.IslandInstanceSlots.local(event.getPos());
-            if (TREEHOUSE.containsDoor(local) && event.getLevel().getBlockState(event.getPos()).getBlock() instanceof DoorBlock) {
-                event.setCanceled(true);
-                event.setCancellationResult(InteractionResult.SUCCESS);
-            }
+            var offset = com.stardew.craft.gingerisland.IslandInstanceSlots.translation(event.getLevel(), event.getPos());
+            var door = islandDoorAt(event.getPos().subtract(offset));
+            if (door == null || !(event.getLevel().getBlockState(event.getPos()).getBlock() instanceof DoorBlock)) return;
+            event.setCanceled(true);
+            event.setCancellationResult(InteractionResult.SUCCESS);
+            // The treehouse opens by proximity; the farmhouse and Qi's room open on use, as on the authored island.
+            if (door == TREEHOUSE || !(event.getEntity() instanceof ServerPlayer player)
+                    || ServerCutsceneTracker.isActive(player.getUUID())) return;
+            var level = player.serverLevel();
+            TownDoorRuntime runtime = LEVELS.computeIfAbsent(level, TownDoorRuntime::new);
+            PairState pair = runtime.islandPair(new IslandDoor(offset, door.id()), door);
+            if (!runtime.ensurePrepared(level, pair)) return;
+            boolean entering = pair.definition.isOutsideDoor(event.getPos());
+            if (entering && QiWalnutRoom.ENTER.equals(pair.definition.enterTarget())
+                    && ShopHoursService.blockClosedPortal(player, pair.definition.enterTarget())) return;
+            if (!pair.open && !authorizeOpen(player, pair, entering, true)) return;
+            if (pair.open && pair.powerHoldUntil > level.getGameTime()) return;
+            runtime.setOpen(level, pair, !pair.open);
+            runtime.sync(level);
             return;
         }
         Definition definition = findDoor(event.getPos());
@@ -450,8 +485,9 @@ public final class TownDoorRuntime {
         PairState pair;
         if (level.dimension() == com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION) {
             var offset = com.stardew.craft.gingerisland.IslandInstanceSlots.translation(level,doorPos);
-            if (!TREEHOUSE.containsDoor(doorPos.subtract(offset))) return false;
-            pair = runtime.islandTreehouses.computeIfAbsent(offset,key -> new PairState(TREEHOUSE.translated(key)));
+            var door = islandDoorAt(doorPos.subtract(offset));
+            if (door == null) return false;
+            pair = runtime.islandPair(new IslandDoor(offset, door.id()), door);
         } else pair = runtime.nearbyDoor(doorPos);
         if (pair == null) return false;
         if (!runtime.ensurePrepared(level, pair)) return false;
@@ -639,8 +675,13 @@ public final class TownDoorRuntime {
                 player.connection.teleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
             } else if (player.connection instanceof DoorMovementQueue queue) queue.stardewcraft$flushDoorMoves();
         } else {
-            if (player.connection instanceof DoorMovementQueue queue) queue.stardewcraft$discardDoorMoves();
-            player.connection.teleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
+            boolean returned = pair != null && TownDoorDefinitions.isFarmhouse(pair.definition.id())
+                    && canCrossMouth(player) && nearThreshold(player, pair.connection, request.entering())
+                    && returnToFloor(player, pair.connection, request.entering());
+            if (!returned) {
+                if (player.connection instanceof DoorMovementQueue queue) queue.stardewcraft$discardDoorMoves();
+                player.connection.teleport(player.getX(), player.getY(), player.getZ(), player.getYRot(), player.getXRot());
+            }
             if (askToLeave)
                 PacketDistributor.sendToPlayer(player, new TownDoorNetwork.CinemaExitQuestion(request.sequence()));
         }
@@ -714,7 +755,8 @@ public final class TownDoorRuntime {
     }
 
     private static boolean moveThrough(ServerPlayer player, DoorConnection link, TownDoorNetwork.Cross request) {
-        Vec3 destination = link.movementDestination(player.serverLevel(), player, request.after(), request.entering());
+        Vec3 destination = link.movementDestination(player.serverLevel(), player, request.after(), request.entering(),
+                TownDoorDefinitions.isFarmhouse(request.doorId()));
         if (destination == null) return false;
         AABB target = player.getBoundingBox().move(destination.subtract(player.position()));
         if (!player.serverLevel().hasChunkAt(BlockPos.containing(destination))
@@ -728,6 +770,37 @@ public final class TownDoorRuntime {
             if (runtime != null) runtime.sync(player.serverLevel());
         }
         player.serverLevel().getChunkSource().move(player);
+        return true;
+    }
+
+    private static boolean nearThreshold(ServerPlayer player, DoorConnection link, boolean entering) {
+        Vec3 center = link.origin(entering);
+        Vec3 feet = player.position();
+        return Math.abs(link.distance(feet, entering)) <= 2
+                && Math.abs(link.lateralOffset(feet, center, entering)) <= link.width() * .5 + .5
+                && Math.abs(feet.y - (center.y - link.halfHeight())) <= 2;
+    }
+
+    private static void keepPlayersOnInteriorFloor(ServerLevel level, DoorConnection link) {
+        // The physical door can already be open even if the crossing packet was never sent.
+        for (ServerPlayer player : level.players()) {
+            if (canCrossMouth(player) && !player.getAbilities().flying && link.beyondInteriorFloor(level, player))
+                returnToFloor(player, link, false);
+        }
+    }
+
+    private static boolean returnToFloor(ServerPlayer player, DoorConnection link, boolean entering) {
+        Vec3 safe = link.safePositionBefore(player.serverLevel(), player, entering);
+        if (safe == null && !entering) {
+            // A damaged room can have no walkable floor left near its exit.
+            safe = link.safePositionBefore(player.serverLevel(), player, true);
+            if (safe != null) InteriorPortalInteractionEvents.clearInteriorState(player);
+        }
+        if (safe == null) return false;
+        if (player.connection instanceof DoorMovementQueue queue) queue.stardewcraft$discardDoorMoves();
+        player.setDeltaMovement(Vec3.ZERO);
+        player.resetFallDistance();
+        player.connection.teleport(safe.x, safe.y, safe.z, player.getYRot(), player.getXRot());
         return true;
     }
 
@@ -773,7 +846,8 @@ public final class TownDoorRuntime {
     private static boolean prepareDoorway(ServerLevel level, Definition definition) {
         if (definition.id() == TownDoorDefinitions.MERMAID_BOAT && !NightMarketMermaidService.prepareDoor(level)) return false;
         if (definition.name().equals("island_farmhouse")
-                && !com.stardew.craft.gingerisland.IslandFarmhouse.doorwayReady(level)) return false;
+                && !com.stardew.craft.gingerisland.IslandFarmhouse.doorwayReady(level,
+                        com.stardew.craft.gingerisland.IslandInstanceSlots.translation(level, com.stardew.craft.port.PortJava.getFirst(definition.outsideDoors())))) return false;
         if (definition.name().equals("witch_hut") && !prepareWitchHutDoor(level, definition)) return false;
         removeLegacy(level, definition.outsideLegacy());
         removeLegacy(level, definition.insideLegacy());

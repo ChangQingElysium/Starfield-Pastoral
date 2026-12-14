@@ -1,17 +1,14 @@
 {
-  "parent": "stardewcraft:block/scarecrow/8",
-  "loader": "forge:separate_transforms",
-  "base": {
-    "parent": "stardewcraft:block/scarecrow/8"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/scarecrow/8"
   },
-  "perspectives": {
-    "gui": {
-      "parent": "minecraft:item/generated",
-      "loader": "forge:item_layers",
-      "textures": {
-        "layer0": "stardewcraft:item/festival_icons/scarecrow_8"
-      }
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/scarecrow_8_painted"
     }
-  },
-  "gui_light": "front"
+  ]
 }

@@ -3,7 +3,11 @@ package com.stardew.craft.block.mastery;
 import com.stardew.craft.blockentity.MasteryStatueBlockEntity;
 import com.stardew.craft.blockentity.ModBlockEntities;
 import com.stardew.craft.effect.ModMobEffects;
+import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.entity.mastery.PrismaticButterflyEntity;
+import com.stardew.craft.festival.FestivalService;
+import com.stardew.craft.util.StardewDeterministicRandom;
+import com.stardew.craft.weather.WeatherManager;
 import com.stardew.craft.player.PlayerDataEventHandler;
 import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.player.PlayerStardewData;
@@ -36,7 +40,6 @@ import net.minecraft.world.phys.BlockHitResult;
 
 import javax.annotation.Nullable;
 import java.util.List;
-import java.util.Random;
 
 /**
  * 农业精通奖励 — Statue of Blessings。
@@ -51,7 +54,7 @@ public class StatueOfBlessingsBlock extends TallMasteryBlock implements EntityBl
     public static final BooleanProperty ACTIVATED = BooleanProperty.create("activated");
 
     public StatueOfBlessingsBlock(Properties properties) {
-        super(properties, "stardewcraft:block/mastery/statue_of_blessings", Direction.EAST);
+        super(properties, "stardewcraft:block/mastery/statue_of_blessings", Direction.NORTH);
         registerDefaultState(defaultBlockState().setValue(ACTIVATED, false));
     }
 
@@ -113,22 +116,16 @@ public class StatueOfBlessingsBlock extends TallMasteryBlock implements EntityBl
             return InteractionResult.SUCCESS;
         }
 
-        if (state.getValue(ACTIVATED)) {
-            if (data.isBlessedByStatueToday()) return InteractionResult.SUCCESS;
-            setActivated(level, pos, state, false);
-            state = state.setValue(ACTIVATED, false);
-        }
-
         // 已被祝福过 / 已有 buff 时不再触发
         if (data.isBlessedByStatueToday()) return InteractionResult.SUCCESS;
         for (Holder<MobEffect> b : BUFFS) {
             if (sp.hasEffect(b.value())) return InteractionResult.SUCCESS;
         }
 
-        // 抽 buff：原版雨天/节日时排除 _6 (Butterfly)；这里以 isRaining 近似（Stardew 雨/节日检测略复杂，先用雨）
-        boolean restrict = level.isRaining();
-        int max = restrict ? 6 : 7;
-        int idx = chooseDailyBlessingIndex(level, max);
+        ServerLevel world = sp.serverLevel();
+        ServerLevel valley = sp.server.getLevel(ModDimensions.STARDEW_VALLEY);
+        boolean raining = valley == null ? world.isRaining() : WeatherManager.isRaining(valley);
+        int idx = chooseDailyBlessingIndex(world, raining || FestivalService.isFestivalDay() ? 6 : 7);
         Holder<MobEffect> chosen = BUFFS.get(idx);
 
         // SDV Duration=-2 -> 持续到次日；MC 里用无限时长，PlayerStardewDataAPI.sleep 会清掉。
@@ -153,16 +150,10 @@ public class StatueOfBlessingsBlock extends TallMasteryBlock implements EntityBl
         return InteractionResult.SUCCESS;
     }
 
-    private static int chooseDailyBlessingIndex(Level level, int maxExclusive) {
-        int absoluteDay = StardewTimeManager.get().getAbsoluteDay();
-        long seed = (long) absoluteDay * 778L;
-        if (level instanceof ServerLevel serverLevel) {
-            seed += serverLevel.getSeed() / 2L;
-        }
-        Random random = new Random(seed);
-        for (int i = 0; i < 8; i++) {
-            random.nextInt();
-        }
+    private static int chooseDailyBlessingIndex(ServerLevel world, int maxExclusive) {
+        int day = StardewTimeManager.get().getAbsoluteDay();
+        var random = StardewDeterministicRandom.create(day, world.getServer().overworld().getSeed() / 2, day * 777L);
+        for (int i = 0; i < 8; i++) random.nextInt();
         return random.nextInt(maxExclusive);
     }
 
@@ -190,7 +181,7 @@ public class StatueOfBlessingsBlock extends TallMasteryBlock implements EntityBl
         level.setBlock(pos, state.setValue(ACTIVATED, activated), 3);
         BlockPos extensionPos = pos.above();
         BlockState extensionState = level.getBlockState(extensionPos);
-        if (extensionState.getBlock() instanceof StatueOfBlessingsBlock && extensionState.hasProperty(ACTIVATED)) {
+        if (extensionState.is(state.getBlock()) && extensionState.getValue(PART) == Part.EXTENSION) {
             level.setBlock(extensionPos, extensionState.setValue(ACTIVATED, activated), 3);
         }
     }

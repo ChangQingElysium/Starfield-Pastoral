@@ -1,5 +1,6 @@
 package com.stardew.craft.block.crop;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.manager.CropGrowthManager;
 import java.util.IdentityHashMap;
@@ -20,7 +21,7 @@ import com.stardew.craft.port.net.neoforged.neoforge.event.tick.LevelTickEvent;
 public final class CropVisualStageSync {
     private static final int CHUNKS_PER_TICK = 16;
     // Server-thread only. Keep chunk identity so an unload/reload cannot apply an obsolete request.
-    private static final Map<ServerLevel, LinkedHashMap<Long, LevelChunk>> PENDING = new IdentityHashMap<>();
+    private static final Map<ServerLevel, LinkedHashMap<Long, LevelChunk>> PENDING = ServerScopedState.track("CropVisualStageSync.PENDING", new IdentityHashMap<>());
 
     private CropVisualStageSync() {}
 

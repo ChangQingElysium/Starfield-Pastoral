@@ -120,7 +120,11 @@ public abstract class AbstractTwoBlockUtilityBlock<T extends BlockEntity> extend
         if (state.getValue(PART) == Part.EXTENSION) {
             return List.of();
         }
-        return List.of(new ItemStack(asItem()));
+        return List.of(machineDrop(state));
+    }
+
+    protected ItemStack machineDrop(BlockState state) {
+        return new ItemStack(asItem());
     }
 
     @Override
@@ -286,7 +290,7 @@ public abstract class AbstractTwoBlockUtilityBlock<T extends BlockEntity> extend
     @Override
     public void playerWillDestroy(@SuppressWarnings("null") Level level, @SuppressWarnings("null") BlockPos pos, @SuppressWarnings("null") BlockState state, @SuppressWarnings("null") Player player) {
         if (!level.isClientSide && state.getValue(PART) == Part.EXTENSION && !player.isCreative()) {
-            popResource(level, pos, new ItemStack(asItem()));
+            popResource(level, pos, machineDrop(state));
         }
         super.playerWillDestroy(level, pos, state, player);
     }

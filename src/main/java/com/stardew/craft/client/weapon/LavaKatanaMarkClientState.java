@@ -38,6 +38,11 @@ public final class LavaKatanaMarkClientState {
         return data != null && nowTick < data.endTick;
     }
 
+    public static int remainingTicks(int entityId, long nowTick) {
+        MarkData data = MARKS.get(entityId);
+        return data == null ? 0 : (int) Math.max(0, data.endTick - nowTick);
+    }
+
     public static int getHeat(int entityId) {
         MarkData data = MARKS.get(entityId);
         return data != null ? data.heat : 0;

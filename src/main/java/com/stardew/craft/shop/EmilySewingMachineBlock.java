@@ -61,6 +61,10 @@ public final class EmilySewingMachineBlock extends Block implements PortBlockInt
         return BASE.offset(part % 2, part / 2, 0);
     }
 
+    private static boolean isFloor(BlockState state) {
+        return state.is(ModBlocks.FLOORING_BLOCK.get()) || state.is(ModBlocks.HALEY_HOUSE.get());
+    }
+
     @SubscribeEvent
     public static void installInTown(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ModDimensions.STARDEW_VALLEY
@@ -71,7 +75,7 @@ public final class EmilySewingMachineBlock extends Block implements PortBlockInt
             if (!state.isAir() && (!state.is(machine) || state.getValue(PART) != i)) return;
         }
         for (int i = 0; i < 2; i++) {
-            if (!level.getBlockState(position(i).below()).is(ModBlocks.FLOORING_BLOCK.get())) return;
+            if (!isFloor(level.getBlockState(position(i).below()))) return;
         }
         for (int i = 0; i < 4; i++) {
             if (level.isEmptyBlock(position(i))) level.setBlockAndUpdate(position(i), machine.defaultBlockState().setValue(PART, i));

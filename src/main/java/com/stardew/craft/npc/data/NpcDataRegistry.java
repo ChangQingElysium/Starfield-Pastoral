@@ -174,30 +174,45 @@ public final class NpcDataRegistry {
         return new JsonDocuments(copy);
     }
 
-    /** Stable map identity for revision caches, with copy-on-read values instead of mutable snapshot access. */
+    /**
+     * Readers receive the stored documents themselves: no caller mutates registry JSON (audited
+     * 2026-12-08), so the former copy-on-read only cost time. Each document's deep hash is kept
+     * so {@link #modifiedDocuments()} can prove that stays true in tests and development servers.
+     */
     private static final class JsonDocuments extends java.util.AbstractMap<String,JsonObject> {
         private final Map<String,JsonObject> documents;
-        JsonDocuments(Map<String,JsonObject> source) { documents=Map.copyOf(source); }
-        @Override public JsonObject get(Object key) {
-            var value=documents.get(key); return value==null?null:value.deepCopy();
+        private final Map<String,Integer> fingerprints;
+        JsonDocuments(Map<String,JsonObject> source) {
+            documents=Map.copyOf(source);
+            Map<String,Integer> hashes=new LinkedHashMap<>();
+            documents.forEach((key,value)->hashes.put(key,value.hashCode()));
+            fingerprints=Map.copyOf(hashes);
         }
+        @Override public JsonObject get(Object key) { return documents.get(key); }
         @Override public boolean containsKey(Object key) { return documents.containsKey(key); }
         @Override public int size() { return documents.size(); }
-        @Override public Set<Entry<String,JsonObject>> entrySet() {
-            return new java.util.AbstractSet<>() {
-                @Override public int size() { return documents.size(); }
-                @Override public java.util.Iterator<Entry<String,JsonObject>> iterator() {
-                    var entries=documents.entrySet().iterator();
-                    return new java.util.Iterator<>() {
-                        public boolean hasNext() { return entries.hasNext(); }
-                        public Entry<String,JsonObject> next() {
-                            var entry=entries.next();
-                            return new SimpleImmutableEntry<>(entry.getKey(),entry.getValue().deepCopy());
-                        }
-                    };
-                }
-            };
+        @Override public Set<Entry<String,JsonObject>> entrySet() { return documents.entrySet(); }
+        void collectModified(String group, java.util.List<String> out) {
+            documents.forEach((key,value)->{
+                if (value.hashCode()!=fingerprints.get(key)) out.add(group+"/"+key);
+            });
         }
+    }
+
+    /** Documents whose content differs from what was loaded; must always be empty. */
+    public static java.util.List<String> modifiedDocuments() {
+        Snapshot s=CURRENT;
+        java.util.List<String> modified=new java.util.ArrayList<>();
+        collect("dialogues",s.dialogues,modified);
+        collect("schedules",s.schedules,modified);
+        collect("tastes",s.tastes,modified);
+        collect("events",s.events,modified);
+        collect("client_events",CLIENT_EVENTS,modified);
+        return modified;
+    }
+
+    private static void collect(String group, Map<String,JsonObject> documents, java.util.List<String> out) {
+        if (documents instanceof JsonDocuments frozen) frozen.collectModified(group,out);
     }
 
     public static Map<String, NpcCapabilityProfile> capabilities() {

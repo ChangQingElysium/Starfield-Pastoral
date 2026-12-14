@@ -70,7 +70,7 @@ public final class DwarfDaggerRushSkillHandler implements RuntimeWeaponSkillHand
                     ACTIVE_DURATION_TICKS,
                     SPEED_AMPLIFIER,
                     false,
-                    true,
+                    false, // no swirl particles: in first person they fill the view in purple/blue squares
                     true
             ));
         });

@@ -1,0 +1,21 @@
+{
+  "vertex": "stardewcraft:shaders/core/galaxy_ghost.vsh",
+  "fragment": "stardewcraft:shaders/core/galaxy_ghost.fsh",
+  "samplers": [
+    { "name": "Mask" }
+  ],
+  "attributes": [
+    "Position"
+  ],
+  "uniforms": [
+    { "name": "ScreenSize", "type": "float", "count": 2, "values": [ 1.0, 1.0 ] },
+    { "name": "MaskSize", "type": "float", "count": 2, "values": [ 1.0, 1.0 ] },
+    { "name": "CamR", "type": "float", "count": 3, "values": [ 1.0, 0.0, 0.0 ] },
+    { "name": "CamU", "type": "float", "count": 3, "values": [ 0.0, 1.0, 0.0 ] },
+    { "name": "CamF", "type": "float", "count": 3, "values": [ 0.0, 0.0, -1.0 ] },
+    { "name": "TanH", "type": "float", "count": 2, "values": [ 1.0, 1.0 ] },
+    { "name": "Ppr", "type": "float", "count": 1, "values": [ 500.0 ] },
+    { "name": "Time", "type": "float", "count": 1, "values": [ 0.0 ] },
+    { "name": "Flash", "type": "float", "count": 1, "values": [ 0.0 ] }
+  ]
+}

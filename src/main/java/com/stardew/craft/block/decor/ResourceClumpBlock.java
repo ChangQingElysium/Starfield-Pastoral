@@ -29,6 +29,7 @@ import java.util.function.Supplier;
 @SuppressWarnings("null")
 public class ResourceClumpBlock extends MapDecorStaticBlock {
     private static final float BASE_BREAK_SPEED = 25.0F;
+    private static final int REMOVE_FLAGS = Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS;
 
     public enum RequiredTool {
         AXE,
@@ -120,20 +121,21 @@ public class ResourceClumpBlock extends MapDecorStaticBlock {
                          @Nonnull BlockPos pos,
                          @Nonnull BlockState newState,
                          boolean isMoving) {
-        if (!state.is(newState.getBlock())) {
+        if (state.is(newState.getBlock())) {
+            return;
+        }
+        if (state.getValue(PART) == Part.EXTENSION) {
             BlockPos mainPos = findMainPos(level, pos, state);
             if (mainPos != null) {
-                BlockState mainState = level.getBlockState(mainPos);
-                Direction facing = mainState.is(this) ? mainState.getValue(FACING) : state.getValue(FACING);
-                for (CellOffset offset : occupiedOffsets(facing)) {
-                    BlockPos target = mainPos.offset(offset.dx(), offset.dy(), offset.dz());
-                    if (target.equals(pos)) {
-                        continue;
-                    }
-                    if (level.getBlockState(target).is(this)) {
-                        level.setBlock(target, Blocks.AIR.defaultBlockState(), 35);
-                    }
-                }
+                level.setBlock(mainPos, Blocks.AIR.defaultBlockState(), REMOVE_FLAGS);
+            }
+            return;
+        }
+        for (CellOffset offset : savedOffsets(state)) {
+            BlockPos target = pos.offset(offset.dx(), offset.dy(), offset.dz());
+            BlockState candidate = level.getBlockState(target);
+            if (matchesSavedExtension(state, offset, candidate) && findMainPos(level, target, candidate) == null) {
+                level.setBlock(target, Blocks.AIR.defaultBlockState(), REMOVE_FLAGS);
             }
         }
     }
@@ -210,26 +212,24 @@ public class ResourceClumpBlock extends MapDecorStaticBlock {
     }
 
     public void breakClump(ServerLevel level, BlockPos pos, BlockState state, @Nullable ServerPlayer player) {
+        if (level.getBlockState(pos) != state) {
+            return;
+        }
         BlockPos mainPos = findMainPos(level, pos, state);
         if (mainPos == null) {
-            mainPos = pos;
+            level.setBlock(pos, Blocks.AIR.defaultBlockState(), REMOVE_FLAGS);
+            return;
         }
 
-        BlockState mainState = level.getBlockState(mainPos);
-        Direction facing = mainState.is(this) ? mainState.getValue(FACING) : state.getValue(FACING);
+        if (!level.setBlock(mainPos, Blocks.AIR.defaultBlockState(), REMOVE_FLAGS)) {
+            return;
+        }
         level.levelEvent(2001, pos, Block.getId(state));
 
-        if (mainState.is(this)) {
-            level.setBlock(mainPos, Blocks.AIR.defaultBlockState(), 35);
-        }
-        for (CellOffset offset : occupiedOffsets(facing)) {
-            BlockPos target = mainPos.offset(offset.dx(), offset.dy(), offset.dz());
-            if (level.getBlockState(target).is(this)) {
-                level.setBlock(target, Blocks.AIR.defaultBlockState(), 35);
-            }
-        }
-
         if (player != null && !player.isCreative()) {
+            // Roll once per completed harvest using the server's RNG, independent of the stump position.
+            boolean dropBonus = bonusDropItem != null && bonusDropCount > 0 && bonusDropChance > 0.0D
+                    && level.getRandom().nextDouble() < bonusDropChance;
             int count = dropCount;
             // ResourceClump.destroy: Forester gives a large stump a 50% extra hardwood and a hollow log 10 instead of 8.
             if ((this == com.stardew.craft.block.ModBlocks.LARGE_STUMP.get() || this == com.stardew.craft.block.ModBlocks.HOLLOW_LOG.get())
@@ -241,8 +241,7 @@ public class ResourceClumpBlock extends MapDecorStaticBlock {
                 }
             }
             Block.popResource(level, mainPos, new ItemStack(dropItem.get(), count));
-            if (bonusDropItem != null && bonusDropCount > 0 && bonusDropChance > 0.0D
-                    && level.getRandom().nextDouble() < bonusDropChance) {
+            if (dropBonus) {
                 Block.popResource(level, mainPos, new ItemStack(bonusDropItem.get(), bonusDropCount));
             }
 			ItemStack secretNote = SecretNoteService.tryCreateFromSource(player, level.getRandom(), 0.05F);

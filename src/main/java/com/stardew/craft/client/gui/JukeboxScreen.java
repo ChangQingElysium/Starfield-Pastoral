@@ -74,9 +74,11 @@ public class JukeboxScreen extends Screen implements com.stardew.craft.port.Port
         super(Component.empty());
         this.jukeboxPos = jukeboxPos;
         var entries = new java.util.ArrayList<String>(tracks.size() + 2);
-        entries.add(JukeboxTrackRegistry.TURN_OFF);
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        boolean portable = level == null || !com.stardew.craft.block.utility.MiniJukeboxBlock.isSaloonSite(level, jukeboxPos);
+        if (portable) entries.add(JukeboxTrackRegistry.TURN_OFF);
         entries.addAll(tracks);
-        entries.add(JukeboxTrackRegistry.RANDOM);
+        if (portable) entries.add(JukeboxTrackRegistry.RANDOM);
         this.options = java.util.List.copyOf(entries);
         this.currentIndex = currentTrack == null ? 0 : Math.max(0, options.indexOf(currentTrack));
     }

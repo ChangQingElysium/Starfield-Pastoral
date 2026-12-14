@@ -1,5 +1,6 @@
 package com.stardew.craft.horse;
 
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.api.v1.world.StardewLocations;
 import com.stardew.craft.item.SimpleStardewItem;
 import com.stardew.craft.sound.ModSounds;
@@ -21,7 +22,6 @@ import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import com.stardew.craft.port.net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 
@@ -33,7 +33,7 @@ import java.util.UUID;
 public final class HorseFluteItem extends SimpleStardewItem {
     private static final int PLAY_TICKS = 30;
     private record Call(UUID horse, int due) {}
-    private static final Map<UUID,Call> CALLS = new HashMap<>();
+    private static final Map<UUID,Call> CALLS = PlayerScopedState.track("HorseFluteItem.CALLS", new HashMap<>());
 
     public HorseFluteItem(Properties properties) { super("stardewcraft.type.utility", 3000, properties); }
 
@@ -122,6 +122,5 @@ public final class HorseFluteItem extends SimpleStardewItem {
         level.playSound(null,BlockPos.containing(pos),ModSounds.WAND.get(),SoundSource.PLAYERS,1,1);
         level.sendParticles(ParticleTypes.CLOUD,pos.x,pos.y+.65,pos.z,8,.52,.35,.48,.035);
     }
-    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent event) {CALLS.remove(event.getEntity().getUUID());}
     @SubscribeEvent public static void stopped(ServerStoppedEvent event) {CALLS.clear();}
 }

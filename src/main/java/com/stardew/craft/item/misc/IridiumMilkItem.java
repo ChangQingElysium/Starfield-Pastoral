@@ -2,6 +2,7 @@ package com.stardew.craft.item.misc;
 
 import com.stardew.craft.item.IStardewItem;
 import com.stardew.craft.player.PlayerDataEventHandler;
+import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.player.PlayerStardewData;
 import com.stardew.craft.player.PlayerStardewDataAPI;
 import com.stardew.craft.secretnote.SecretNoteStoryFlags;
@@ -119,6 +120,7 @@ public class IridiumMilkItem extends Item implements IStardewItem {
         data.removeMailFlag(SecretNoteStoryFlags.QI_CAVE_SCENE_PENDING);
         data.removeMailFlag(SecretNoteStoryFlags.QI_CAVE_TEMP_REWARD_GRANTED);
         data.setMaxHealth(data.getMaxHealth() + MAX_HEALTH_GAIN);
+        PlayerDataManager.get().setDirty();
         PlayerDataEventHandler.syncPlayerData(player, data);
         return true;
     }

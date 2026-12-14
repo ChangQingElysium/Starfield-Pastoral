@@ -35,6 +35,11 @@ public record WeaponMeleeProfile(WeaponType type, Material material) {
     }
 
     public static boolean isSample(String weaponId) {
-        return "lava_katana".equals(weaponId) || "carving_knife".equals(weaponId) || "femur".equals(weaponId);
+        return "lava_katana".equals(weaponId) || "carving_knife".equals(weaponId) || "femur".equals(weaponId)
+                || "dragontooth_cutlass".equals(weaponId) || "yeti_tooth".equals(weaponId)
+                || "dragontooth_shiv".equals(weaponId) || "galaxy_sword".equals(weaponId)
+                || "infinity_blade".equals(weaponId) || "neptunes_glaive".equals(weaponId)
+                || "forest_sword".equals(weaponId) || "elf_blade".equals(weaponId) || "holy_blade".equals(weaponId)
+                || "steel_falchion".equals(weaponId) || "dwarf_sword".equals(weaponId) || "iron_dirk".equals(weaponId) || "wind_spire".equals(weaponId) || "burglars_shank".equals(weaponId) || "shadow_dagger".equals(weaponId) || "dwarf_dagger".equals(weaponId) || "templars_blade".equals(weaponId) || "obsidian_edge".equals(weaponId) || "ossified_blade".equals(weaponId) || "dark_sword".equals(weaponId) || "tempered_broadsword".equals(weaponId) || "crystal_dagger".equals(weaponId) || "wicked_kris".equals(weaponId) || "pirate_sword".equals(weaponId) || "silver_saber".equals(weaponId) || "rusty_sword".equals(weaponId) || "steel_smallsword".equals(weaponId) || "wooden_blade".equals(weaponId) || "cutlass".equals(weaponId) || "iron_edge".equals(weaponId) || "meowmere".equals(weaponId) || "bone_sword".equals(weaponId) || "claymore".equals(weaponId) || "insect_head".equals(weaponId);
     }
 }

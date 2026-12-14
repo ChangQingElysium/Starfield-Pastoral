@@ -422,6 +422,50 @@ public final class StructureLoader {
         return property.getValue(value).map(v -> state.setValue(property, v)).orElse(state);
     }
 
+    /** Read a small set of world cells without placing the schematic or loading its chunks. */
+    public static Map<BlockPos, BlockState> readSchematicCells(ServerLevel level, ResourceLocation id,
+                                                               BlockPos origin, java.util.Set<BlockPos> cells) {
+        if (cells.isEmpty()) return Map.of();
+        try (var stream = level.getServer().getResourceManager().open(id.withPrefix("structures/"))) {
+            var root = com.stardew.craft.port.PortNbtIo.readCompressed(stream, new net.minecraft.nbt.NbtAccounter(64L << 20));
+            var schematic = root.contains("Schematic", Tag.TAG_COMPOUND) ? root.getCompound("Schematic") : root;
+            int width = readDimension(schematic, "Width");
+            int height = readDimension(schematic, "Height");
+            int length = readDimension(schematic, "Length");
+            var blocks = schematic.contains("Blocks", Tag.TAG_COMPOUND) ? schematic.getCompound("Blocks") : schematic;
+            var palette = blocks.getCompound("Palette");
+            var bytes = blocks.getByteArray(blocks == schematic ? "BlockData" : "Data");
+            var indices = new HashMap<BlockPos, Integer>();
+            int end = 0;
+            for (var pos : cells) {
+                var local = pos.subtract(origin);
+                int x = local.getX(), y = local.getY(), z = local.getZ();
+                if (x < 0 || x >= width || y < 0 || y >= height || z < 0 || z >= length) continue;
+                long index = ((long) y * length + z) * width + x;
+                if (index >= bytes.length || index >= (16L << 20)) return Map.of();
+                indices.put(pos, (int) index);
+                end = Math.max(end, (int) index + 1);
+            }
+            int[] decoded = decodeVarIntArray(bytes, end);
+            if (decoded.length < end) return Map.of();
+            var names = new HashMap<Integer, String>();
+            for (var name : palette.getAllKeys()) names.put(palette.getInt(name), name);
+            var states = new HashMap<String, BlockState>();
+            var result = new HashMap<BlockPos, BlockState>();
+            indices.forEach((pos, index) -> {
+                String name = names.get(decoded[index]);
+                if (name == null) return;
+                var state = states.computeIfAbsent(name, StructureLoader::parseBlockState);
+                result.put(pos, name.contains("variant=") ? state :
+                        com.stardew.craft.block.terrain.TerrainWorldUpgrade.varied(state, level.getSeed(), pos));
+            });
+            return result;
+        } catch (java.io.IOException | RuntimeException e) {
+            StardewCraft.LOGGER.warn("Could not read original terrain from {}", id, e);
+            return Map.of();
+        }
+    }
+
     private static int[] decodeVarIntArray(byte[] data, int expectedCount) {
         int[] out = new int[expectedCount];
         int outIndex = 0;

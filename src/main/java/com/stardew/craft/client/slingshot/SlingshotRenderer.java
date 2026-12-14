@@ -2,6 +2,12 @@ package com.stardew.craft.client.slingshot;
 
 import com.mojang.blaze3d.vertex.*;
 import com.stardew.craft.StardewCraft;
+import com.mojang.math.Axis;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
+import net.minecraftforge.client.extensions.common.IClientItemExtensions;
+import com.stardew.craft.port.net.neoforged.neoforge.client.extensions.common.RegisterClientExtensionsEvent;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.item.weapon.SlingshotItem;
 import net.minecraft.client.Minecraft;
@@ -36,8 +42,10 @@ public final class SlingshotRenderer {
                     com.stardew.craft.client.festival.FairGalleryInput.drawing(entity), ModItems.STONE.toStack());
             return;
         }
-        float draw=SlingshotPresentation.draw(entity,item,partial);
-        boolean drawing=SlingshotPresentation.isDrawing(entity,item);
+        var arm = left ? HumanoidArm.LEFT : HumanoidArm.RIGHT;
+        var hand = arm == entity.getMainArm() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+        float draw = SlingshotPresentation.pose(entity, item, hand, partial).draw();
+        boolean drawing = SlingshotPresentation.isDrawing(entity, item, hand);
         renderHeld(entity,item,context,left,stack,buffers,light,draw,drawing,
                 drawing ? SlingshotItem.ammunition(entity.getUseItem()) : ItemStack.EMPTY);
     }
@@ -71,6 +79,15 @@ public final class SlingshotRenderer {
         }
         stack.popPose();
     }
+    public static void aim(PoseStack pose, HumanoidArm arm, SlingshotPose motion) {
+        float side = arm == HumanoidArm.RIGHT ? 1 : -1;
+        // Bring the fork toward the sight line. The pouch travels back independently.
+        pose.translate(-side * .29 * motion.aim(), .18 * motion.aim(), -.06 * motion.aim() + .065 * motion.kick());
+        pose.mulPose(Axis.YP.rotationDegrees(side * (10 * motion.aim() - 3 * motion.kick())));
+        pose.mulPose(Axis.ZP.rotationDegrees(side * (-8 * motion.aim() + 4 * motion.kick())));
+        pose.mulPose(Axis.XP.rotationDegrees(3 * motion.aim() + 11 * motion.kick()));
+    }
+
     private static void baked(ItemStack item,String weaponId,String part,Matrix4f matrix,PoseStack stack,MultiBufferSource buffers,int light){
         var mc=Minecraft.getInstance();stack.pushPose();PortVertex.mulPose(stack, matrix);stack.scale(16,16,16);
         var model=mc.getModelManager().getModel(new ModelResourceLocation(id("item/"+weaponId+"_"+part),"standalone"));
@@ -88,6 +105,23 @@ public final class SlingshotRenderer {
     }
     @EventBusSubscriber(modid=StardewCraft.MODID,value=Dist.CLIENT,bus=EventBusSubscriber.Bus.MOD)
     public static class Registration {
+        @SubscribeEvent
+        public static void handTransform(RegisterClientExtensionsEvent event) {
+            event.registerItem(new IClientItemExtensions() {
+                @Override
+                public boolean applyForgeHandTransform(PoseStack pose, LocalPlayer player, HumanoidArm arm, ItemStack stack,
+                                                       float partial, float equip, float swing) {
+                    var hand = arm == player.getMainArm() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND;
+                    var motion = SlingshotPresentation.pose(player, stack, hand, partial);
+                    if (motion == SlingshotPose.REST) return false;
+                    float side = arm == HumanoidArm.RIGHT ? 1 : -1;
+                    pose.translate(side * .56, -.52 - equip * .6, -.72);
+                    aim(pose, arm, motion);
+                    return true;
+                }
+            }, ModItems.SLINGSHOT.get(), ModItems.MASTER_SLINGSHOT.get());
+        }
+
         @SubscribeEvent public static void decorations(RegisterItemDecorationsEvent event) {
             for (var item : new Item[]{ModItems.SLINGSHOT.get(), ModItems.MASTER_SLINGSHOT.get()}) event.register(item, (graphics, font, stack, x, y) -> {
                 var ammo = SlingshotItem.ammunition(stack);

@@ -1,15 +1,15 @@
 package com.stardew.craft.templates;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
+import com.stardew.craft.block.shape.StateShapeCache;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.StairsShape;
+import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public final class TemplateShapeCache {
-    private static final Map<Key, VoxelShape> CACHE = new ConcurrentHashMap<>();
+    private static final StateShapeCache<Key, VoxelShape> CACHE = new StateShapeCache<>();
 
     static VoxelShape get(TemplateShape shape, BlockState state) {
         return get(shape, state, 15);
@@ -25,7 +25,7 @@ public final class TemplateShapeCache {
                 ? state.getValue(SmartRoofTemplateBlock.ROOF_SHAPE)
                 : StairsShape.STRAIGHT;
         int layers = state.hasProperty(SnowLayerTemplateBlock.LAYERS) ? state.getValue(SnowLayerTemplateBlock.LAYERS) : 1;
-        return CACHE.computeIfAbsent(new Key(shape, facing, flipped, roofShape, layers, SmartRidgeTemplateBlock.connectionMask(state), ConnectedFacadeTemplateBlock.connections(state),
+        return CACHE.get(new Key(shape, facing, flipped, roofShape, layers, SmartRidgeTemplateBlock.connectionMask(state), ConnectedFacadeTemplateBlock.connections(state),
                 !state.hasProperty(RoofTemplateBlock.FILLED) || state.getValue(RoofTemplateBlock.FILLED), edges,
                 state.hasProperty(HalfStairsTemplateBlock.MIRRORED) && state.getValue(HalfStairsTemplateBlock.MIRRORED)), TemplateShapeCache::build);
     }
@@ -68,7 +68,8 @@ public final class TemplateShapeCache {
                 minZ = oldMinX;
                 maxZ = oldMaxX;
             }
-            result = Shapes.or(result, Shapes.box(minX, minY, minZ, maxX, maxY, maxZ));
+            // A roof can have 256 boxes. Optimize the completed union once.
+            result = Shapes.joinUnoptimized(result, Shapes.box(minX, minY, minZ, maxX, maxY, maxZ), BooleanOp.OR);
         }
         return result.optimize();
     }

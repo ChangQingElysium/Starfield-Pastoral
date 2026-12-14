@@ -9,12 +9,12 @@ import net.minecraft.server.level.ServerLevel;
 /** Optional named-point binding to a pre-existing piece of animated furniture. Never places blocks. */
 public record NpcWorkstationTarget(BlockPos block, String blockId, int facing, String clip) {
     public static boolean required(String pointId) {
-        var point = NpcSupportTarget.point(pointId);
+        var point = NpcSupportTarget.view(pointId);
         return point != null && point.has("workstation");
     }
 
     public static NpcWorkstationTarget resolve(ServerLevel level, String pointId) {
-        var point = NpcSupportTarget.point(pointId);
+        var point = NpcSupportTarget.view(pointId);
         if (point == null || !point.has("workstation")) return null;
         if (!point.get("workstation").isJsonObject()) return null;
         var data = point.getAsJsonObject("workstation");

@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * PORT(1.20.1): NeoForge 1.21.1 {@code Inventory#tick} calls {@code stack.inventoryTick(level, player, slot,
+ * PORT(1.20.1): MinecraftForge 1.21.1 {@code Inventory#tick} calls {@code stack.inventoryTick(level, player, slot,
  * selected == slot)} with the global slot index (armor 36-39, offhand 40) and only marks hotbar slots selected.
  * Forge 1.20.1 goes through {@code IForgeItem#onInventoryTick}, which passes the per-compartment index (armor 0-3,
  * offhand 0), reports an armor/offhand stack as selected when the hotbar selection equals that small index, and

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/sebastian_computer",
+    "particle": "stardewcraft:block/furniture/sebastian_computer_particle"
+  }
+}

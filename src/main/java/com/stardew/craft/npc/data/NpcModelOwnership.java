@@ -1,9 +1,9 @@
 package com.stardew.craft.npc.data;
 
+import com.stardew.craft.npc.NpcIds;
 import com.google.gson.JsonParser;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.Locale;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -13,16 +13,11 @@ public final class NpcModelOwnership {
 
     private NpcModelOwnership() {}
 
-    public static String normalize(String id) {
-        String value = id == null ? "" : id.trim().toLowerCase(Locale.ROOT);
-        return value.startsWith("stardewcraft:") ? value.substring(13) : value;
-    }
-
     public static Set<String> nativeIds() { return NATIVE_IDS; }
-    public static boolean requiresNative(String id) { return NATIVE_IDS.contains(normalize(id)); }
+    public static boolean requiresNative(String id) { return NATIVE_IDS.contains(NpcIds.withoutModNamespace(id)); }
 
     public static String requireLegacy(String id) {
-        String normalized = normalize(id);
+        String normalized = NpcIds.withoutModNamespace(id);
         if (normalized.isEmpty() || requiresNative(normalized))
             throw new IllegalStateException("Legacy NPC model is forbidden for replaced character: " + id);
         return normalized;

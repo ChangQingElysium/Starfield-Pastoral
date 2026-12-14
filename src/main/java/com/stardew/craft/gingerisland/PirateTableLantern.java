@@ -35,18 +35,23 @@ public final class PirateTableLantern extends Block {
     }
 
     static void updateTable(ServerLevel level, boolean show) {
-        var existing = level.getBlockState(LANTERN);
+        updateTable(level, BlockPos.ZERO, show);
+    }
+
+    static void updateTable(ServerLevel level, BlockPos offset, boolean show) {
+        var lantern = LANTERN.offset(offset);
+        var existing = level.getBlockState(lantern);
         var lamp = ModBlocks.PIRATE_TABLE_LANTERN.get();
         if (!existing.isAir() && !existing.is(lamp)) return;
         if (show) {
-            var support = level.getBlockState(LANTERN.below());
+            var support = level.getBlockState(lantern.below());
             show = support.is(GingerIslandBlocks.get("ginger_pirate_round_table"))
                     && support.getValue(MapDecorStaticBlock.FACING) == Direction.NORTH
-                    && PirateCoveParty.TABLE.equals(((MapDecorStaticBlock) support.getBlock())
-                            .findMainPos(level, LANTERN.below(), support));
+                    && PirateCoveParty.TABLE.offset(offset).equals(((MapDecorStaticBlock) support.getBlock())
+                            .findMainPos(level, lantern.below(), support));
         }
         if (show != existing.is(lamp)) {
-            level.setBlockAndUpdate(LANTERN, show ? lamp.defaultBlockState() : Blocks.AIR.defaultBlockState());
+            level.setBlockAndUpdate(lantern, show ? lamp.defaultBlockState() : Blocks.AIR.defaultBlockState());
         }
     }
 }

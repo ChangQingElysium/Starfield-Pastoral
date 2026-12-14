@@ -64,9 +64,11 @@ public final class OrePanPointManager extends SavedData {
     @Nullable
     private static UUID excavationFarm(ServerLevel level, UUID playerId) {
         var player = level.getPlayerByUUID(playerId);
-        if (player == null || level.dimension() != ModDimensions.STARDEW_VALLEY) return null;
+        if (player == null || level.dimension() != ModDimensions.STARDEW_VALLEY
+                && level.dimension() != com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION) return null;
         BlockPos feet = player.blockPosition();
-        if (!NorthExcavation.onPanBank(feet) && !"IslandNorth".equals(IslandClimate.authoredCoast(level, feet))) return null;
+        BlockPos authored = feet.subtract(com.stardew.craft.gingerisland.IslandInstanceSlots.translation(level, feet));
+        if (!NorthExcavation.onPanBank(authored) && !"IslandNorth".equals(IslandClimate.authoredCoast(level, feet))) return null;
         return IslandWeather.host(level, player.blockPosition()).orElse(null);
     }
 
@@ -149,7 +151,8 @@ public final class OrePanPointManager extends SavedData {
         for (ServerPlayer player : players) {
             if (!(player.level() instanceof ServerLevel level)) continue;
             ResourceKey<Level> dim = level.dimension();
-            if (!dim.equals(ModDimensions.STARDEW_VALLEY) && !dim.equals(ModMiningDimensions.STARDEW_MINING)) continue;
+            if (!dim.equals(ModDimensions.STARDEW_VALLEY) && !dim.equals(ModMiningDimensions.STARDEW_MINING)
+                    && !dim.equals(ModDimensions.GINGER_ISLAND)) continue;
             UUID farmId = excavationFarm(level,player.getUUID());
             if (farmId != null) {
                 var farm = FarmInstanceRegistry.get(server).getFarmByInstanceId(farmId);
@@ -179,7 +182,8 @@ public final class OrePanPointManager extends SavedData {
                             mgr.setDirty();
                         }
                     } else if (r.nextBoolean()) {
-                        BlockPos chosen = NorthExcavation.panPoint(level,r);
+                        BlockPos chosen = NorthExcavation.panPoint(level,r,
+                                com.stardew.craft.gingerisland.IslandInstanceSlots.translation(level, player.blockPosition()));
                         if (chosen != null) {
                             mgr.setPoint(player.getUUID(),level,chosen);
                             level.playSound(null,chosen,com.stardew.craft.sound.ModSounds.WATER_SLOSH.get(),

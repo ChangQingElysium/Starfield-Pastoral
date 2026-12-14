@@ -55,7 +55,9 @@ public final class QiChallengeOrders {
     }
 
     private static Optional<FarmInstance> boardFarm(ServerPlayer player) {
-        var pos = QiWalnutRoom.CHALLENGE_BOARD;
+        // Island instances hold shifted copies of the room.
+        var pos = QiWalnutRoom.CHALLENGE_BOARD.offset(com.stardew.craft.gingerisland.IslandInstanceSlots.translation(
+                player.level(), player.blockPosition()));
         return roomFarm(player, pos).filter(farm -> player.serverLevel().getBlockState(pos)
                 .is(GingerIslandBlocks.get("ginger_qi_challenge_board")));
     }
@@ -64,10 +66,10 @@ public final class QiChallengeOrders {
         var level = player.serverLevel();
         if (player.isSpectator() || !player.isAlive()
                 || pos.distToCenterSqr(player.getX(), player.getY(), player.getZ()) > 36
-                || StardewLocations.find(level, player.blockPosition()).filter(r -> r.ledgerId().equals("QiNutRoom")).isEmpty()
-                || QiWalnutRoom.closedReason(level) != null) return Optional.empty();
+                || !QiWalnutRoom.inRoom(level, player.blockPosition())
+                || QiWalnutRoom.closedReason(level, pos) != null) return Optional.empty();
         var chosen = playerFarm(player);
-        return QiWalnutRoom.host(level).filter(farm -> member(farm, player.getUUID())
+        return QiWalnutRoom.host(level, pos).filter(farm -> member(farm, player.getUUID())
                 && chosen.filter(active -> active.getInstanceId().equals(farm.getInstanceId())).isPresent());
     }
 
@@ -81,7 +83,7 @@ public final class QiChallengeOrders {
         var farm = boardFarm(player).orElse(null);
         if (farm == null) return;
         var data = QiChallengeData.get(player.serverLevel());
-        refresh(player.serverLevel(), data, farm.getInstanceId());
+        refresh(player.serverLevel(), data, farm.getInstanceId(), player.blockPosition());
         var snapshot = SpecialOrderManager.snapshot(player, SpecialOrderWorldData.get(player.serverLevel()));
         snapshot.putBoolean("OpenQiBoard", true);
         PacketDistributor.sendToPlayer(player, new OpenSpecialOrdersBoardPayload(snapshot));
@@ -93,13 +95,13 @@ public final class QiChallengeOrders {
         if (farm == null) return;
         var level = player.serverLevel();
         var data = QiChallengeData.get(level);
-        refresh(level, data, farm.getInstanceId());
+        refresh(level, data, farm.getInstanceId(), player.blockPosition());
         var board = data.board(farm.getInstanceId());
         if (board.normalOrderAcceptedThisRefresh()) return;
         var order = board.available().stream().filter(offer -> offer.orderId().equals(id)).findFirst().orElse(null);
         if (order == null) return;
         var definition = SpecialOrderDefinitions.get(order.orderId());
-        if (definition == null || !canOffer(definition, board, hasDropBox(level))
+        if (definition == null || !canOffer(definition, board, hasDropBox(level, player.blockPosition()))
                 || !DangerousMines.mayStart(player.server, farm.getInstanceId(), definition.specialRules())) return;
         var before = StardewProgressRegistry.specialOrderSnapshot(player, order, StardewProgressPhase.AVAILABLE);
         order.setAccepted(true);
@@ -118,7 +120,7 @@ public final class QiChallengeOrders {
         SpecialOrderManager.syncAll(player.server);
     }
 
-    private static void refresh(ServerLevel level, QiChallengeData data, UUID farm) {
+    private static void refresh(ServerLevel level, QiChallengeData data, UUID farm, BlockPos visitor) {
         var time = StardewTimeManager.get();
         int today = time.getAbsoluteDay();
         int monday = today - Math.floorMod(time.getCurrentDay() - 1, 7);
@@ -136,7 +138,7 @@ public final class QiChallengeOrders {
             }
             return;
         }
-        boolean hasDropBox = hasDropBox(level);
+        boolean hasDropBox = hasDropBox(level, visitor);
         List<SpecialOrderDefinition> pool = new ArrayList<>(SpecialOrderDefinitions.all().stream()
                 .filter(SpecialOrderDefinition::qiChallenge)
                 .filter(order -> canOffer(order, board, hasDropBox))
@@ -359,10 +361,14 @@ public final class QiChallengeOrders {
         return objective.type() == SpecialOrderDefinition.ObjectiveType.DONATE && DROP_BOX.equals(objective.dropBoxId());
     }
 
-    private static boolean hasDropBox(ServerLevel level) {
-        var room = StardewLocations.find(level, QiWalnutRoom.CHALLENGE_BOARD).orElse(null);
+    /** {@code visitor} locates the copy of the room: the valley, or a shifted island instance site. */
+    private static boolean hasDropBox(ServerLevel level, BlockPos visitor) {
+        var offset = com.stardew.craft.gingerisland.IslandInstanceSlots.translation(level, visitor);
+        var dimension = level.dimension() == com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION
+                ? com.stardew.craft.core.ModDimensions.STARDEW_VALLEY.location() : level.dimension().location();
+        var room = StardewLocations.find(dimension, QiWalnutRoom.CHALLENGE_BOARD).orElse(null);
         if (room == null || !room.ledgerId().equals("QiNutRoom")) return false;
-        for (BlockPos pos : BlockPos.betweenClosed(room.min(), room.max())) {
+        for (BlockPos pos : BlockPos.betweenClosed(room.min().offset(offset), room.max().offset(offset))) {
             var state = level.getBlockState(pos);
             if (state.is(GingerIslandBlocks.get("ginger_qi_dropbox"))
                     && state.getValue(MapDecorStaticBlock.PART) == MapDecorStaticBlock.Part.MAIN) return true;
@@ -381,7 +387,7 @@ public final class QiChallengeOrders {
 
     static Optional<DonationSession> donationSession(ServerPlayer player, @Nullable BlockPos pos) {
         var level = player.serverLevel();
-        if (pos == null || StardewLocations.find(level, pos).filter(r -> r.ledgerId().equals("QiNutRoom")).isEmpty()) {
+        if (pos == null || !QiWalnutRoom.inRoom(level, pos)) {
             return Optional.empty();
         }
         var farm = roomFarm(player, pos).orElse(null);

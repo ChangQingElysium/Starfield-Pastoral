@@ -1,7 +1,7 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "particle": "stardewcraft:block/plaza_display/winter/plaza_winter_needles_particle"
+    "particle": "stardewcraft:block/plaza_display/winter/plaza_winter_pine_particle"
   },
   "elements": []
 }

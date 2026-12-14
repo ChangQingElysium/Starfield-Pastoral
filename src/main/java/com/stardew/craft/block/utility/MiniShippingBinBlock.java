@@ -19,7 +19,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** A portable shipping container, not a farm building or a chest upgrade. */
 public final class MiniShippingBinBlock extends WoodenChestBlock {
-    private static final VoxelShape SHAPE = box(1, 0, 1, 15, 15, 15);
+    private static final VoxelShape SHAPE = box(1, 0, 1, 15, 12, 15);
 
     public MiniShippingBinBlock(Properties properties) { super(properties); }
 

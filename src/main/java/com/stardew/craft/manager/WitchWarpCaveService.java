@@ -1,11 +1,13 @@
 package com.stardew.craft.manager;
 
+import com.stardew.craft.port.PortLevels;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.decor.DarkTalismanSealBlock;
 import com.stardew.craft.core.ModDimensions;
+import com.stardew.craft.item.PowerSpecialItemService;
 import com.stardew.craft.network.payload.DesertBusFadePayload;
 import com.stardew.craft.network.payload.MagicWarpFlashPayload;
-import com.stardew.craft.player.PlayerDataManager;
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.sound.ModSounds;
 import com.stardew.craft.weather.ModParticles;
 import com.stardew.craft.world.HenchmanService;
@@ -17,14 +19,24 @@ import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
+import net.minecraftforge.event.level.ChunkWatchEvent;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.HashMap;
+import java.util.Map;
+import java.util.UUID;
+
 /** Runtime placement and per-player behavior for the witch cave seal and the cave and hut warp circles. */
+@EventBusSubscriber(modid = "stardewcraft")
 public final class WitchWarpCaveService {
     public static final BlockPos SEAL_POS = new BlockPos(52, 85, -213);
     public static final BlockPos UPPER_CIRCLE_POS = new BlockPos(52, 85, -221);
@@ -34,10 +46,11 @@ public final class WitchWarpCaveService {
     private static final String ON_RED_CIRCLE = "stardewcraft_on_red_warp_circle";
     private static final byte TO_BASEMENT = 3;
     private static final byte TO_HUT = 4;
-    private static final String DARK_TALISMAN_FLAG = "HasDarkTalisman";
+    private static final ChunkPos SEAL_CHUNK = new ChunkPos(SEAL_POS);
+    private static final Map<UUID, Boolean> HIDDEN = ServerScopedState.track("WitchWarpCaveService.seal", new HashMap<>());
     private static final String SEAL_GATE_ID = "dark_talisman_seal";
     private static final AABB SEALED_AREA = new AABB(50.0D, 84.0D, -223.0D, 55.0D, 89.0D, -212.0D);
-    private static final Vec3 SEAL_EXIT = new Vec3(52.5D, 85.0D, -211.75D);
+    private static final Vec3 SEAL_EXIT = new Vec3(52.5D, 85.0D, -211.5D);
 
     private static final String PENDING_START = "stardewcraft_magic_warp_start";
     private static final String PENDING_ROUTE = "stardewcraft_magic_warp_route";
@@ -63,11 +76,12 @@ public final class WitchWarpCaveService {
         if (player.tickCount % 40 == 0) {
             ensurePlaced(player.serverLevel());
         }
-        if (player.tickCount % 20 == 0) {
+        boolean hasDarkTalisman = PowerSpecialItemService.hasDarkTalisman(player);
+        if (player.tickCount % 20 == 0 && player.serverLevel().getChunkSource().chunkMap.getPlayers(SEAL_CHUNK, false).contains(player)
+                && !Boolean.valueOf(hasDarkTalisman).equals(HIDDEN.get(player.getUUID()))) {
             syncSealForPlayer(player);
         }
 
-        boolean hasDarkTalisman = PlayerDataManager.getPlayerData(player).hasMailFlag(DARK_TALISMAN_FLAG);
         boolean evicted = PlayerAreaEvictionService.enforce(
                 player,
                 SEAL_GATE_ID,
@@ -106,13 +120,7 @@ public final class WitchWarpCaveService {
             return;
         }
 
-        if (level.hasChunkAt(SEAL_POS)) {
-            BlockState seal = ModBlocks.DARK_TALISMAN_SEAL.get().defaultBlockState()
-                    .setValue(DarkTalismanSealBlock.FACING, Direction.SOUTH);
-            if (!level.getBlockState(SEAL_POS).equals(seal)) {
-                level.setBlock(SEAL_POS, seal, Block.UPDATE_ALL);
-            }
-        }
+        if (level.hasChunkAt(SEAL_POS)) installSeal(level);
         ensureCircle(level, UPPER_CIRCLE_POS);
         ensureCircle(level, LOWER_CIRCLE_POS);
         if (level.hasChunkAt(HUT_CIRCLE)) prepareHutLanding(level);
@@ -126,16 +134,43 @@ public final class WitchWarpCaveService {
         return WizardBasement.safeCircle(level, HUT_CIRCLE);
     }
 
-    public static void syncSealForPlayer(ServerPlayer player) {
-        if (player.level().dimension() != ModDimensions.STARDEW_VALLEY || !player.serverLevel().hasChunkAt(SEAL_POS)) {
-            return;
+    private static void installSeal(ServerLevel level) {
+        var seal = ModBlocks.DARK_TALISMAN_SEAL.get();
+        BlockState lower = seal.defaultBlockState().setValue(DarkTalismanSealBlock.FACING, Direction.SOUTH);
+        BlockState upper = lower.setValue(DarkTalismanSealBlock.HALF, DoubleBlockHalf.UPPER);
+        var head = SEAL_POS.above();
+        var footState = level.getBlockState(SEAL_POS);
+        var headState = level.getBlockState(head);
+        if (footState.equals(lower) && headState.equals(upper)) return;
+        if (!footState.isAir() && !footState.is(seal) || !headState.isAir() && !headState.is(seal)) return;
+
+        // The two physical cells are non-solid. Only send changes through the per-player view.
+        if (!footState.equals(lower)) level.setBlock(SEAL_POS, lower, Block.UPDATE_KNOWN_SHAPE);
+        if (!headState.equals(upper)) level.setBlock(head, upper, Block.UPDATE_KNOWN_SHAPE);
+        for (ServerPlayer viewer : level.getChunkSource().chunkMap.getPlayers(SEAL_CHUNK, false)) syncSealForPlayer(viewer);
+    }
+
+    @SubscribeEvent
+    public static void onSealChunkSent(ChunkWatchEvent.Watch event) {
+        if (event.getLevel().dimension() == ModDimensions.STARDEW_VALLEY && SEAL_CHUNK.equals(event.getPos())) {
+            syncSealForPlayer(event.getPlayer());
         }
-        boolean hidden = PlayerDataManager.getPlayerData(player).hasMailFlag(DARK_TALISMAN_FLAG);
-        BlockState state = hidden ? Blocks.AIR.defaultBlockState() : player.serverLevel().getBlockState(SEAL_POS);
-        player.connection.send(new ClientboundBlockUpdatePacket(SEAL_POS, state));
+    }
+
+    public static void syncSealForPlayer(ServerPlayer player) {
+        if (player.level().dimension() != ModDimensions.STARDEW_VALLEY || !player.serverLevel().hasChunkAt(SEAL_POS)) return;
+        boolean hidden = PowerSpecialItemService.hasDarkTalisman(player);
+        for (var pos : new BlockPos[]{SEAL_POS, SEAL_POS.above()}) {
+            BlockState state = player.serverLevel().getBlockState(pos);
+            if (state.is(ModBlocks.DARK_TALISMAN_SEAL.get())) {
+                player.connection.send(new ClientboundBlockUpdatePacket(pos, hidden ? Blocks.AIR.defaultBlockState() : state));
+            }
+        }
+        HIDDEN.put(player.getUUID(), hidden);
     }
 
     public static void onPlayerLogout(ServerPlayer player) {
+        HIDDEN.remove(player.getUUID());
         clearPendingWarp(player);
         PlayerAreaEvictionService.clearPlayer(player);
     }
@@ -209,8 +244,15 @@ public final class WitchWarpCaveService {
             default -> UPPER_CIRCLE_POS.south();
         };
         boolean red = route == TO_HUT || route == TO_BASEMENT;
-        if (!red || WizardBasement.safeCircle(player.serverLevel(), destination)
-                && (route != TO_HUT || HenchmanService.hasMovedAside(player))) {
+        var world = player.serverLevel();
+        boolean canArrive = red
+                ? WizardBasement.safeCircle(world, destination) && (route != TO_HUT || HenchmanService.hasMovedAside(player))
+                : (route != ROUTE_DOWN || PowerSpecialItemService.hasDarkTalisman(player))
+                  && world.getBlockState(destination.below()).isFaceSturdy(world, destination.below(), Direction.UP)
+                  && world.getFluidState(destination).isEmpty() && world.getFluidState(destination.above()).isEmpty()
+                  && PortLevels.noBlockCollision(world, player, player.getDimensions(net.minecraft.world.entity.Pose.STANDING)
+                          .makeBoundingBox(net.minecraft.world.phys.Vec3.atBottomCenterOf(destination)));
+        if (canArrive) {
             float facing = red ? player.getYRot() : (route == ROUTE_DOWN ? Direction.NORTH : Direction.SOUTH).toYRot();
             player.teleportTo(player.serverLevel(), destination.getX() + 0.5, destination.getY(),
                     destination.getZ() + 0.5, facing, red ? player.getXRot() : 0);

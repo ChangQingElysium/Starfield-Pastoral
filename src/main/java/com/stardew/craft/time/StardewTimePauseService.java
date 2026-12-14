@@ -1,5 +1,6 @@
 package com.stardew.craft.time;
 
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.core.ModMiningDimensions;
@@ -11,7 +12,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import com.stardew.craft.port.net.neoforged.neoforge.event.tick.ServerTickEvent;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
@@ -34,9 +34,9 @@ import java.util.UUID;
 public final class StardewTimePauseService {
 
     private static final long CLIENT_STATE_TIMEOUT_TICKS = 300L;
-    private static final Map<UUID, ClientState> CLIENT_STATES = new HashMap<>();
-    private static final Map<UUID, Long> FEEDBACK_STATE_REQUESTS = new HashMap<>();
-    private static final Set<UUID> OVERNIGHT_SETTLEMENT_PLAYERS = new HashSet<>();
+    private static final Map<UUID, ClientState> CLIENT_STATES = PlayerScopedState.track("StardewTimePauseService.CLIENT_STATES", new HashMap<>());
+    private static final Map<UUID, Long> FEEDBACK_STATE_REQUESTS = PlayerScopedState.track("StardewTimePauseService.FEEDBACK_STATE_REQUESTS", new HashMap<>());
+    private static final Set<UUID> OVERNIGHT_SETTLEMENT_PLAYERS = PlayerScopedState.track("StardewTimePauseService.OVERNIGHT_SETTLEMENT_PLAYERS", new HashSet<>());
 
     private static MinecraftServer activeServer;
     /** Freezes entity/chunk/block-entity simulation while every player is in a real menu/sleep. */
@@ -130,8 +130,7 @@ public final class StardewTimePauseService {
     }
 
     public static boolean isStardewTimeDimension(ServerLevel level) {
-        return level != null && (ModDimensions.STARDEW_VALLEY.equals(level.dimension())
-            || ModMiningDimensions.STARDEW_MINING.equals(level.dimension()));
+        return level != null && (ModDimensions.isStardewWorld(level.dimension()));
     }
 
     public static long getStardewSimulationGameTime(ServerLevel level) {
@@ -226,13 +225,6 @@ public final class StardewTimePauseService {
                 PacketDistributor.sendToPlayer(player, packet);
             }
         }
-    }
-
-    @SubscribeEvent
-    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        CLIENT_STATES.remove(event.getEntity().getUUID());
-        FEEDBACK_STATE_REQUESTS.remove(event.getEntity().getUUID());
-        OVERNIGHT_SETTLEMENT_PLAYERS.remove(event.getEntity().getUUID());
     }
 
     @SubscribeEvent

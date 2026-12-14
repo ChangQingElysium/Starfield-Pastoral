@@ -19,11 +19,14 @@ public final class IslandClimate {
     }
 
     public static boolean indoorRoom(net.minecraft.server.level.ServerLevel level, BlockPos pos) {
-        if (level.dimension() != ModDimensions.STARDEW_VALLEY || !contains(level.dimension(),pos)) return false;
-        return HutFirstParrot.ROOM.contains(pos.getCenter()) || VolcanoPassages.inside(pos, VolcanoPassages.ZERO) || VolcanoFloorRooms.at(pos) != null
-                || IslandFarmhouse.indoors(pos) || GourmandIslandRoom.indoors(pos) || FieldOffice.indoors(pos)
-                || CaptainRoom.indoors(pos) || ProfessorCave.indoors(pos) || WestCrystalCave.inside(level,pos)
-                || SoutheastBeachPassage.insideCove(pos);
+        if (level.dimension() != ModDimensions.STARDEW_VALLEY && level.dimension() != IslandInstanceSlots.DIMENSION
+                || !contains(level.dimension(),pos)) return false;
+        // Farm instances are offset copies of the authored island; the room table is authored.
+        var at = pos.subtract(IslandInstanceSlots.translation(level, pos));
+        return HutFirstParrot.ROOM.contains(at.getCenter()) || VolcanoPassages.inside(at, VolcanoPassages.ZERO) || VolcanoFloorRooms.at(at) != null
+                || IslandFarmhouse.indoors(at) || GourmandIslandRoom.indoors(at) || FieldOffice.indoors(at)
+                || CaptainRoom.indoors(at) || ProfessorCave.indoors(at) || WestCrystalCave.inside(level,pos)
+                || SoutheastBeachPassage.insideCove(at);
     }
 
     /** Outdoor location of the built island, where saves may have generic overworld biomes. */
@@ -31,6 +34,10 @@ public final class IslandClimate {
         if (pos == null) return "";
         if (level.dimension() == IslandInstanceSlots.DIMENSION) pos = IslandInstanceSlots.local(pos);
         else if (level.dimension() != ModDimensions.STARDEW_VALLEY) return "";
+        return authoredCoast(pos);
+    }
+
+    static String authoredCoast(BlockPos pos) {
         if (!contains(ModDimensions.STARDEW_VALLEY,pos) || pos.getY()<56 || pos.getY()>80) return "";
         if (SoutheastBeachPassage.onSoutheastShore(pos)) return "IslandSouthEast";
         if (IslandMusicScene.inEastJungle(pos)) return "IslandEast";

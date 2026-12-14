@@ -1,6 +1,7 @@
 package com.stardew.craft.npc.runtime;
 
 import com.stardew.craft.port.PortEntities;
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.network.payload.DesertBusFadePayload;
@@ -43,8 +44,8 @@ public final class EastBeachBridge {
     static final String REPAIRED = "beachBridgeFixed";
     private static final String REPAIR_DAY = "eastBeachBridgeRepairDay";
     private static final BlockPos APPROACH = new BlockPos(91, 59, 106);
-    private static final Map<UUID, Boolean> nearbyViews = new HashMap<>();
-    private static final Map<UUID, Long> construction = new HashMap<>();
+    private static final Map<UUID, Boolean> nearbyViews = PlayerScopedState.track("EastBeachBridge.nearbyViews", new HashMap<>());
+    private static final Map<UUID, Long> construction = PlayerScopedState.track("EastBeachBridge.construction", new HashMap<>());
     private EastBeachBridge() {}
 
     public static boolean repaired(ServerPlayer player) {
@@ -208,8 +209,6 @@ public final class EastBeachBridge {
     }
 
     @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e) {
-        nearbyViews.remove(e.getEntity().getUUID());
-        construction.remove(e.getEntity().getUUID());
         BeachOffer.clear(e.getEntity().getUUID());
     }
 }

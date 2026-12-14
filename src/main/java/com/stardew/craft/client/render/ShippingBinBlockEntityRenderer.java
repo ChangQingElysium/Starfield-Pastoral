@@ -9,10 +9,16 @@ import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
 import net.minecraft.world.item.ItemDisplayContext;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.AABB;
 
-public class ShippingBinBlockEntityRenderer extends StardewGeoBlockRenderer<ShippingBinBlockEntity> {
+public class ShippingBinBlockEntityRenderer extends StardewGeoBlockRenderer<ShippingBinBlockEntity> implements com.stardew.craft.port.net.neoforged.neoforge.client.extensions.IBlockEntityRendererExtension<ShippingBinBlockEntity> {
     public ShippingBinBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
         super(new ShippingBinGeoModel());
+    }
+
+    @Override
+    public AABB getRenderBoundingBox(ShippingBinBlockEntity bin) {
+        return bin.getRenderBoundingBox();
     }
 
     @Override protected void renderExtras(ShippingBinBlockEntity bin,

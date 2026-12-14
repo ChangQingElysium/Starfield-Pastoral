@@ -73,8 +73,12 @@ public class UtilityMachineBlockEntityRenderer<T extends BlockEntity & UtilityMa
         SpatialBlockModelRenderer.render(renderer, level, model, state, be.getBlockPos(), poseStack, buffer.getBuffer(renderType), true, rand, 0L, packedOverlay);
     }
 
+    protected float getBubbleY(T be, BlockState state, Level level) {
+        return BubbleYHelper.get(state, level, be.getBlockPos());
+    }
+
     protected void renderReadyBubble(T be, ItemStack product, BlockState state, Level level, PoseStack poseStack, MultiBufferSource buffer, int packedLight, int packedOverlay) {
-        float bubbleY = BubbleYHelper.get(state, level, be.getBlockPos());
+        float bubbleY = getBubbleY(be, state, level);
 
         poseStack.pushPose();
         poseStack.translate(0.5f, bubbleY, 0.5f);

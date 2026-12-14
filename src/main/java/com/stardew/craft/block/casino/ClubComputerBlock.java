@@ -1,8 +1,7 @@
 package com.stardew.craft.block.casino;
 
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.Direction;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -11,7 +10,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
 
 import javax.annotation.Nonnull;
-import javax.annotation.Nullable;
 
 /**
  * The authored club computer is 39 model pixels tall. Minecraft block models
@@ -42,31 +40,14 @@ public final class ClubComputerBlock extends CasinoInteractiveBlock {
     }
 
     @Override
-    public void setPlacedBy(
-            @Nonnull Level level,
-            @Nonnull BlockPos pos,
-            @Nonnull BlockState state,
-            @Nullable LivingEntity placer,
-            @Nonnull ItemStack stack
-    ) {
-        super.setPlacedBy(level, pos, state, placer, stack);
-        if (level.isClientSide || state.getValue(PART) != Part.MAIN) {
-            return;
-        }
-        Direction facing = state.getValue(FACING);
-        for (CellOffset offset : occupiedOffsets(facing)) {
-            if (offset.dx() == 0 && offset.dy() == 0 && offset.dz() == 0) {
-                continue;
-            }
-            BlockPos extensionPos = pos.offset(offset.dx(), offset.dy(), offset.dz());
-            BlockState extension = level.getBlockState(extensionPos);
-            if (!extension.is(this) || extension.getValue(PART) != Part.EXTENSION) {
-                continue;
-            }
-            int slice = offset.dx() == 0 && offset.dy() == 1 && offset.dz() == 0
-                    ? UPPER_SLICE
-                    : EMPTY_SLICE;
-            level.setBlock(extensionPos, extension.setValue(MODEL_SLICE, slice), 3);
-        }
+    protected BlockState extensionState(BlockState mainState, BlockPos offset) {
+        int slice = offset.equals(BlockPos.ZERO.above()) ? UPPER_SLICE : EMPTY_SLICE;
+        return super.extensionState(mainState, offset).setValue(MODEL_SLICE, slice);
+    }
+
+    @Override
+    protected ItemStack extensionRemovalDrop(Level level, BlockPos root, Player player) {
+        return player.hasCorrectToolForDrops(level.getBlockState(root))
+                ? super.extensionRemovalDrop(level, root, player) : ItemStack.EMPTY;
     }
 }

@@ -105,9 +105,12 @@ public final class FarmhouseInterior {
         var data = FarmhouseUpgrades.get(level.getServer());
         var id = farm.getInstanceId();
         if (!prepareLayout(level,farm,data.tier(id))) return false;
-        if (data.layout(id)==0) return true;
+        int tier = data.layout(id);
+        if (data.finishedWindows(id) < tier && FarmhouseFloorPlan.finishStockWindows(level, farm, tier, data.renovations(id)))
+            data.setFinishedWindows(id, tier);
+        if (tier == 0) return true;
         int current = data.interior(id);
-
+        
         var installed = data.installedRoom(id);
         var resident = resident(level,farm,farm.getOwnerUUID());
         var home = SpouseResidence.main(farm);
@@ -395,6 +398,19 @@ public final class FarmhouseInterior {
         return floorLocations(level,home).filter(level::hasChunkAt);
     }
 
+    /** The installed main house, including its underground floors, occupies the farm's own room address. */
+    public static boolean isFurnishedRoomFloor(ServerLevel level, FarmInstance farm, BlockPos feet) {
+        if (!contains(farm, feet)) return false;
+        var homes = FarmhouseUpgrades.get(level.getServer());
+        int tier = homes.layout(farm.getInstanceId());
+        if (tier < 0) return false;
+        var local = local(farm, feet);
+        if (local.getY() < 1) return false;
+        if (local.getX() >= 29 && local.getX() <= 34 && local.getZ() >= 1 && local.getZ() <= 7 && local.getY() == 1
+                && homes.interior(farm.getInstanceId()) == OPEN) return true;
+        return FarmhouseFloorPlan.authoredSurface(level, local.below(), tier, homes.renovations(farm.getInstanceId()), true);
+    }
+
     static java.util.stream.Stream<BlockPos> floorLocations(ServerLevel level, SpouseResidence home) {
         var homes = FarmhouseUpgrades.get(level.getServer());
         int tier = home.cabin() == null ? homes.layout(home.id()) : home.cabin().tier();
@@ -457,7 +473,7 @@ public final class FarmhouseInterior {
         // An explicitly chosen bed elsewhere on this farm (e.g. a farmhand cabin) still wins.
         if (lastBed.filter(farm::contains).filter(p -> isBed(level,p)).isPresent()) return java.util.Optional.empty();
         if (!prepare(level,farm)) return java.util.Optional.empty();
-
+        
         int tier=FarmhouseUpgrades.get(level.getServer()).tier(farm.getInstanceId());
         var usual=tier==0 ? position(farm,15,1,6) : position(farm,20,1,2);
         if (isBed(level,usual)) return wakeBesideBed(player,level,usual);

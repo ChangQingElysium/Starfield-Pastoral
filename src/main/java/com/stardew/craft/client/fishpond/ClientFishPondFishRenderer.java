@@ -75,9 +75,9 @@ public final class ClientFishPondFishRenderer {
     public static boolean stationary(ItemStack stack) {return locomotion(stack).equals("still");}
     public static boolean bottomDweller(ItemStack stack) {return !locomotion(stack).equals("swim");}
     /** Mouth-side attachment for the player's catch presentation, keeping authored species geometry. */
-    public static void renderCaughtFish(ItemStack fish, PoseStack stack, MultiBufferSource buffers, int light) {
+    public static void renderCaughtFish(ItemStack fish, PoseStack stack, MultiBufferSource buffers, int light, float maxSpan) {
         var entry=models.get(BuiltInRegistries.ITEM.getKey(fish.getItem()));if(entry==null)return;
-        float scale=Math.min(.65F/16F, 1.35F/(entry.radius()*2));
+        float scale=Math.min(.65F/16F, maxSpan/(entry.radius()*2));
         stack.pushPose();
         if(entry.verticalGrip())stack.mulPose(Axis.ZP.rotationDegrees(-90));
         var offset=new Vector3f(entry.center()).sub(entry.catchPoint()).mul(scale);

@@ -1,5 +1,6 @@
 package com.stardew.craft.block.utility;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
@@ -20,7 +21,7 @@ import java.util.Map;
 /** Repair furniture whose authored footprint changed, after chunk loading. */
 @EventBusSubscriber(modid = StardewCraft.MODID)
 public final class FarmComputerFootprintMigration {
-    private static final Map<ServerLevel, LinkedHashMap<Long, LevelChunk>> PENDING = new IdentityHashMap<>();
+    private static final Map<ServerLevel, LinkedHashMap<Long, LevelChunk>> PENDING = ServerScopedState.track("FarmComputerFootprintMigration.PENDING", new IdentityHashMap<>());
     private FarmComputerFootprintMigration() {}
 
     @SubscribeEvent

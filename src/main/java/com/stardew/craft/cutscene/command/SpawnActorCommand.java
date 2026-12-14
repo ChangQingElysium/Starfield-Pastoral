@@ -79,6 +79,7 @@ public class SpawnActorCommand implements EventCommand {
             EventPlayerActorEntity playerActor = new EventPlayerActorEntity(ModEntities.EVENT_PLAYER_ACTOR.get(), level);
             if (host != null) {
                 playerActor.setBroadcastProfile(host.profile());
+                playerActor.setOutfit(host.outfit());
                 playerActor.setSkinSourcePlayerId(host.profile().getId());
                 playerActor.setSlimSkinModel(com.stardew.craft.port.net.minecraft.client.resources.PlayerSkin.account(mc.getSkinManager(), host.profile()).model()
                         == com.stardew.craft.port.net.minecraft.client.resources.PlayerSkin.Model.SLIM);

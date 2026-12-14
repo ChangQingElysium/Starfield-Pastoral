@@ -148,6 +148,22 @@ public final class DailyQuestGenerator {
         return q;
     }
 
+    /**
+     * ItemDeliveryQuest.GetValidTargetList: villagers some farmer has met, who can socialize today (Kent from
+     * year 2, Sandy once event 67 reopened the bus), and who are nobody's spouse.
+     */
+    static List<String> deliveryTargets(List<String> pool, @Nullable ServerPlayer player) {
+        if (player == null) return pool;
+        var friends = com.stardew.craft.npc.runtime.NpcFriendshipDataManager.get(player.serverLevel());
+        var farmers = com.stardew.craft.player.PlayerDataManager.get().getAllPlayerData().keySet();
+        return pool.stream().filter(npc -> com.stardew.craft.npc.data.NpcSocialRules.canSocialize(npc, player)
+                && friends.spouseOwner(npc) == null
+                && java.util.stream.Stream.concat(farmers.stream(), java.util.stream.Stream.of(player.getUUID()))
+                        .map(farmer -> friends.get(farmer, npc))
+                        .anyMatch(com.stardew.craft.npc.data.NpcSocialRules::isMet))
+                .toList();
+    }
+
     private static ItemDeliveryQuest generateDeliveryQuest(
             Random rng,
             String id,
@@ -158,7 +174,9 @@ public final class DailyQuestGenerator {
         ItemDeliveryQuest q = new ItemDeliveryQuest();
         q.setId(id);
 
-        String npc = pool.deliveryNpcs().get(rng.nextInt(pool.deliveryNpcs().size()));
+        List<String> targets = deliveryTargets(pool.deliveryNpcs(), player);
+        if (targets.isEmpty()) return null;
+        String npc = targets.get(rng.nextInt(targets.size()));
         List<ResourceLocation> items = pool.deliveryItemsBySeason().get(Math.min(season, 3));
         String item = selectOneItem(items, rng, player);
 

@@ -12,6 +12,9 @@ public final class MonsterFlightRoute extends FlyingPathNavigation {
     private Path route;
     private Vec3 destination, escape;
     private long nextSearch;
+    private boolean direct;
+    /** True when the last waypoint was the goal itself in a clear line. */
+    public boolean direct() { return direct; }
     public MonsterFlightRoute(Mob mob, Level level) {
         super(mob, level);
         setCanOpenDoors(false);
@@ -37,13 +40,14 @@ public final class MonsterFlightRoute extends FlyingPathNavigation {
         return mob.position().subtract(before);
     }
     public Vec3 waypoint(Vec3 feet) {
+        direct = false;
         if (feet == null) { route = null; destination = null; escape = null; return null; }
         if (escape != null) {
             Vec3 delta = escape.subtract(mob.position());
             if (delta.lengthSqr() > .08 && MonsterSpace.blocks(mob, mob.getBoundingBox(), delta) == null) return escape;
             escape = null;
         }
-        if (clear(feet)) { route = null; return feet; }
+        if (clear(feet)) { route = null; direct = true; return feet; }
         long now = level.getGameTime();
         boolean moved = destination == null || destination.distanceToSqr(feet) > 2.25;
         if (now >= nextSearch && (route == null || route.isDone() || moved)) {

@@ -249,6 +249,7 @@ public class WildWeedsBlock extends Block implements EntityBlock {
 
 	@SuppressWarnings("null")
 	private static void spawnWeedDrops(ServerLevel level, BlockPos pos, RandomSource random, Player player) {
+		com.stardew.craft.entity.passive.FrogHabitat.afterCut(level,pos,player,random);
 		if (player instanceof ServerPlayer serverPlayer) {
 			ItemStack secretNote = SecretNoteService.tryCreateFromSource(serverPlayer, random, 0.009F, pos);
 			if (!secretNote.isEmpty()) {

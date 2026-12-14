@@ -70,11 +70,11 @@ public class StardewPlayerHud {
         if (mc.player == null || !shouldRenderCustomHUD(mc.player)) return;
         if (event.getName().equals(VanillaGuiLayers.PLAYER_HEALTH)) {
             event.setCanceled(true);
-            ((net.minecraftforge.client.gui.overlay.ForgeGui) mc.gui).leftHeight += 10; // PORT(1.20.1): NeoForge Gui fields live on ForgeGui
+            ((net.minecraftforge.client.gui.overlay.ForgeGui) mc.gui).leftHeight += 10; // PORT(1.20.1): MinecraftForge Gui fields live on ForgeGui
         } else if (event.getName().equals(VanillaGuiLayers.FOOD_LEVEL)) {
             event.setCanceled(true);
             // The energy row remains present while riding, unlike vanilla hunger.
-            ((net.minecraftforge.client.gui.overlay.ForgeGui) mc.gui).rightHeight += 10; // PORT(1.20.1): NeoForge Gui fields live on ForgeGui
+            ((net.minecraftforge.client.gui.overlay.ForgeGui) mc.gui).rightHeight += 10; // PORT(1.20.1): MinecraftForge Gui fields live on ForgeGui
         }
     }
 
@@ -110,8 +110,7 @@ public class StardewPlayerHud {
 
     public static boolean shouldRenderCustomHUD(Player player) {
         return !Minecraft.getInstance().options.hideGui && !player.isCreative() && !player.isSpectator()
-                && (player.level().dimension() == ModDimensions.STARDEW_VALLEY
-                || player.level().dimension() == ModMiningDimensions.STARDEW_MINING);
+                && (ModDimensions.isStardewWorld(player.level().dimension()));
     }
 
     @SubscribeEvent

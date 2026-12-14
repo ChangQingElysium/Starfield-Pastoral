@@ -11,7 +11,7 @@ import com.stardew.craft.port.net.neoforged.neoforge.network.handling.IPayloadCo
 
 /** Actual teleport endpoints or the confirmed start of a continuous wind dash. No simulated damage path. */
 public record IronWindMovePayload(int caster,long tick,Mode mode,Vec3 from,Vec3 to) implements CustomPacketPayload {
-    public enum Mode { IRON_BLINK, WIND_BLINK, WIND_DASH }
+    public enum Mode { IRON_BLINK, WIND_BLINK, WIND_DASH, IRON_DASH }
     public static final Type<IronWindMovePayload> TYPE=new Type<>(new ResourceLocation(StardewCraft.MODID,"iron_wind_move"));
     public static final StreamCodec<ByteBuf,IronWindMovePayload> STREAM_CODEC=new StreamCodec<>() {
         @Override public IronWindMovePayload decode(ByteBuf b) {

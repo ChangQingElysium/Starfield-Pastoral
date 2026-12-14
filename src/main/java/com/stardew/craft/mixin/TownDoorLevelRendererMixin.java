@@ -40,7 +40,7 @@ public abstract class TownDoorLevelRendererMixin {
     private void stardewcraft$foregroundTransparency(LevelRenderer renderer, RenderType layer,
                                                      PoseStack view, double x, double y, double z, Matrix4f projection,
                                                      Operation<Void> original) {
-        if (layer == RenderType.translucent() && !TownDoorRenderContext.isRendering()) {
+        if ((layer == RenderType.solid() || layer == RenderType.translucent()) && !TownDoorRenderContext.isRendering()) {
             TownDoorForegroundUniforms.collect(() -> original.call(renderer, layer, view, x, y, z, projection));
         } else {
             original.call(renderer, layer, view, x, y, z, projection);

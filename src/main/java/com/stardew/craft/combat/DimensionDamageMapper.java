@@ -31,16 +31,14 @@ public class DimensionDamageMapper {
      * 检查玩家是否在星露谷维度
      */
     public static boolean isInStardewDimension(ServerPlayer player) {
-        ResourceLocation id = player.level().dimension().location();
-        return STARDEW_VALLEY_DIMENSION.equals(id) || STARDEW_MINING_DIMENSION.equals(id);
+        return com.stardew.craft.core.ModDimensions.isStardewWorld(player.level().dimension());
     }
     
     /**
      * 检查实体是否在星露谷维度
      */
     public static boolean isInStardewDimension(LivingEntity entity) {
-        ResourceLocation id = entity.level().dimension().location();
-        return STARDEW_VALLEY_DIMENSION.equals(id) || STARDEW_MINING_DIMENSION.equals(id);
+        return com.stardew.craft.core.ModDimensions.isStardewWorld(entity.level().dimension());
     }
     
     /**

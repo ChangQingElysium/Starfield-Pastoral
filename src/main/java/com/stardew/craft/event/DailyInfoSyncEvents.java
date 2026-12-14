@@ -1,5 +1,6 @@
 package com.stardew.craft.event;
 
+import com.stardew.craft.server.PlayerScopedState;
 import com.google.gson.JsonObject;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.client.StardewCalendarDate;
@@ -21,7 +22,6 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppedEvent;
 import com.stardew.craft.port.net.neoforged.neoforge.event.tick.ServerTickEvent;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
@@ -34,7 +34,7 @@ import java.util.UUID;
 
 @EventBusSubscriber(modid = StardewCraft.MODID)
 public final class DailyInfoSyncEvents {
-    private static final Map<UUID, StardewDailyInfoSnapshot> SENT = new HashMap<>();
+    private static final Map<UUID, StardewDailyInfoSnapshot> SENT = PlayerScopedState.track("DailyInfoSyncEvents.SENT", new HashMap<>());
     private DailyInfoSyncEvents() {}
 
     @SubscribeEvent
@@ -111,9 +111,6 @@ public final class DailyInfoSyncEvents {
         }
         return List.copyOf(result);
     }
-
-    @SubscribeEvent
-    public static void logout(PlayerEvent.PlayerLoggedOutEvent event) { SENT.remove(event.getEntity().getUUID()); }
 
     @SubscribeEvent
     public static void stopped(ServerStoppedEvent event) { SENT.clear(); }

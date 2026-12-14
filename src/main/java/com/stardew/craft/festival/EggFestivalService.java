@@ -1,6 +1,7 @@
 package com.stardew.craft.festival;
 
 import com.stardew.craft.port.PortEntities;
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.cutscene.server.ServerCutsceneTracker;
@@ -69,7 +70,7 @@ public final class EggFestivalService {
     private static final String TAG_HUD_HIDDEN = "stardewcraft_egg_festival_hud_hidden";
     private static final String TAG_SHOP_OPENED = "stardewcraft_egg_festival_shop_opened";
     private static final String PENDING_PRIZE = "stardewcraft_egg_hunt_prize_year";
-    private static final Set<UUID> DEBUG_PRIZE_CLAIMS = new LinkedHashSet<>();
+    private static final Set<UUID> DEBUG_PRIZE_CLAIMS = ServerScopedState.track("EggFestivalService.DEBUG_PRIZE_CLAIMS", new LinkedHashSet<>());
     private static final String TAG_EGG_ROOT = "stardewcraft_egg_festival_egg";
     private static final String TAG_EGG_DISPLAY = "stardewcraft_egg_festival_egg_display";
     private static final String TAG_EGG_INTERACTION = "stardewcraft_egg_festival_egg_interaction";
@@ -187,18 +188,18 @@ public final class EggFestivalService {
     );
 
     private static final ActiveFestivalConfirmState CONFIRM_STATE = new ActiveFestivalConfirmState(EggFestivalService::onPlayerConfirmed);
-    private static final Map<UUID, Vec3> LAST_OUTSIDE = new LinkedHashMap<>();
-    private static final Map<UUID, Vec3> LAST_INSIDE = new LinkedHashMap<>();
+    private static final Map<UUID, Vec3> LAST_OUTSIDE = ServerScopedState.track("EggFestivalService.LAST_OUTSIDE", new LinkedHashMap<>());
+    private static final Map<UUID, Vec3> LAST_INSIDE = ServerScopedState.track("EggFestivalService.LAST_INSIDE", new LinkedHashMap<>());
     private static final Set<UUID> START_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.START_CONTEST);
     private static final Set<UUID> START_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.START_CONTEST);
     private static final Set<UUID> EXIT_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.EXIT);
     private static final Set<UUID> EXIT_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.EXIT);
-    private static final Map<UUID, PlayerPose> DEBUG_RETURN_POSES = new LinkedHashMap<>();
+    private static final Map<UUID, PlayerPose> DEBUG_RETURN_POSES = ServerScopedState.track("EggFestivalService.DEBUG_RETURN_POSES", new LinkedHashMap<>());
     private static EggHuntRound round = new EggHuntRound();
     private static FestivalSessionState boundSession;
     private static boolean restoreStaging;
     private static ServerLevel cleanedInactiveLevel;
-    private static final Set<Integer> pendingEggSpots = new LinkedHashSet<>();
+    private static final Set<Integer> pendingEggSpots = ServerScopedState.track("EggFestivalService.pendingEggSpots", new LinkedHashSet<>());
     private static long lastEggHuntHudTick = -1L;
 
     private EggFestivalService() {

@@ -51,6 +51,12 @@ public final class IronWindVisuals {
     }
     private static boolean finite(Vec3 p) {return Double.isFinite(p.x)&&Double.isFinite(p.y)&&Double.isFinite(p.z);}
     public static void move(IronWindMovePayload p) {
+        // The iron dirk's dash is IronDirkVisuals' now: the folding shadow, the scratch along the path and the V in the ground
+        if(p.mode()==IronWindMovePayload.Mode.IRON_DASH) {if(validMove(p)) IronDirkVisuals.dash(p.caster(),p.from(),p.to());return;}
+        if(p.mode()==IronWindMovePayload.Mode.IRON_BLINK) {if(validMove(p)) IronDirkVisuals.blink(p.caster(),p.tick(),p.from(),p.to());return;}
+        // The wind spire's dash is WindSpireVisuals' now: dust, the wind lane and the chasing streams
+        if(p.mode()==IronWindMovePayload.Mode.WIND_DASH) {if(validMove(p)) WindSpireVisuals.dash(p.caster(),p.from(),p.to());return;}
+        if(p.mode()==IronWindMovePayload.Mode.WIND_BLINK) {if(validMove(p)) WindSpireVisuals.arrive(p.caster(),p.tick(),p.to());return;}
         ensureLevel();var mc=Minecraft.getInstance();
         if(level==null || mc.player==null || !validMove(p)
                 || Math.min(mc.player.distanceToSqr(p.from()),mc.player.distanceToSqr(p.to()))>48*48) return;

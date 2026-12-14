@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 
 /**
  * PORT(1.20.1): Forge 1.20.1's default {@code IForgeBlock#onDestroyedByPlayer} calls {@code playerWillDestroy} and
- * then sets the fluid's legacy block; NeoForge 1.21.1's default only removes the block, because 1.21
+ * then sets the fluid's legacy block; MinecraftForge 1.21.1's default only removes the block, because 1.21
  * {@code ServerPlayerGameMode#destroyBlock} / {@code MultiPlayerGameMode#destroyBlock} call {@code playerWillDestroy}
  * themselves, before {@code canHarvestBlock}/{@code mineBlock} (see {@code PortServerPlayerGameModeWillDestroyMixin},
  * {@code PortMultiPlayerGameModeWillDestroyMixin}). No vanilla block overrides this hook, so this merged method

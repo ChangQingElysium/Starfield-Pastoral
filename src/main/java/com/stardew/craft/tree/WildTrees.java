@@ -191,7 +191,7 @@ public final class WildTrees {
 	}
 
 	public static boolean isAnyWildTreePart(BlockState state) {
-		return findByAnyPart(state) != null;
+		return state.is(ModBlocks.GREEN_RAIN_TREE_12_STUMP_CROWN.get()) || findByAnyPart(state) != null;
 	}
 
 	public static Def findByModernPart(BlockState state) {

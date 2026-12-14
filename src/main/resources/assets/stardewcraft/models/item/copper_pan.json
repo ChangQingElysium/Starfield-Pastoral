@@ -1,7 +1,19 @@
 {
-    "parent": "minecraft:item/generated",
-    "textures": {
-        "layer0": "stardewcraft:item/tool/pan/copper_pan",
-        "particle": "stardewcraft:item/tool/pan/copper_pan"
+  "loader": "forge:separate_transforms",
+  "gui_light": "front",
+  "textures": {
+    "particle": "minecraft:block/copper_block"
+  },
+  "base": {
+    "parent": "stardewcraft:item/tool/pan_held"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/tool/pan/copper_pan"
+      }
     }
+  }
 }

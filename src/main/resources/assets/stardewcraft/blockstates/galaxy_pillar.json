@@ -1,12 +1,64 @@
 {
   "variants": {
-    "part=main,facing=north": { "model": "stardewcraft:decor/common/pillar_1" },
-    "part=main,facing=east": { "model": "stardewcraft:decor/common/pillar_1", "y": 90 },
-    "part=main,facing=south": { "model": "stardewcraft:decor/common/pillar_1", "y": 180 },
-    "part=main,facing=west": { "model": "stardewcraft:decor/common/pillar_1", "y": 270 },
-    "part=extension,facing=north": { "model": "stardewcraft:block/decor/extensions/pillar_1_extension_empty" },
-    "part=extension,facing=east": { "model": "stardewcraft:block/decor/extensions/pillar_1_extension_empty" },
-    "part=extension,facing=south": { "model": "stardewcraft:block/decor/extensions/pillar_1_extension_empty" },
-    "part=extension,facing=west": { "model": "stardewcraft:block/decor/extensions/pillar_1_extension_empty" }
+    "cell=0,facing=north": {
+      "model": "stardewcraft:block/galaxy_pillar/cell_0"
+    },
+    "cell=0,facing=east": {
+      "model": "stardewcraft:block/galaxy_pillar/cell_0",
+      "y": 90
+    },
+    "cell=0,facing=south": {
+      "model": "stardewcraft:block/galaxy_pillar/cell_0",
+      "y": 180
+    },
+    "cell=0,facing=west": {
+      "model": "stardewcraft:block/galaxy_pillar/cell_0",
+      "y": 270
+    },
+    "cell=1,facing=north": {
+      "model": "stardewcraft:block/galaxy_pillar/cell_1"
+    },
+    "cell=1,facing=east": {
+      "model": "stardewcraft:block/galaxy_pillar/cell_1",
+      "y": 90
+    },
+    "cell=1,facing=south": {
+      "model": "stardewcraft:block/galaxy_pillar/cell_1",
+      "y": 180
+    },
+    "cell=1,facing=west": {
+      "model": "stardewcraft:block/galaxy_pillar/cell_1",
+      "y": 270
+    },
+    "cell=2,facing=north": {
+      "model": "stardewcraft:block/galaxy_pillar/cell_2"
+    },
+    "cell=2,facing=east": {
+      "model": "stardewcraft:block/galaxy_pillar/cell_2",
+      "y": 90
+    },
+    "cell=2,facing=south": {
+      "model": "stardewcraft:block/galaxy_pillar/cell_2",
+      "y": 180
+    },
+    "cell=2,facing=west": {
+      "model": "stardewcraft:block/galaxy_pillar/cell_2",
+      "y": 270
+    },
+    "cell=3,facing=north": {
+      "model": "stardewcraft:block/galaxy_pillar/cell_3"
+    },
+    "cell=3,facing=east": {
+      "model": "stardewcraft:block/galaxy_pillar/cell_3",
+      "y": 90
+    },
+    "cell=3,facing=south": {
+      "model": "stardewcraft:block/galaxy_pillar/cell_3",
+      "y": 180
+    },
+    "cell=3,facing=west": {
+      "model": "stardewcraft:block/galaxy_pillar/cell_3",
+      "y": 270
+    }
   }
 }

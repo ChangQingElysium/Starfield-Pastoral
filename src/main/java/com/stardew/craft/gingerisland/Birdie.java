@@ -48,28 +48,48 @@ public final class Birdie extends Entity {
         setNoGravity(true);
     }
 
-    private static Optional<UUID> farm(ServerLevel level) {
-        if (level.dimension() != ModDimensions.STARDEW_VALLEY) return Optional.empty();
-        return IslandParrotWorks.WEST.farm(level).filter(IslandParrotWorks.WEST::completed).map(f -> f.getInstanceId());
+    /** The west-shore farm owning the island copy at {@code at}. */
+    private static Optional<com.stardew.craft.farm.FarmInstance> westFarm(ServerLevel level, BlockPos at) {
+        if (level.dimension() == ModDimensions.STARDEW_VALLEY) return IslandParrotWorks.WEST.farm(level);
+        if (level.dimension() != IslandInstanceSlots.DIMENSION) return Optional.empty();
+        return IslandContext.farm(level, at);
+    }
+
+    private static Optional<UUID> farm(ServerLevel level, BlockPos at) {
+        return westFarm(level, at).filter(IslandParrotWorks.WEST::completed).map(f -> f.getInstanceId());
     }
 
     @SubscribeEvent public static void shore(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ModDimensions.STARDEW_VALLEY
-                || level.getGameTime() % 20 != 0) return;
-        BlockPos seat = BlockPos.containing(SEAT);
+        if (!(event.getLevel() instanceof ServerLevel level) || level.getGameTime() % 20 != 0) return;
+        if (level.dimension() == ModDimensions.STARDEW_VALLEY) {
+            shore(level, BlockPos.ZERO);
+        } else if (level.dimension() == IslandInstanceSlots.DIMENSION) {
+            var seen = new java.util.HashSet<BlockPos>();
+            for (var player : level.players()) {
+                var offset = IslandInstanceSlots.translation(level, player.blockPosition());
+                if (IslandInstanceSlots.get(level.getServer()).owner(player.blockPosition()).isPresent() && seen.add(offset)) shore(level, offset);
+            }
+        }
+    }
+
+    private static void shore(ServerLevel level, BlockPos offset) {
+        var spot = SEAT.add(Vec3.atLowerCornerOf(offset));
+        var fireAt = FIRE.offset(offset);
+        BlockPos seat = BlockPos.containing(spot);
+        if (!level.hasChunkAt(seat) && !level.hasChunkAt(fireAt)) return;
         boolean nearSeat = level.isPositionEntityTicking(seat) && level.areEntitiesLoaded(ChunkPos.asLong(seat));
-        boolean nearFire = level.isPositionEntityTicking(FIRE);
+        boolean nearFire = level.isPositionEntityTicking(fireAt);
         if (!nearSeat && !nearFire) return;
-        var host = farm(level);
+        var host = farm(level, seat);
         if (nearFire && host.isPresent()) {
-            var fire = level.getBlockState(FIRE);
+            var fire = level.getBlockState(fireAt);
             if (fire.is(Blocks.CAMPFIRE) && !fire.getValue(CampfireBlock.WATERLOGGED)) {
                 boolean lit = StardewTimeManager.get().getCurrentTime() > 17 * 60;
-                if (fire.getValue(CampfireBlock.LIT) != lit) level.setBlockAndUpdate(FIRE, fire.setValue(CampfireBlock.LIT, lit));
+                if (fire.getValue(CampfireBlock.LIT) != lit) level.setBlockAndUpdate(fireAt, fire.setValue(CampfireBlock.LIT, lit));
             }
         }
         if (!nearSeat) return;
-        var actors = level.getEntitiesOfClass(Birdie.class, AABB.ofSize(SEAT,4,3,2));
+        var actors = level.getEntitiesOfClass(Birdie.class, AABB.ofSize(spot,4,3,2));
         boolean present = level.getBlockState(seat).is(com.stardew.craft.block.ModBlocks.STOOL.get())
                 && host.isPresent() && !IslandWeather.forecast(level,host.get()).rain();
         if (!present) {
@@ -77,12 +97,12 @@ public final class Birdie extends Entity {
         } else if (actors.isEmpty()) {
             var actor = ModEntities.BIRDIE.get().create(level);
             if (actor == null) return;
-            actor.moveTo(SEAT.x,SEAT.y,SEAT.z,90,0);
+            actor.moveTo(spot.x,spot.y,spot.z,90,0);
             // The fishing pose folds the legs over the stool. Its standing box overlaps the seat.
             level.addFreshEntity(actor);
         } else {
             var actor = com.stardew.craft.port.PortJava.getFirst(actors);
-            if (actor.position().distanceToSqr(SEAT) > .0001) actor.moveTo(SEAT.x,SEAT.y,SEAT.z,90,0);
+            if (actor.position().distanceToSqr(spot) > .0001) actor.moveTo(spot.x,spot.y,spot.z,90,0);
             for (int i=1;i<actors.size();i++) actors.get(i).discard();
         }
     }
@@ -99,31 +119,42 @@ public final class Birdie extends Entity {
                 NpcInteractionService.sendDialogue(p, new OpenNpcDialogueScreenPayload("birdie",line,0));
             } else if (quests.hasQuest("130")) {
                 if (p.getMainHandItem().is(ModItems.PIRATES_LOCKET.get()) && ServerCutsceneTracker.canStartEvent(p,ENDING)) {
-                    farm(p.serverLevel()).ifPresent(id -> {
+                    farm(p.serverLevel(), blockPosition()).ifPresent(id -> {
                         boolean claimed = GoldenWalnutData.get(p.server,id).limitedDrops("Birdie") >= 5;
                         com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p,
                                 new com.stardew.craft.cutscene.network.CutsceneAnchorPayload("birdie_nuts",claimed ? 0 : 1,0,0));
-                        ServerCutsceneTracker.startEvent(p,ENDING);
+                        startScene(p,ENDING);
                     });
                 }
             } else if (!personal.hasMailFlag("birdieQuestBegun")) {
-                ServerCutsceneTracker.startEvent(p,INTRO);
+                startScene(p,INTRO);
             }
         }
         return InteractionResult.sidedSuccess(level().isClientSide);
     }
 
+    /** Both scenes are authored at the first island's coordinates and anchored to the visited copy. */
+    private static void startScene(ServerPlayer p, String id) {
+        var delta = IslandInstanceSlots.translation(p.level(), p.blockPosition());
+        com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(p, new com.stardew.craft.cutscene.network.CutsceneAnchorPayload(
+                "ginger_island_origin", delta.getX(), delta.getY(), delta.getZ()));
+        ServerCutsceneTracker.startEvent(p, id);
+    }
+
     private boolean canTalk(ServerPlayer p) {
         return isAlive() && p.isAlive() && PortEntities.canInteractWithEntity(p, this,0)
-                && farm(p.serverLevel()).filter(id -> IslandContext.canModify(p,id)
+                && farm(p.serverLevel(), blockPosition()).filter(id -> IslandContext.canModify(p,id)
                     && !IslandWeather.forecast(p.serverLevel(),id).rain()).isPresent();
     }
 
     /** Only invoked after validated completion (including skip), with the original player position restored. */
     public static void finish(ServerPlayer p, String event) {
         if (!INTRO.equals(event) && !ENDING.equals(event)) return;
-        var host = farm(p.serverLevel()).filter(id -> IslandContext.canModify(p,id));
-        if (host.isEmpty() || p.position().distanceToSqr(SEAT) > 64) return;
+        var level = p.serverLevel();
+        var offset = IslandInstanceSlots.translation(level, p.blockPosition());
+        var seat = SEAT.add(Vec3.atLowerCornerOf(offset));
+        var host = farm(level, p.blockPosition()).filter(id -> IslandContext.canModify(p,id));
+        if (host.isEmpty() || p.position().distanceToSqr(seat) > 64) return;
         var personal = PlayerDataManager.getPlayerData(p);
         var quests = QuestManager.of(p);
         if (INTRO.equals(event)) {
@@ -143,11 +174,11 @@ public final class Birdie extends Entity {
             var nuts = GoldenWalnutData.get(p.server,host.get());
             int remaining = 5 - nuts.limitedDrops("Birdie");
             if (remaining > 0 && !nuts.goldenParrotActivated()) {
-                if (!WalnutDebris.presentToFarmer(p.serverLevel(),BlockPos.containing(SEAT),p.blockPosition(),remaining,host.get())) return;
+                if (!WalnutDebris.presentToFarmer(level,BlockPos.containing(seat),p.blockPosition(),remaining,host.get())) return;
                 for (int i = 0; i < remaining; i++) nuts.reserveLimitedDrop("Birdie",5);
             }
             if (!personal.hasMailFlag("gotBirdieReward") && !personal.hasMailFlagForTomorrow("gotBirdieReward")) {
-                IslandParrotWorks.WEST.farm(p.serverLevel()).ifPresent(farm -> {
+                westFarm(level, p.blockPosition()).ifPresent(farm -> {
                     for (UUID member : farm.getAllFarmers()) PlayerDataManager.getPlayerData(member)
                             .addMailFlagForTomorrow("gotBirdieReward",StardewTimeManager.get().getAbsoluteDay());
                 });

@@ -8,6 +8,8 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class ScytheItem extends Item implements IStardewItem {
+	public static final int SWING_TICKS = 10;
+
 	public enum Tier {
 		// 范围几何统一在事件里按“前方扇形”实现。
 		// Tier 差异用于：冷却、以及（铱）更广泛的作物收割能力。
@@ -28,7 +30,7 @@ public class ScytheItem extends Item implements IStardewItem {
 	}
 
 	public int getCooldownTicks() {
-		return 10;
+		return SWING_TICKS;
 	}
 
 	@Override

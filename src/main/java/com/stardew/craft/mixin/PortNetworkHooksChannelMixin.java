@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * PORT(1.20.1): Forge 1.20.1 reads its per-connection handshake data straight from the Netty channel, so any
  * channel-less connection (a never-connected {@code new Connection(flow)}, e.g. Forge's own {@code FakePlayer} network
  * handler) throws inside Forge listeners such as {@code TierSortingRegistry.playerLoggedIn}
- * ({@code SimpleChannel#isRemotePresent}). NeoForge 1.21.1 has no such login listener and the same mod login path
+ * ({@code SimpleChannel#isRemotePresent}). MinecraftForge 1.21.1 has no such login listener and the same mod login path
  * runs to completion there. A connection without a channel never completed a handshake, so it simply has no
  * handshake data: return {@code null} (callers already treat that as "remote channel not present").
  */

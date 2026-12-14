@@ -1,5 +1,6 @@
 package com.stardew.craft.festival;
 
+import static com.stardew.craft.npc.NpcIds.canonical;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
 import com.stardew.craft.npc.runtime.NpcCentralMovementService;
 import com.stardew.craft.npc.runtime.NpcChunkForceManager;
@@ -463,10 +464,6 @@ public final class FestivalNpcActorRuntime {
             case 'S' -> 0.0F;
             default -> 0.0F;
         };
-    }
-
-    public static String canonical(String npcId) {
-        return npcId == null ? "" : npcId.trim().toLowerCase(Locale.ROOT);
     }
 
     public static String fmt(Vec3 position) {

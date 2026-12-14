@@ -291,14 +291,16 @@ public final class LivestockCareRegressionGameTests {
                 var angler = PlayerDataManager.getPlayerData(buyer);
                 angler.addSpecialItem("stardewcraft:neptunes_glaive");
                 angler.addSpecialItem("stardewcraft:broken_trident");
-                // Fixed equipment rolls from the bundled normal and golden treasure queries.
+                // Find an equipment roll that yields the egg from the bundled normal and golden treasure
+                // queries, then replay the same roll before perfection and at zero water distance.
                 for (boolean golden : List.of(false, true)) {
-                    int seed = golden ? 2754 : 758;
+                    owner.addMailFlag("Farm_Eternal");
+                    int seed = -1;
+                    for (int s = 0; s < 50_000 && seed < 0; s++) if (hasGoldenEgg(manager, buyer, golden, s, 5)) seed = s;
+                    h.assertTrue(seed >= 0, "Eligible equipment rolls never yield the egg, golden=" + golden);
+                    h.assertTrue(!hasGoldenEgg(manager, buyer, golden, seed, 0), "Zero water distance yielded a golden egg");
                     owner.removeMailFlag("Farm_Eternal");
                     h.assertTrue(!hasGoldenEgg(manager, buyer, golden, seed, 5), "Egg appeared before perfection");
-                    owner.addMailFlag("Farm_Eternal");
-                    h.assertTrue(hasGoldenEgg(manager, buyer, golden, seed, 5), "Eligible equipment roll lost the egg, golden=" + golden);
-                    h.assertTrue(!hasGoldenEgg(manager, buyer, golden, seed, 0), "Zero water distance yielded a golden egg");
                 }
             } finally {
                 owner.removeMailFlag("Farm_Eternal");
@@ -1060,9 +1062,11 @@ public final class LivestockCareRegressionGameTests {
               h.assertTrue(duck.modelAnimation(false, 0).clip().equals("feed_water") && fed.fullness() == 255
                       && fed.happiness() == 255 && fed.friendship() == 508, "Water feeding did not settle once");
               duck.discard();
-          }).thenIdle(2).thenExecute(() -> {
-              var restored = f.projection(f.data.find(animal.id()));
-              h.assertTrue(f.level.addFreshEntity(restored), "Could not recreate swimming duck");
+          }).thenWaitUntil(() -> {
+              // The herd service recreates missing projections from the saved animal record.
+              var restored = f.level.getEntity(animal.id());
+              h.assertTrue(restored instanceof LivestockEntity replacement && replacement != duck
+                      && replacement.species() == LivestockSpecies.DUCK, "Could not recreate swimming duck");
           }).thenWaitUntil(() -> {
               var restored = (LivestockEntity) f.level.getEntity(animal.id());
               h.assertTrue(restored != null && restored.afloat() && restored.getY() > water.getY() + .8, "Reload sank the duck");

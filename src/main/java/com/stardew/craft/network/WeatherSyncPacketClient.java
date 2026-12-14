@@ -25,7 +25,7 @@ public final class WeatherSyncPacketClient {
             ResourceKey<Level> dimKey = ResourceKey.create(Registries.DIMENSION, dimLoc);
             ClientWeatherCache.setWeather(dimKey, packet.weatherType(), packet.weatherForTomorrow());
 
-            if (!ModDimensions.STARDEW_VALLEY.equals(dimKey)) {
+            if (!ModDimensions.STARDEW_VALLEY.equals(dimKey) && !ModDimensions.GINGER_ISLAND.equals(dimKey)) {
                 return;
             }
 

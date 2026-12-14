@@ -26,7 +26,8 @@ public final class PerfectionGameTests {
                 new PerfectionProgress.Row(PerfectionProgress.Entry.SHIPPING, 144, 145, null),
                 new PerfectionProgress.Row(PerfectionProgress.Entry.WALNUTS, 129, 130, null)));
         double expected = 15.0 * 144 / 145 + 5.0 * 129 / 130;
-        helper.assertTrue(Math.abs(near.naturalPercent() - expected) < 1e-10 && near.percentShown() == 19,
+        // Utility.percentGameComplete sums float weights, so compare at float precision.
+        helper.assertTrue(Math.abs(near.naturalPercent() - expected) < 1e-4 && near.percentShown() == 19,
                 "The natural score rounds only after weighting all rows");
         var capped = new PerfectionProgress.Row(PerfectionProgress.Entry.WALNUTS, 131, 130, null);
         helper.assertTrue(capped.complete() && capped.contribution() == 5,

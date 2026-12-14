@@ -79,10 +79,9 @@ public final class BuildingObstaclesScreen extends SdvFarmMenuScreen {
         }
         var entries = data.getList("Obstacles", 10);
         for (int i = page * rows(); i < Math.min(entries.size(), (page + 1) * rows()); i++) {
-            var row = entries.getCompound(i);
             int ry = listY() + (i - page * rows()) * rowH();
             tile(Component.translatable("building.stardewcraft.locate"), x + 14, ry, w - 28, rowH() - 2,
-                    () -> BuildingPlacementPreview.locate(data.getCompound("Building"), row),
+                    () -> BuildingPlacementPreview.locate(data.getCompound("Building"), data),
                     (g, button) -> {
                         if (button.isHoveredOrFocused()) setHover(button.getMessage());
                     });
@@ -91,7 +90,7 @@ public final class BuildingObstaclesScreen extends SdvFarmMenuScreen {
         int pw = Math.min(150, buttonWidth(preview)), back = 80;
         textButton(Component.translatable("gui.back"), x + w - 14 - pw - 6 - back, by, back, 16, this::onClose);
         textButton(preview, x + w - 14 - pw, by, pw, 16,
-                () -> BuildingPlacementPreview.inspectUpgrade(data.getCompound("Building")));
+                () -> BuildingPlacementPreview.locate(data.getCompound("Building"), data));
     }
 
     @Override

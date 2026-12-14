@@ -95,7 +95,8 @@ public final class HutchNightGameTests {
             h.assertTrue(farm.qiPlaneDay() == 0, "Plane one day early");
             nights.schedule(level, farm, 51, List.of(owner));
             h.assertTrue(farm.qiPlaneDay() == 51, "Missing day 51 plane");
-            PlayerDataManager.getPlayerData(owner).addMailFlag("ccPantry");
+            com.stardew.craft.communitycenter.state.FarmTownHistory.record(
+                    com.stardew.craft.communitycenter.state.CommunityCenterSavedData.get(level), owner, "ccPantry", 51);
             int hits = 0;
             for (int day = 52; day < 2052 && hits < 2; day++) {
                 var r = StardewDeterministicRandom.create(day, level.getServer().overworld().getSeed() / 2, 0);

@@ -128,6 +128,11 @@ public final class NpcDialogueEventData extends SavedData {
         return state.queuedDialogue.getOrDefault(npcId, "");
     }
 
+    boolean hasQueuedDialogue(UUID playerId, String npcId) {
+        return !peekQueuedDialogue(playerId, "gift:" + npcId).isBlank()
+                || !peekQueuedDialogue(playerId, npcId).isBlank();
+    }
+
     public void clearQueuedDialogue(UUID playerId, String npcId) {
         var state = players.get(playerId);
         if (state != null && state.queuedDialogue.remove(npcId) != null) setDirty();

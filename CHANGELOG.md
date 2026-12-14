@@ -1,5 +1,64 @@
 # Changelog
 
+## 0.7.1
+
+- 武器特效继续重做：森林剑、精灵之刃、圣剑、圣堂之刃、黑曜石之刃、骨化剑、黑暗剑、淬火阔剑、水晶匕首、蛇形邪剑、海王星大剑、矮人匕首、生锈的剑、钢制轻剑、木剑、海盗剑、镀银军刀、弯刀、铁刃、彩虹猫之刃、骨剑、双刃大剑、昆虫头部、钢刀、矮人剑、铁制短剑、疾风利剑、飞贼之胫和暗影匕首的挥砍、刀光、命中与技能表现重新制作，加入立体碎屑、光效和音效。重做尚未全部完成，部分武器后续还会调整。
+- Weapon effects rework continues: swings, trails, hits and skills redone for the Forest Sword, Elf Blade, Holy Blade, Templar's Blade, Obsidian Edge, Ossified Blade, Dark Sword, Tempered Broadsword, Crystal Dagger, Wicked Kris, Neptune's Glaive, Dwarf Dagger, Rusty Sword, Steel Smallsword, Wooden Blade, Pirate's Sword, Silver Saber, Cutlass, Iron Edge, Meowmere, Bone Sword, Claymore, Insect Head, Steel Falchion, Dwarf Sword, Iron Dirk, Wind Spire, Burglar's Shank and Shadow Dagger, with 3D debris, light and sound. The rework is not finished; some weapons will still change.
+- 莉亚小屋和海莉与艾米丽家的室内按原版重新布置。
+- Leah's Cottage and Haley and Emily's house are refurnished after the original interiors.
+- 山谷里多了松鼠、负鼠、野蛙、岸蟹、蝴蝶、萤火虫和果蝠。绿雨会长出巨型蕨。
+- Squirrels, opossums, wild frogs, shore crabs, butterflies, fireflies and fruit bats now live in the valley. Green rain grows giant ferns.
+- 浣熊一家的季节委托、浣熊商店扩建和“热心邻居”成就；多名玩家可以一起完成第一个委托。
+- The raccoon family's seasonal requests, the expanded raccoon shop and the Good Neighbors achievement. Several players can share the first request.
+- 电影院零食、观影反应和影片旁白改为随语言显示。
+- Movie theater snacks, reactions and film narration now follow the game language.
+- 修复：炸弹炸开树枝按方块本身的掉落给木头；赌场楼梯可以走回绿洲；同种晶洞的产出不再雷同；送货委托只来自已结识、当时在场的村民；森林树桩会清除整片占地；旧下水道恢复双向通行；草原农场的起始小鸡会吃饲槽里的干草；风暴天气在登出和联机后保持；书商的交易台只在他来访的日子、在摊位前开放。
+- Fixes: blasted twigs drop wood like a broken one; the casino stairs lead back to the oasis; cracking the same geode kind gives varied treasure; delivery requests only come from villagers you have met who are around; forest stumps clear their whole footprint; the old sewer routes work both ways again; Meadowlands starter chickens eat hay from their troughs; windstorms survive logging out and multiplayer; the bookseller's trade desk opens only at his stall on a visiting day.
+- 网络协议版本更新，客户端和服务端都需要 0.7.1。
+- The network protocol changed; clients and servers both need 0.7.1.
+
+## 0.7.0fix4
+
+- 武器技能特效大幅重做：银河剑、银河匕首、无尽之刃、无尽匕首、熔岩武士刀、龙牙短刀、雪人牙、股骨和雕刻刀等武器的挥砍、刀光、命中和技能表现重新制作。被冻住的生物保留原本的外观，只罩上一层冰蓝色。
+- Reworked weapon skill effects: swings, trails, hits and skills for the Galaxy Sword and Dagger, Infinity Blade and Dagger, Lava Katana, Dragontooth Shiv, Yeti Tooth, Femur, Carving Knife and others. Frozen creatures keep their own look under an ice-blue tint.
+- 农具、钓竿和弹弓的第一人称与第三人称动作重做，包括镰刀挥动和收竿姿势。
+- Redid first- and third-person motions for farm tools, fishing rods and the slingshot, including the scythe swing and reeling poses.
+- 每种农场都有对应原版的农舍外观；联机农场帮手的床位与加入流程已调整。
+- Every farm type has its own farmhouse exterior after the original, and the farmhand bed and join flow was adjusted.
+- 可以通过刘易斯离开当前的共享农场。农场留给其他成员；农场主离开时把农场转交给其他成员。
+- Farmers can leave a shared farm through Lewis. The farm stays with the other members; an owner who leaves hands it over.
+- 姜岛火山通道、威利的邀请和度假村访客修复；宠物领养、婚后家庭、婚礼队伍和居民地图相关修正。
+- Fixes for Ginger Island volcano passages, Willy's invitation and resort visitors, plus pet adoption, married households, the wedding procession and the resident map.
+- 镇上的剧情在玩家从任何入口进入小镇时都能触发，不再只认森林那条路。
+- Town events now start however the player enters Town, not only along the forest road.
+- 修复配偶的农舍没有门时，配偶通勤导致服务器崩溃的问题。
+- Fixed a server crash when a spouse commuted to a farmhouse that had no door.
+- 在同一个客户端里切换存档或重开服务器时，节日、NPC 和玩家临时状态不再带到下一个世界；玩家登出时统一清理该玩家的临时记录。
+- Festival, NPC and per-player session state no longer carries over when switching saves or restarting a server in the same game; a player's session records are cleared together on logout.
+- 性能：空闲的告示牌不再每刻更新，寻路分页搜索，装饰方块的碰撞形状合并缓存。
+- Performance: idle signs stop ticking, pathfinding searches in pages, and decor collision shapes are merged and cached.
+
+## 0.7.0fix3
+
+- 蝙蝠、闹鬼骷髅、苍蝇和熔岩精灵按原版方式追击：撞到农夫后会冲过去再绕回来，不再贴在身上每秒多打一下。
+- Bats, Haunted Skulls, Flies and Magma Sprites now chase as in the original: after hitting the farmer they fly through and circle back instead of clinging and striking every second.
+- 镜头离玩家较远的剧情（如莱纳斯的帐篷剧情）会先加载镜头所在区域，不再拍到缺失的地形或星空。
+- Cutscenes filmed far from the player, such as Linus's tent event, now load the filmed area first instead of showing missing terrain.
+- 海莉的奶牛照片改在玛妮谷仓的牛栏里拍摄，构图与原版一致。
+- Haley's cow photos are now taken in the stalls of Marnie's barn, framed as in the original.
+- 新建农场和农夫档案界面按原版角色创建界面重做，裤子颜色会随存档保存。
+- Redid the new-farm and farmer profile forms after the original character creation screen. The chosen pants colour is saved.
+- JEI 图鉴新增“地点”页，按季节列出各地的野生采集物和远古斑点产出。
+- The JEI archive adds a Places page listing each location's seasonal forage and artifact spot finds.
+- 修复与第一人称模型模组同时使用时手持工具导致的栈溢出。
+- Fixed a stack overflow when holding tools alongside the First-person Model mod.
+- 武器 tooltip 中的属性和技能图标恢复原有颜色，不再显示成黑色剪影。
+- Weapon tooltip stat and skill icons keep their colours again instead of showing as black silhouettes.
+- 制作页配方提示的标题改回“原料”，原料图标与对应行对齐。
+- The crafting page recipe tooltip heading reads "原料" again in Chinese, and each ingredient icon sits on its own line.
+- 恢复 JEI 图鉴在德、西、法、匈、意、日、韩、葡、俄、土十种语言中的翻译，并补全“地点”页文字。
+- Restored the JEI archive translations in German, Spanish, French, Hungarian, Italian, Japanese, Korean, Portuguese, Russian and Turkish, including the new Places page.
+
 ## 0.7.0
 
 ### 更新日志（中文）

@@ -107,6 +107,9 @@ public final class BuildingResetGameTests {
             var anchor=h.absolutePos(new BlockPos(3,1,20));
             var record=BuildingRecord.waiting(farm.getInstanceId(),farm.getSlotIndex(),PrefabDefinitions.COOP,BuildingRecord.Mode.PREFAB,level.dimension().location(),anchor,
                     PrefabDefinitions.world(tier.manager(),tier.anchor(),anchor,Rotation.NONE),Direction.SOUTH,PrefabDefinitions.transform(definition.reservation(),anchor,Rotation.NONE));
+            var covered = BuildingTransfer.nativeCells(level, record, 1).keySet().stream()
+                    .filter(pos -> pos.getY() == anchor.getY()).findFirst().orElseThrow();
+            level.setBlock(covered, Blocks.BRICKS.defaultBlockState(), 18);
             var permit=UUID.randomUUID();data.recordPurchase(permit,farm.getInstanceId(),true,record.family());data.beginPrefab(record,permit,10);data.markScaffold(record.id());
             for(int day=11;day<=13;day++)data.constructionDay(day,true);
             BuildingPlacementService.finish(level,data.find(record.id()));record=data.find(record.id());
@@ -118,7 +121,9 @@ public final class BuildingResetGameTests {
             var extra=record.claim().maxInclusive().above();level.setBlock(extra,Blocks.CHEST.defaultBlockState(),18);
             ((ChestBlockEntity)level.getBlockEntity(extra)).setItem(0,new ItemStack(Items.DIAMOND,9));
             h.assertTrue(BuildingDemolition.perform(player,record),"Empty native structure failed demolition");
-            h.assertTrue(data.find(record.id())==null && nativeCells.keySet().stream().allMatch(pos->level.getBlockState(pos).isAir()),"Native components remain after demolition");
+            h.assertTrue(data.find(record.id())==null && nativeCells.keySet().stream().allMatch(pos ->
+                    pos.equals(covered) ? level.getBlockState(pos).is(Blocks.BRICKS) : level.isEmptyBlock(pos)),
+                    "Demolition left components or lost the original brick ground");
             h.assertTrue(((ChestBlockEntity)level.getBlockEntity(extra)).getItem(0).getCount()==9,"Demolition touched player additions");
         } finally {farms.deleteFarm(owner);}h.succeed();
     }

@@ -124,8 +124,9 @@ public final class HauntedSkullEntity extends StardewMonsterEntity {
             steeringPauseMillis = Math.max(0, steeringPauseMillis - elapsed);
             flight.elapsed(elapsed);
             var aim = paused || waypoint == null ? null : waypoint.subtract(position());
-            flight.steer(aim, target != null, !paused);
-            flight.brakeWhileTurning(aim);
+            boolean direct = route().direct();
+            flight.steer(aim, target != null, !paused, direct);
+            if (!direct) flight.brakeWhileTurning(aim);
             var moved = route().move(flight);
             if (moved.horizontalDistanceSqr() > 1e-7) {
                 float yaw = (float) Math.toDegrees(Math.atan2(-moved.x, moved.z));

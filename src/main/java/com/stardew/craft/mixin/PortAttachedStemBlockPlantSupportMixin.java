@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** PORT(1.20.1): NeoForge 1.21.1 accepts any FarmBlock below an attached stem. */
+/** PORT(1.20.1): MinecraftForge 1.21.1 accepts any FarmBlock below an attached stem. */
 @Mixin(AttachedStemBlock.class)
 public abstract class PortAttachedStemBlockPlantSupportMixin {
     @Inject(method = "mayPlaceOn", at = @At("HEAD"), cancellable = true)

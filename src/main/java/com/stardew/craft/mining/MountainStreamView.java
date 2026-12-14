@@ -1,5 +1,6 @@
 package com.stardew.craft.mining;
 
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.terrain.TerrainVariants;
 import com.stardew.craft.core.ModDimensions;
@@ -13,7 +14,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraftforge.event.level.ChunkWatchEvent;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import com.stardew.craft.port.net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import java.util.HashMap;
 import java.util.Map;
@@ -24,7 +24,7 @@ import java.util.UUID;
 public final class MountainStreamView {
     private static final ChunkPos SITE = new ChunkPos(new BlockPos(75,81,-146));
     private static final Map<BlockPos, Character> CELLS = sourceCells();
-    private static final Map<UUID, Boolean> sent = new HashMap<>();
+    private static final Map<UUID, Boolean> sent = PlayerScopedState.track("MountainStreamView.sent", new HashMap<>());
 
     private MountainStreamView() {}
 
@@ -103,5 +103,4 @@ public final class MountainStreamView {
         boolean open = open(p);
         if (!Boolean.valueOf(open).equals(sent.get(p.getUUID()))) send(p,open);
     }
-    @SubscribeEvent public static void logout(PlayerEvent.PlayerLoggedOutEvent e) { sent.remove(e.getEntity().getUUID()); }
 }

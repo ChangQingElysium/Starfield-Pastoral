@@ -44,6 +44,8 @@ public final class SacredWeaponVisuals {
         for (var player : mc.level.players()) {
             if (player.distanceToSqr(camera) > 48 * 48) continue;
             var action = MeleeWeaponVisuals.action(player, partial);
+            // The vow's shield is TemplarSkillFx's now
+            if (true) continue;
             if (action == null || !TEMPLAR_VOW.equals(action.skillId())) continue;
             float t = action.progress();
             float fade = Math.min(1, t / 0.075f) * Math.min(1, (1 - t) / 0.05f);

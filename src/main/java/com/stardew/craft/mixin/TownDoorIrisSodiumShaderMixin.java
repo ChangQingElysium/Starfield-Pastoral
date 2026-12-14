@@ -13,15 +13,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Pseudo
 @Mixin(targets = "net.irisshaders.iris.compat.sodium.impl.shader_overrides.IrisChunkShaderInterface", remap = false)
 public abstract class TownDoorIrisSodiumShaderMixin {
-    @Unique private int[] stardewcraft$clipLocations;
+    @Unique private final TownDoorClipping.IrisProgram stardewcraft$clip = new TownDoorClipping.IrisProgram();
     @Unique private final TownDoorForegroundUniforms.Program stardewcraft$foregroundUniforms = new TownDoorForegroundUniforms.Program();
 
     @Inject(method = "setupState", at = @At("RETURN"), require = 1)
     private void stardewcraft$uploadClipPlane(CallbackInfo ci) {
-        if (stardewcraft$clipLocations == null) {
-            stardewcraft$clipLocations = TownDoorClipping.findIrisUniforms();
-        }
-        TownDoorClipping.uploadIrisUniforms(stardewcraft$clipLocations);
+        stardewcraft$clip.apply();
         stardewcraft$foregroundUniforms.applied();
     }
 }

@@ -171,7 +171,7 @@ public final class PortPickupGameTests {
             item.playerTouch(player);
             helper.assertTrue(probe.preCount == 2 && probe.nativePreCount == 0 && probe.postCount == 0
                     && item.getItem().getCount() == 8 && player.getInventory().isEmpty(),
-                    "Delay must block inventory, not the NeoForge Pre boundary");
+                    "Delay must block inventory, not the MinecraftForge Pre boundary");
         } finally {
             item.discard();
         }

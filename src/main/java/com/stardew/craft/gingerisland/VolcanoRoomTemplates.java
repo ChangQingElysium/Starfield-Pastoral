@@ -24,6 +24,20 @@ final class VolcanoRoomTemplates {
         }
     }
 
+    private static final String BAKED_BONE_CHAMBER = "eight_layout_9_chamber_2_2";
+
+    /** Current generators draw daily names. A saved unversioned bone chamber used the old skeleton. */
+    static CompoundTag readSavedFloor(ResourceManager resources, String name, List<BlockPos> switches) throws IOException {
+        var root = readFloor(resources, name, switches);
+        if (BAKED_BONE_CHAMBER.equals(name)) {
+            var updates = new HashMap<Integer, CompoundTag>();
+            projectFrame(read(resources, BAKED_BONE_CHAMBER + "_legacy_bone_cells"), BlockPos.ZERO,
+                    root.getList("palette", Tag.TAG_COMPOUND), updates);
+            applyUpdates(root, updates, name);
+        }
+        return root;
+    }
+
     /** A missing switch list identifies the original baked template in an existing save. */
     static CompoundTag readFloor(ResourceManager resources, String name, List<BlockPos> switches) throws IOException {
         var root = read(resources, VolcanoDailyPieces.baseName(name));
@@ -62,6 +76,11 @@ final class VolcanoRoomTemplates {
         properties.putString("pressed", "false");
         plate.put("Properties", properties);
         for (var at : switches) updates.put(index(at), replacement(palette, plate));
+        applyUpdates(root, updates, name);
+        return root;
+    }
+
+    private static void applyUpdates(CompoundTag root, HashMap<Integer, CompoundTag> updates, String name) throws IOException {
         for (var tag : root.getList("blocks", Tag.TAG_COMPOUND)) {
             var cell = (CompoundTag) tag;
             var change = updates.remove(index(cell));
@@ -70,8 +89,7 @@ final class VolcanoRoomTemplates {
             cell.merge(change);
             if (updates.isEmpty()) break;
         }
-        if (!updates.isEmpty()) throw new IOException("Gate outside volcano template " + name + ": " + updates.keySet());
-        return root;
+        if (!updates.isEmpty()) throw new IOException("Cell outside volcano template " + name + ": " + updates.keySet());
     }
 
     private static void projectFrame(CompoundTag frame, BlockPos base, ListTag palette, HashMap<Integer, CompoundTag> updates) {

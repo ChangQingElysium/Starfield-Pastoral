@@ -21,8 +21,11 @@ import net.minecraft.world.phys.Vec3;
 /** PerchingBirds in IslandSouthEastCave: three birds share five exclusive landing places. */
 public final class CoveParrot extends PerchingEntity {
     private record Perch(BlockPos support, String block, Vec3 feet) {
+        Perch shift(BlockPos offset) {
+            return offset.equals(BlockPos.ZERO) ? this : new Perch(support.offset(offset), block, feet.add(Vec3.atLowerCornerOf(offset)));
+        }
         boolean available(ServerLevel level) {
-            if (!level.isPositionEntityTicking(support)) return false;
+            if (!level.hasChunkAt(support) || !level.isPositionEntityTicking(support)) return false;
             var state = level.getBlockState(support);
             boolean present = switch (block) {
                 case "cord" -> state.is(ModBlocks.PIRATE_WALL_GLOW.get());
@@ -51,12 +54,22 @@ public final class CoveParrot extends PerchingEntity {
             new Vec3(262.45,53.10,1892.85), new Vec3(265.65,53.44,1892.4),
             new Vec3(267.5,53.58,1891.75), new Vec3(255.4,51.85,1903.45),
             new Vec3(258.5,52.73,1903.55));
-    private static Perch perchAt(ServerLevel level, int index) {
+    private static Perch perchAt(ServerLevel level, int index, BlockPos offset) {
         var site = PERCHES.get(index);
+        var palm = PALM.support.offset(offset);
         // Existing islands keep their original low vault and its established cable landing.
-        if (site == PALM && level.isPositionEntityTicking(PALM.support)
-                && level.getBlockState(PALM.support.above()).is(ModBlocks.MINE_EARTH_WALL.get())) return OLD_BANK_CORD;
-        return site;
+        if (site == PALM && level.hasChunkAt(palm) && level.isPositionEntityTicking(palm)
+                && level.getBlockState(palm.above()).is(ModBlocks.MINE_EARTH_WALL.get())) return OLD_BANK_CORD.shift(offset);
+        return site.shift(offset);
+    }
+
+    /** Offset of the island copy this bird belongs to (always ZERO in the valley). */
+    private BlockPos site() { return IslandInstanceSlots.translation(level(), blockPosition()); }
+
+    private static List<Vec3> corridor(BlockPos offset) {
+        if (offset.equals(BlockPos.ZERO)) return CORRIDOR;
+        var shift = Vec3.atLowerCornerOf(offset);
+        return CORRIDOR.stream().map(p -> p.add(shift)).toList();
     }
 
     private static final AABB ROOM = new AABB(233,46,1885,273,57,1926);
@@ -87,16 +100,20 @@ public final class CoveParrot extends PerchingEntity {
     @Override protected void addAdditionalSaveData(CompoundTag tag) {}
 
     static void populate(ServerLevel level, boolean party) {
-        var flock = level.getEntitiesOfClass(CoveParrot.class, ROOM);
-        if (!party || level.players().stream().noneMatch(p -> SoutheastBeachPassage.insideCove(p.blockPosition()))) {
+        populate(level, BlockPos.ZERO, party);
+    }
+
+    static void populate(ServerLevel level, BlockPos offset, boolean party) {
+        var flock = level.getEntitiesOfClass(CoveParrot.class, ROOM.move(Vec3.atLowerCornerOf(offset)));
+        if (!party || level.players().stream().noneMatch(p -> SoutheastBeachPassage.insideCove(p.blockPosition().subtract(offset)))) {
             flock.forEach(Entity::discard);
             return;
         }
-        var free = freePerches(level, flock, false);
+        var free = freePerches(level, offset, flock, false);
         for (int i = flock.size(); i < 3 && !free.isEmpty(); i++) {
             var bird = new CoveParrot(ModEntities.COVE_PARROT.get(), level);
             bird.perch = free.remove(level.random.nextInt(free.size()));
-            bird.setPos(perchAt(level,bird.perch).feet);
+            bird.setPos(perchAt(level,bird.perch,offset).feet);
             bird.facePerch();
             bird.entityData.set(COLOR,level.random.nextInt(4));
             bird.waitFrames = 100 + level.random.nextInt(200);
@@ -108,26 +125,27 @@ public final class CoveParrot extends PerchingEntity {
         // Line up with the narrow supports. On the palm, look along the bank under the low roof.
         int yaw = switch (perch) {
             case 0, 3 -> 90;
-            case 2 -> position().distanceToSqr(PALM.feet) < 1e-6 ? 90 : 0;
+            case 2 -> position().distanceToSqr(PALM.shift(site()).feet) < 1e-6 ? 90 : 0;
             default -> 0;
         };
         setYRot(yaw + (random.nextBoolean() ? 180 : 0));
     }
 
-    private static List<Integer> freePerches(ServerLevel level, List<CoveParrot> flock, boolean avoidPlayers) {
+    private static List<Integer> freePerches(ServerLevel level, BlockPos offset, List<CoveParrot> flock, boolean avoidPlayers) {
         var free = new ArrayList<Integer>();
         for (int i = 0; i < PERCHES.size(); i++) {
-            var p = perchAt(level,i);
+            var p = perchAt(level,i,offset);
             int index = i;
             if (flock.stream().anyMatch(b -> b.perch == index) || !p.available(level)) continue;
-            if (!avoidPlayers || !startled(level,p.feet)) free.add(i);
+            if (!avoidPlayers || !startled(level,offset,p.feet)) free.add(i);
         }
         return free;
     }
 
-    private static boolean startled(ServerLevel level, Vec3 point) {
+    private static boolean startled(ServerLevel level, BlockPos offset, Vec3 point) {
         for (var player : level.players()) {
-            if (player.isSpectator() || !player.isAlive() || !SoutheastBeachPassage.insideCove(player.blockPosition())) continue;
+            if (player.isSpectator() || !player.isAlive()
+                    || !SoutheastBeachPassage.insideCove(player.blockPosition().subtract(offset))) continue;
             double dx = player.getX()-point.x, dz = player.getZ()-point.z;
             if (dx*dx+dz*dz < STARTLE*STARTLE) return true;
         }
@@ -150,8 +168,9 @@ public final class CoveParrot extends PerchingEntity {
     }
 
     @Override protected void perchedTick(ServerLevel level) {
+        var offset = site();
         if (tickCount % 10 == 0) {
-            var site = perchAt(level,perch);
+            var site = perchAt(level,perch,offset);
             if (!site.available(level) || position().distanceToSqr(site.feet) > 1e-6) { discard(); return; }
         }
         if ((lookFrames-=3) <= 0) {
@@ -162,11 +181,11 @@ public final class CoveParrot extends PerchingEntity {
             }
         }
         waitFrames -= 3;
-        if (tickCount >= retryTick && (waitFrames <= 0 || tickCount % 5 == 0 && startled(level,position()))) {
-            var free = freePerches(level,level.getEntitiesOfClass(CoveParrot.class,ROOM),true);
+        if (tickCount >= retryTick && (waitFrames <= 0 || tickCount % 5 == 0 && startled(level,offset,position()))) {
+            var free = freePerches(level,offset,level.getEntitiesOfClass(CoveParrot.class,ROOM.move(Vec3.atLowerCornerOf(offset))),true);
             while (!free.isEmpty()) {
                 int next = free.remove(random.nextInt(free.size()));
-                var path = PerchFlightPath.route(position(), perchAt(level,next).feet, CORRIDOR, p -> clear(level, p));
+                var path = PerchFlightPath.route(position(), perchAt(level,next,offset).feet, corridor(offset), p -> clear(level, p));
                 if (path.isEmpty()) continue;
                 perch = next; // Reserve on departure, before another bird receives its tick.
                 takeOff(path);

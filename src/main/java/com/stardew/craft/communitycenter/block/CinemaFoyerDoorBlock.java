@@ -1,6 +1,7 @@
 package com.stardew.craft.communitycenter.block;
 
 import com.stardew.craft.port.PortBlockProperties;
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
@@ -13,14 +14,12 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 public final class CinemaFoyerDoorBlock extends DoorBlock {
     private static final String MODEL = "stardewcraft:block/cinema/foyer_door/";
-    private static final Map<BlockState,VoxelShape> SHAPES = new ConcurrentHashMap<>();
+    private static final StateShapeCache<BlockState,VoxelShape> SHAPES = new StateShapeCache<>();
 
-    private static final Map<BlockState,VoxelShape> OPEN_COLLISIONS = new ConcurrentHashMap<>();
+    private static final StateShapeCache<BlockState,VoxelShape> OPEN_COLLISIONS = new StateShapeCache<>();
 
     public CinemaFoyerDoorBlock() {
         super(PortBlockProperties.ofFullCopy(Blocks.DARK_OAK_DOOR)
@@ -29,13 +28,13 @@ public final class CinemaFoyerDoorBlock extends DoorBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPES.computeIfAbsent(state, CinemaFoyerDoorBlock::shape);
+        return SHAPES.get(state, CinemaFoyerDoorBlock::shape);
     }
 
     @Override
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         if (!state.getValue(OPEN)) return getShape(state, level, pos, context);
-        return OPEN_COLLISIONS.computeIfAbsent(state, key -> {
+        return OPEN_COLLISIONS.get(state, key -> {
             int facing = (key.getValue(FACING).get2DDataValue()+2)%4;
             var hinge = key.getValue(HINGE);
             var casing = ModelVoxelShapeCache.requiredShape(MODEL + hinge.getSerializedName() + "_"

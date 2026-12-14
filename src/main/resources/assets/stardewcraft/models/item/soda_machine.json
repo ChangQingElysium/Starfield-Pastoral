@@ -1,3 +1,14 @@
 {
-  "parent": "stardewcraft:block/utility/soda_machine"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/utility/soda_machine"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/soda_machine_painted"
+    }
+  ]
 }

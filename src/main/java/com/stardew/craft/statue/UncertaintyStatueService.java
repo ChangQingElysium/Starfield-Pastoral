@@ -1,8 +1,9 @@
 package com.stardew.craft.statue;
 
+import com.stardew.craft.port.PortEntities;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
-import com.stardew.craft.network.payload.OpenNpcDialogueScreenPayload;
+import com.stardew.craft.network.ObjectDialogueService;
 import com.stardew.craft.network.payload.OpenUncertaintyStatuePayload;
 import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.player.PlayerStardewData;
@@ -10,13 +11,10 @@ import com.stardew.craft.player.PlayerStardewDataAPI;
 import com.stardew.craft.player.SkillType;
 import com.stardew.craft.sound.ModSounds;
 import net.minecraft.core.BlockPos;
-import net.minecraft.server.MinecraftServer;
-import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.phys.Vec3;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.ArrayList;
@@ -36,6 +34,9 @@ public final class UncertaintyStatueService {
     public static final int ACTION_CONFIRM = 1;
     public static final int ACTION_SELECT_SKILL = 2;
 
+    private record Offer(net.minecraft.core.GlobalPos main, BlockPos clicked, boolean choosing) {}
+    private static final java.util.Map<ServerPlayer, Offer> offers = new java.util.WeakHashMap<>();
+
     private UncertaintyStatueService() {
     }
 
@@ -53,32 +54,40 @@ public final class UncertaintyStatueService {
             return;
         }
 
+        offers.remove(player);
+        if (player.isSpectator() || !player.isAlive()) return;
+        if (eligibleSkills(data).isEmpty()) {
+            PacketDistributor.sendToPlayer(player, new OpenUncertaintyStatuePayload(mainPos, OpenUncertaintyStatuePayload.MODE_EXAMINE, List.of()));
+            return;
+        }
+        offers.put(player, new Offer(net.minecraft.core.GlobalPos.of(level.dimension(), mainPos), pos.immutable(), false));
         PacketDistributor.sendToPlayer(player, OpenUncertaintyStatuePayload.confirm(mainPos));
     }
 
     public static void handleResponse(ServerPlayer player, BlockPos pos, int action, int skillId) {
-        if (action == ACTION_CANCEL) {
-            return;
-        }
-        if (!isUsableStatue(player, pos)) {
-            return;
-        }
+        Offer offer = offers.remove(player);
+        if (action == ACTION_CANCEL || offer == null) return;
+        var level = player.serverLevel();
+        if (!player.isAlive() || player.isSpectator() || level.dimension() != offer.main().dimension()
+                || !offer.main().pos().equals(pos) || !PortEntities.canInteractWithBlock(player, offer.clicked(), 0)
+                || !pos.equals(normalizeMainPos(level, offer.clicked(), level.getBlockState(offer.clicked())))) return;
 
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
         if (data == null) {
             return;
         }
 
-        if (action == ACTION_CONFIRM) {
+        if (action == ACTION_CONFIRM && !offer.choosing()) {
             if (PlayerStardewDataAPI.getMoney(player) < RESPEC_COST) {
                 showDialogue(player, "stardewcraft.uncertainty_statue.not_enough_money");
                 return;
             }
+            offers.put(player, new Offer(offer.main(), offer.clicked(), true));
             PacketDistributor.sendToPlayer(player, OpenUncertaintyStatuePayload.skillSelect(pos, eligibleSkills(data)));
             return;
         }
 
-        if (action == ACTION_SELECT_SKILL) {
+        if (action == ACTION_SELECT_SKILL && offer.choosing()) {
             SkillType skill = skillById(skillId);
             if (skill == null) {
                 return;
@@ -96,18 +105,6 @@ public final class UncertaintyStatueService {
                 playDogBarks(player, pos);
             }
         }
-    }
-
-    private static boolean isUsableStatue(ServerPlayer player, BlockPos pos) {
-        if (!player.level().isClientSide && player.level() instanceof net.minecraft.server.level.ServerLevel level) {
-            BlockState state = level.getBlockState(pos);
-            BlockPos mainPos = normalizeMainPos(level, pos, state);
-            if (mainPos == null) {
-                return false;
-            }
-            return player.distanceToSqr(Vec3.atCenterOf(mainPos)) <= 64.0D;
-        }
-        return false;
     }
 
     private static BlockPos normalizeMainPos(net.minecraft.server.level.ServerLevel level, BlockPos pos, BlockState state) {
@@ -140,14 +137,13 @@ public final class UncertaintyStatueService {
     }
 
     private static void showDialogue(ServerPlayer player, String translationKey) {
-        com.stardew.craft.npc.runtime.NpcInteractionService.sendDialogue(player, new OpenNpcDialogueScreenPayload("", translationKey, 0));
+        ObjectDialogueService.show(player, translationKey);
     }
 
     private static void playDogBarks(ServerPlayer player, BlockPos pos) {
-        MinecraftServer server = player.server;
-        server.tell(new TickTask(server.getTickCount() + 6,
-            () -> player.level().playSound(null, pos, ModSounds.DOG_BARK.get(), SoundSource.BLOCKS, 0.8F, 1.0F)));
-        server.tell(new TickTask(server.getTickCount() + 18,
-            () -> player.level().playSound(null, pos, ModSounds.DOG_BARK.get(), SoundSource.BLOCKS, 0.8F, 1.0F)));
+        var level = player.serverLevel();
+        Runnable bark = () -> level.playSound(null, pos, ModSounds.DOG_BARK.get(), SoundSource.BLOCKS, 0.8F, 1.0F);
+        com.stardew.craft.time.StardewSimulationTaskScheduler.schedule(level, 6, bark);
+        com.stardew.craft.time.StardewSimulationTaskScheduler.schedule(level, 18, bark);
     }
 }

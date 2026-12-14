@@ -60,11 +60,22 @@ public final class AreaRestoreCutscene {
     private static final int PHASE_3_TICKS = 40;    // 2s  (SDV 2000ms)
 
     private record PendingRestore(ServerLevel level, int areaId, java.util.UUID donor, CommunityCenterOwnership.Hall hall) {
+        /**
+         * SDV restoreAreaOnExit: the room waits until the bundle note and its rewards are closed.
+         * Entry resume passes the farm owner, not the farmer holding the note, so every
+         * member of this hall is checked; otherwise a second farmer walking in started the
+         * scene under the donor and their present was lost.
+         */
         boolean noteOpen() {
-            if (donor == null || !(level.getPlayerByUUID(donor) instanceof ServerPlayer player)
-                    || !hall.equals(CommunityCenterOwnership.Hall.capture(donor))) return false;
-            return (player.containerMenu instanceof BundleMenu menu && !menu.isReadOnly())
-                    || (player.containerMenu instanceof BundleRewardMenu rewards && rewards.getAreaId() == areaId);
+            for (ServerPlayer player : level.players()) {
+                if (!hall.equals(CommunityCenterOwnership.Hall.capture(player.getUUID()))) continue;
+                if ((player.containerMenu instanceof BundleMenu menu && !menu.isReadOnly()
+                        && (player.getUUID().equals(donor) || menu.getAreaId() == areaId))
+                        || (player.containerMenu instanceof BundleRewardMenu rewards && rewards.getAreaId() == areaId)) {
+                    return true;
+                }
+            }
+            return false;
         }
     }
 

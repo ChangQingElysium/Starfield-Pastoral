@@ -1,12 +1,11 @@
 package com.stardew.craft.block.decor;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.blockentity.BlacksmithVentilatorBlockEntity;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -30,9 +29,10 @@ public final class BlacksmithVentilatorBlock extends MapDecorStaticBlock impleme
     private static final List<BlockPos> CELLS = createCells();
     public static final IntegerProperty CELL = IntegerProperty.create("cell", 0, CELLS.size() - 1);
     private static final VoxelShape COLLISION = Shapes.or(
-            Block.box(0, 4, 3, 32, 48, 28), Block.box(4, 0, 4, 28, 4, 27),
-            Block.box(-64, 32, 0, 0, 48, 16), Block.box(32, 37, 5, 35, 44, 23));
-    private final Map<Integer, VoxelShape> shapes = new ConcurrentHashMap<>();
+            Block.box(1, 6, 3, 31, 46, 27), Block.box(9, 11, 27, 25, 25, 28),
+            Block.box(3, 0, 4, 10, 6, 27), Block.box(23, 0, 4, 30, 6, 27),
+            Block.box(-64, 32, 0, 1, 48, 16), Block.box(31, 33, 6, 34, 43, 24));
+    private final StateShapeCache<Integer, VoxelShape> shapes = new StateShapeCache<>();
 
     public BlacksmithVentilatorBlock(Properties properties) {
         super(properties, "stardewcraft:block/blacksmith_ventilator/spring/empty");
@@ -43,7 +43,7 @@ public final class BlacksmithVentilatorBlock extends MapDecorStaticBlock impleme
         for (int y = 0; y < 3; y++) for (int z = 0; z < 2; z++) for (int x = 0; x < 2; x++)
             cells.add(new BlockPos(x, y, z));
         for (int x = -4; x < 0; x++) cells.add(new BlockPos(x, 2, 0));
-        // The side vent projects three pixels beyond the body, so reserve its two actual cells too.
+        // The bearing cover crosses the two outer cells used by existing saves.
         for (int z = 0; z < 2; z++) cells.add(new BlockPos(2, 2, z));
         return List.copyOf(cells);
     }
@@ -81,14 +81,14 @@ public final class BlacksmithVentilatorBlock extends MapDecorStaticBlock impleme
     }
     @Override public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         int cell = state.getValue(CELL); Direction facing = state.getValue(FACING);
-        return shapes.computeIfAbsent(cell * 4 + facing.get2DDataValue(), ignored -> {
+        return shapes.get(cell * 4 + facing.get2DDataValue(), ignored -> {
             BlockPos p = localOffset(cell);
             return rotateShapeForFacing(Shapes.join(COLLISION.move(-p.getX(), -p.getY(), -p.getZ()),
                     Shapes.block(), BooleanOp.AND), facing);
         });
     }
     public AABB renderBounds(BlockState state, BlockPos pos) {
-        return rotateShapeForFacing(Block.box(-64, 0, 0, 35, 48, 28), state.getValue(FACING)).bounds().move(pos);
+        return rotateShapeForFacing(Block.box(-64, 0, 0, 34, 48, 28), state.getValue(FACING)).bounds().move(pos);
     }
     @Override protected boolean canPlaceAtFacing(Level level, BlockPos pos, Direction facing, BlockPlaceContext context) {
         if (!super.canPlaceAtFacing(level, pos, facing, context)) return false;

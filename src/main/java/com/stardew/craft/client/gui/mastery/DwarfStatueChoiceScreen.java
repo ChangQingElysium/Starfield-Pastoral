@@ -152,14 +152,7 @@ public final class DwarfStatueChoiceScreen extends Screen implements StardewGuiC
         g.drawString(smallFont, source, panelX + panelW / 2 - sw / 2, sourceY, 0x554433, false);
 
         // 计算 hover（基于背框 84×84 命中即可，不含描述）
-        int backSz = ui(ICON_BACK_SDV);
-        hoverIndex = -1;
-        if (mouseY >= slotY && mouseY < slotY + backSz) {
-            int back1X = slot1X + (slotW - backSz) / 2;
-            int back2X = slot2X + (slotW - backSz) / 2;
-            if (mouseX >= back1X && mouseX < back1X + backSz) hoverIndex = 0;
-            else if (mouseX >= back2X && mouseX < back2X + backSz) hoverIndex = 1;
-        }
+        hoverIndex = slotAt(mouseX, mouseY);
         if (hoverIndex != -1 && hoverIndex != lastHover) {
             Minecraft mc = Minecraft.getInstance();
             if (mc.player != null) {
@@ -218,10 +211,21 @@ public final class DwarfStatueChoiceScreen extends Screen implements StardewGuiC
         g.pose().popPose();
     }
 
+    private int slotAt(double x, double y) {
+        int size = ui(ICON_BACK_SDV);
+        if (y < slotY || y >= slotY + size) return -1;
+        int left = slot1X + (slotW - size) / 2;
+        int right = slot2X + (slotW - size) / 2;
+        if (x >= left && x < left + size) return 0;
+        if (x >= right && x < right + size) return 1;
+        return -1;
+    }
+
     @Override
     public boolean mouseClicked(double mx, double my, int button) {
-        if (button == 0 && hoverIndex != -1 && destroyTicks <= 0) {
-            int chosen = (hoverIndex == 0) ? icon1 : icon2;
+        int clicked = slotAt(mx, my);
+        if (button == 0 && clicked != -1 && destroyTicks <= 0) {
+            int chosen = (clicked == 0) ? icon1 : icon2;
             PacketDistributor.sendToServer(new ChooseDwarfStatueBuffPayload(chosen));
             choiceSent = true;
             Minecraft mc = Minecraft.getInstance();
@@ -231,7 +235,7 @@ public final class DwarfStatueChoiceScreen extends Screen implements StardewGuiC
             delayedTapTicks = 2;
             delayedDiscoverTicks = 15;
             destroyTicks = 16;
-            spawnDebris(hoverIndex == 0 ? slot1X : slot2X);
+            spawnDebris(clicked == 0 ? slot1X : slot2X);
             return true;
         }
         if (button == 1) {

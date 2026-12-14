@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/arcade_machine_charcoal",
+    "particle": "stardewcraft:block/decor/common/arcade_machine_charcoal_particle"
+  }
+}

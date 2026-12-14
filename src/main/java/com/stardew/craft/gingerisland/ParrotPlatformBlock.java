@@ -1,8 +1,7 @@
 package com.stardew.craft.gingerisland;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -17,7 +16,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** Static station structure; leafy eaves never own cells beyond the 3x2 deck. */
 public final class ParrotPlatformBlock extends MapDecorStaticBlock {
     private record Cell(Direction facing, BlockPos offset) {}
-    private final Map<Cell, VoxelShape> collisions = new ConcurrentHashMap<>();
+    private final StateShapeCache<Cell, VoxelShape> collisions = new StateShapeCache<>();
 
     public ParrotPlatformBlock(Properties properties, String model) { super(properties, model); }
 
@@ -33,7 +32,7 @@ public final class ParrotPlatformBlock extends MapDecorStaticBlock {
     @Override public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         BlockPos main = findMainPos(level, pos, state);
         if (main == null) return Shapes.empty();
-        return collisions.computeIfAbsent(new Cell(state.getValue(FACING), pos.subtract(main)),
+        return collisions.get(new Cell(state.getValue(FACING), pos.subtract(main)),
                 ignored -> Shapes.joinUnoptimized(getShape(state, level, pos, context), Shapes.block(), BooleanOp.AND).optimize());
     }
 

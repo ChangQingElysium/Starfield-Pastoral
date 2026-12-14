@@ -6,6 +6,7 @@ import com.stardew.craft.client.fishing.FishingPresentationClient;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.cutscene.runtime.EventPlayer;
 import com.stardew.craft.cutscene.runtime.EventScreenFade;
+import com.stardew.craft.gingerisland.IslandInstanceSlots;
 import com.stardew.craft.gingerisland.SoutheastBeachPassage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
@@ -37,9 +38,11 @@ public final class CoveOpeningFade {
     }
 
     private static boolean inCave(Minecraft mc) {
-        return mc.level != null && mc.level.dimension() == ModDimensions.STARDEW_VALLEY
-                && mc.player != null && mc.player.isAlive() && !mc.player.isSpectator()
-                && SoutheastBeachPassage.insideCove(mc.player.blockPosition());
+        if (mc.level == null || mc.player == null) return false;
+        var at = mc.player.blockPosition();
+        return (mc.level.dimension() == ModDimensions.STARDEW_VALLEY || mc.level.dimension() == IslandInstanceSlots.DIMENSION)
+                && mc.player.isAlive() && !mc.player.isSpectator()
+                && SoutheastBeachPassage.insideCove(at.subtract(IslandInstanceSlots.translation(mc.level, at)));
     }
 
     private static boolean busy(Minecraft mc) {

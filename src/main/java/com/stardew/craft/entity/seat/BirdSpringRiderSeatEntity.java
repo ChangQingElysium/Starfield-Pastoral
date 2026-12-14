@@ -20,8 +20,12 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
+import com.stardew.craft.port.net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /** Transient, independently occupied seat; motion is deterministic on both sides. */
+@EventBusSubscriber(modid = com.stardew.craft.StardewCraft.MODID)
 public final class BirdSpringRiderSeatEntity extends Entity implements AnimatedDecorSeat {
     private static final EntityDataAccessor<BlockPos> MAIN = SynchedEntityData.defineId(BirdSpringRiderSeatEntity.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Direction> FACING = SynchedEntityData.defineId(BirdSpringRiderSeatEntity.class, EntityDataSerializers.DIRECTION);
@@ -55,10 +59,26 @@ public final class BirdSpringRiderSeatEntity extends Entity implements AnimatedD
         updatePosition();
     }
     // PORT(1.20.1): 1.20.1 has no getPassengerRidingPosition; replay the 1.21 positionRider with it.
-    @Override protected void positionRider(Entity passenger, Entity.MoveFunction callback) {
-        if (hasPassenger(passenger)) com.stardew.craft.port.PortEntities.positionRider(passenger, getPassengerRidingPosition(passenger), callback);
-    }
     public Vec3 getPassengerRidingPosition(Entity passenger) { return position(); }
+    @Override protected void positionRider(Entity passenger, Entity.MoveFunction move) {
+        if (hasPassenger(passenger)) com.stardew.craft.port.PortEntities.positionRider(passenger, getPassengerRidingPosition(passenger), move);
+        if (passenger instanceof Player player && hasPassenger(passenger)) alignRider(player);
+    }
+    @SubscribeEvent public static void afterPlayerTick(PlayerTickEvent.Post event) {
+        // ServerPlayer.doTick also updates body yaw outside the vehicle's passenger tick.
+        if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player
+                && player.getVehicle() instanceof BirdSpringRiderSeatEntity seat) seat.alignRider(player);
+    }
+    private void alignRider(Player player) {
+        float yaw = facing().toYRot();
+        player.yBodyRot = player.yBodyRotO = yaw;
+        // Only the drawn head turns relative to the saddle. The camera still uses the player's look rotation.
+        player.yHeadRot = saddleHeadYaw(yaw, player.getYRot());
+        player.yHeadRotO = saddleHeadYaw(yaw, player.yRotO);
+    }
+    private static float saddleHeadYaw(float saddle, float look) {
+        return saddle + net.minecraft.util.Mth.clamp(net.minecraft.util.Mth.wrapDegrees(look - saddle), -75F, 75F);
+    }
     @Override protected boolean canAddPassenger(Entity passenger) { return !isVehicle(); }
     @Override public boolean shouldRiderSit() { return true; }
     @Override public boolean shouldBeSaved() { return false; }

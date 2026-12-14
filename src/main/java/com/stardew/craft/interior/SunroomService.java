@@ -1,5 +1,6 @@
 package com.stardew.craft.interior;
 
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.nature.TeaBushBlock;
@@ -55,7 +56,7 @@ public final class SunroomService {
     public static final int AXE_HITS_TO_TAKE = 200;
 
     private static final String DATA_NAME = "stardew_sunroom_tea_bush";
-    private static final Map<UUID, Long> LAST_HIT_TICK = new ConcurrentHashMap<>();
+    private static final Map<UUID, Long> LAST_HIT_TICK = PlayerScopedState.track("SunroomService.LAST_HIT_TICK", new ConcurrentHashMap<>());
     private static boolean seasonRuleRegistered;
 
     private SunroomService() {
@@ -219,11 +220,6 @@ public final class SunroomService {
     @SubscribeEvent
     public static void onPlayerChangedDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) ensurePlaced(player.serverLevel());
-    }
-
-    @SubscribeEvent
-    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        LAST_HIT_TICK.remove(event.getEntity().getUUID());
     }
 
     @SubscribeEvent

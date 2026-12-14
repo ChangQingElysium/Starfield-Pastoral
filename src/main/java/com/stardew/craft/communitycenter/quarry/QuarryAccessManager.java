@@ -1,14 +1,20 @@
 package com.stardew.craft.communitycenter.quarry;
 
-import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.blockentity.PortalTriggerBlockEntity;
+import com.stardew.craft.client.ClientPlayerDataCache;
+import com.stardew.craft.core.ModDimensions;
+import com.stardew.craft.gingerisland.WillyRepairNight;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.minecraft.world.phys.Vec3;
 
 import javax.annotation.Nonnull;
 
@@ -23,6 +29,49 @@ public class QuarryAccessManager extends SavedData {
     public static final int QUARRY_MAX_X = 194;
     public static final int QUARRY_MIN_Z = -140;
     public static final int QUARRY_MAX_Z = -101;
+
+    // Includes the east bridge landing, the minecart station, and the rim outside the spawn grid.
+    private static final int ACCESS_MIN_X = 144;
+    private static final int ACCESS_MAX_X = 198;
+    private static final int ACCESS_MIN_Z = -146;
+    private static final int ACCESS_MAX_Z = -96;
+    private static final int ACCESS_MIN_Y = 64;
+
+    static boolean insideAccessArea(BlockPos pos) {
+        return pos.getX() >= ACCESS_MIN_X && pos.getX() <= ACCESS_MAX_X
+                && pos.getZ() >= ACCESS_MIN_Z && pos.getZ() <= ACCESS_MAX_Z
+                && pos.getY() >= ACCESS_MIN_Y;
+    }
+
+    public static boolean deniesAccess(ServerPlayer player, BlockPos pos) {
+        return insideAccessArea(pos) && player.level().dimension() == ModDimensions.STARDEW_VALLEY
+                && !QuarryBridge.open(player);
+    }
+
+    public static boolean blocksMovement(Entity mover, BlockPos pos) {
+        if (!insideAccessArea(pos)
+                || pos.getX() != ACCESS_MIN_X && pos.getX() != ACCESS_MAX_X
+                && pos.getZ() != ACCESS_MIN_Z && pos.getZ() != ACCESS_MAX_Z && pos.getY() != ACCESS_MIN_Y
+                || mover == null || mover.level().dimension() != ModDimensions.STARDEW_VALLEY) {
+            return false;
+        }
+        Entity rider = mover instanceof Player ? mover : mover.getControllingPassenger();
+        if (rider instanceof ServerPlayer player) return !QuarryBridge.open(player);
+        return rider instanceof Player player && player.isLocalPlayer()
+                && !ClientPlayerDataCache.quarryBridgeOpen();
+    }
+
+    static void enforce(ServerPlayer player) {
+        if (!deniesAccess(player, player.blockPosition())) return;
+        if (player.isPassenger()) player.stopRiding();
+        if (player.isFallFlying()) player.stopFallFlying();
+        var westBank = WillyRepairNight.BRIDGE_WATCH;
+        player.teleportTo(player.serverLevel(), westBank.getX() + .5, westBank.getY(), westBank.getZ() + .5,
+                player.getYRot(), player.getXRot());
+        player.setDeltaMovement(Vec3.ZERO);
+        player.fallDistance = 0;
+        player.hurtMarked = true;
+    }
 
     /** 判断坐标是否在采石场矩形内（忽略 Y，整个立方柱都算采石场，保证挖深也能操作）。 */
     public static boolean isInQuarryArea(BlockPos pos) {

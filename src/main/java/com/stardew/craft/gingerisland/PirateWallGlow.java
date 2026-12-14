@@ -68,10 +68,17 @@ public final class PirateWallGlow extends Block {
             new Strand(new BlockPos(251, 52, 1898), Direction.EAST, 10, 5));
 
     void updateRoom(ServerLevel level, boolean party) {
-        for (BlockPos old : OLD_WALL_MOUNTS) {
-            if (level.isPositionEntityTicking(old) && level.getBlockState(old).is(this)) level.removeBlock(old, false);
+        updateRoom(level, BlockPos.ZERO, party);
+    }
+
+    void updateRoom(ServerLevel level, BlockPos offset, boolean party) {
+        for (BlockPos authored : OLD_WALL_MOUNTS) {
+            var old = authored.offset(offset);
+            if (level.hasChunkAt(old) && level.isPositionEntityTicking(old) && level.getBlockState(old).is(this)) level.removeBlock(old, false);
         }
-        for (Strand strand : STRANDS) {
+        for (Strand authored : STRANDS) {
+            var strand = new Strand(authored.first().offset(offset), authored.along(), authored.firstSection(), authored.length());
+            if (!level.hasChunkAt(strand.at(-1)) || !level.hasChunkAt(strand.at(strand.length))) continue;
             if (!level.isPositionEntityTicking(strand.at(-1)) || !level.isPositionEntityTicking(strand.at(strand.length))) continue;
             boolean hang = party && strand.supported(level, -1, strand.along)
                     && strand.supported(level, strand.length, strand.along.getOpposite());

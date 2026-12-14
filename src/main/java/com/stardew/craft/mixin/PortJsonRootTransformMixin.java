@@ -24,7 +24,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** NeoForge composes root transforms before face baking, not into already packed vertices/normals. */
+/** MinecraftForge composes root transforms before face baking, not into already packed vertices/normals. */
 @Mixin(value = ElementsModel.class, remap = false)
 public abstract class PortJsonRootTransformMixin {
     @Shadow @Final private List<BlockElement> elements;

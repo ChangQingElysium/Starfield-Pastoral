@@ -138,6 +138,29 @@
                                   }
                                 },
                                 {
+                                  "type": "stardewcraft:one_of",
+                                  "data": {
+                                    "items": [
+                                      "stardewcraft:skill_book_0",
+                                      "stardewcraft:skill_book_1",
+                                      "stardewcraft:skill_book_2",
+                                      "stardewcraft:skill_book_3",
+                                      "stardewcraft:skill_book_4"
+                                    ]
+                                  }
+                                },
+                                {
+                                  "type": "stardewcraft:raccoon_seeds",
+                                  "data": 8
+                                },
+                                {
+                                  "type": "stardewcraft:item",
+                                  "data": {
+                                    "item": "stardewcraft:fish_taco",
+                                    "count": 1
+                                  }
+                                },
+                                {
                                   "type": "stardewcraft:random_count",
                                   "data": {
                                     "query": {
@@ -2238,6 +2261,29 @@
                                     },
                                     "min_count": 1,
                                     "max_count": 5
+                                  }
+                                },
+                                {
+                                  "type": "stardewcraft:one_of",
+                                  "data": {
+                                    "items": [
+                                      "stardewcraft:skill_book_0",
+                                      "stardewcraft:skill_book_1",
+                                      "stardewcraft:skill_book_2",
+                                      "stardewcraft:skill_book_3",
+                                      "stardewcraft:skill_book_4"
+                                    ]
+                                  }
+                                },
+                                {
+                                  "type": "stardewcraft:raccoon_seeds",
+                                  "data": 8
+                                },
+                                {
+                                  "type": "stardewcraft:item",
+                                  "data": {
+                                    "item": "stardewcraft:fish_taco",
+                                    "count": 1
                                   }
                                 },
                                 {

@@ -50,6 +50,13 @@ public final class HatShopAchievements {
         unlock(player, 40, true);
     }
 
+    public static void metRaccoonFamily(ServerPlayer player) {
+        unlock(player, 39, true);
+        var award = player.server.getAdvancements().getAdvancement(new ResourceLocation("stardewcraft", "adventure/good_neighbors"));
+        if (award != null && !player.getAdvancements().getOrStartProgress(award).isDone())
+            player.getAdvancements().award(award, "family");
+    }
+
     private HatShopAchievements() {}
 
     public static boolean earned(PlayerStardewData data, int id) {

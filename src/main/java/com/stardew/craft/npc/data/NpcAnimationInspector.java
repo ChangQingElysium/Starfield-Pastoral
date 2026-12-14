@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.data;
 
+import com.stardew.craft.npc.NpcIds;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
@@ -24,7 +25,7 @@ public final class NpcAnimationInspector {
         if (npcId == null || npcId.isBlank()) {
             return false;
         }
-        String key = NpcModelOwnership.normalize(npcId);
+        String key = NpcIds.withoutModNamespace(npcId);
         Boolean cached = WALK_ANIM_CACHE.get(key);
         if (cached != null) return cached;
 
@@ -35,7 +36,7 @@ public final class NpcAnimationInspector {
 
     public static boolean hasNativeAnimation(String id) {
         if (id == null || id.isBlank()) return false;
-        return NATIVE_CACHE.computeIfAbsent(NpcModelOwnership.normalize(id),NpcAnimationInspector::hasNativeWalk);
+        return NATIVE_CACHE.computeIfAbsent(NpcIds.withoutModNamespace(id),NpcAnimationInspector::hasNativeWalk);
     }
     private static boolean hasNativeWalk(String key) {
         // Compiled Generic assets ship on both sides; never depend on client renderer classes.

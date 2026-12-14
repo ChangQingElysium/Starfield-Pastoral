@@ -83,10 +83,18 @@
       "yaw": -90.0
     },
     "emily": {
-      "x": 6.5,
+      "x": 4,
       "y": 24.0,
       "z": 22.5,
-      "yaw": 0.0
+      "yaw": 0.0,
+      "retired_positions": [
+        {
+          "x": 6.5,
+          "y": 24.0,
+          "z": 22.5
+        }
+      ],
+      "point": "emily_haleyhouse_room"
     },
     "george": {
       "x": 56.5,
@@ -101,15 +109,20 @@
       "yaw": 0.0
     },
     "haley": {
-      "x": -3.5,
+      "x": -4.5,
       "y": 24,
-      "z": 23.5,
+      "z": 24,
       "yaw": -90.0,
       "retired_positions": [
         {
           "x": 17096.5,
           "y": 71.0,
           "z": 17671.5
+        },
+        {
+          "x": -3.5,
+          "y": 24,
+          "z": 23.5
         }
       ],
       "point": "haley_haleyhouse_mirror"
@@ -170,11 +183,14 @@
       "point": "jodi_samhouse_kitchen"
     },
     "leah": {
-      "x": -84.77,
+      "x": -85.5,
       "y": 38,
-      "z": 50.64,
+      "z": 50.625,
       "yaw": 90.0,
       "retired_positions": [
+        {
+          "x": -84.77, "y": 38, "z": 50.64
+        },
         {
           "x": 17094.5,
           "y": 71.0,

@@ -219,6 +219,13 @@ public final class VolcanoPassages extends SavedData {
     public static boolean room(ServerLevel level, BlockPos p) {
         return floorAt(level, p) >= 0;
     }
+
+    public static boolean blocksWaterPlacement(Level level, BlockPos pos) {
+        if (calderaAt(level, pos)) return true;
+        if (!island(level) && !portalWorld(level)) return false;
+        var local = pos.subtract(IslandInstanceSlots.translation(level, pos));
+        return inside(local, ZERO) || VolcanoFloorRooms.at(local) != null;
+    }
     public static boolean calderaAt(Level level, BlockPos pos) {
         return ModDimensions.isCaldera(level.dimension()) || pos != null
                 && level.dimension() == IslandInstanceSlots.DIMENSION && VolcanoSummit.contains(level, pos);
@@ -467,6 +474,12 @@ public final class VolcanoPassages extends SavedData {
     public static DoorConnection passagePortal(ServerPlayer player,int id,boolean prepareNearby) {
         if (id==SOUTH_PORTAL_ID) return southPortal(player,prepareNearby);
         var level=player.serverLevel();
+        // TownDoorRuntime routes every island-instance mouth through here.
+        if (level.dimension() == IslandInstanceSlots.DIMENSION) {
+            if (id == FieldOffice.PORTAL_ID) return FieldOffice.portal(player);
+            if (id == ProfessorCave.PORTAL_ID) return ProfessorCave.portal(player, prepareNearby);
+            if (id == SoutheastBeachPassage.COVE_PORTAL_ID) return SoutheastBeachPassage.covePortal(player);
+        }
         if (!portalWorld(level) || id<HIDDEN_PORTAL_ID || id>LAST_STAIR_PORTAL_ID) return null;
         var at=player.blockPosition();
         var offset = IslandInstanceSlots.translation(level, at);
@@ -818,7 +831,7 @@ public final class VolcanoPassages extends SavedData {
             String name = location.get().ledgerId();
             if (!name.equals("QiNutRoom") && !name.equals("IslandNorthCave1")) return;
             if (name.equals("QiNutRoom")) {
-                locked = QiWalnutRoom.closedReason(level) != null;
+                locked = QiWalnutRoom.closedReason(level, at) != null;
                 destination = IslandParrotWorks.WEST.completed(level) ? QiWalnutRoom.OUTSIDE_SAFE : destination;
             } else {
                 var farm = IslandContext.farm(level,at).or(() -> IslandParrotWorks.WEST.farm(level)).orElse(null);

@@ -20,10 +20,29 @@ public final class QiWalnutRoom {
 
     private QiWalnutRoom() {}
 
+    /** The authored room in the valley. Island instances need {@link #host(ServerLevel, BlockPos)}. */
     public static Optional<FarmInstance> host(ServerLevel level) {
         if (level.dimension() != ModDimensions.STARDEW_VALLEY) return Optional.empty();
-        return (IslandContext.isBound(level, INSIDE_DOOR) ? IslandContext.farm(level, INSIDE_DOOR)
-                : IslandParrotWorks.WEST.farm(level)).filter(IslandParrotWorks.WEST::completed);
+        return host(level, INSIDE_DOOR);
+    }
+
+    /** The room on the island copy containing {@code at}, in the valley or an island instance. */
+    public static Optional<FarmInstance> host(ServerLevel level, BlockPos at) {
+        if (!island(level)) return Optional.empty();
+        var door = INSIDE_DOOR.offset(IslandInstanceSlots.translation(level, at));
+        return (IslandContext.isBound(level, door) ? IslandContext.farm(level, door)
+                : IslandParrotWorks.WEST.farmAt(level, door)).filter(IslandParrotWorks.WEST::completed);
+    }
+
+    static boolean island(net.minecraft.world.level.Level level) {
+        return level.dimension() == ModDimensions.STARDEW_VALLEY || level.dimension() == IslandInstanceSlots.DIMENSION;
+    }
+
+    /** Room regions are registered once, in valley coordinates; instance positions are mapped back first. */
+    public static boolean inRoom(net.minecraft.world.level.Level level, BlockPos pos) {
+        return island(level) && com.stardew.craft.api.v1.world.StardewLocations.find(ModDimensions.STARDEW_VALLEY.location(),
+                        pos.subtract(IslandInstanceSlots.translation(level, pos)))
+                .filter(location -> "QiNutRoom".equals(location.ledgerId())).isPresent();
     }
 
     // IslandWest.IsQiWalnutRoomDoorUnlocked in the local 1.6.15 reference.
@@ -33,9 +52,18 @@ public final class QiWalnutRoom {
 
     @javax.annotation.Nullable
     public static Component closedReason(ServerLevel level) {
-        var farm = host(level);
+        return closedReason(level.getServer(), host(level));
+    }
+
+    @javax.annotation.Nullable
+    public static Component closedReason(ServerLevel level, BlockPos at) {
+        return closedReason(level.getServer(), host(level, at));
+    }
+
+    @javax.annotation.Nullable
+    private static Component closedReason(net.minecraft.server.MinecraftServer server, Optional<FarmInstance> farm) {
         if (farm.isEmpty()) return Component.translatable("stardewcraft.shop.hours.locked");
-        int count = doorCount(GoldenWalnutData.get(level.getServer(), farm.get().getInstanceId()).found());
+        int count = doorCount(GoldenWalnutData.get(server, farm.get().getInstanceId()).found());
         return count >= REQUIRED ? null : Component.translatable("ginger.qi.door_locked", count, REQUIRED);
     }
 }

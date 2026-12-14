@@ -1,79 +1,92 @@
 {
   "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
   "textures": {
     "0": "stardewcraft:block/plaza_display/fall/plaza_display_fall",
-    "particle": "stardewcraft:block/plaza_display/fall/plaza_fall_hay_particle"
+    "particle": "stardewcraft:block/plaza_display/fall/plaza_fall_ochre_particle"
   },
   "elements": [
     {
       "from": [
-        5,
-        7,
+        17.5,
+        15.12,
         -1
       ],
       "to": [
-        11,
-        9,
-        17
+        23.5,
+        15.12,
+        5
       ],
+      "rotation": {
+        "axis": "y",
+        "angle": 22.5,
+        "origin": [
+          20.5,
+          15.12,
+          2
+        ]
+      },
       "faces": {
-        "north": {
-          "uv": [
-            2.5,
-            1.5625,
-            2.875,
-            1.6875
-          ],
-          "texture": "#0"
-        },
-        "east": {
-          "uv": [
-            3.5,
-            1.5625,
-            4.625,
-            1.6875
-          ],
-          "texture": "#0"
-        },
-        "south": {
-          "uv": [
-            3.0,
-            1.5625,
-            3.375,
-            1.6875
-          ],
-          "texture": "#0"
-        },
-        "west": {
-          "uv": [
-            4.75,
-            1.5625,
-            5.875,
-            1.6875
-          ],
-          "texture": "#0"
-        },
         "up": {
           "uv": [
-            6.0,
-            1.5625,
-            6.375,
+            11.0625,
+            2.3125,
+            11.4375,
             2.6875
           ],
           "texture": "#0"
         },
         "down": {
           "uv": [
-            6.5,
-            1.5625,
-            6.875,
+            11.5,
+            2.3125,
+            11.875,
             2.6875
           ],
           "texture": "#0"
         }
+      }
+    },
+    {
+      "from": [
+        6.5,
+        14.75,
+        15
+      ],
+      "to": [
+        12.5,
+        14.75,
+        21
+      ],
+      "rotation": {
+        "axis": "y",
+        "angle": -22.5,
+        "origin": [
+          9.5,
+          14.75,
+          18
+        ]
       },
-      "shade": true
+      "faces": {
+        "up": {
+          "uv": [
+            8.0,
+            2.875,
+            8.375,
+            3.25
+          ],
+          "texture": "#0"
+        },
+        "down": {
+          "uv": [
+            8.4375,
+            2.875,
+            8.8125,
+            3.25
+          ],
+          "texture": "#0"
+        }
+      }
     }
-  ],
-  "render_type": "minecraft:cutout"
+  ]
 }

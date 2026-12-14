@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/joja_vending_machine_fittings",
+    "layer1": "stardewcraft:item/joja_vending_machine_enamel"
+  }
+}

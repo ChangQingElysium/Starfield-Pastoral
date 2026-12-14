@@ -22,14 +22,19 @@ public final class CoveBuriedWalnut {
     private CoveBuriedWalnut() {}
 
     public static boolean isSite(Level level, BlockPos pos, BlockState state) {
-        return SOIL.equals(pos) && level.dimension() == ModDimensions.STARDEW_VALLEY
+        return (level.dimension() == ModDimensions.STARDEW_VALLEY || level.dimension() == IslandInstanceSlots.DIMENSION)
+                && SOIL.equals(pos.subtract(IslandInstanceSlots.translation(level, pos)))
                 && state.is(ModBlocks.MINE_EARTH_LOOSE_SOIL.get());
     }
 
     private static Optional<UUID> eligibleFarm(ServerPlayer player) {
         if (player.isSpectator()) return Optional.empty();
         var resort = IslandParrotWorks.RESORT;
-        return resort.farm(player.serverLevel()).filter(resort::completed).map(FarmInstance::getInstanceId)
+        var level = player.serverLevel();
+        var host = level.dimension() == IslandInstanceSlots.DIMENSION
+                ? IslandContext.farm(level, resort.perch.offset(IslandInstanceSlots.translation(level, player.blockPosition())))
+                : resort.farm(level);
+        return host.filter(resort::completed).map(FarmInstance::getInstanceId)
                 .filter(id -> IslandContext.canModify(player, id)
                         && !GoldenWalnutData.get(player.server, id).isCollected(KEY));
     }

@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:decor/common/jukebox",
+  "textures": {
+    "record": "stardewcraft:block/decor/common/jukebox_record_lit"
+  }
+}

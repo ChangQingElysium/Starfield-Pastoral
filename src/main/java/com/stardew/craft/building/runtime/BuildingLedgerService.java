@@ -88,6 +88,7 @@ public final class BuildingLedgerService {
             try { BuildingTransfer.upgrade(level, record); }
             catch (BuildingTransfer.Collision collision) {
                 tag.putLong("Obstruction", collision.pos.asLong());
+                tag.put("Obstacles", BuildingUpgradeService.obstacles(level, collision));
                 tag.put("UpgradePreview", BuildingUpgradeService.preview(record));
                 tag.putString("ObstacleBlock", net.minecraft.core.registries.BuiltInRegistries.BLOCK
                         .getKey(level.getBlockState(collision.pos).getBlock()).toString());

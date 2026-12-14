@@ -52,7 +52,16 @@ public final class ManholeGameTests {
                     h.assertTrue(state.is(block) && state.getValue(ManholeBlock.CELL) == cell, "Missing or wrong footprint cell");
                     h.assertTrue(state.getValue(MapDecorStaticBlock.FACING) == facing, "Wrong facing");
                     h.assertTrue(main.equals(block.findMainPos(level, at, state)), "Incorrect cell owner");
-                    h.assertTrue(state.getCollisionShape(level, at).bounds().equals(new AABB(0, 0, 0, 1, 0.125, 1)), "Collision exceeds local thin cell");
+                    var shape = state.getCollisionShape(level, at);
+                    h.assertTrue(shape.bounds().equals(new AABB(0, 0, 0, 1, 0.125, 1)), "Collision exceeds local thin cell");
+                    var relative = at.subtract(main);
+                    if (relative.getX() != 0 && relative.getZ() != 0) {
+                        double x = relative.getX() < 0 ? 0 : 15.0 / 16.0;
+                        double z = relative.getZ() < 0 ? 0 : 15.0 / 16.0;
+                        var corner = net.minecraft.world.phys.shapes.Shapes.box(x, 0, z, x + 1.0 / 16.0, 0.125, z + 1.0 / 16.0);
+                        h.assertFalse(net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(shape, corner, net.minecraft.world.phys.shapes.BooleanOp.AND),
+                                "Invisible corner still blocks the player");
+                    }
                 }
                 // A touching second cover must retain its own ownership during removal.
                 var neighbor = main.offset(ManholeBlock.offset(1, facing).multiply(3));
@@ -70,6 +79,22 @@ public final class ManholeGameTests {
                 h.assertTrue(drops.size() == 1 && com.stardew.craft.port.PortJava.getFirst(drops).getItem().is(block.asItem()) && com.stardew.craft.port.PortJava.getFirst(drops).getItem().getCount() == 1, "Manhole must drop exactly once");
                 MapDecorStaticBlock.runWithDropsSuppressed(() -> level.removeBlock(neighbor, false));
             }
+        }
+        // Survival drops require the same tool on the rim as at the center.
+        for (boolean withPickaxe : new boolean[]{false, true}) {
+            for (var old : level.getEntitiesOfClass(ItemEntity.class, new AABB(main).inflate(6))) old.discard();
+            var state = block.defaultBlockState();
+            level.setBlock(main, state, 3);
+            block.setPlacedBy(level, main, state, player, new ItemStack(block));
+            var edge = main.north();
+            player.setItemInHand(InteractionHand.MAIN_HAND, withPickaxe ? new ItemStack(net.minecraft.world.item.Items.IRON_PICKAXE) : ItemStack.EMPTY);
+            h.assertTrue(player.hasCorrectToolForDrops(state) == withPickaxe, "Unexpected iron tool contract at the center");
+            block.playerWillDestroy(level, edge, level.getBlockState(edge), player);
+            var drops = level.getEntitiesOfClass(ItemEntity.class, new AABB(main).inflate(6));
+            h.assertTrue(level.isEmptyBlock(main) && level.isEmptyBlock(edge)
+                            && (withPickaxe ? drops.size() == 1 && com.stardew.craft.port.PortJava.getFirst(drops).getItem().is(block.asItem())
+                            && com.stardew.craft.port.PortJava.getFirst(drops).getItem().getCount() == 1 : drops.isEmpty()),
+                    "Breaking the rim lost the correct-tool requirement");
         }
         h.succeed();
     }

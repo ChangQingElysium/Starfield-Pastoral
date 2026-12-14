@@ -1,5 +1,6 @@
 package com.stardew.craft.world;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.internal.world.StardewLocationTransitionRegistry;
 import com.stardew.craft.api.v1.world.StardewLocationTransition;
@@ -22,7 +23,7 @@ import java.util.UUID;
 @EventBusSubscriber(modid = StardewCraft.MODID)
 public final class PlayerLocationTransitionService {
     private static final Map<UUID, ObservedLocation> OBSERVED =
-            new HashMap<>();
+            ServerScopedState.track("PlayerLocationTransitionService.OBSERVED", new HashMap<>());
 
     private PlayerLocationTransitionService() {
     }

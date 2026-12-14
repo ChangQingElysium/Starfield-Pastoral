@@ -1,0 +1,16 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "art": "stardewcraft:block/galaxy_pillar/carving",
+    "particle": "stardewcraft:block/galaxy_pillar/stone_particle"
+  },
+  "elements": [
+    {"name": "shaft-1-spine", "from": [4.5, 0, 2.5], "to": [11.5, 16, 13.5], "faces": {"north": {"texture": "#art", "uv": [11.125, 0.0, 11.5625, 1.0]}, "south": {"texture": "#art", "uv": [11.625, 0.0, 12.0625, 1.0]}}},
+    {"name": "shaft-1-left", "from": [2.5, 0, 4.5], "to": [4.5, 16, 11.5], "faces": {"north": {"texture": "#art", "uv": [12.125, 0.0, 12.25, 1.0]}, "south": {"texture": "#art", "uv": [12.3125, 0.0, 12.4375, 1.0]}, "west": {"texture": "#art", "uv": [12.5, 0.0, 12.9375, 1.0]}}},
+    {"name": "shaft-1-left0", "from": [4.5, 0, 2.5], "to": [4.5, 16, 4.5], "faces": {"west": {"texture": "#art", "uv": [13.0, 0.0, 13.125, 1.0]}}},
+    {"name": "shaft-1-left9", "from": [4.5, 0, 11.5], "to": [4.5, 16, 13.5], "faces": {"west": {"texture": "#art", "uv": [13.1875, 0.0, 13.3125, 1.0]}}},
+    {"name": "shaft-1-right", "from": [11.5, 0, 4.5], "to": [13.5, 16, 11.5], "faces": {"north": {"texture": "#art", "uv": [13.375, 0.0, 13.5, 1.0]}, "east": {"texture": "#art", "uv": [13.5625, 0.0, 14.0, 1.0]}, "south": {"texture": "#art", "uv": [14.0625, 0.0, 14.1875, 1.0]}}},
+    {"name": "shaft-1-right0", "from": [11.5, 0, 2.5], "to": [11.5, 16, 4.5], "faces": {"east": {"texture": "#art", "uv": [14.25, 0.0, 14.375, 1.0]}}},
+    {"name": "shaft-1-right9", "from": [11.5, 0, 11.5], "to": [11.5, 16, 13.5], "faces": {"east": {"texture": "#art", "uv": [14.4375, 0.0, 14.5625, 1.0]}}}
+  ]
+}

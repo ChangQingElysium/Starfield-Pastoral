@@ -55,6 +55,8 @@ final class WorldRewardStorage {
     private static final byte[] STATUE = StoredWorldRewards.ITEM.getBytes(StandardCharsets.US_ASCII);
     private static final byte[] PENDANT = StoredWorldRewards.PENDANT.getBytes(StandardCharsets.US_ASCII);
 
+    private static final byte[] RARECROW = StoredWorldRewards.RARECROW_PREFIX.getBytes(StandardCharsets.US_ASCII);
+
     private void region(ResourceKey<Level> level, boolean entityFile, Path path) throws IOException {
         var name = REGION.matcher(path.getFileName().toString());
         if (!name.matches()) return;
@@ -100,13 +102,14 @@ final class WorldRewardStorage {
 
     private static boolean mentionsReward(InputStream input) throws IOException {
         byte[] buffer = new byte[8192];
-        int statue = 0, pendant = 0;
+        int statue = 0, pendant = 0, rarecrow = 0;
         for (int count; (count = input.read(buffer)) != -1;) {
             for (int i = 0; i < count; i++) {
                 byte value = buffer[i];
                 statue = value == STATUE[statue] ? statue + 1 : value == STATUE[0] ? 1 : 0;
                 pendant = value == PENDANT[pendant] ? pendant + 1 : value == PENDANT[0] ? 1 : 0;
-                if (statue == STATUE.length || pendant == PENDANT.length) return true;
+                rarecrow = value == RARECROW[rarecrow] ? rarecrow + 1 : value == RARECROW[0] ? 1 : 0;
+                if (statue == STATUE.length || pendant == PENDANT.length || rarecrow == RARECROW.length) return true;
             }
         }
         return false;
@@ -118,6 +121,10 @@ final class WorldRewardStorage {
         tag.remove("Passengers");
         var held = new StoredWorldRewards();
         held.stacks(tag);
+        if (held.rarecrows() != 0) {
+            var position = tag.getList("Pos", Tag.TAG_DOUBLE);
+            held.locateRarecrows(net.minecraft.core.BlockPos.containing(position.getDouble(0), position.getDouble(1), position.getDouble(2)), held.rarecrows());
+        }
         if (held.any() && tag.hasUUID("UUID")) entities.put(tag.getUUID("UUID"), new Held(place, held));
         for (var passenger : passengers) storedEntity(place, (CompoundTag) passenger);
     }

@@ -393,8 +393,12 @@ public final class EventCommandFactory {
             };
             case "leo_shore_fish" -> new EventCommand() {
                 @Override public void start(com.stardew.craft.cutscene.runtime.EventPlayer player) {
+                    // Optional "anchor": coordinates are offsets from that anchor's origin (zero when unset).
+                    String anchor = getString(obj, "anchor", null);
                     com.stardew.craft.client.gingerisland.LeoShoreFish.start(
-                            obj.get("x").getAsDouble(), obj.get("y").getAsDouble(), obj.get("z").getAsDouble());
+                            obj.get("x").getAsDouble() + com.stardew.craft.cutscene.runtime.CutsceneAnchorRegistry.offsetX(anchor),
+                            obj.get("y").getAsDouble() + com.stardew.craft.cutscene.runtime.CutsceneAnchorRegistry.offsetY(anchor),
+                            obj.get("z").getAsDouble() + com.stardew.craft.cutscene.runtime.CutsceneAnchorRegistry.offsetZ(anchor));
                 }
                 @Override public void tick(com.stardew.craft.cutscene.runtime.EventPlayer player) {}
                 @Override public boolean isComplete() { return true; }
@@ -455,6 +459,7 @@ public final class EventCommandFactory {
 
             // ── Layer 2: new commands ──
 
+            case "raccoon_family_song" -> new com.stardew.craft.forest.RaccoonFamilySong();
             case "music"         -> new MusicCommand(obj.get("track").getAsString(), getBool(obj, "loop", true));
             case "stop_music"    -> new StopMusicCommand();
             case "spring_onion_demo" -> new SpringOnionDemoCommand(
@@ -624,7 +629,8 @@ public final class EventCommandFactory {
                     getDouble(obj, "y", 0),
                     getDouble(obj, "z", 0),
                     getFloat(obj, "scale", 0.98F),
-                    getFloat(obj, "yaw", 0.0F), getInt(obj, "custom_model_data", 0)
+                    getFloat(obj, "yaw", 0.0F), getInt(obj, "custom_model_data", 0),
+                    getString(obj, "anchor", null)
             );
             case "text_above_head", "textAboveHead" -> new TextAboveHeadCommand(
                     obj.get("actor").getAsString(),

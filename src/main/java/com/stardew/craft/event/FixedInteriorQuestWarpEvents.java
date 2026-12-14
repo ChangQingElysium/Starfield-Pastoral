@@ -1,5 +1,6 @@
 package com.stardew.craft.event;
 
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.interior.InteriorRegionRegistry;
@@ -7,7 +8,6 @@ import com.stardew.craft.quest.StardewQuestEvents;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
-import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.event.server.ServerStoppingEvent;
 import com.stardew.craft.port.net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
@@ -17,7 +17,7 @@ import java.util.UUID;
 
 @EventBusSubscriber(modid = StardewCraft.MODID)
 public final class FixedInteriorQuestWarpEvents {
-    private static final Map<UUID, String> LAST_FIXED_INTERIOR = new HashMap<>();
+    private static final Map<UUID, String> LAST_FIXED_INTERIOR = PlayerScopedState.track("FixedInteriorQuestWarpEvents.LAST_FIXED_INTERIOR", new HashMap<>());
 
     private FixedInteriorQuestWarpEvents() {
     }
@@ -53,11 +53,6 @@ public final class FixedInteriorQuestWarpEvents {
                 StardewQuestEvents.fireWarped(player, alias);
             }
         }
-    }
-
-    @SubscribeEvent
-    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        LAST_FIXED_INTERIOR.remove(event.getEntity().getUUID());
     }
 
     @SubscribeEvent

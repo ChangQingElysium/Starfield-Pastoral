@@ -115,11 +115,14 @@ public class IncubatorBlockEntityRenderer implements BlockEntityRenderer<Incubat
         renderPart(be, pose, buffer, STRAW_BACK, -delayedPitch * .2f + delayedRoll * .12f,
             0, .75, light, overlay);
         if (be.hasInput()) {
+            // Rest the shell on its side in the hollow; both shell paths share this pivot.
+            pose.translate(.5, 22.5 / 16, .5);
+            pose.mulPose(Axis.ZP.rotationDegrees(-28));
+            pose.translate(-.5, -26.0 / 16, -.5);
             var shell = LivestockProductArt.forStack(be.getInput());
             if (shell == null) {
                 renderPart(be, pose, buffer, EGG, pitch, roll, .5, light, overlay);
             } else {
-                // The straw rocks around pixel 26. The base of the shell sits one pixel lower.
                 pose.pushPose();
                 pose.translate(.5, 26.0 / 16, .5);
                 pose.mulPose(Axis.XP.rotationDegrees(pitch));

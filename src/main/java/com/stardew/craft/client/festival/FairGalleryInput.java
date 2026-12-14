@@ -2,7 +2,7 @@ package com.stardew.craft.client.festival;
 
 import com.stardew.craft.client.slingshot.SlingshotRenderer;
 import com.stardew.craft.item.ModItems;
-import com.stardew.craft.item.weapon.SlingshotItem;
+import com.stardew.craft.client.slingshot.SlingshotPose;
 import com.stardew.craft.network.payload.FairSlingshotGameActionPayload;
 import com.stardew.craft.network.payload.FairGalleryPosePayload;
 import com.stardew.craft.client.sound.StardewMusicManager;
@@ -23,36 +23,60 @@ import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
 @EventBusSubscriber(modid="stardewcraft",value=Dist.CLIENT)
 public final class FairGalleryInput {
     private static boolean active;
-    private static int start=-1;
+    private static Shot local = Shot.REST;
     private FairGalleryInput() {}
-    private static final Map<Integer, Long> poses = new HashMap<>();
+    private static final Map<Integer, Shot> poses = new HashMap<>();
     private static int countdown;
+
+    private record Shot(long start, long release) {
+        static final Shot REST = new Shot(-1, -1);
+
+        boolean drawing() {
+            return start >= 0 && release < 0;
+        }
+
+        Shot released(long tick) {
+            return drawing() ? new Shot(start, tick) : this;
+        }
+
+        SlingshotPose sample(long tick, float partial) {
+            if (start < 0) return SlingshotPose.REST;
+            if (drawing()) return SlingshotPose.drawing(tick - start + partial);
+            return SlingshotPose.released(release - start, tick - release + partial);
+        }
+    }
 
     public static void pose(FairGalleryPosePayload data) {
         var level = Minecraft.getInstance().level;
-        if (data.pose() == FairGalleryPosePayload.FINISHED || level == null) poses.remove(data.playerId());
-        else poses.put(data.playerId(), data.pose() == FairGalleryPosePayload.DRAWING ? level.getGameTime() : -1L);
+        if (data.pose() == FairGalleryPosePayload.FINISHED || level == null) {
+            poses.remove(data.playerId());
+        } else if (data.pose() == FairGalleryPosePayload.DRAWING) {
+            poses.put(data.playerId(), new Shot(level.getGameTime(), -1));
+        } else {
+            poses.put(data.playerId(), poses.getOrDefault(data.playerId(), Shot.REST).released(level.getGameTime()));
+        }
     }
 
     public static boolean holding(LivingEntity player) {
         return player == Minecraft.getInstance().player ? active : poses.containsKey(player.getId());
     }
 
+    private static Shot shot(LivingEntity player) {
+        return player == Minecraft.getInstance().player ? local : poses.getOrDefault(player.getId(), Shot.REST);
+    }
+
     public static boolean drawing(LivingEntity player) {
-        return player == Minecraft.getInstance().player ? active && start >= 0 : poses.getOrDefault(player.getId(), -1L) >= 0;
+        return shot(player).drawing();
     }
 
     public static float drawAmount(LivingEntity player, float partial) {
-        if (!drawing(player)) return 0;
-        long elapsed = player == Minecraft.getInstance().player ? player.tickCount - start
-                : player.level().getGameTime() - poses.get(player.getId());
-        return com.stardew.craft.port.PortJava.clamp((elapsed + partial) / SlingshotItem.CHARGE_TICKS, 0, 1);
+        return shot(player).sample(player.level().getGameTime(), partial).draw();
     }
 
     public static void setActive(boolean value) {
         if (active && !value) StardewMusicManager.playForCutscene(ModSounds.MUSIC_FALL_FEST.get());
         active = value;
-        start = -1;
+        local = Shot.REST;
         if (value) {
             countdown = 20;
             StardewMusicManager.stopForCutsceneSilence();
@@ -63,8 +87,8 @@ public final class FairGalleryInput {
     @SubscribeEvent public static void interact(InputEvent.InteractionKeyMappingTriggered event) {
         if (!active || Minecraft.getInstance().player==null) return;
         event.setSwingHand(false);event.setCanceled(true);
-        if (event.isUseItem() && start<0) {
-            start=Minecraft.getInstance().player.tickCount;
+        if (event.isUseItem() && !local.drawing()) {
+            local = new Shot(Minecraft.getInstance().player.level().getGameTime(), -1);
             action(FairSlingshotGameActionPayload.DRAW);
         }
     }
@@ -72,8 +96,9 @@ public final class FairGalleryInput {
         var mc=Minecraft.getInstance();
         if(!active || mc.player==null) return;
         if (countdown > 0 && --countdown == 0) StardewMusicManager.playForCutscene(ModSounds.MUSIC_TICK_TOCK.get());
-        if(start>=0 && !mc.options.keyUse.isDown()) {
-            action(FairSlingshotGameActionPayload.RELEASE);start=-1;
+        if(local.drawing() && !mc.options.keyUse.isDown()) {
+            local = local.released(mc.player.level().getGameTime());
+            action(FairSlingshotGameActionPayload.RELEASE);
         }
     }
     @SubscribeEvent public static void openScreen(ScreenEvent.Opening event) {
@@ -85,7 +110,7 @@ public final class FairGalleryInput {
 
     @SubscribeEvent public static void disconnect(ClientPlayerNetworkEvent.LoggingOut event) {
         active = false;
-        start = -1;
+        local = Shot.REST;
         poses.clear();
     }
     @SubscribeEvent public static void leave(net.minecraftforge.event.entity.EntityLeaveLevelEvent event) {
@@ -98,11 +123,12 @@ public final class FairGalleryInput {
         event.setCanceled(true);
         if(event.getHand()!=InteractionHand.MAIN_HAND) return;
         boolean left=p.getMainArm()==HumanoidArm.LEFT;
-        float draw = drawAmount(p, event.getPartialTick());
+        var motion = local.sample(p.level().getGameTime(), event.getPartialTick());
         var pose=event.getPoseStack();pose.pushPose();
-        pose.translate((left?-1:1)*(.4-.12*draw),-.38+.06*draw,-.75);
+        pose.translate((left?-1:1)*.4,-.38,-.75);
+        SlingshotRenderer.aim(pose, p.getMainArm(), motion);
         SlingshotRenderer.renderHeld(p,ModItems.SLINGSHOT.toStack(),left ? ItemDisplayContext.FIRST_PERSON_LEFT_HAND : ItemDisplayContext.FIRST_PERSON_RIGHT_HAND,
-                left,pose,event.getMultiBufferSource(),event.getPackedLight(),draw,start>=0,ModItems.STONE.toStack());
+                left,pose,event.getMultiBufferSource(),event.getPackedLight(),motion.draw(),local.drawing(),ModItems.STONE.toStack());
         pose.popPose();
     }
 }

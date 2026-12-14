@@ -4,8 +4,8 @@ import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.internal.farm.StardewFarmLayoutRegistry;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.decor.BedDecorBlock;
+import com.stardew.craft.block.decor.DaylightWindow;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
-import com.stardew.craft.block.decor.MapDecorWallStaticBlock;
 import com.stardew.craft.block.utility.WallpaperBlock;
 import com.stardew.craft.building.runtime.BuildingProtection;
 import com.stardew.craft.building.runtime.PrefabDefinitions;
@@ -13,7 +13,6 @@ import com.stardew.craft.world.StructureLighting;
 import java.io.IOException;
 import java.util.*;
 import net.minecraft.core.BlockPos;
-import com.stardew.craft.block.decor.MapDecorCeilingStaticBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.*;
@@ -442,6 +441,67 @@ final class FarmhouseFloorPlan {
         return expected.saveWithoutMetadata().equals(live.saveWithoutMetadata());
     }
 
+    private static Block windowFinish(FarmInstance farm, Direction facing) {
+        var layout = farm.getFarmLayoutId();
+        if (layout.equals(StardewFarmLayoutRegistry.builtinId(FarmType.FOREST))) return ModBlocks.CARVED_WINDOW.get();
+        if (layout.equals(StardewFarmLayoutRegistry.builtinId(FarmType.HILLTOP))) return ModBlocks.METAL_WINDOW.get();
+        if (layout.equals(StardewFarmLayoutRegistry.builtinId(FarmType.RIVERLAND))) return ModBlocks.PORTHOLE.get();
+        if (layout.equals(StardewFarmLayoutRegistry.builtinId(FarmType.WILDERNESS)))
+            return facing == Direction.EAST ? ModBlocks.BOARDED_WINDOW.get() : ModBlocks.ORNATE_WINDOW.get();
+        return ModBlocks.SHOP_WINDOW_1.get();
+    }
+
+    /** Refinish the stock four-sided window layout in place, leaving moved or removed furniture alone. */
+    static boolean finishStockWindows(ServerLevel level, FarmInstance farm, int tier, int flags) {
+        if (!read(level)) return false;
+        var stock = ModBlocks.SHOP_WINDOW_1.get();
+        if (windowFinish(farm, Direction.SOUTH) == stock) return true;
+        var layout = plan(tier, flags);
+        var edits = new ArrayList<Edit>();
+        for (var entry : layout.entrySet()) {
+            var original = entry.getValue().state();
+            var root = entry.getKey();
+            if (!original.is(stock) || original.getValue(MapDecorStaticBlock.PART) != MapDecorStaticBlock.Part.MAIN) continue;
+            var upper = layout.get(root.above());
+            if (upper == null || !upper.state().is(stock)) continue;
+            var at = FarmhouseInterior.position(farm, root);
+            if (!level.hasChunkAt(at)) return false;
+            var rotation = FarmhouseInterior.rotation(farm);
+            var worldState = original.rotate(rotation);
+            if (!isStockWindow(level.getBlockState(at), worldState)
+                    || !isStockWindow(level.getBlockState(at.above()), upper.state().rotate(rotation))) continue;
+            var facing = original.getValue(MapDecorStaticBlock.FACING);
+            var window = (MapDecorStaticBlock) windowFinish(farm, facing);
+            var state = window.defaultBlockState().setValue(MapDecorStaticBlock.FACING, rotation.rotate(facing));
+            if (state.hasProperty(DaylightWindow.NIGHT))
+                state = state.setValue(DaylightWindow.NIGHT, level.getBlockState(at).getValue(DaylightWindow.NIGHT));
+            edits.add(new Edit(at, new Cell(state, new CompoundTag())));
+            boolean tall = window.placementPositions(at, rotation.rotate(facing)).contains(at.above());
+            edits.add(new Edit(at.above(), tall
+                    ? new Cell(window.displayStateAt(state, BlockPos.ZERO.above()), new CompoundTag()) : AIR));
+        }
+        BuildingProtection.internal(() -> edits.forEach(edit -> placeCell(level, edit)));
+        if (!edits.isEmpty()) StructureLighting.afterPlacement(level, edits.stream().map(edit -> new ChunkPos(edit.pos())));
+        return true;
+    }
+
+    private static boolean isStockWindow(BlockState actual, BlockState expected) {
+        return actual.is(expected.getBlock()) && actual.setValue(DaylightWindow.NIGHT, false) == expected;
+    }
+
+    private static boolean matchesWindowFinish(ServerLevel level, FarmInstance farm, BlockPos pos, Cell original) {
+        if (!original.state().is(ModBlocks.SHOP_WINDOW_1.get())) return false;
+        var facing = original.state().getValue(MapDecorStaticBlock.FACING);
+        var localFacing = farm.westFacingHouse() ? facing.getCounterClockWise() : facing;
+        var block = (MapDecorStaticBlock) windowFinish(farm, localFacing);
+        var state = block.defaultBlockState().setValue(MapDecorStaticBlock.FACING, facing);
+        if (original.state().getValue(MapDecorStaticBlock.PART) == MapDecorStaticBlock.Part.EXTENSION) {
+            if (!block.placementPositions(pos.below(), facing).contains(pos)) return false;
+            state = block.displayStateAt(state, BlockPos.ZERO.above());
+        }
+        return mayReplace(level, pos, new Cell(state, new CompoundTag()));
+    }
+
     static boolean apply(ServerLevel level, FarmInstance farm, int from, int to, boolean write) {
         int flags = FarmhouseUpgrades.get(level.getServer()).renovations(farm.getInstanceId());
         return apply(level, farm, from, flags, to, flags, write);
@@ -772,7 +832,7 @@ final class FarmhouseFloorPlan {
                     after = AIR;
             }
             if (actual==after.state()) continue;
-            if (!mayReplace(level,pos,before)) {
+            if (!mayReplace(level,pos,before) && (cabin != null || !matchesWindowFinish(level,farm,pos,before))) {
                 // An expansion can retire a wall or fitting without removing the resident's
                 // replacement. A required new fixture still needs its actual placement cell.
                 if (from >= 0 && to > from && !migrating && after.state().isAir()) continue;
@@ -784,14 +844,9 @@ final class FarmhouseFloorPlan {
             edits.add(new Edit(pos,after));
         }
         if (!write) return true;
-        // A wall or ceiling attachment can break when a neighbouring fitting updates before its support exists.
-        // Finish the supports first, then attached anchors, then furniture extensions.
-        edits.sort(Comparator.comparingInt(edit -> {
-            BlockState state = edit.target().state();
-            if (isExtension(state)) return 2;
-            return state.getBlock() instanceof MapDecorWallStaticBlock
-                    || state.getBlock() instanceof MapDecorCeilingStaticBlock ? 1 : 0;
-        }));
+        // An adjoining table refreshes its neighbours on placement. Write furniture extensions
+        // after their anchors even where the previous resident's furniture had a different footprint.
+        edits.sort(Comparator.comparingInt(edit -> placementOrder(edit.target().state())));
         var undo = new ArrayList<Edit>(edits.size());
         boolean[] completed = {false};
         BuildingProtection.internal(() -> {
@@ -826,7 +881,7 @@ final class FarmhouseFloorPlan {
     static boolean installCabin(ServerLevel level, FarmInstance farm, CabinRoom room) {
         if (!read(level)) throw new IllegalStateException("Cabin needs the furnished starter farmhouse");
         var edits = new ArrayList<Edit>();
-        for (var entry : com.stardew.craft.port.PortJava.getFirst(layouts).entrySet()) {
+        for (var entry : layouts.get(0).entrySet()) {
             var local = entry.getKey();
             var pos = room.origin().offset(local);
             var cell = entry.getValue();
@@ -840,8 +895,8 @@ final class FarmhouseFloorPlan {
             if (!actual.isAir()) return false;
             edits.add(new Edit(pos,cell));
         }
-        if (!level.getEntities((Entity)null, net.minecraft.world.phys.AABB.of(net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(room.bounds().min(), room.bounds().maxInclusive())), Entity::isAlive).isEmpty()) return false;
-        edits.sort(Comparator.comparing(edit -> isExtension(edit.target().state())));
+        if (!level.getEntities((Entity)null, new AABB(room.bounds().min(), room.bounds().maxInclusive().offset(1, 1, 1)), Entity::isAlive).isEmpty()) return false;
+        edits.sort(Comparator.comparingInt(edit -> placementOrder(edit.target().state())));
         BuildingProtection.internal(() -> {
             try {
                 edits.forEach(edit -> placeCell(level,edit));
@@ -859,7 +914,7 @@ final class FarmhouseFloorPlan {
         var bounds = room.bounds();
         if (!read(level)) return null;
         for (var pos : BlockPos.betweenClosed(bounds.min(), bounds.maxInclusive())) level.getChunkAt(pos);
-        if (!level.getEntities((Entity)null, net.minecraft.world.phys.AABB.of(net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(bounds.min(), bounds.maxInclusive())), Entity::isAlive).isEmpty()) return null;
+        if (!level.getEntities((Entity)null, new AABB(bounds.min(), bounds.maxInclusive().offset(1, 1, 1)), Entity::isAlive).isEmpty()) return null;
         var floors = com.stardew.craft.floor.SurfaceFloorData.get(level);
         var cells = new ArrayList<BlockPos>();
         var stock = new HashMap<>(plan(room.tier(),room.flags()));
@@ -876,6 +931,13 @@ final class FarmhouseFloorPlan {
             if (!level.getBlockState(pos).isAir()) cells.add(pos.immutable());
         }
         return cells;
+    }
+
+    // PORT(1.20.1): a wall-mounted fitting placed before its wall is dropped by the shape update of a
+    // neighbouring wall restored with UPDATE_CLIENTS. Place walls and floors, then wall fittings, then extensions.
+    private static int placementOrder(BlockState state) {
+        if (isExtension(state)) return 2;
+        return state.getBlock() instanceof com.stardew.craft.block.decor.MapDecorWallStaticBlock ? 1 : 0;
     }
 
     private static boolean isExtension(BlockState state) {

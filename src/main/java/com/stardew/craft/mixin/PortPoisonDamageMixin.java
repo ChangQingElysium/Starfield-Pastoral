@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
- * PORT(1.20.1): NeoForge 21.1 replaces {@code DamageSources#magic()} in the poison effect tick with the
+ * PORT(1.20.1): MinecraftForge 21.1 replaces {@code DamageSources#magic()} in the poison effect tick with the
  * {@code neoforge:poison} damage type (see {@link PortDamageTypes}). In 1.20.1 the poison branch is the first
  * {@code magic()} call of {@code MobEffect#applyEffectTick} (the second one is instant harming/healing).
  */

@@ -54,6 +54,7 @@ public final class PetInitialAdoptionGameTests {
                 PetInitialAdoption.poll(player); h.assertTrue(offers.size() == 1, "Login repeatedly reopened the form");
                 var stale = com.stardew.craft.port.PortJava.getLast(offers).getUUID("Nonce");
                 PetInitialAdoption.logout(new PlayerEvent.PlayerLoggedOutEvent(player));
+                com.stardew.craft.server.PlayerScopedState.onPlayerLoggedOut(new PlayerEvent.PlayerLoggedOutEvent(player));
                 h.assertTrue(PetInitialAdoption.needed(player), "Closing without choosing lost the free pet");
                 // The bowl page now delegates its initial-choice button to this entry; its full block interaction is covered separately.
                 PetManagement.openInitial(player);
@@ -112,7 +113,7 @@ public final class PetInitialAdoptionGameTests {
     private static PetActionPayload request(UUID nonce, String value) { return new PetActionPayload(nonce, new UUID(0, 0), "initial", value, BlockPos.ZERO); }
     private static void cleanup(ServerPlayer player) {
         PetInitialAdoption.logout(new PlayerEvent.PlayerLoggedOutEvent(player));
-        StardewTimePauseService.onPlayerLogout(new PlayerEvent.PlayerLoggedOutEvent(player)); player.discard();
+        com.stardew.craft.server.PlayerScopedState.onPlayerLoggedOut(new PlayerEvent.PlayerLoggedOutEvent(player)); player.discard();
     }
     static ServerPlayer player(GameTestHelper h, String name, List<CompoundTag> offers) {
         var server = h.getLevel().getServer();

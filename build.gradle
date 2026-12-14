@@ -85,6 +85,13 @@ mixin {
     config "${mod_id}.mixins.json"
 }
 
+// The 0.7.0 sources no longer compile inside the 3 GiB Gradle JVM: javac and the
+// Mixin annotation processor run out of heap. Compile in a forked JVM instead.
+tasks.withType(JavaCompile).configureEach {
+    options.fork = true
+    options.forkOptions.memoryMaximumSize = '5g'
+}
+
 // MixinGradle 0.7 generates these AP side outputs in doFirst/doLast, but does
 // not declare them for JavaCompile's build cache. Restore both the AP files
 // and the renamed refmap used by the slim and install jars on cache hits.

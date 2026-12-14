@@ -53,6 +53,42 @@ public final class WillyInvitationGameTests {
     @GameTest(templateNamespace = "stardewcraft_willy_dock", template = "empty")
     public static void jojaInvitation(GameTestHelper h) throws Exception { route(h, true); }
 
+    @GameTest(template = "empty")
+    public static void progressCommandUnlocksOnlyTheSelectedFarm(GameTestHelper h) throws Exception {
+        var level = h.getLevel();
+        var owner = new Reader(level, "ProgressOwner");
+        var other = new Reader(level, "ProgressOther");
+        var farms = FarmInstanceRegistry.get(level.getServer());
+        farms.createFarm(owner.getUUID(), "Progress", "Progress", FarmType.STANDARD);
+        farms.createFarm(other.getUUID(), "Other", "Other", FarmType.STANDARD);
+        var dispatcher = new com.mojang.brigadier.CommandDispatcher<net.minecraft.commands.CommandSourceStack>();
+        com.stardew.craft.command.ProgressCommand.register(dispatcher);
+        var source = owner.createCommandSourceStack().withSuppressedOutput();
+        try {
+            try {
+                dispatcher.execute("stardew progress unlock ginger_island", source.withPermission(0));
+                h.fail("Non-operator could unlock progress");
+            } catch (com.mojang.brigadier.exceptions.CommandSyntaxException denied) {
+                h.assertTrue(!WillyDockService.fixed(owner), "Denied command changed dock progress");
+            }
+            var operator = source.withPermission(2);
+            h.assertTrue(dispatcher.execute("stardew progress unlock ginger_island", operator) == 1
+                    && WillyDockService.fixed(owner) && WillyInvitation.canEnter(owner)
+                    && !WillyDockService.fixed(other) && !WillyInvitation.canEnter(other),
+                    "Ginger Island command must unlock the invitation and boat for one farm");
+            h.assertTrue(!CCStoryFlags.farmHasFlag(owner, CCStoryFlags.CC_IS_COMPLETE),
+                    "Island access completed the Community Center story");
+            h.assertTrue(dispatcher.execute("stardew progress unlock quarry", operator) == 1
+                    && com.stardew.craft.communitycenter.quarry.QuarryBridge.open(owner)
+                    && !com.stardew.craft.communitycenter.quarry.QuarryBridge.open(other),
+                    "Quarry unlock did not use farm progress");
+        } finally {
+            farms.deleteFarm(owner.getUUID());
+            farms.deleteFarm(other.getUUID());
+        }
+        h.succeed();
+    }
+
     private static final class Reader extends FakePlayer {
         OpenMailPayload opened;
         ServerLevel entered;

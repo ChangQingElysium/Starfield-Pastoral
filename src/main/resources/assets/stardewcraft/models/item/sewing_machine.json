@@ -1,22 +1,20 @@
 {
   "parent": "stardewcraft:block/utility/sewing_machine",
-  "display": {
+  "loader": "forge:separate_transforms",
+  "gui_light": "front",
+  "textures": {
+    "particle": "minecraft:block/stripped_mangrove_log"
+  },
+  "base": {
+    "parent": "stardewcraft:block/utility/sewing_machine"
+  },
+  "perspectives": {
     "gui": {
-      "rotation": [
-        27,
-        153,
-        0
-      ],
-      "translation": [
-        0,
-        -1,
-        0
-      ],
-      "scale": [
-        0.62,
-        0.62,
-        0.62
-      ]
+      "parent": "minecraft:item/generated",
+      "loader": "forge:item_layers",
+      "textures": {
+        "layer0": "stardewcraft:item/utility/sewing_machine"
+      }
     }
   }
 }

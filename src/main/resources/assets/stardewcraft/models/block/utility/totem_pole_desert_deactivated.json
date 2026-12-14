@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/utility/totem_pole_desert_warp",
+  "textures": {
+    "stone": "stardewcraft:block/utility/totem_pole_desert_deactivated"
+  }
+}

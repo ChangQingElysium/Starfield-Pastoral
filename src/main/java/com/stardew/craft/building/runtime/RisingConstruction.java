@@ -25,15 +25,36 @@ public final class RisingConstruction {
         var marker=new CompoundTag();marker.putUUID("Building",record.id());marker.putLong("Position",pos.asLong());marker.putLong("Start",level.getGameTime());marker.put("State",NbtUtils.writeBlockState(state));display.getPersistentData().put(MARKER,marker);
         level.addFreshEntity(display);
     }
-    private static java.util.List<net.minecraft.world.entity.Entity> snapshot(ServerLevel level){
-        var list=new java.util.ArrayList<net.minecraft.world.entity.Entity>();level.getAllEntities().forEach(list::add);return list;
+    /**
+     * Rising displays currently loaded in each level. Every display that can carry the marker passes
+     * through EntityJoinLevelEvent (fresh spawn or chunk load) and leaves through EntityLeaveLevelEvent
+     * (discard or unload), so this holds exactly the marked displays level.getAllEntities() would yield,
+     * without walking every loaded entity each tick.
+     */
+    private static final java.util.Map<net.minecraft.resources.ResourceKey<net.minecraft.world.level.Level>,java.util.Set<Display.BlockDisplay>> LOADED=new java.util.HashMap<>();
+    static void track(net.minecraftforge.event.entity.EntityJoinLevelEvent event){
+        if(event.isCanceled() || !(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Display.BlockDisplay display))return;
+        if(!display.getPersistentData().contains(MARKER))return;
+        LOADED.computeIfAbsent(level.dimension(),key->new java.util.LinkedHashSet<>()).add(display);
+    }
+    static void untrack(net.minecraftforge.event.entity.EntityLeaveLevelEvent event){
+        if(!(event.getLevel() instanceof ServerLevel level) || !(event.getEntity() instanceof Display.BlockDisplay display))return;
+        var set=LOADED.get(level.dimension());if(set!=null && set.remove(display) && set.isEmpty())LOADED.remove(level.dimension());
+    }
+    static void reset(){LOADED.clear();}
+    private static java.util.List<Display.BlockDisplay> snapshot(ServerLevel level){
+        var set=LOADED.get(level.dimension());if(set==null)return java.util.List.of();
+        var list=new java.util.ArrayList<Display.BlockDisplay>(set.size());
+        for(var display:set)if(!display.isRemoved() && display.level()==level)list.add(display);
+        return list;
     }
     public static void clear(ServerLevel level,java.util.UUID building){
-        for(var entity:snapshot(level))if(entity instanceof Display.BlockDisplay){var tag=entity.getPersistentData().getCompound(MARKER);if(tag.hasUUID("Building") && tag.getUUID("Building").equals(building))entity.discard();}
+        for(var entity:snapshot(level)){var tag=entity.getPersistentData().getCompound(MARKER);if(tag.hasUUID("Building") && tag.getUUID("Building").equals(building))entity.discard();}
     }
     public static void tick(ServerLevel level){
+        if(!LOADED.containsKey(level.dimension()))return;
         var data=BuildingWorldData.peek(level.getServer());if(data==null)return;
-        for(var entity:snapshot(level))if(entity instanceof Display.BlockDisplay display){
+        for(var display:snapshot(level)){
             var tag=display.getPersistentData().getCompound(MARKER);if(!tag.hasUUID("Building"))continue;
             var building=data.find(tag.getUUID("Building"));if(building==null || building.phase()!=BuildingRecord.Phase.CONSTRUCTING && building.phase()!=BuildingRecord.Phase.UPGRADING){display.discard();continue;}
             var pos=BlockPos.of(tag.getLong("Position"));long age=level.getGameTime()-tag.getLong("Start");

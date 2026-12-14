@@ -15,10 +15,14 @@ public record SpouseResidence(FarmInstance farm, BuildingRecord building, CabinR
     public static SpouseResidence main(FarmInstance farm) { return new SpouseResidence(farm,null,null); }
 
     public static SpouseResidence of(ServerLevel level, String npc) {
+        return of(level, npc, true);
+    }
+
+    public static SpouseResidence of(ServerLevel level, String npc, boolean bindHome) {
         var friendships = NpcFriendshipDataManager.get(level);
         var spouse = friendships.spouseOwner(npc);
         if (spouse == null) return null;
-        var farm = friendships.marriageFarm(level,spouse,npc);
+        var farm = friendships.marriageFarm(level, spouse, npc, bindHome);
         return ofResident(level, farm, spouse);
     }
 
@@ -72,6 +76,11 @@ public record SpouseResidence(FarmInstance farm, BuildingRecord building, CabinR
     public BlockPos porch() {
         var door = cabin == null ? farm.farmhouseFrontDoor() : CabinRoom.outside(building);
         return door.relative(porchFacing());
+    }
+    /** The porch cell, or null while the farmhouse front door cannot be resolved (an uninitialized or unsupported farm). */
+    public BlockPos porchOrNull() {
+        var door = cabin == null ? farm.farmhouseFrontDoor() : CabinRoom.outside(building);
+        return door == null ? null : door.relative(porchFacing());
     }
     public Direction porchFacing() {
         return cabin == null ? (farm.westFacingHouse() ? Direction.WEST : Direction.SOUTH) : building.facing();

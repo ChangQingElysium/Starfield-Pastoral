@@ -157,7 +157,8 @@ public final class JojaMembershipGameTests {
                 reader.answer(MorrisService.NODE_DISMISS);
                 helper.assertTrue(reader.money() == 5000, "Declining charged money");
                 helper.assertTrue(!reader.data().hasMailFlagForTomorrow(CCStoryFlags.JOJA_MEMBER), "Declining scheduled membership");
-                helper.assertTrue(!NpcInteractionService.isDialogueMovementLocked("morris"), "Decline retained dialogue lock");
+                // The lock count is shared by every conversation with Morris, including parallel tests in this batch.
+                helper.assertTrue(!NpcInteractionService.isInNpcDialogue(reader.player), "Decline retained dialogue lock");
             }
         }
         helper.succeed();

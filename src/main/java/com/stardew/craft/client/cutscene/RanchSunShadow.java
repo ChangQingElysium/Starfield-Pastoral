@@ -15,12 +15,12 @@ import java.awt.Color;
 import java.awt.Graphics2D;
 import java.awt.image.BufferedImage;
 
+/** Project the posed models onto the barn floor as soft contact shadows under one key light. */
 import com.stardew.craft.port.PortVertex;
-/** Project the posed models onto the level ranch floor using a single afternoon key light. */
 final class RanchSunShadow {
     private static final int SIZE=192;
     private static final int BLOCKS=12;
-    private static final int LEFT=-86, NORTH=20;
+    private static final int LEFT=-81, NORTH=10;
     private static final ResourceLocation ID=new ResourceLocation("stardewcraft","dynamic/haley_ranch_shadows");
     private static DynamicTexture texture;
     private static int lastTick=-1;
@@ -91,11 +91,8 @@ final class RanchSunShadow {
             int adjacent=raster.getSample(x-1,z,0)+raster.getSample(x+1,z,0)
                     +raster.getSample(x,z-1,0)+raster.getSample(x,z+1,0);
             double shadow=(center*4+adjacent)/(8.0*255)*.43;
-            // Daylight enters through the open side of the barn. The roof shades the rear stalls.
-            double floorX=LEFT+(double)x*BLOCKS/SIZE, floorZ=NORTH+(double)z*BLOCKS/SIZE;
-            double sun=net.minecraft.util.Mth.smoothstep(com.stardew.craft.port.PortJava.clamp(
-                    (floorZ-22.4-(floorX+84)*.33)/1.1,0,1))*.22;
-            double lit=sun*(1-shadow), alpha=shadow+lit;
+            // The bay of Marnie's barn is roofed, so the floor only receives the contact shadow.
+            double lit=0, alpha=shadow;
             if (alpha==0) {pixels.setPixelRGBA(x,z,0);continue;}
             int r=(int)((255*lit+44*shadow)/alpha), g=(int)((196*lit+39*shadow)/alpha);
             int b=(int)((107*lit+50*shadow)/alpha);

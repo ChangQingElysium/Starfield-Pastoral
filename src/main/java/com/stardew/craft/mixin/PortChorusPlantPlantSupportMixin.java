@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** PORT(1.20.1): NeoForge 1.21.1 soil TriState hook in {@code ChorusPlantBlock} connections and survival. */
+/** PORT(1.20.1): MinecraftForge 1.21.1 soil TriState hook in {@code ChorusPlantBlock} connections and survival. */
 @Mixin(ChorusPlantBlock.class)
 public abstract class PortChorusPlantPlantSupportMixin {
     /** 1.21.1 {@code getStateWithConnections}: DOWN also connects to a soil that answers TRUE. */
@@ -34,7 +34,7 @@ public abstract class PortChorusPlantPlantSupportMixin {
                 ((Block) (Object) this).defaultBlockState()).isTrue();
     }
 
-    /** 1.21.1 {@code updateShape}: a non-DEFAULT soil below sets the DOWN connection (NeoForge passes facingPos.below()). */
+    /** 1.21.1 {@code updateShape}: a non-DEFAULT soil below sets the DOWN connection (MinecraftForge passes facingPos.below()). */
     @Inject(method = "updateShape", at = @At("HEAD"), cancellable = true)
     private void stardewcraft$port121UpdateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level,
                                                  BlockPos currentPos, BlockPos facingPos, CallbackInfoReturnable<BlockState> cir) {

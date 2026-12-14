@@ -1,79 +1,69 @@
 {
   "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
   "textures": {
     "0": "stardewcraft:block/plaza_display/winter/plaza_display_winter",
-    "particle": "stardewcraft:block/plaza_display/winter/plaza_winter_needles_particle"
+    "particle": "stardewcraft:block/plaza_display/winter/plaza_winter_bark_particle"
   },
   "elements": [
     {
       "from": [
-        6,
-        -9,
-        6
+        6.5,
+        -7,
+        6.5
       ],
       "to": [
-        10,
-        25,
-        10
+        9.5,
+        23,
+        9.5
       ],
       "faces": {
         "north": {
           "uv": [
-            2.375,
-            0.125,
-            2.625,
-            2.25
+            0.0,
+            0.0,
+            0.1875,
+            1.875
           ],
           "texture": "#0"
         },
         "east": {
           "uv": [
-            3.125,
-            0.125,
-            3.375,
-            2.25
+            0.25,
+            0.0,
+            0.4375,
+            1.875
           ],
           "texture": "#0"
         },
         "south": {
           "uv": [
-            2.75,
-            0.125,
-            3.0,
-            2.25
+            0.5,
+            0.0,
+            0.6875,
+            1.875
           ],
           "texture": "#0"
         },
         "west": {
           "uv": [
-            3.5,
-            0.125,
-            3.75,
-            2.25
+            0.75,
+            0.0,
+            0.9375,
+            1.875
           ],
           "texture": "#0"
         },
         "up": {
           "uv": [
-            3.875,
-            0.125,
-            4.125,
-            0.375
-          ],
-          "texture": "#0"
-        },
-        "down": {
-          "uv": [
-            4.25,
-            0.125,
-            4.5,
-            0.375
+            12.3125,
+            13.6875,
+            12.5,
+            13.875
           ],
           "texture": "#0"
         }
-      },
-      "shade": false
+      }
     }
-  ],
-  "render_type": "minecraft:cutout"
+  ]
 }

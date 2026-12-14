@@ -1,6 +1,7 @@
 package com.stardew.craft.festival;
 
 import com.stardew.craft.port.PortItemStacks;
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.cutscene.server.ServerCutsceneTracker;
 import com.stardew.craft.item.ModItems;
@@ -38,7 +39,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
-import static com.stardew.craft.festival.FestivalNpcActorRuntime.canonical;
+import static com.stardew.craft.npc.NpcIds.canonical;
 
 public final class FestivalOfIceService {
     public static final String FESTIVAL_ID = "winter8";
@@ -74,19 +75,27 @@ public final class FestivalOfIceService {
     private static final Set<UUID> EXIT_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.EXIT);
     private static final Set<UUID> START_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.FESTIVAL_OF_ICE_START);
     private static final Set<UUID> START_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.FESTIVAL_OF_ICE_START);
-    private static final Set<UUID> LEWIS_DIALOGUE_SEEN = new LinkedHashSet<>();
-    private static final Set<UUID> DEBUG_PRIZE_CLAIMS = new LinkedHashSet<>();
+    private static final Set<UUID> LEWIS_DIALOGUE_SEEN = ServerScopedState.track("FestivalOfIceService.LEWIS_DIALOGUE_SEEN", new LinkedHashSet<>());
+    private static final Set<UUID> DEBUG_PRIZE_CLAIMS = ServerScopedState.track("FestivalOfIceService.DEBUG_PRIZE_CLAIMS", new LinkedHashSet<>());
     private static final String STASH = "stardewcraft_ice_fishing_stash";
     private static final String PENDING_PRIZE = "stardewcraft_ice_fishing_prize_year";
     private static final ResourceLocation PRIZE_ID = new ResourceLocation("stardewcraft", "ice_fishing");
-    private static final Map<UUID, Vec3> LAST_OUTSIDE_ENTRY = new LinkedHashMap<>();
-    private static final Map<UUID, Vec3> LAST_INSIDE_ENTRY = new LinkedHashMap<>();
+    private static final Map<UUID, Vec3> LAST_OUTSIDE_ENTRY = ServerScopedState.track("FestivalOfIceService.LAST_OUTSIDE_ENTRY", new LinkedHashMap<>());
+    private static final Map<UUID, Vec3> LAST_INSIDE_ENTRY = ServerScopedState.track("FestivalOfIceService.LAST_INSIDE_ENTRY", new LinkedHashMap<>());
 
     private static boolean debugRequested;
     private static IceFishingRound round = new IceFishingRound();
     private static FestivalSessionState boundSession;
     private static ServerLevel cleanedInactiveLevel;
     private static int iceFishingHudSyncTicks;
+
+    static {
+        // Same state a fresh server process starts with; memory only, the world is already gone.
+        com.stardew.craft.server.ServerScopedState.onStop("FestivalOfIceService.session", () -> {
+            clearFestivalState();
+            cleanedInactiveLevel = null;
+        });
+    }
 
     private FestivalOfIceService() {
     }

@@ -228,8 +228,11 @@ final class TownDoorRenderer implements AutoCloseable {
                     if (planeDistance > NEAR_PLANE_FRUSTUM_BYPASS
                             && frustum != null && !frustum.isVisible(aperture)) continue;
                     long start = PROFILE ? System.nanoTime() : 0;
-                    if (frameUsesShaders) drawShaderView(delta, finishNanoTime, camera, state, entering, view, viewNormal, projection);
-                    else draw(delta, finishNanoTime, camera, state, entering, view, viewNormal, projection);
+                    if (frameUsesShaders) {
+                        if (!drawShaderView(delta, finishNanoTime, camera, state, entering, view, viewNormal, projection)) continue;
+                    } else {
+                        draw(delta, finishNanoTime, camera, state, entering, view, viewNormal, projection);
+                    }
                     if (PROFILE) {
                         cpuNanos += System.nanoTime() - start;
                         frames++;
@@ -257,18 +260,20 @@ final class TownDoorRenderer implements AutoCloseable {
         return Math.min(camera.distanceToSqr(door.connection().outside()), camera.distanceToSqr(door.connection().inside()));
     }
 
-    private void drawShaderView(DeltaTracker delta, long finishNanoTime, Camera camera, TownDoorNetwork.DoorState state,
-                                boolean entering, Matrix4f view, Matrix3f viewNormal, Matrix4f projection) throws Exception {
+    private boolean drawShaderView(DeltaTracker delta, long finishNanoTime, Camera camera, TownDoorNetwork.DoorState state,
+                                   boolean entering, Matrix4f view, Matrix3f viewNormal, Matrix4f projection) throws Exception {
         Minecraft mc = Minecraft.getInstance();
         var main = mc.getMainRenderTarget();
         var minecraft = (TownDoorMinecraftAccessor) mc;
         // Re-read after outer preparation: a dimension change can have replaced the pipeline.
         Object parent = shaderViews.activePipeline();
-        if (parent == null) return;
+        if (parent == null) return false;
         Vec3 center = state.connection().origin(entering).subtract(camera.getPosition());
         TownDoorViewArea area = TownDoorViewArea.project(center, state.connection().halfSpan(entering), state.connection().halfHeight(), view, projection,
                 main.viewWidth, main.viewHeight);
+        if (area == null) return false;
         TownDoorShaderView.View child = shaderViews.acquire(state.id(), entering, parent, main, area);
+        area = child.area();
         try {
             shaderViews.bindStorage(child.pipeline());
             minecraft.stardewcraft$setMainRenderTarget(child.target());
@@ -287,6 +292,7 @@ final class TownDoorRenderer implements AutoCloseable {
             restoreWorldRenderState(view);
             GL11.glDisable(GL11.GL_STENCIL_TEST);
         }
+        return true;
     }
 
     private void draw(DeltaTracker delta, long finishNanoTime, Camera camera, TownDoorNetwork.DoorState state, boolean entering,
@@ -664,13 +670,15 @@ final class TownDoorRenderer implements AutoCloseable {
         private boolean present;
         private Method getWorldRenderer;
         private Method scheduleUpdate;
-        private Method emptyLists;
+        private Object emptyLists;
+        private Object outerSnapshot;
         private Field sectionManager;
         private Field renderLists;
         private final TownDoorSodiumLists snapshots = new TownDoorSodiumLists();
         private final Map<Integer, Object> portalLists = new HashMap<>();
 
         void clear() {
+            outerSnapshot = null;
             portalLists.clear();
         }
 
@@ -686,32 +694,30 @@ final class TownDoorRenderer implements AutoCloseable {
             // SortedRenderLists references each RenderRegion's mutable ChunkRenderList.
             // A nested visibility/shadow update can rewrite those arrays even after we swap
             // the manager field, so retain independent visibility and ordering data.
-            Object outerLists = snapshots.copy(renderLists.get(manager));
-            Object cachedLists = portalLists.computeIfAbsent(doorId, ignored -> {
-                try {
-                    return emptyLists.invoke(null);
-                } catch (ReflectiveOperationException error) {
-                    throw new IllegalStateException(error);
-                }
-            });
+            outerSnapshot = snapshots.copy(renderLists.get(manager), outerSnapshot);
+            Object cachedLists = portalLists.getOrDefault(doorId, emptyLists);
             boolean swapped = false;
             try {
                 scheduleUpdate.invoke(sodiumRenderer);
                 renderLists.set(manager, cachedLists);
                 swapped = true;
                 scheduleUpdate.invoke(sodiumRenderer);
-                return new Token(doorId, sodiumRenderer, manager, outerLists);
+                return new Token(doorId, sodiumRenderer, manager, outerSnapshot);
             } catch (Exception error) {
-                if (swapped) renderLists.set(manager, outerLists);
+                if (swapped) renderLists.set(manager, outerSnapshot);
                 throw error;
             }
         }
 
         void restore(Token token) throws Exception {
             if (token == Token.NONE) return;
-            portalLists.put(token.doorId, snapshots.copy(renderLists.get(token.manager)));
-            renderLists.set(token.manager, token.outerLists);
-            scheduleUpdate.invoke(token.renderer);
+            try {
+                Object child = renderLists.get(token.manager);
+                portalLists.put(token.doorId, snapshots.copy(child, portalLists.get(token.doorId)));
+            } finally {
+                renderLists.set(token.manager, token.outerLists);
+                scheduleUpdate.invoke(token.renderer);
+            }
         }
 
         void withOuterLists(Token token, Runnable draw) throws ReflectiveOperationException {
@@ -734,7 +740,8 @@ final class TownDoorRenderer implements AutoCloseable {
             if (!present || cachedLists == null) return false;
             Object sodiumRenderer = getWorldRenderer.invoke(renderer);
             Object manager = sectionManager.get(sodiumRenderer);
-            Object mainLists = snapshots.copy(renderLists.get(manager));
+            // Ownership changes on traversal. The reverse view needs an independent snapshot.
+            Object mainLists = snapshots.copy(renderLists.get(manager), null);
             scheduleUpdate.invoke(sodiumRenderer);
             renderLists.set(manager, cachedLists);
             portalLists.put(doorId, mainLists);
@@ -768,7 +775,7 @@ final class TownDoorRenderer implements AutoCloseable {
             Class<?> lists = Class.forName(prefix + "render.chunk.lists.SortedRenderLists", false, loader);
             getWorldRenderer = extension.getMethod("sodium$getWorldRenderer");
             scheduleUpdate = sodiumRenderer.getMethod("scheduleTerrainUpdate");
-            emptyLists = lists.getMethod("empty");
+            emptyLists = lists.getMethod("empty").invoke(null);
             sectionManager = sodiumRenderer.getDeclaredField("renderSectionManager");
             renderLists = manager.getDeclaredField("renderLists");
             sectionManager.setAccessible(true);

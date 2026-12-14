@@ -73,13 +73,16 @@ public final class CasinoAccessService {
     public static final BlockPos QI_COIN_SHOP_MAX = new BlockPos(-222, 38, -170);
     public static final Vec3 BOUNCER_POSITION = new Vec3(-239.0D, 30.0D, -150.5D);
     public static final Vec3 ENTRY_DESTINATION = new Vec3(-239.0D, 33.5D, -155.0D);
-    public static final Vec3 EXIT_DESTINATION = new Vec3(-239.0D, 30.0D, -150.5D);
+    // The Oasis corridor runs west. Leave the bouncer and the entrance trigger behind the player.
+    public static final Vec3 EXIT_DESTINATION = new Vec3(-241.5D, 30.0D, -150.0D);
 
     private static final AABB UPSTAIRS = net.minecraft.world.phys.AABB.of(net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(ENTRY_MIN, ENTRY_MAX));
     private static final AABB DOWNSTAIRS = net.minecraft.world.phys.AABB.of(net.minecraft.world.level.levelgen.structure.BoundingBox.fromCorners(EXIT_MIN, EXIT_MAX));
+    // Stop at the separating wall. Extending this onto the upper stairs traps returning visitors.
     private static final AABB LOCKED_THRESHOLD =
-            new AABB(-241.0D, 30.0D, -155.0D, -237.0D, 35.0D, -151.0D);
+            new AABB(-241.0D, 30.0D, -153.0D, -237.0D, 35.0D, -151.0D);
     private static final String GATE_ID = "casino_bouncer";
+    private static final String BOUNCER_DIALOGUE_SPENT = "spent";
     private static final String ENTRY_MARKER = "stardewcraft_interaction:casino_enter";
     private static final String EXIT_MARKER = "stardewcraft_interaction:casino_exit";
 
@@ -132,7 +135,7 @@ public final class CasinoAccessService {
                 && isCasinoPosition(player.getX(), player.getY(), player.getZ())) {
             ModTeleport.to(player, player.serverLevel(),
                     EXIT_DESTINATION.x, EXIT_DESTINATION.y, EXIT_DESTINATION.z,
-                    Direction.SOUTH.toYRot(), 0.0F);
+                    Direction.WEST.toYRot(), 0.0F);
             return;
         }
         if (QI_COIN_MACHINE_TARGET_ID.equals(targetId)) {
@@ -142,6 +145,12 @@ public final class CasinoAccessService {
         if (QI_COIN_SHOP_TARGET_ID.equals(targetId)) {
             CasinoContentService.openCasinoShop(player);
         }
+    }
+
+    public static boolean isBouncerConversationDone(ServerPlayer player) {
+        return hasBouncerMovedAside(PlayerDataManager.getPlayerData(player))
+                || !hasClubCard(player) && BOUNCER_DIALOGUE_SPENT.equals(
+                        NpcDialogueEventData.get(player.server).peekQueuedDialogue(player.getUUID(), BOUNCER_NPC_ID));
     }
 
     public static InteractionResult interactBouncer(ServerPlayer player,
@@ -157,14 +166,14 @@ public final class CasinoAccessService {
             var topics = NpcDialogueEventData.get(player.server);
             var who = player.getUUID();
             String next = topics.peekQueuedDialogue(who, BOUNCER_NPC_ID);
-            if ("spent".equals(next)) return InteractionResult.SUCCESS;
+            if (BOUNCER_DIALOGUE_SPENT.equals(next)) return InteractionResult.SUCCESS;
             if (next.isEmpty()) {
                 var first = new NpcDialoguePart("stardewcraft.npc.bouncer.members_only", 0, 5);
                 topics.queueDialogue(who, BOUNCER_NPC_ID, first.reference());
             }
             String line = topics.takeQueuedDialogue(who, BOUNCER_NPC_ID);
             if (topics.peekQueuedDialogue(who, BOUNCER_NPC_ID).isEmpty())
-                topics.queueDialogue(who, BOUNCER_NPC_ID, "spent");
+                topics.queueDialogue(who, BOUNCER_NPC_ID, BOUNCER_DIALOGUE_SPENT);
             NpcInteractionService.sendDialogue(player, new OpenNpcDialogueScreenPayload(BOUNCER_NPC_ID, line, 0));
             return InteractionResult.SUCCESS;
         }
@@ -242,6 +251,7 @@ public final class CasinoAccessService {
                 QI_COIN_MACHINE_TARGET_ID, "stardewcraft_interaction:casino_qi_coin_machine");
         installRange(level, QI_COIN_SHOP_MIN, QI_COIN_SHOP_MAX,
                 QI_COIN_SHOP_TARGET_ID, "stardewcraft_interaction:casino_qi_coin_shop");
+        com.stardew.craft.block.casino.SlotMachineBlock.restoreClubLamps(level);
     }
 
     private static void installRange(ServerLevel level, BlockPos min, BlockPos max,
@@ -293,8 +303,8 @@ public final class CasinoAccessService {
         }
         var bounds = player.getBoundingBox();
         boolean admitted = canUseEntrance(player);
-        if (!player.isSpectator() && admitted) {
-            String target = UPSTAIRS.intersects(bounds) ? ENTRY_TARGET_ID
+        if (!player.isSpectator()) {
+            String target = admitted && UPSTAIRS.intersects(bounds) ? ENTRY_TARGET_ID
                     : DOWNSTAIRS.intersects(bounds) ? EXIT_TARGET_ID : null;
             if (target != null) {
                 com.stardew.craft.event.InteriorPortalInteractionEvents.handlePortalInteraction(player, target);

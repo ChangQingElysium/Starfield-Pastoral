@@ -3,76 +3,29 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "0": "stardewcraft:block/decor/blacksmith_ventilator/fall/ventilator_fall",
-    "particle": "stardewcraft:block/decor/blacksmith_ventilator/fall/hardware_particle"
+    "particle": "stardewcraft:block/decor/blacksmith_ventilator/fall/iron_particle"
   },
   "elements": [
     {
       "from": [
+        3.0,
         8,
-        7,
-        8
+        4.0
       ],
       "to": [
-        9,
-        10,
-        9
+        14.0,
+        8,
+        13.0
       ],
       "faces": {
-        "north": {
-          "texture": "#0",
-          "uv": [
-            9.9375,
-            2.875,
-            10.0,
-            3.0625
-          ]
-        },
-        "east": {
-          "texture": "#0",
-          "uv": [
-            9.8125,
-            2.875,
-            9.875,
-            3.0625
-          ]
-        },
-        "south": {
-          "texture": "#0",
-          "uv": [
-            10.0625,
-            2.875,
-            10.125,
-            3.0625
-          ]
-        },
-        "west": {
-          "texture": "#0",
-          "uv": [
-            9.6875,
-            2.875,
-            9.75,
-            3.0625
-          ]
-        },
         "up": {
           "texture": "#0",
           "uv": [
-            10.1875,
-            2.875,
-            10.25,
-            2.9375
-          ],
-          "rotation": 90
-        },
-        "down": {
-          "texture": "#0",
-          "uv": [
-            10.3125,
-            2.875,
-            10.375,
-            2.9375
-          ],
-          "rotation": 270
+            4.3125,
+            4.6875,
+            5.0,
+            5.25
+          ]
         }
       },
       "shade": true

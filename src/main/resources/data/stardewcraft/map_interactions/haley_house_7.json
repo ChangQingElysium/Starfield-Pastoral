@@ -1,0 +1,68 @@
+{
+  "format": 1,
+  "priority": 100,
+  "source": {
+    "vanilla_version": "1.6",
+    "map": "HaleyHouse",
+    "tile_action": "Message \"HaleyHouse.7\"",
+    "code": "StardewValley.GameLocation.performAction:Message"
+  },
+  "trigger": {
+    "dimension": "stardewcraft:stardew_valley",
+    "location": "stardewcraft:2_willow_lane",
+    "positions": [
+      [
+        3,
+        24,
+        23
+      ],
+      [
+        3,
+        24,
+        24
+      ],
+      [
+        3,
+        25,
+        23
+      ],
+      [
+        3,
+        25,
+        24
+      ],
+      [
+        4,
+        24,
+        23
+      ],
+      [
+        4,
+        24,
+        24
+      ],
+      [
+        4,
+        25,
+        23
+      ],
+      [
+        4,
+        25,
+        24
+      ]
+    ],
+    "hand": "main_hand"
+  },
+  "branches": [
+    {
+      "id": "default",
+      "messages": [
+        {
+          "translate": "stardewcraft.strings_from_maps.haley_house.7",
+          "fallback": "It's a bolt of blue cloth. There's pieces cut out of it, and little embroidered patterns along the fringe."
+        }
+      ]
+    }
+  ]
+}

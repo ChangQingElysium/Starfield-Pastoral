@@ -1,8 +1,20 @@
 {
-  "ambientocclusion": false,
-  "parent": "minecraft:block/block",
-  "textures": {
-    "particle": "stardewcraft:block/utility/cooking_pot"
-  },
-  "elements": []
+  "parent": "stardewcraft:block/decor/extensions/wizard_cauldron_empty",
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "boxes": [
+      {
+        "from": [
+          0,
+          0,
+          5.5
+        ],
+        "to": [
+          16,
+          1,
+          16
+        ]
+      }
+    ]
+  }
 }

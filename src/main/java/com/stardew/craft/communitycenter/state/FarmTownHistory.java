@@ -92,16 +92,31 @@ public final class FarmTownHistory {
         }
     }
 
+    public static final String RACCOON_SONG = "raccoon_family_gathering";
+    private static final String RACCOON_MAIL = "seenRaccoonFinishEvent";
+
     // Keep each spectator's attendance in the town they are leaving. This also captures
     // old saves on their first move, before the registry changes the progress key.
     private static final java.util.List<String> CEREMONIES = java.util.List.of(
-            TownCeremonyAwards.COMMUNITY, TownCeremonyAwards.JOJA);
+            TownCeremonyAwards.COMMUNITY, TownCeremonyAwards.JOJA, RACCOON_SONG);
 
     // Original shop condition is Host 502261. Preserve that unlock on succession without
     // granting anyone personal attendance, a soda machine or Morris's cinema dialogue.
     public static boolean warehouseStockUnlocked(ServerLevel level, UUID farmer) {
         return effective(CommunityCenterSavedData.get(level), farmer, WAREHOUSE_OPENED)
                 || EventSeenData.get(level).hasSeen(CommunityCenterOwnership.key(farmer), "502261");
+    }
+
+    public static void finishRaccoonSong(net.minecraft.server.level.ServerPlayer player) {
+        var data = CommunityCenterSavedData.get(player.serverLevel());
+        String key = "stardewcraft:ceremonies/" + player.getUUID();
+        var visits = data.getAddonData(player.getUUID(), key);
+        if (visits == null) visits = new CompoundTag();
+        visits.putBoolean(RACCOON_SONG, true);
+        data.putAddonData(player.getUUID(), key, visits);
+        var personal = PlayerDataManager.getPlayerData(player);
+        personal.addMailFlag(RACCOON_MAIL);
+        com.stardew.craft.player.PlayerDataEventHandler.syncPlayerData(player, personal);
     }
 
     public static void leavingFarm(CommunityCenterSavedData data, UUID farmer) {
@@ -111,6 +126,9 @@ public final class FarmTownHistory {
             record(data, farmer, WAREHOUSE_OPENED, StardewTimeManager.get().getAbsoluteDay());
         var visits = new CompoundTag();
         for (String id : CEREMONIES) if (seen.hasSeen(farmer, id)) visits.putBoolean(id, true);
+        // Older versions set the mail as the song started, before recording the seen event.
+        var personal = PlayerDataManager.get().getData(farmer);
+        if (personal != null && personal.hasMailFlag(RACCOON_MAIL)) visits.putBoolean(RACCOON_SONG, true);
         String key = "stardewcraft:ceremonies/" + farmer;
         if (visits.isEmpty()) data.removeAddonData(farmer, key);
         else data.putAddonData(farmer, key, visits);
@@ -125,9 +143,18 @@ public final class FarmTownHistory {
             if (attended && !seen.hasSeen(farmer, id)) seen.markSeen(farmer, id);
             else if (!attended) seen.clearSeen(farmer, id);
         }
-        if (!PlayerDataManager.get().getAllPlayerData().containsKey(farmer)) return;
+        var personal = PlayerDataManager.get().getData(farmer);
+        if (personal == null) return;
+        if (visits != null && visits.getBoolean(RACCOON_SONG)) personal.addMailFlag(RACCOON_MAIL);
+        else personal.removeMailFlag(RACCOON_MAIL);
         syncMail(data, farmer, true);
         FarmCinema.syncMail(farmer);
+    }
+
+    /** Overnight work can run for an unattended farm or one its owner hasn't selected. */
+    public static boolean pantryEffective(ServerLevel level, com.stardew.craft.farm.FarmInstance farm, int day) {
+        var dates = CommunityCenterSavedData.get(level).getFarmAddonData(farm.getInstanceId(), RECORD);
+        return dates != null && dates.contains(CCStoryFlags.CC_PANTRY) && dates.getInt(CCStoryFlags.CC_PANTRY) <= day;
     }
 
     public static boolean scheduled(CommunityCenterSavedData data, UUID farmer, String milestone) {

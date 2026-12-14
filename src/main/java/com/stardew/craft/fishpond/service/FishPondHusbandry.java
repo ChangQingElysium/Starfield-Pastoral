@@ -1,5 +1,6 @@
 package com.stardew.craft.fishpond.service;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.api.v1.fishpond.StardewFishPondDailyContext;
 import com.stardew.craft.api.v1.fishpond.StardewFishPondRequestContext;
 import com.stardew.craft.api.v1.internal.fishpond.StardewFishPondEventRegistry;
@@ -42,7 +43,7 @@ public final class FishPondHusbandry {
     private static final float QUEST_SPAWNRATE_EXP_MULTIPLIER = 5F;
     private static final double JUMP_SYNC_RADIUS = 48.0D;
     private static final double JUMP_SYNC_RADIUS_SQR = JUMP_SYNC_RADIUS * JUMP_SYNC_RADIUS;
-    private static final Map<String, DebugAdvanceCursor> DEBUG_ADVANCE_CURSORS = new HashMap<>();
+    private static final Map<String, DebugAdvanceCursor> DEBUG_ADVANCE_CURSORS = ServerScopedState.track("FishPondHusbandry.DEBUG_ADVANCE_CURSORS", new HashMap<>());
 
 
 

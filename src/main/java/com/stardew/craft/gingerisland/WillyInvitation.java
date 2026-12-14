@@ -79,4 +79,18 @@ public final class WillyInvitation {
         return PlayerDataManager.getPlayerData(player).hasMailFlag(LETTER)
                 && due(player, StardewTimeManager.get().getAbsoluteDay());
     }
+
+    static void unlockForCommand(ServerPlayer player) {
+        int today = StardewTimeManager.get().getAbsoluteDay();
+        UUID owner = memberKey(player.server, player.getUUID());
+        if (owner == null) return;
+        var data = PlayerDataManager.getPlayerData(player);
+        if (!due(player, today)) {
+            var tag = new CompoundTag();
+            tag.putInt("FirstMorning", today);
+            StardewFarmPersistentData.write(player.server, owner, KEY, tag);
+        }
+        data.addMailFlag(RECORDED);
+        data.addMailFlag(LETTER);
+    }
 }

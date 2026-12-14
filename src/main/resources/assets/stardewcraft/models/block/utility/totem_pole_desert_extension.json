@@ -1,5 +1,6 @@
 {
-  "ambientocclusion": false,
-  "textures": {},
+  "textures": {
+    "particle": "stardewcraft:block/utility/totem_pole_desert_particle"
+  },
   "elements": []
 }

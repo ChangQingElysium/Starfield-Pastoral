@@ -26,12 +26,15 @@ public final class OssifiedMarkRenderer {
 
     @SuppressWarnings("null")
     public static void onRenderLevel(RenderLevelStageEvent event) {
+        // The notches are OssifiedSkillFx's now
+        if (true) return;
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
             return;
         }
 
         Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || !com.stardew.craft.Config.ENABLE_WEAPON_SPECIAL_EFFECTS.get()) {
+        if (mc.level == null || !com.stardew.craft.Config.ENABLE_WEAPON_SPECIAL_EFFECTS.get()
+                || !OssifiedMarkClientState.hasAny()) {
             return;
         }
 

@@ -30,6 +30,16 @@ public final class ResortRestoration {
     public static void tick(com.stardew.craft.port.net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) {
         if (event.getLevel() instanceof ServerLevel level && level.dimension().equals(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY)
                 && level.isPositionEntityTicking(IslandParrotWorks.RESORT.perch)) IslandParrotWorks.RESORT.visit(level);
+        if (event.getLevel() instanceof ServerLevel level && level.dimension() == IslandInstanceSlots.DIMENSION) {
+            var sites = IslandInstanceSlots.get(level.getServer());
+            var seen = new java.util.HashSet<BlockPos>();
+            for (var player : level.players()) {
+                var offset = IslandInstanceSlots.translation(level, player.blockPosition());
+                if (sites.owner(player.blockPosition()).isEmpty() || !seen.add(offset)) continue;
+                var perch = IslandParrotWorks.RESORT.perch.offset(offset);
+                if (level.hasChunkAt(perch) && level.isPositionEntityTicking(perch)) IslandParrotWorks.RESORT.visit(level, offset);
+            }
+        }
     }
 
     public enum Result { READY, PLACED, ALREADY_RESTORED, CONFLICT, UNAVAILABLE }
@@ -70,10 +80,25 @@ public final class ResortRestoration {
         return apply(level, ORIGIN, write, true);
     }
 
+    /** Paid construction on the island copy at {@code offset} (instance translation; ZERO in the valley). */
+    static Result construction(ServerLevel level, boolean write, BlockPos offset) {
+        return apply(level, ORIGIN.offset(offset), write, true);
+    }
+
     // One canonical builder parcel in the Stardew Valley dimension. Only convert a
     // recognized first-layout site, never a furnished resort or player construction.
     static boolean initializeRuins(ServerLevel level) {
+        return initializeRuins(level, BlockPos.ZERO);
+    }
+
+    /** Instance copies are generated from the same initial region, so they take the same migration, recorded per farm. */
+    public static boolean initializeRuins(ServerLevel level, BlockPos offset) {
         var key = new ResourceLocation("stardewcraft", "resort_initial_ruins");
+        if (level.dimension() == IslandInstanceSlots.DIMENSION) {
+            var farm = IslandContext.farmInstance(level, ORIGIN.offset(offset));
+            if (farm.isEmpty()) return false;
+            key = key.withSuffix("/" + farm.get());
+        }
         var storage = level.getServer().getCommandStorage();
         if (storage.get(key).getInt("revision") >= 2) return true;
         if (level.getGameTime() % 40 != 0) return false;
@@ -83,9 +108,10 @@ public final class ResortRestoration {
         var reposition = template(level, "reposition");
         var furnished = template(level, "restore_changes");
         if (legacy == null || first == null || previous == null || reposition == null || furnished == null) return false;
-        if (!migrate(level, previous, reposition, furnished, 74)) {
-            if (!migrate(level, legacy, first, furnished, 276)
-                    || !migrate(level, previous, reposition, furnished, 74)) return false;
+        var origin = ORIGIN.offset(offset);
+        if (!migrate(level, origin, previous, reposition, furnished, 74)) {
+            if (!migrate(level, origin, legacy, first, furnished, 276)
+                    || !migrate(level, origin, previous, reposition, furnished, 74)) return false;
         }
         var marker = new CompoundTag();
         marker.putInt("revision", 2);
@@ -93,17 +119,17 @@ public final class ResortRestoration {
         return true;
     }
 
-    private static boolean migrate(ServerLevel level, StructureTemplate legacy, StructureTemplate initial,
+    private static boolean migrate(ServerLevel level, BlockPos origin, StructureTemplate legacy, StructureTemplate initial,
                                    StructureTemplate furnished, int count) {
         var source = states(level, legacy);
         var ruins = states(level, initial);
         for (var relative : states(level, furnished).keySet()) {
             if (ruins.containsKey(relative)) continue;
-            var pos = ORIGIN.offset(relative);
+            var pos = origin.offset(relative);
             if (!level.hasChunkAt(pos) || level.getBlockState(pos) != source.get(relative)
                     || level.getBlockEntity(pos) != null) return false;
         }
-        var result = replace(level, ORIGIN, true, true, legacy, initial, count);
+        var result = replace(level, origin, true, true, legacy, initial, count);
         return result == Result.PLACED || result == Result.ALREADY_RESTORED;
     }
 

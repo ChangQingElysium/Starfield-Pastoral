@@ -17,6 +17,6 @@ public record BoneFractureTracePayload(int target, long endTick, int remaining) 
             ByteBufCodecs.VAR_INT,BoneFractureTracePayload::remaining,BoneFractureTracePayload::new);
     @Override public @NotNull Type<? extends CustomPacketPayload> type() { return TYPE; }
     public static void handle(BoneFractureTracePayload p, IPayloadContext context) {
-        context.enqueueWork(() -> com.stardew.craft.client.weapon.BoneClaymoreVisuals.trace(p));
+        context.enqueueWork(() -> com.stardew.craft.client.weapon.BoneSwordVisuals.trace(p));
     }
 }

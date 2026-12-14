@@ -1,9 +1,11 @@
 package com.stardew.craft.tree.prefab;
 
+import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.book.BookPowerEffects;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.enchantment.StardewEnchantments;
 import com.stardew.craft.entity.FallenPrefabTreeEntity;
+import com.stardew.craft.event.FarmAreaProtectionEvents;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.item.tool.StardewAxeItem;
 import com.stardew.craft.manager.WildTreeSeedManager;
@@ -81,10 +83,17 @@ public final class PrefabTreeChopHandler {
 			return true;
 		}
 
-		// 非树根组件：受保护，不可普通破坏，提示「请砍伐树根部位」。
-		if (!pos.equals(inst.root()) && !(inst.felled() && inst.species().equals("green_rain_tree_12"))) {
+		// 巨型蕨的底部两层包住根方块。只将同株的基部和残桩外层视为根部。
+		if (!pos.equals(inst.root()) && !isFernBase(inst, pos, event.getState())) {
 			event.setCanceled(true);
 			com.stardew.craft.network.payload.HudHintPayload.send(player, "stardewcraft.message.tree.chop_root");
+			return true;
+		}
+
+		if (WildTrees.GREEN_12.id().equals(inst.species())
+				&& (!WildTrees.GREEN_12.isModernRoot(level.getBlockState(inst.root()))
+				|| (level.dimension() == ModDimensions.STARDEW_VALLEY && FarmAreaProtectionEvents.isOnProtectedFarm(player, inst.root())))) {
+			event.setCanceled(true);
 			return true;
 		}
 
@@ -97,10 +106,17 @@ public final class PrefabTreeChopHandler {
 		if (inst.felled()) {
 			removeStump(level, reg, inst, player, inst.root(), tool);
 		} else {
-			fell(level, reg, inst, player, pos, tool);
+			fell(level, reg, inst, player, inst.root(), tool);
 		}
 		event.setCanceled(true);
 		return true;
+	}
+
+	private static boolean isFernBase(PrefabTreeInstance tree, BlockPos pos, BlockState state) {
+		if (!WildTrees.GREEN_12.id().equals(tree.species())) return false;
+		if (tree.felled()) return state.is(ModBlocks.GREEN_RAIN_TREE_12_STUMP_CROWN.get());
+		int height = pos.getY() - tree.root().getY();
+		return height >= 0 && height <= 1 && state.is(ModBlocks.GREEN_RAIN_TREE_12_CROWN.get());
 	}
 
 	/** The root is one SDV terrain tile; branches cannot receive duplicate blast hits. */
@@ -220,7 +236,7 @@ public final class PrefabTreeChopHandler {
 		}
 		BlockState rootState = level.getBlockState(root);
         for (var pos : inst.members()) {
-            if (pos.equals(root) || level.getBlockState(pos).is(com.stardew.craft.block.ModBlocks.GREEN_RAIN_TREE_12_STUMP_CROWN.get()))
+            if (pos.equals(root) || level.getBlockState(pos).is(ModBlocks.GREEN_RAIN_TREE_12_STUMP_CROWN.get()))
                 level.removeBlock(pos, false);
         }
 		playStumpEffects(level, root, def, rootState);

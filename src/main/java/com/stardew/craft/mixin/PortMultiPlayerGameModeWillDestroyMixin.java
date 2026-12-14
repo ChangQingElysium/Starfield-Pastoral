@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * PORT(1.20.1): client half of {@code PortServerPlayerGameModeWillDestroyMixin}. NeoForge 1.21.1
+ * PORT(1.20.1): client half of {@code PortServerPlayerGameModeWillDestroyMixin}. MinecraftForge 1.21.1
  * {@code MultiPlayerGameMode#destroyBlock} calls {@code block.playerWillDestroy} just before reading the fluid state and
  * calling {@code onDestroyedByPlayer}; Forge 1.20.1 only calls it inside the default {@code onDestroyedByPlayer}.
  */

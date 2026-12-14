@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * PORT(1.20.1): NeoForge 1.21.1 {@code ServerPlayerGameMode#destroyBlock} calls {@code block.playerWillDestroy} right
+ * PORT(1.20.1): MinecraftForge 1.21.1 {@code ServerPlayerGameMode#destroyBlock} calls {@code block.playerWillDestroy} right
  * after the game-master/{@code blockActionRestricted} checks, before the creative branch, {@code canHarvestBlock} and
  * {@code mineBlock}, and then hands the state it captured before that call to {@code removeBlock}
  * ({@code onDestroyedByPlayer}). Forge 1.20.1 calls it from inside the default {@code onDestroyedByPlayer} and

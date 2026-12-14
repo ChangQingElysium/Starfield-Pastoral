@@ -1,6 +1,14 @@
 {
-	"parent": "stardewcraft:decor/common/joja_vending_machine",
-	"textures": {
-		"particle": "stardewcraft:block/decor/common/joja_vending_machine"
-	}
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/joja_vending_machine"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/joja_vending_machine_painted"
+    }
+  ]
 }

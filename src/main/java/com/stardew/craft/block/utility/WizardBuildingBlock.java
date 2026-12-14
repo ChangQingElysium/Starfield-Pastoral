@@ -43,7 +43,7 @@ import java.util.function.Consumer;
 
 /** A model-sized multiblock anchor for the Wizard's placeable buildings. */
 @SuppressWarnings("null")
-public final class WizardBuildingBlock extends MapDecorStaticBlock implements EntityBlock {
+public class WizardBuildingBlock extends MapDecorStaticBlock implements EntityBlock {
     private final WizardBuildingKind kind;
 
     public WizardBuildingBlock(Properties properties, WizardBuildingKind kind) {
@@ -137,19 +137,22 @@ public final class WizardBuildingBlock extends MapDecorStaticBlock implements En
     @Override
     public boolean onDestroyedByPlayer(BlockState state, Level level, BlockPos pos, Player player,
                                        boolean willHarvest, FluidState fluid) {
-        if (!level.isClientSide) {
-            BlockPos mainPos = findMainPos(level, pos, state);
-            if (mainPos != null
-                    && level.getBlockEntity(mainPos) instanceof WizardBuildingBlockEntity building
-                    && building.owner() != null
-                    && !building.owner().equals(player.getUUID())) {
-                player.displayClientMessage(Component.translatable(
-                        "message.stardewcraft.wizard_building.owner_only",
-                        building.owner().toString()), true);
-                return false;
-            }
+        UUID owner = otherOwner(level, pos, state, player);
+        if (owner != null) {
+            player.displayClientMessage(Component.translatable(
+                    "message.stardewcraft.wizard_building.owner_only", owner.toString()), true);
+            return false;
         }
         return super.onDestroyedByPlayer(state, level, pos, player, willHarvest, fluid);
+    }
+
+    @Nullable
+    protected UUID otherOwner(Level level, BlockPos pos, BlockState state, Player player) {
+        if (level.isClientSide) return null;
+        BlockPos main = findMainPos(level, pos, state);
+        if (main != null && level.getBlockEntity(main) instanceof WizardBuildingBlockEntity building
+                && building.owner() != null && !building.owner().equals(player.getUUID())) return building.owner();
+        return null;
     }
 
     @Override
@@ -157,8 +160,11 @@ public final class WizardBuildingBlock extends MapDecorStaticBlock implements En
         if (state.getValue(PART) == Part.EXTENSION) {
             return List.of();
         }
+        return List.of(boundDrop(params.getOptionalParameter(LootContextParams.BLOCK_ENTITY)));
+    }
+
+    protected ItemStack boundDrop(@Nullable BlockEntity blockEntity) {
         ItemStack drop = new ItemStack(this);
-        BlockEntity blockEntity = params.getOptionalParameter(LootContextParams.BLOCK_ENTITY);
         if (blockEntity instanceof WizardBuildingBlockEntity building && building.owner() != null) {
             String ownerName = "";
             if (building.getLevel() instanceof ServerLevel serverLevel) {
@@ -167,7 +173,7 @@ public final class WizardBuildingBlock extends MapDecorStaticBlock implements En
             }
             WizardBuildingItem.bindTo(drop, building.owner(), ownerName);
         }
-        return List.of(drop);
+        return drop;
     }
 
     @Override

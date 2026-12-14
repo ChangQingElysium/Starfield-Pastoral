@@ -40,14 +40,23 @@ public final class CoalMinecartEntity extends Entity {
         setNoGravity(true);
     }
 
+    /** The mine floor build that placed this cart; null for carts placed by players or older saves. */
+    private java.util.UUID mineGeneration;
+
     public boolean isLoaded() { return entityData.get(LOADED); }
+    public java.util.UUID mineGeneration() { return mineGeneration; }
+    public void setMineGeneration(java.util.UUID generation) { mineGeneration = generation; }
     public void setLoaded(boolean loaded) { entityData.set(LOADED, loaded); }
     @Override protected void defineSynchedData() { this.entityData.define(LOADED, true); }
     @Override protected void readAdditionalSaveData(CompoundTag tag) {
         setLoaded(!tag.contains("Loaded") || tag.getBoolean("Loaded"));
+        mineGeneration = tag.hasUUID("MineGeneration") ? tag.getUUID("MineGeneration") : null;
         setYRot(Math.round(getYRot() / 90.0F) * 90.0F);
     }
-    @Override protected void addAdditionalSaveData(CompoundTag tag) { tag.putBoolean("Loaded", isLoaded()); }
+    @Override protected void addAdditionalSaveData(CompoundTag tag) {
+        tag.putBoolean("Loaded", isLoaded());
+        if (mineGeneration != null) tag.putUUID("MineGeneration", mineGeneration);
+    }
     @Override public boolean isPickable() { return true; }
     @Override public boolean isPushable() { return false; }
     @Override public boolean canBeCollidedWith() { return true; }

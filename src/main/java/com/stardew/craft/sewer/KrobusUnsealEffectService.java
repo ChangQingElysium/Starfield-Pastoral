@@ -1,11 +1,13 @@
 package com.stardew.craft.sewer;
 
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.sound.ModSounds;
 import com.stardew.craft.time.StardewSimulationTaskScheduler;
 import com.stardew.craft.weather.ModParticles;
 import com.stardew.craft.world.MutantBugLairService;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -21,7 +23,7 @@ import java.util.UUID;
 
 @EventBusSubscriber(modid = StardewCraft.MODID)
 public final class KrobusUnsealEffectService {
-    private static final Map<UUID, Vec3> PENDING = new HashMap<>();
+    private static final Map<UUID, Vec3> PENDING = PlayerScopedState.track("KrobusUnsealEffectService.PENDING", new HashMap<>());
 
     private KrobusUnsealEffectService() {}
 
@@ -52,8 +54,12 @@ public final class KrobusUnsealEffectService {
     }
 
     public static boolean isInSewer(Entity entity) {
-        if (entity.level().dimension() != ModDimensions.STARDEW_VALLEY) return false;
-        var pos = entity.blockPosition();
+        return entity.level().dimension() == ModDimensions.STARDEW_VALLEY && isInSewer(entity.blockPosition());
+    }
+
+    public static boolean isInSewer(BlockPos pos) {
+        if (pos.getX() >= -1 && pos.getX() <= 1 && pos.getY() >= 51 && pos.getY() <= 54
+                && pos.getZ() >= 68 && pos.getZ() <= 78) return true;
         return pos.getX() >= -1 && pos.getX() <= 39 && pos.getY() >= 49 && pos.getY() <= 58
                 && pos.getZ() >= 36 && pos.getZ() <= 67;
     }

@@ -10,7 +10,6 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.IntegerProperty;
-import net.minecraft.world.phys.shapes.BooleanOp;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -31,7 +30,7 @@ public final class HangingFacadeSignBlock extends MapDecorStaticBlock {
     }
     @Override protected VoxelShape canonicalShape() { return PROFILE; }
     @Override protected VoxelShape shapeForPart(Direction facing, CellOffset offset) {
-        return Shapes.join(super.shapeForPart(facing, offset), Shapes.block(), BooleanOp.AND);
+        return clippedPartShape(facing, offset);
     }
     @Override protected BlockState extensionState(BlockState main, BlockPos offset) {
         var p = new CellOffset(offset.getX(), offset.getY(), offset.getZ()).unrotateY(main.getValue(FACING));

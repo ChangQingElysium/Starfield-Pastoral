@@ -1,5 +1,6 @@
 package com.stardew.craft.book;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.item.StardewItemDataApi;
 import com.stardew.craft.item.ModItems;
@@ -61,7 +62,7 @@ public final class BookPowerEffects {
     private static final double GRASS_SPEED_FACTOR = 0.960D;
     private static final double GRASS_BOOK_SPEED_FACTOR = 1.000D;
 
-    private static final Map<UUID, Integer> LAST_HORSE_BY_PLAYER = new HashMap<>();
+    private static final Map<UUID, Integer> LAST_HORSE_BY_PLAYER = ServerScopedState.track("BookPowerEffects.LAST_HORSE_BY_PLAYER", new HashMap<>());
 
     private BookPowerEffects() {
     }

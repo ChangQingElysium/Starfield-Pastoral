@@ -50,6 +50,7 @@ public record DwarfDaggerThrustPayload(boolean active, int durationTicks, double
             long nowTick = mc.level != null ? mc.level.getGameTime() : 0L;
             Vec3 end = new Vec3(payload.endX(), payload.endY(), payload.endZ());
             com.stardew.craft.client.weapon.DwarfDaggerThrustClientState.start(nowTick, payload.durationTicks(), end);
+            com.stardew.craft.client.weapon.DwarfDaggerVisuals.thrust(end);
         } else {
             com.stardew.craft.client.weapon.DwarfDaggerThrustClientState.clear();
             com.stardew.craft.client.weapon.DwarfWeaponVisuals.stopLocalThrust();

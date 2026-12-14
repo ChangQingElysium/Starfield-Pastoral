@@ -23,7 +23,23 @@ final class CoveMoonlightJellies {
         var clock = StardewTimeManager.get();
         boolean visible = clock.getCurrentSeason() == 3 && level.players().stream().anyMatch(p -> SoutheastBeachPassage.insideCove(p.blockPosition()))
                 && IslandParrotWorks.RESORT.completed(level);
-        reconcile(level, ROOM, 49, 40, visible);
+        reconcile(level, BlockPos.ZERO, true, 49, 40, visible);
+    }
+
+    /** Instance copy at {@code offset}; the caller resolves the copy's resort state. */
+    static void update(ServerLevel level, BlockPos offset, boolean resortCompleted) {
+        var clock = StardewTimeManager.get();
+        boolean visible = clock.getCurrentSeason() == 3 && resortCompleted && level.players().stream()
+                .anyMatch(p -> SoutheastBeachPassage.insideCove(p.blockPosition().subtract(offset)));
+        reconcile(level, offset, true, 49, 40, visible);
+    }
+
+    static void updateShore(ServerLevel level, BlockPos offset, boolean resortCompleted) {
+        var clock = StardewTimeManager.get();
+        boolean visible = clock.getCurrentSeason() == 3 && clock.getCurrentTime() >= 20 * 60 && resortCompleted
+                && level.players().stream().anyMatch(p -> SoutheastBeachPassage.onSoutheastShore(p.blockPosition().subtract(offset)))
+                && !WeatherManager.isRaining(level, MermaidPuzzle.REEF.offset(offset));
+        reconcile(level, offset, false, 59, 50, visible);
     }
 
     static void updateShore(ServerLevel level) {
@@ -31,12 +47,13 @@ final class CoveMoonlightJellies {
         boolean visible = clock.getCurrentSeason() == 3 && clock.getCurrentTime() >= 20 * 60
                 && level.players().stream().anyMatch(p -> SoutheastBeachPassage.onSoutheastShore(p.blockPosition()))
                 && IslandParrotWorks.RESORT.completed(level) && !WeatherManager.isRaining(level, MermaidPuzzle.REEF);
-        reconcile(level, SHORE, 59, 50, visible);
+        reconcile(level, BlockPos.ZERO, false, 59, 50, visible);
     }
 
-    private static void reconcile(ServerLevel level, AABB area, int surfaceY, int attempts, boolean visible) {
+    private static void reconcile(ServerLevel level, BlockPos offset, boolean room, int surfaceY, int attempts, boolean visible) {
+        var area = (room ? ROOM : SHORE).move(net.minecraft.world.phys.Vec3.atLowerCornerOf(offset));
         var stale = new ArrayList<>(level.getEntitiesOfClass(MoonlightJellyEntity.class, area,
-                jelly -> jelly.coveAnchor() != null && jelly.coveAnchor().getY() == surfaceY));
+                jelly -> jelly.coveAnchor() != null && jelly.coveAnchor().getY() == surfaceY + offset.getY()));
         if (visible) {
             int day = StardewTimeManager.get().getAbsoluteDay();
             var random = StardewDeterministicRandom.createFromDoubles(day, level.getSeed(), -24917, 0, 0);
@@ -44,12 +61,12 @@ final class CoveMoonlightJellies {
             for (int attempt = 0; attempt < attempts; attempt++) {
                 int x = random.nextInt((int) area.getXsize());
                 int z = random.nextInt((int) area.getZsize());
-                if (area == ROOM && x < 30 && z < 15) continue;
-                var pos = new BlockPos((int) area.minX + x, surfaceY, (int) area.minZ + z);
+                if (room && x < 30 && z < 15) continue;
+                var pos = new BlockPos((int) area.minX + x, surfaceY + offset.getY(), (int) area.minZ + z);
                 if (!openWater(level, pos) || occupied.stream().anyMatch(other -> other.distSqr(pos) <= 4)) continue;
                 occupied.add(pos);
                 // A late-loading shore chunk must not shift the rest of the day's candidate cells.
-                var forms = area == ROOM ? random : StardewDeterministicRandom.createFromDoubles(
+                var forms = room ? random : StardewDeterministicRandom.createFromDoubles(
                         day, level.getSeed(), -24917, pos.getX(), pos.getZ());
                 boolean small = forms.nextDouble() < .2;
                 boolean green = forms.nextDouble() < .01;

@@ -287,6 +287,11 @@ public class BerryBushBlock extends Block implements EntityBlock, PortBlockInter
     }
 
     private void harvest(ServerLevel level, BlockPos mainPos, ServerPlayer player, BushBlockEntity bush, Item item, int absoluteDay, boolean dropOnGround) {
+        giveHarvest(level, mainPos, player, item, dropOnGround);
+        bush.setLastHarvestAbsoluteDay(absoluteDay);
+    }
+
+    public static void giveHarvest(ServerLevel level, BlockPos mainPos, ServerPlayer player, Item item, boolean dropOnGround) {
         // Bush.cs: berry quantity is 1 + ForagingLevel / 4. Gatherer (13) is not
         // consulted for bush berries; Botanist (16) still controls their quality.
         int count = 1 + PlayerStardewDataAPI.getSkillLevel(player, SkillType.FORAGING) / 4;
@@ -301,12 +306,11 @@ public class BerryBushBlock extends Block implements EntityBlock, PortBlockInter
             if (!stack.isEmpty()) player.drop(stack, false);
         }
         PlayerStardewDataAPI.addExperience(player, SkillType.FORAGING, count);
-        bush.setLastHarvestAbsoluteDay(absoluteDay);
         level.playSound(null, mainPos, SoundEvents.SWEET_BERRY_BUSH_PICK_BERRIES, SoundSource.BLOCKS, 1.0F, 0.9F + level.random.nextFloat() * 0.2F);
     }
 
     @Nullable
-    private static Item berryItem(BerryKind berry) {
+    public static Item berryItem(BerryKind berry) {
         DeferredItem<Item> entry = switch (berry) {
             case SALMONBERRY -> ModItems.VANILLA_CATEGORY_ITEMS.get("salmonberry");
             case BLACKBERRY -> ModItems.VANILLA_CATEGORY_ITEMS.get("blackberry");
@@ -363,7 +367,9 @@ public class BerryBushBlock extends Block implements EntityBlock, PortBlockInter
     }
 
     private VoxelShape shapeForCell(VoxelShape[] shapes, BlockGetter level, BlockPos pos, BlockState state) {
-        BlockPos mainPos = findMainPos(level, pos, state);
+        // A farm-scoped extension is projected into an otherwise empty server cell.
+        BlockPos mainPos = level.getBlockState(pos).isAir() && com.stardew.craft.forest.RaccoonStumpView.isBerryCell(pos)
+                ? com.stardew.craft.forest.RaccoonStumpView.BERRY_BUSH : findMainPos(level, pos, state);
         if (mainPos == null) {
             return Shapes.empty();
         }

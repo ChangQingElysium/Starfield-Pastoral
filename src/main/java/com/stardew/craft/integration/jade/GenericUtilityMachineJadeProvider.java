@@ -181,7 +181,10 @@ public enum GenericUtilityMachineJadeProvider implements IBlockComponentProvider
         Level level = accessor.getLevel();
         BlockPos pos = accessor.getPosition();
         BlockState state = accessor.getBlockState();
-        if (state.getBlock() instanceof AbstractTwoBlockUtilityBlock<?>) {
+        if (state.getBlock() instanceof com.stardew.craft.block.utility.DailyStatueBlock statue) {
+            var root = statue.findMainPos(level, pos, state);
+            if (root != null && level.getBlockEntity(root) instanceof UtilityMachineInfo info) return info;
+        } else if (state.getBlock() instanceof AbstractTwoBlockUtilityBlock<?>) {
             BlockEntity main = level.getBlockEntity(AbstractTwoBlockUtilityBlock.getMainPos(pos, state));
             if (main instanceof UtilityMachineInfo info) {
                 return info;

@@ -15,6 +15,8 @@ import com.stardew.craft.port.net.neoforged.neoforge.network.handling.IPayloadCo
 public record DesertBusFadePayload(byte phase, int ticks) implements CustomPacketPayload {
 
     public static final byte DEPART_TOWN = 2;
+    public static final byte DEPART_DESERT = 3;
+    public static final byte ARRIVE = 4;
 
     public static final Type<DesertBusFadePayload> TYPE =
         new Type<>(new ResourceLocation(StardewCraft.MODID, "desert_bus_fade"));
@@ -38,8 +40,10 @@ public record DesertBusFadePayload(byte phase, int ticks) implements CustomPacke
         int ticks = Math.max(1, payload.ticks());
         if (payload.phase() == 0) {
             com.stardew.craft.cutscene.runtime.EventScreenFade.startFadeToBlack(ticks);
-        } else if (payload.phase() == DEPART_TOWN) {
-            com.stardew.craft.client.render.DesertBusArt.depart(ticks);
+        } else if (payload.phase() == DEPART_TOWN || payload.phase() == DEPART_DESERT) {
+            com.stardew.craft.client.render.DesertBusArt.depart(ticks, payload.phase() == DEPART_TOWN);
+        } else if (payload.phase() == ARRIVE) {
+            com.stardew.craft.client.render.DesertBusArt.arrive(ticks);
         } else {
             com.stardew.craft.cutscene.runtime.EventScreenFade.startFadeFromBlack(ticks);
         }

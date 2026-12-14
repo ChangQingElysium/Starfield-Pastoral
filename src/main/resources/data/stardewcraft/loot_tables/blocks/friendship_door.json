@@ -1,0 +1,49 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1.0,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "stardewcraft:friendship_door",
+          "conditions": [
+            {
+              "condition": "minecraft:block_state_property",
+              "block": "stardewcraft:friendship_door",
+              "properties": {
+                "half": "lower"
+              }
+            }
+          ]
+        }
+      ],
+      "functions": [
+        {
+          "function": "minecraft:copy_nbt",
+          "source": "block_entity",
+          "ops": [
+            {
+              "source": "NpcId",
+              "target": "NpcId",
+              "op": "replace"
+            },
+            {
+              "source": "NpcIds",
+              "target": "NpcIds",
+              "op": "replace"
+            },
+            {
+              "source": "RequiredPoints",
+              "target": "RequiredPoints",
+              "op": "replace"
+            }
+          ]
+        },
+        {
+          "function": "minecraft:explosion_decay"
+        }
+      ]
+    }
+  ]
+}

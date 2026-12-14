@@ -18,8 +18,7 @@ public class MinecraftServerTimeSyncMixin {
 
     @Inject(method = "synchronizeTime", at = @At("HEAD"), cancellable = true)
     private void stardewcraft$skipStardewTimeSync(ServerLevel level, CallbackInfo ci) {
-        if (level.dimension() == ModDimensions.STARDEW_VALLEY
-                || level.dimension() == ModMiningDimensions.STARDEW_MINING) {
+        if (ModDimensions.isStardewWorld(level.dimension())) {
             ci.cancel();
         }
     }

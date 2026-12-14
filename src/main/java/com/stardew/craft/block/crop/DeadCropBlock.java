@@ -41,7 +41,8 @@ public class DeadCropBlock extends BushBlock {
                 BuiltInRegistries.BLOCK.getKey(this).toString(), "variant=" + state.getValue(VARIANT));
         VoxelShape shape = ModelVoxelShapeCache.requiredShape(model);
         BlockPos soil = pos.below();
-        BlockState support = level.getBlockState(soil);
+        // The light engine calls this off the server thread; see LightThreadReads.
+        BlockState support = com.stardew.craft.block.shape.LightThreadReads.state(level, soil);
         double offset = 0;
         if (support.getBlock() instanceof com.stardew.craft.block.decor.GardenPlanterBlock) offset = -.25;
         else if (support.getBlock() instanceof net.minecraft.world.level.block.FarmBlock) {

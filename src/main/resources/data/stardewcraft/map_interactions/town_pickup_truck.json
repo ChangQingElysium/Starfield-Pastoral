@@ -1,0 +1,45 @@
+{
+  "format": 1,
+  "priority": 100,
+  "source": {
+    "vanilla_version": "1.6",
+    "map": "Town",
+    "tile_action": "Buildings Town tiles 1080 and 1081 (66-67,80)",
+    "code": "StardewValley.Locations.Town.checkAction"
+  },
+  "trigger": {
+    "dimension": "stardewcraft:stardew_valley",
+    "boxes": [
+      {
+        "min": [
+          62,
+          64,
+          25
+        ],
+        "max": [
+          65,
+          65,
+          27
+        ]
+      }
+    ],
+    "blocks": [
+      "stardewcraft:mayor_pickup"
+    ],
+    "hand": "main_hand"
+  },
+  "branches": [
+    {
+      "id": "look_in_bed",
+      "action": {
+        "type": "stardewcraft:town_pickup_truck",
+        "data": {}
+      },
+      "messages": [
+        {
+          "translate": "stardewcraft.locations.town.pickup_truck"
+        }
+      ]
+    }
+  ]
+}

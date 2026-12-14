@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * PORT(1.20.1): NeoForge 1.21.1 {@code FakePlayer#openMenu}/{@code startRiding} results for StardewCraft menus and
+ * PORT(1.20.1): MinecraftForge 1.21.1 {@code FakePlayer#openMenu}/{@code startRiding} results for StardewCraft menus and
  * seats (see {@link PortFakePlayers}). {@code openHorseInventory} is not needed: the mod has no horses and never
  * calls it.
  */

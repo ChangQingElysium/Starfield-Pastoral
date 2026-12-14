@@ -4,6 +4,7 @@ import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import net.minecraft.core.IdMap;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.world.level.chunk.MissingPaletteEntryException;
 import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.level.chunk.PalettedContainerRO;
 import org.spongepowered.asm.mixin.Mixin;
@@ -12,7 +13,8 @@ import org.spongepowered.asm.mixin.Unique;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
- * Serializes palette growth and bit-storage access with slot readers.
+ * Serializes palette growth and bit-storage writes; slot reads are lock-free and only fall back
+ * to the lock when they observe a palette that is still growing.
  * Keeps the vanilla checked-writer detector; callback traversal methods are not locked.
  * Vanilla acquire/release can span an asynchronous world-generation handoff, so the
  * thread-owned lock covers individual operations, never that detector's lifetime.
@@ -84,8 +86,18 @@ public abstract class PalettedContainerStateAccessMixin<T> {
         }
     }
 
+    // Slot reads are the hottest call in the game (collision, lighting, spawning, chunk meshing).
+    // Vanilla publishes palette + storage together through the volatile data field, so a read
+    // either sees a consistent snapshot or races in-place palette growth. That race surfaces as
+    // a missing/unpublished palette entry; only then retry under the writers' lock.
     @WrapMethod(method = "get(I)Ljava/lang/Object;")
     private T stardewcraft$getState(int index, Operation<T> original) {
+        try {
+            T value = original.call(index);
+            if (value != null) return value;
+        } catch (MissingPaletteEntryException | ArrayIndexOutOfBoundsException | NullPointerException ignored) {
+            // Fall through to the serialized read below.
+        }
         stardewcraft$stateAccessLock.lock();
         try {
             return original.call(index);

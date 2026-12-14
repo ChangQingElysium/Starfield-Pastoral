@@ -4326,23 +4326,23 @@
       "state_role": null,
       "item_states": [],
       "world_dimensions_blocks": [
-        3.83544,
-        3.42454,
-        3.30659
+        2.95439,
+        3.2625,
+        3.47544
       ],
       "world_geometry_bounds_pixels": {
         "stardewcraft:block/ginger_island/volcano_dragon_skull": [
           [
-            -30.6835,
-            30.6835
+            -23.6351,
+            23.6351
           ],
           [
             -16.0,
-            38.7926
+            36.2
           ],
           [
-            -14.9054,
-            38.0
+            -14.85,
+            40.757
           ]
         ]
       },
@@ -4374,23 +4374,23 @@
       "state_role": null,
       "item_states": [],
       "world_dimensions_blocks": [
-        1.4375,
-        2.05312,
-        0.8125
+        0.99669,
+        2.625,
+        0.86444
       ],
       "world_geometry_bounds_pixels": {
         "stardewcraft:block/ginger_island/volcano_femur_in_rock": [
           [
-            -11.0,
-            12.0
+            -7.7067,
+            8.2404
           ],
           [
             0.0,
-            32.8499
+            42.0
           ],
           [
-            -6.0,
-            7.0
+            -6.6655,
+            7.1655
           ]
         ]
       },
@@ -4757,23 +4757,23 @@
       "state_role": null,
       "item_states": [],
       "world_dimensions_blocks": [
-        0.81317,
-        0.90625,
-        0.81317
+        0.875,
+        0.6875,
+        0.875
       ],
       "world_geometry_bounds_pixels": {
         "stardewcraft:block/ginger_island/volcano_dwarf_lantern": [
           [
-            1.4946,
-            14.5054
+            1,
+            15
           ],
           [
-            0.0,
-            14.5
+            0,
+            11
           ],
           [
-            1.4946,
-            14.5054
+            1,
+            15
           ]
         ]
       },
@@ -4782,14 +4782,14 @@
           "model": "stardewcraft:item/ginger_volcano_dwarf_lantern",
           "mode": "3d",
           "bounds": [
-            3.9341,
-            2.9901,
-            12.0659,
-            14.0537
+            2.2548,
+            4.8294,
+            13.7452,
+            14.9818
           ],
           "span": [
-            8.1317,
-            11.0636
+            11.4905,
+            10.1524
           ],
           "outside": false
         }

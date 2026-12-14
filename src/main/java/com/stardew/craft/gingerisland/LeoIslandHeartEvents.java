@@ -18,6 +18,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
 import com.stardew.craft.port.net.neoforged.neoforge.event.tick.PlayerTickEvent;
+import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
 
 @EventBusSubscriber(modid = "stardewcraft")
 public final class LeoIslandHeartEvents {
@@ -33,13 +34,18 @@ public final class LeoIslandHeartEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         var level = player.serverLevel();
         var pos = player.blockPosition();
+        // Instance copies compare in authored coordinates; the translation is zero in the valley.
+        boolean instanced = level.dimension() == IslandInstanceSlots.DIMENSION;
+        var offset = IslandInstanceSlots.translation(level, pos);
+        var local = pos.subtract(offset);
+        var feet = player.position().subtract(net.minecraft.world.phys.Vec3.atLowerCornerOf(offset));
         String scene = null;
-        if (level.dimension() == ModDimensions.STARDEW_VALLEY && pos.getY() >= 58
-                && !WestCrystalCave.inside(level, pos) && !GourmandIslandRoom.indoors(pos)) {
-            if (WestTurtlePassage.lockedFootprint(player.position())) scene = SHORE;
-            else if (NorthTurtlePassage.obstructed(player.position()) && !VolcanoPassages.room(level, pos)) scene = NORTH;
-            else if (pos.getX() >= 155 && pos.getX() < 207 && pos.getZ() >= 1873 && pos.getZ() < 1932
-                    && !SoutheastBeachPassage.lockedFootprint(player.position())) scene = DEPARTURE;
+        if ((level.dimension() == ModDimensions.STARDEW_VALLEY || instanced) && pos.getY() >= 58
+                && !WestCrystalCave.inside(level, pos) && !GourmandIslandRoom.indoors(local)) {
+            if (WestTurtlePassage.lockedFootprint(feet)) scene = SHORE;
+            else if (NorthTurtlePassage.obstructed(feet) && !VolcanoPassages.room(level, pos)) scene = NORTH;
+            else if (local.getX() >= 155 && local.getX() < 207 && local.getZ() >= 1873 && local.getZ() < 1932
+                    && !SoutheastBeachPassage.lockedFootprint(feet)) scene = DEPARTURE;
         }
         if (scene == null) {
             VISITING.remove(player);
@@ -49,8 +55,8 @@ public final class LeoIslandHeartEvents {
                 || !ServerCutsceneTracker.canStartEvent(player, scene)) return;
         boolean west = SHORE.equals(scene);
         boolean departure = DEPARTURE.equals(scene);
-        var farm = west ? IslandParrotWorks.WEST.farm(level) : IslandWeather.host(level,
-                departure ? WillyDockLanding.FEET : NorthTurtlePassage.FEET)
+        var farm = west ? (instanced ? IslandParrotWorks.WEST.farmAt(level, pos) : IslandParrotWorks.WEST.farm(level))
+                : IslandWeather.host(level, (departure ? WillyDockLanding.FEET : NorthTurtlePassage.FEET).offset(offset))
                 .map(id -> FarmInstanceRegistry.get(player.server).getFarmByInstanceId(id));
         if (farm.isEmpty() || !eligible(player, farm.get(), scene)) return;
         if (IslandContext.isBound(level, pos) && IslandContext.farmInstance(level, pos)
@@ -60,14 +66,22 @@ public final class LeoIslandHeartEvents {
                         farm.get().getInstanceId()), level.getGameTime()));
         // Keep the scene streamed even when entering from a distant trail.
         // The tracker remembers the entry point and restores it on completion or skip.
-        if (open && ServerCutsceneTracker.startEvent(player, scene)) {
+        if (open && startScene(player, scene, offset)) {
+            double ox = offset.getX(), oy = offset.getY(), oz = offset.getZ();
             if (departure) {
                 com.stardew.craft.npc.runtime.NpcDialogueEventData.get(player.server)
                         .activate(player.getUUID(), "LeoDeparture", 0);
-                ModTeleport.to(player, level, 175.5, 60, 1918.5, 0, 0);
-            } else if (west) ModTeleport.to(player, level, 141.5, 60, 1925.5, 0, 0);
-            else ModTeleport.to(player, level, 148.5, 62, 1799.5, 180, 0);
+                ModTeleport.to(player, level, 175.5 + ox, 60 + oy, 1918.5 + oz, 0, 0);
+            } else if (west) ModTeleport.to(player, level, 141.5 + ox, 60 + oy, 1925.5 + oz, 0, 0);
+            else ModTeleport.to(player, level, 148.5 + ox, 62 + oy, 1799.5 + oz, 180, 0);
         }
+    }
+
+    /** The scenes' commands are relative to this copy's island origin (zero on the authored copy). */
+    private static boolean startScene(ServerPlayer player, String scene, net.minecraft.core.BlockPos offset) {
+        PacketDistributor.sendToPlayer(player, new com.stardew.craft.cutscene.network.CutsceneAnchorPayload(
+                "ginger_island_origin", offset.getX(), offset.getY(), offset.getZ()));
+        return ServerCutsceneTracker.startEvent(player, scene);
     }
 
     static boolean eligible(ServerPlayer player, FarmInstance farm, String scene) {
@@ -83,7 +97,11 @@ public final class LeoIslandHeartEvents {
     }
 
     private static ResourceLocation absenceKey(FarmInstance farm) {
-        return new ResourceLocation("stardewcraft", "leo_shore/" + farm.getInstanceId());
+        return absenceKey(farm.getInstanceId());
+    }
+
+    private static ResourceLocation absenceKey(java.util.UUID farm) {
+        return new ResourceLocation("stardewcraft", "leo_shore/" + farm);
     }
 
     public static void finish(ServerPlayer player, String event) {
@@ -93,7 +111,9 @@ public final class LeoIslandHeartEvents {
         }
         if (!SHORE.equals(event)) return;
         var level = player.serverLevel();
-        IslandParrotWorks.WEST.farm(level).ifPresent(farm -> {
+        var host = level.dimension() == IslandInstanceSlots.DIMENSION
+                ? IslandParrotWorks.WEST.farmAt(level, player.blockPosition()) : IslandParrotWorks.WEST.farm(level);
+        host.ifPresent(farm -> {
             var storage = player.server.getCommandStorage();
             var key = absenceKey(farm);
             var data = storage.get(key).copy();
@@ -102,11 +122,23 @@ public final class LeoIslandHeartEvents {
         });
     }
 
+    /** The authored copy's Leo: absent today when its island's farm saw the shore scene today. */
     public static boolean awayToday(ServerLevel level) {
         var valley = level.getServer().getLevel(ModDimensions.STARDEW_VALLEY);
-        return valley != null && IslandParrotWorks.WEST.farm(valley).map(farm -> {
-            var data = level.getServer().getCommandStorage().get(absenceKey(farm));
-            return data.contains("AwayOnDay") && data.getInt("AwayOnDay") == StardewTimeManager.get().getAbsoluteDay();
-        }).orElse(false);
+        return valley != null && IslandParrotWorks.WEST.farm(valley)
+                .map(farm -> awayToday(level, farm.getInstanceId())).orElse(false);
+    }
+
+    /** Per island: absent today when this farm's shore scene finished today. */
+    public static boolean awayToday(ServerLevel level, java.util.UUID farm) {
+        var data = level.getServer().getCommandStorage().get(absenceKey(farm));
+        return data.contains("AwayOnDay") && data.getInt("AwayOnDay") == StardewTimeManager.get().getAbsoluteDay();
+    }
+
+    /** {@link #awayToday(ServerLevel, java.util.UUID)} for the island copy containing {@code pos}, in either dimension. */
+    public static boolean awayAt(ServerLevel level, net.minecraft.core.BlockPos pos) {
+        var farm = level.dimension() == IslandInstanceSlots.DIMENSION
+                ? IslandParrotWorks.WEST.farmAt(level, pos) : IslandParrotWorks.WEST.farm(level);
+        return farm.map(host -> awayToday(level, host.getInstanceId())).orElse(false);
     }
 }

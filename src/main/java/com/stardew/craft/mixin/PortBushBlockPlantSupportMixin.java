@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * PORT(1.20.1): NeoForge 1.21.1 {@code BushBlock} soil rules (see {@link PortPlantSupport}). 1.20.1 accepted only
+ * PORT(1.20.1): MinecraftForge 1.21.1 {@code BushBlock} soil rules (see {@link PortPlantSupport}). 1.20.1 accepted only
  * {@code Blocks.FARMLAND} and, for placed plants, Forge's plant-type rules on top of {@code mayPlaceOn} (e.g. any dirt for
  * every PLAINS plant); 1.21.1 asks the soil's TriState hook, then only {@code mayPlaceOn}. Scoped by
  * {@link PortPlantSupport#portRules}: other mods' plants on non-StardewCraft soils keep the Forge 1.20.1 rules.

@@ -14,7 +14,9 @@ public final class TemplarMarkRenderer {
     public static void onRenderLevel(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
         var mc = Minecraft.getInstance();
-        if (mc.level == null || !Config.ENABLE_WEAPON_SPECIAL_EFFECTS.get()) return;
+        // Drawn by TemplarSkillFx now (hanging verdict swords and closing brackets)
+        if (true) return;
+        if (mc.level == null || !Config.ENABLE_WEAPON_SPECIAL_EFFECTS.get() || !TemplarMarkClientState.hasAny()) return;
         float partial = event.getPartialTick();
         double now = mc.level.getGameTime() + partial;
         var camera = event.getCamera().getPosition(); var stack = event.getPoseStack();

@@ -47,6 +47,11 @@ record FamilyMorning(int day, int line, boolean keepDefault, String topic, int c
 
     static FamilyMorning resolve(ServerLevel level, String npc, SpouseResidence home, String outing,
                                           String weather, StardewTimeManager time) {
+        return resolve(level, npc, home, outing, weather, time, true);
+    }
+
+    static FamilyMorning resolve(ServerLevel level, String npc, SpouseResidence home, String outing,
+                                 String weather, StardewTimeManager time, boolean planIfMissing) {
         var family = HouseholdChildren.get(level.getServer());
         var children = family.children(home.id());
         int count = children.size();
@@ -65,6 +70,7 @@ record FamilyMorning(int day, int line, boolean keepDefault, String topic, int c
         if (saved != null && saved.day == day && (saved.childCount == count || state.decorationDay == day)
                 && (expecting || saved.line < 4439 || saved.line > 4448))
             return saved.line == SKIP ? null : saved;
+        if (!planIfMissing) return null;
         var kitchen = home.position(4,1,3);
         if (!level.hasChunkAt(kitchen)) return null;
         var random = StardewDeterministicRandom.createFromDoubles(day,level.getSeed()/2,owner.getLeastSignificantBits(),0,0);

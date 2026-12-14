@@ -30,7 +30,7 @@ public record OpenPlayerProfileSetupPayload() implements CustomPacketPayload {
     private static void handleClient() {
         var minecraft = net.minecraft.client.Minecraft.getInstance();
         if (minecraft.player != null) {
-            minecraft.setScreen(new com.stardew.craft.client.gui.PlayerProfileSetupScreen());
+            minecraft.setScreen(new com.stardew.craft.client.gui.SdvProfileScreen());
         }
     }
 }

@@ -318,11 +318,21 @@ public final class TailoringGameTests {
         outfits.add(new Outfit(musk, highlights, "(S)1263", 0, p -> {
             var clock = StardewTimeManager.get();
             int date = clock.getAbsoluteDay();
+            // The trade desk opens only at the valley stall on a visiting day, after the first book.
+            var valley = java.util.Objects.requireNonNull(h.getLevel().getServer()
+                    .getLevel(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY));
+            var buyer = net.minecraftforge.common.util.FakePlayerFactory.get(valley, p.getGameProfile());
+            var stall = com.stardew.craft.shop.BooksellerEvents.POS;
+            buyer.setPos(stall.getX() + .5, stall.getY(), stall.getZ() + 1.5);
+            var data = PlayerDataManager.getPlayerData(buyer);
+            boolean read = data.hasMailFlag("read_a_book");
+            data.addMailFlag("read_a_book");
             try {
                 setDate(clock, com.stardew.craft.book.BooksellerSchedule.daysForSeason(h.getLevel(), 1, 0)[0]);
-                return barter(h, p, "BooksellerTrade", musk, ModItems.SKILL_BOOK_4.toStack());
+                return barter(h, buyer, "BooksellerTrade", musk, ModItems.SKILL_BOOK_4.toStack());
             } finally {
                 setDate(clock, date);
+                if (!read) data.removeMailFlag("read_a_book");
             }
         }));
         outfits.add(new Outfit(ModItems.DUCK_EGG.get(), ModItems.GREEN_JACKET_SHIRT.get(), "(S)1270", 0,
@@ -1844,7 +1854,11 @@ public final class TailoringGameTests {
             }
         }
         var forced = requested.stream().filter(chunk -> level.setChunkForced(chunk.x, chunk.z, true)).toList();
-        for (var stall : stalls) level.getChunkAt(stall);
+        // Entity ticking needs every chunk within two of the stall loaded; load them now rather than racing disk IO.
+        for (var stall : stalls) {
+            var center = new net.minecraft.world.level.ChunkPos(stall);
+            for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) level.getChunk(center.x + x, center.z + z);
+        }
         h.onEachTick(() -> {
             boolean ready = stalls.stream().allMatch(pos -> level.isPositionEntityTicking(pos)
                     && level.areEntitiesLoaded(new net.minecraft.world.level.ChunkPos(pos).toLong()));
@@ -1913,13 +1927,21 @@ public final class TailoringGameTests {
             var priorPhase = session.phase();
             var stand = stalls.get(stall);
             level.getChunkAt(stand);
-            var vendor = new com.stardew.craft.entity.npc.StardewNpcEntity(
+            // Villagers are singletons: a vendor already walking the valley staffs the stall in person.
+            var resident = com.stardew.craft.npc.runtime.NpcSpawnManager.getTrackedNpc(level, npcId);
+            boolean staffed = resident != null && resident.isAlive() && !resident.isRemoved();
+            var vendor = staffed ? resident : new com.stardew.craft.entity.npc.StardewNpcEntity(
                     com.stardew.craft.entity.ModEntities.STARDEW_NPC.get(), level);
+            var home = vendor.position();
             try {
                 session.setPhase(com.stardew.craft.festival.FestivalSessionPhase.OPEN);
-                vendor.setNpcId(npcId);
-                vendor.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(stand));
-                h.assertTrue(level.addFreshEntity(vendor), "Could not place " + vendorName);
+                if (staffed) {
+                    vendor.teleportTo(stand.getX() + .5, stand.getY(), stand.getZ() + .5);
+                } else {
+                    vendor.setNpcId(npcId);
+                    vendor.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(stand));
+                    h.assertTrue(level.addFreshEntity(vendor), "Could not place " + vendorName);
+                }
                 farmer.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(stand.south(2)));
                 h.assertTrue(com.stardew.craft.festival.desert.DesertFestivalService.isFestivalOpen(), "Festival not open for the dated session");
                 h.assertTrue(PortEntities.canInteractWithBlock(farmer, stand.south(), 0), "Buyer out of reach of " + vendorName);
@@ -1944,7 +1966,8 @@ public final class TailoringGameTests {
                     wearAndReopenHat(h, farmer, farmer.getInventory().removeItem(0, 1));
                 }
             } finally {
-                vendor.discard();
+                if (staffed) vendor.teleportTo(home.x, home.y, home.z);
+                else vendor.discard();
                 session.setPhase(priorPhase);
             }
         } finally {
@@ -2452,7 +2475,8 @@ public final class TailoringGameTests {
         try (var valley = new PetRefinementGameTests.FarmLevel(h)) {
             var level = valley.level;
             var prior = level.getBlockState(pos);
-            var sand = Blocks.SAND.defaultBlockState();
+            // The desert map uses the mod's terrain sand, not vanilla sand.
+            var sand = com.stardew.craft.block.ModBlocks.SAND.get().defaultBlockState();
             try {
                 level.setBlock(pos, sand, 2);
                 p.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(pos.above()));
@@ -2465,6 +2489,8 @@ public final class TailoringGameTests {
                 ItemStack note = ItemStack.EMPTY;
                 for (int attempt = 0; attempt < 128 && note.isEmpty(); attempt++) note = SecretNoteService.tryCreateUnseenNote(p, rng);
                 h.assertTrue(!note.isEmpty() && SecretNoteService.readOne(p, note), "Failed to read note 18");
+                h.assertTrue(!com.stardew.craft.item.tool.HoeItem.deniedOutsideFarm(p, pos),
+                        "A charged hoe cannot dig note 18 in survival");
                 var hand = net.minecraft.world.InteractionHand.MAIN_HAND;
                 p.setItemInHand(hand, ModItems.HOE.toStack());
                 var hit = new net.minecraft.world.phys.BlockHitResult(pos.getCenter(), Direction.UP, pos, false);
@@ -2899,6 +2925,7 @@ public final class TailoringGameTests {
             setDate(clock, 85);
             if (artifactSpot) return regionalArtifact(h, farmer, "forest", "Forest", root);
             // The quarry permits survival tilling outside a farm, where winter forage can drop.
+            PlayerDataManager.getPlayerData(farmer).addMailFlag(com.stardew.craft.communitycenter.state.CCStoryFlags.CC_CRAFTS_ROOM);
             farmer.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(pos.above()));
             var saved = valley.level.getBlockState(pos);
             var hoe = ModItems.HOE.toStack();
@@ -3134,8 +3161,7 @@ public final class TailoringGameTests {
             var counter = new BlockPos(-145, 65, 130);
             farm.markInitialized();
             // Reload a farm at each saved tier. Robin's paid construction is exercised in FarmhouseExteriorGameTests.
-            var loadHomes = priorHomes.getClass().getDeclaredMethod("load", net.minecraft.nbt.CompoundTag.class,
-                    net.minecraft.core.HolderLookup.Provider.class);
+            var loadHomes = priorHomes.getClass().getDeclaredMethod("load", net.minecraft.nbt.CompoundTag.class); // PORT: 1.20.1 reads homes without a registry lookup
             loadHomes.setAccessible(true);
             var recipes = com.stardew.craft.data.OriginalCollectionRequirements.INSTANCE.crafting().subList(0, 30);
             for (var id : recipes.subList(0, 29)) data.recordRecipeCrafted(id, 2);
@@ -3148,7 +3174,7 @@ public final class TailoringGameTests {
                 var tag = new net.minecraft.nbt.CompoundTag();
                 tag.put("Homes", homes);
                 storage.set("stardew_farmhouses", (com.stardew.craft.farm.FarmhouseUpgrades)
-                        loadHomes.invoke(null, tag, valley.level.registryAccess()));
+                        loadHomes.invoke(null, tag));
                 if (tier == 1) {
                     data.setTicketPrizesClaimed(5);
                     var carpenter = com.stardew.craft.shop.ShopRegistry.get("CarpenterShop");
@@ -3871,8 +3897,7 @@ public final class TailoringGameTests {
                 new net.minecraftforge.event.level.BlockEvent.BreakEvent(level, pos, state, farmer));
         h.assertTrue(level.getBlockState(pos).is(stump), "Basic axe destroyed a hardwood stump");
         farmer.setItemInHand(hand, new ItemStack(ModItems.COPPER_AXE.get()));
-        com.stardew.craft.event.ResourceClumpEvents.onBlockBreak(
-                new net.minecraftforge.event.level.BlockEvent.BreakEvent(level, pos, state, farmer));
+        stump.breakClump(level, pos, state, farmer);
         h.assertTrue(level.getBlockState(pos).isAir(), "Copper axe failed to fell the stump");
         return takeMaterialDrop(h, pos, ModItems.WOOD_HARD.get(), 2);
     }

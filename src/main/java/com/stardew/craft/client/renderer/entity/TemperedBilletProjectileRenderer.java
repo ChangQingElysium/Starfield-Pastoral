@@ -29,6 +29,9 @@ public class TemperedBilletProjectileRenderer extends EntityRenderer<TemperedBil
     }
     @Override public void render(TemperedBilletProjectileEntity entity,float yaw,float partial,
             PoseStack stack,MultiBufferSource buffer,int packedLight) {
+        // The billet and its heat trail are ForgeSkillFx's now
+        com.stardew.craft.client.weapon.TemperedBroadswordVisuals.billet(entity);
+        if(true) {super.render(entity,yaw,partial,stack,buffer,packedLight);return;}
         Vec3 head=entity.getPosition(partial);
         if(Config.ENABLE_WEAPON_SPECIAL_EFFECTS.get()) {
             BloodForgeGeometry.billetTrail(buffer.getBuffer(WeaponEffectRenderTypes.MOLTEN_GLOW),

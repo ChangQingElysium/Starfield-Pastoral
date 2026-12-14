@@ -94,7 +94,7 @@ public final class BlackHolePostEffectClient {
         }
 
         Vec3 camPos = event.getCamera().getPosition();
-        // PORT(1.20.1): NeoForge 1.21.1 fires AFTER_WEATHER with renderLevel's local entity PoseStack, which is
+        // PORT(1.20.1): MinecraftForge 1.21.1 fires AFTER_WEATHER with renderLevel's local entity PoseStack, which is
         // identity there (the camera rotation lives in the model-view stack); Forge 1.20.1 passes the PoseStack
         // that carries the view rotation. Keep the 1.21 identity so the effect centre is computed identically.
         Matrix4f view = new Matrix4f();

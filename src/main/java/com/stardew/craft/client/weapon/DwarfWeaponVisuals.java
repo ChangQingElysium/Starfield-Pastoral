@@ -42,6 +42,7 @@ public final class DwarfWeaponVisuals {
         }
     }
     public static void start(WeaponSkillAnimPayload p) {
+        if ("dwarf_sword".equals(p.weaponId())) { DwarfSwordVisuals.start(p); return; }
         ensureLevel(); var mc = Minecraft.getInstance();
         Vec3 origin = new Vec3(p.originX(), p.originY(), p.originZ());
         if (level == null || mc.player == null || mc.player.distanceToSqr(origin) > 48 * 48) return;
@@ -71,6 +72,11 @@ public final class DwarfWeaponVisuals {
         if (level == null || mc.player == null || !validShock(p) || mc.player.distanceToSqr(center) > 48 * 48) return;
         ShockKey key = new ShockKey(p.caster(), p.tick(), p.radius(), p.echo());
         if (SHOCKS.containsKey(key)) return;
+        // Only the dwarf sword's fortress shocks: the rune floor, the pillars and the sounds are DwarfSwordVisuals' now
+        SHOCKS.put(key, new Shock(level.getGameTime(), p.echo(), center, List.of()));
+        while (SHOCKS.size() > 24) SHOCKS.remove(SHOCKS.keySet().iterator().next());
+        DwarfSwordVisuals.shock(p.caster(), center, p.radius(), p.echo());
+        if (Boolean.TRUE) return;
         var actor = level.getEntity(p.caster());
         if (actor == null) actor = mc.player;
         List<Path> paths = new ArrayList<>();
@@ -111,7 +117,8 @@ public final class DwarfWeaponVisuals {
         if (Config.ENABLE_WEAPON_SPECIAL_EFFECTS.get()) for (var player : level.players()) {
             if (!player.isAlive() || player.distanceToSqr(mc.player) > 32 * 32
                     || !(player.getMainHandItem().getItem() instanceof IStardewWeapon weapon) || !"dwarf_dagger".equals(weapon.getWeaponId())) continue;
-            if (!active(player.getId(), DWARF_THRUST, 6) && !(player == mc.player && DwarfDaggerRushClientState.isActive(player))) continue;
+            // The dwarf dagger's ground copper is DwarfDaggerVisuals' now; only a thrust started here still draws strokes
+            if (!active(player.getId(), DWARF_THRUST, 6)) continue;
             walking.add(player.getId()); Vec3 current = player.position(), prior = PREVIOUS.put(player.getId(), current);
             if (prior == null || prior.distanceToSqr(current) < .0225 || prior.distanceToSqr(current) > 9) continue;
             var a = WeaponGroundContact.find(level, player, prior); var b = WeaponGroundContact.find(level, player, current);

@@ -59,7 +59,8 @@ public final class BananaShrineBlockEntity extends BlockEntity {
     public void serverTick() {
         if(!(level instanceof ServerLevel world)) return;
         long age=started<0 ? -1 : world.getGameTime()-started;
-        if(worldPosition.equals(AuthoredEastJungle.OLD_ALTAR) && world.getGameTime()%20==0
+        if(worldPosition.subtract(com.stardew.craft.gingerisland.IslandInstanceSlots.translation(world,worldPosition))
+                .equals(AuthoredEastJungle.OLD_ALTAR) && world.getGameTime()%20==0
                 && (started<0 || age>BananaShrineMotion.END*20 && data(world).isCollected(REWARD))
                 && AuthoredEastJungle.turnAltar(world,worldPosition)) return;
         if(age==16) sound(ModSounds.FIREBALL.get());
@@ -99,9 +100,12 @@ public final class BananaShrineBlockEntity extends BlockEntity {
     }
 
     public BlockPos sceneOrigin() {
-        return level!=null && level.dimension()==com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
-                && worldPosition.equals(AuthoredEastJungle.ALTAR) && getBlockState().getValue(MapDecorStaticBlock.FACING)==Direction.SOUTH
-                ? AuthoredEastJungle.OLD_ALTAR : worldPosition;
+        if (level==null || level.dimension()!=com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
+                && level.dimension()!=com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION) return worldPosition;
+        var offset=com.stardew.craft.gingerisland.IslandInstanceSlots.translation(level,worldPosition);
+        return worldPosition.subtract(offset).equals(AuthoredEastJungle.ALTAR)
+                && getBlockState().getValue(MapDecorStaticBlock.FACING)==Direction.SOUTH
+                ? AuthoredEastJungle.OLD_ALTAR.offset(offset) : worldPosition;
     }
 
     public Direction sceneFacing() {

@@ -3,7 +3,10 @@ package com.stardew.craft.gametest;
 import com.mojang.authlib.GameProfile;
 import com.stardew.craft.entity.ModEntities;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
+import com.stardew.craft.festival.ActiveFestivalHandler;
+import com.stardew.craft.festival.ActiveFestivalHandlers;
 import com.stardew.craft.festival.EggFestivalNpcService;
+import com.stardew.craft.festival.EggFestivalService;
 import com.stardew.craft.festival.FestivalNpcActorRuntime;
 import com.stardew.craft.network.payload.OpenNpcDialogueScreenPayload;
 import com.stardew.craft.npc.runtime.NpcExecutionCoordinator;
@@ -25,7 +28,9 @@ import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 @GameTestHolder("stardewcraft_festival_dialogue")
@@ -126,16 +131,55 @@ public final class FestivalDialogueGameTests {
         h.succeed();
     }
 
+    /**
+     * Refactor guard (docs/refactor-roadmap-2026-12.md, step 1b): NPC dialogue used to be dispatched by an
+     * if-chain on the festival id. Each built-in festival must still answer through the same service.
+     */
+    @GameTest(templateNamespace = "stardewcraft_festival_dialogue", template = "ring_utilities")
+    public static void builtInFestivalsRouteNpcDialogueToTheirOwnService(GameTestHelper h) throws Exception {
+        Map<String, java.util.function.BiFunction<ServerPlayer, String, String>> before = new LinkedHashMap<>();
+        before.put("spring13", EggFestivalNpcService::resolveDialogueKey);
+        before.put("spring24", com.stardew.craft.festival.FlowerDanceNpcService::resolveDialogueKey);
+        before.put("summer11", com.stardew.craft.festival.LuauFestivalService::resolveDialogueKey);
+        before.put("summer28", com.stardew.craft.festival.MoonlightJelliesFestivalService::resolveDialogueKey);
+        before.put("fall16", com.stardew.craft.festival.FairFestivalService::resolveDialogueKey);
+        before.put("fall27", com.stardew.craft.festival.SpiritEveFestivalService::resolveDialogueKey);
+        before.put("winter8", com.stardew.craft.festival.FestivalOfIceService::resolveDialogueKey);
+        before.put("winter25", com.stardew.craft.festival.WinterStarFestivalService::resolveDialogueKey);
+        List<String> npcIds = new ArrayList<>(com.stardew.craft.npc.data.NpcDataRegistry.capabilities().keySet());
+        npcIds.addAll(List.of("Sam", " lewis ", "governor", "leo", "nobody", ""));
+        int[] answered = {0};
+        withFestival(() -> {
+            var player = player(h.getLevel(), new ArrayList<>());
+            for (var entry : before.entrySet()) {
+                for (String festivalId : List.of(entry.getKey(), entry.getKey().toUpperCase(java.util.Locale.ROOT))) {
+                    ActiveFestivalHandler handler = ActiveFestivalHandlers.get(festivalId).orElseThrow(
+                            () -> new AssertionError("No handler for " + festivalId));
+                    for (String npcId : npcIds) {
+                        String expected = entry.getValue().apply(player, npcId);
+                        String actual = handler.npcDialogueKey(player, npcId);
+                        h.assertTrue(java.util.Objects.equals(expected, actual),
+                                festivalId + "/" + npcId + ": " + expected + " -> " + actual);
+                        if (expected != null) answered[0]++;
+                    }
+                }
+            }
+        });
+        h.assertTrue(answered[0] > 0, "No festival produced a dialogue key; the comparison proved nothing");
+        h.succeed();
+    }
+
     private static void requestEggDialogue(ServerPlayer player, StardewNpcEntity npc,
             NpcFriendshipDataManager.FriendshipState state, NpcFriendshipDataManager manager) throws Exception {
         var contextMethod = NpcInteractionService.class.getDeclaredMethod("currentDayContext", ServerLevel.class);
         contextMethod.setAccessible(true);
         var context = contextMethod.invoke(null, player.serverLevel());
-        var method = NpcInteractionService.class.getDeclaredMethod("tryHandleEggFestivalDialogue",
-                ServerPlayer.class, StardewNpcEntity.class, String.class,
+        var method = NpcInteractionService.class.getDeclaredMethod("tryHandleFestivalDialogue",
+                ServerPlayer.class, StardewNpcEntity.class, String.class, ActiveFestivalHandler.class,
                 NpcFriendshipDataManager.FriendshipState.class, context.getClass(), NpcFriendshipDataManager.class);
         method.setAccessible(true);
-        if (!(boolean) method.invoke(null, player, npc, npc.getNpcId(), state, context, manager)) {
+        var eggFestival = ActiveFestivalHandlers.get(EggFestivalService.FESTIVAL_ID).orElseThrow();
+        if (!(boolean) method.invoke(null, player, npc, npc.getNpcId(), eggFestival, state, context, manager)) {
             throw new AssertionError("Fixture has no egg festival dialogue");
         }
     }

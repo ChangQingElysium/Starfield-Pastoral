@@ -47,9 +47,12 @@ public final class InteriorRegionRegistry {
 
     public static Optional<InteriorRegion> fixedInteriorAt(BlockPos pos) {
         if (pos == null) return Optional.empty();
-        return catalog.regions().stream()
-                .filter(region -> region.contains(pos))
-                .findFirst();
+        // First region in catalog order, as the former stream().filter().findFirst(); a plain loop because
+        // NPC square-area searches ask this twice per neighbour node.
+        for (InteriorRegion region : catalog.regions()) {
+            if (region.contains(pos)) return Optional.of(region);
+        }
+        return Optional.empty();
     }
 
     public static String fixedInteriorIdAt(BlockPos pos) {

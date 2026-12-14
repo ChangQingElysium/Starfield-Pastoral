@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** PORT(1.20.1): NeoForge 1.21.1 stem soil and fruit-placement rules (any FarmBlock; fruit only on farmland or dirt). */
+/** PORT(1.20.1): MinecraftForge 1.21.1 stem soil and fruit-placement rules (any FarmBlock; fruit only on farmland or dirt). */
 @Mixin(StemBlock.class)
 public abstract class PortStemBlockPlantSupportMixin {
     @Inject(method = "mayPlaceOn", at = @At("HEAD"), cancellable = true)

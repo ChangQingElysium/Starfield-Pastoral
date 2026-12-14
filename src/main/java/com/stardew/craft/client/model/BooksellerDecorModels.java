@@ -27,7 +27,7 @@ public final class BooksellerDecorModels {
     private static final String[] ASSETS = {"bookseller_stall", "bookseller_balloon"};
     private static volatile Map<String, List<Part>> models = Map.of();
     private BooksellerDecorModels() {}
-    public record Part(double x, double y, double z, boolean emissive, List<BakedQuad> quads) {}
+    public record Part(double x, double y, double z, boolean emissive, boolean gate, List<BakedQuad> quads) {}
     public static List<Part> parts(String asset) { return models.getOrDefault(asset, List.of()); }
     private static JsonObject description(String asset) {
         var id = new ResourceLocation(StardewCraft.MODID, "bookseller/" + asset + ".json");
@@ -48,7 +48,8 @@ public final class BooksellerDecorModels {
                 var part = entry.getAsJsonObject(); var offset = part.getAsJsonArray("scene_offset");
                 var model = Objects.requireNonNull(event.getModels().get(id(part.get("model").getAsString())));
                 parts.add(new Part(offset.get(0).getAsDouble(), offset.get(1).getAsDouble(), offset.get(2).getAsDouble(),
-                        part.get("emissive").getAsBoolean(), List.copyOf(model.getQuads(null, null, RandomSource.create(0)))));
+                        part.get("emissive").getAsBoolean(), part.has("gate") && part.get("gate").getAsBoolean(),
+                        List.copyOf(model.getQuads(null, null, RandomSource.create(0)))));
             }
             result.put(asset, List.copyOf(parts));
         }

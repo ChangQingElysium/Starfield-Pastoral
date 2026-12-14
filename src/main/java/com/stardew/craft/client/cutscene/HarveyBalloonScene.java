@@ -34,6 +34,7 @@ public final class HarveyBalloonScene implements EventCommand {
     private static final ResourceLocation BIRDS = new ResourceLocation(
             StardewCraft.MODID, "textures/event/harvey/balloon_birds.png");
     private static HarveyBalloonScene flight;
+    private static HarveyBalloonScene gate;
     private static int birdsStart = -1;
     private static int birdsOffset;
     private final String phase;
@@ -46,6 +47,7 @@ public final class HarveyBalloonScene implements EventCommand {
         duration = switch (phase) {
             case "land" -> LAND_TICKS;
             case "lift" -> LIFT_TICKS;
+            case "open", "close" -> 12;
             case "sky", "birds", "birds_return" -> 0;
             default -> throw new IllegalArgumentException("Unknown balloon phase " + phase);
         };
@@ -68,7 +70,12 @@ public final class HarveyBalloonScene implements EventCommand {
             birdsOffset = phase.equals("birds_return") ? 2 : 0;
             return;
         }
+        if (phase.equals("open") || phase.equals("close")) {
+            gate = this;
+            return;
+        }
         boolean landing = phase.equals("land");
+        if (landing) gate = null;
         from = landing ? LANDING.y + 12 : LANDING.y;
         to = landing ? LANDING.y : LANDING.y + 26.25;
         flight = this;
@@ -78,7 +85,14 @@ public final class HarveyBalloonScene implements EventCommand {
     @Override public void tick(EventPlayer story) {
         if (duration == 0) return;
         elapsed = Math.min(duration, story.presentationTick() - start);
-        moveRiders(story, altitude(elapsed));
+        if (this != gate) moveRiders(story, altitude(elapsed));
+    }
+
+    private static float gateAngle(float time) {
+        if (gate == null) return 0;
+        float t = Mth.clamp((time - gate.start) / gate.duration, 0, 1);
+        float fraction = t * t * (3 - 2 * t);
+        return 110 * (gate.phase.equals("open") ? fraction : 1 - fraction);
     }
 
     private double altitude(double age) {
@@ -107,6 +121,7 @@ public final class HarveyBalloonScene implements EventCommand {
     public static void clear() {
         sky = false;
         flight = null;
+        gate = null;
         birdsStart = -1;
     }
 
@@ -116,7 +131,8 @@ public final class HarveyBalloonScene implements EventCommand {
         var mc = Minecraft.getInstance();
         if (mc.level == null || !story.isRunning() || !"harvey_balloon".equals(story.currentEvent().id())) return;
         float partial = event.getPartialTick();
-        double y = flight.altitude(story.presentationTick() - flight.start - 1 + partial);
+        float time = story.presentationTick() - 1 + partial;
+        double y = flight.altitude(time - flight.start);
         var eye = event.getCamera().getPosition();
         var pose = event.getPoseStack();
         var buffers = mc.renderBuffers().bufferSource();
@@ -125,7 +141,8 @@ public final class HarveyBalloonScene implements EventCommand {
         pose.scale(SCALE, SCALE, SCALE);
         pose.translate(-.5, 0, -.5);
         int light = LevelRenderer.getLightColor(mc.level, BlockPos.containing(LANDING.x, y + 1, basketZ()));
-        BooksellerDecorBlockEntityRenderer.drawParts("bookseller_balloon", pose, buffers, light, OverlayTexture.NO_OVERLAY);
+        BooksellerDecorBlockEntityRenderer.drawParts("bookseller_balloon", pose, buffers, light,
+                OverlayTexture.NO_OVERLAY, gateAngle(time));
         pose.popPose();
         buffers.endBatch(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
         if (birdsStart >= 0) drawBirds(event, story.presentationTick() + partial - birdsStart, light);

@@ -60,7 +60,7 @@ public class StardewClubItem extends Item implements IStardewItem, IStardewWeapo
         }
         return WeaponItemSupport.createAttributeModifiers(weaponId, weaponData).portModifiers(slot);
     }
-    // PORT(1.20.1): NeoForge 1.21 only consults Item#isDamageable(stack) for repairability
+    // PORT(1.20.1): MinecraftForge 1.21 only consults Item#isDamageable(stack) for repairability
     // (Item#isRepairable = canRepair && isDamageable); durability loss follows the MAX_DAMAGE component.
     // Forge 1.20.1 also routes ItemStack#isDamageableItem through it, so keep the 1.21 effect here only.
     @Override

@@ -408,7 +408,11 @@ public final class GingerIslandManualBuildGameTests {
                     "Sanitizing placement mutated the remaining inventory stack: " + asset.id());
             if (block instanceof GingerIslandStateDecorBlock decor) {
                 var expected = decor.itemState(hand).apply(decor.defaultBlockState());
-                h.assertTrue(decor.modelForState(placed).equals(decor.modelForState(expected)),
+                // The window's lit state follows the light at its cell, not the item.
+                String expectedModel = "night".equals(decor.visualStateProperty())
+                        ? asset.state_models().get(GingerIslandPlacementGameTests.expectedPlacedValue(h, decor, main, "false"))
+                        : decor.modelForState(expected);
+                h.assertTrue(decor.modelForState(placed).equals(expectedModel),
                         "Internal-state filtering discarded a real appearance or advanced progress: " + asset.id());
             }
             var cells = block.placementPositions(main, Direction.NORTH);

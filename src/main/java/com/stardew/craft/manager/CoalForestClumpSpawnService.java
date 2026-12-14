@@ -2,6 +2,7 @@ package com.stardew.craft.manager;
 
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
+import com.stardew.craft.block.decor.MapDecorStaticBlock;
 import com.stardew.craft.block.decor.ResourceClumpBlock;
 import com.stardew.craft.core.ModDimensions;
 import net.minecraft.core.BlockPos;
@@ -10,7 +11,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
@@ -82,7 +82,8 @@ public final class CoalForestClumpSpawnService {
             return false;
         }
 
-        if (!level.getBlockState(mainPos).canBeReplaced()) {
+        BlockState previous = level.getBlockState(mainPos);
+        if (!previous.canBeReplaced()) {
             return false;
         }
 
@@ -109,12 +110,15 @@ public final class CoalForestClumpSpawnService {
         }
 
         BlockState state = clump.defaultBlockState()
-                .setValue(com.stardew.craft.block.decor.MapDecorStaticBlock.PART,
-                        com.stardew.craft.block.decor.MapDecorStaticBlock.Part.MAIN)
-                .setValue(com.stardew.craft.block.decor.MapDecorStaticBlock.FACING, facing);
-        level.setBlock(mainPos, state, Block.UPDATE_ALL);
-        clump.setPlacedBy(level, mainPos, state, null, ItemStack.EMPTY);
-        return true;
+                .setValue(MapDecorStaticBlock.FACING, facing);
+        if (!level.setBlock(mainPos, state, Block.UPDATE_ALL)) {
+            return false;
+        }
+        if (clump.placeExtensions(level, mainPos, state)) {
+            return true;
+        }
+        level.setBlock(mainPos, previous, Block.UPDATE_ALL);
+        return false;
     }
 
     private static void clearExisting(ServerLevel level) {
@@ -123,15 +127,13 @@ public final class CoalForestClumpSpawnService {
                 for (int y = CoalForestArea.MIN_Y; y <= CLEAR_MAX_Y; y++) {
                     BlockPos pos = new BlockPos(x, y, z);
                     BlockState state = level.getBlockState(pos);
-                    if (!(state.getBlock() instanceof ResourceClumpBlock)) {
+                    if (!(state.getBlock() instanceof ResourceClumpBlock clump)) {
                         continue;
                     }
-                    if (!state.hasProperty(com.stardew.craft.block.decor.MapDecorStaticBlock.PART)
-                            || state.getValue(com.stardew.craft.block.decor.MapDecorStaticBlock.PART)
-                            != com.stardew.craft.block.decor.MapDecorStaticBlock.Part.MAIN) {
-                        continue;
+                    if (state.getValue(MapDecorStaticBlock.PART) == MapDecorStaticBlock.Part.MAIN
+                            || state.is(ModBlocks.LARGE_STUMP.get()) && clump.findMainPos(level, pos, state) == null) {
+                        level.removeBlock(pos, false);
                     }
-                    level.setBlock(pos, net.minecraft.world.level.block.Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
                 }
             }
         }

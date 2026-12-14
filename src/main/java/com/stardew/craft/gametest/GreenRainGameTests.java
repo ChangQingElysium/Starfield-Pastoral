@@ -10,7 +10,16 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.phys.AABB;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.EntityJoinLevelEvent;
+import net.minecraftforge.event.level.BlockEvent;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.gametest.PrefixGameTestTemplate;
@@ -22,6 +31,62 @@ import java.util.UUID;
 @PrefixGameTestTemplate(false)
 public final class GreenRainGameTests {
     private GreenRainGameTests() {}
+
+    @GameTest(templateNamespace="stardewcraft_green_rain", template="fern", batch="green_rain_axe")
+    public static void fernBaseAcceptsSurvivalAxe(GameTestHelper h) {
+        var level = h.getLevel().getServer().getLevel(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY);
+        var root = new BlockPos(-172, 64, 20);
+        var registry = PrefabTreeRegistry.get(level);
+        var def = com.stardew.craft.tree.WildTrees.GREEN_12;
+        h.assertTrue(com.stardew.craft.tree.prefab.PrefabTreeManager.place(level, root, def, 1, true), "Public fern placement failed");
+        var tree = registry.getByRoot(root);
+        registry.trackConversion(tree, 47, 1, false);
+        var members = new java.util.HashSet<>(tree.members());
+        var player = FakePlayerFactory.get(level, new GameProfile(UUID.randomUUID(), "FernAxe"));
+        player.setGameMode(GameType.SURVIVAL);
+        player.setPos(root.getX() + .5, root.getY(), root.getZ() + 3.5);
+        var base = root.south();
+        var high = members.stream().filter(pos -> pos.getY() > root.getY() + 1).findFirst().orElseThrow();
+        var permission = new BlockEvent.BreakEvent(level, base, level.getBlockState(base), player);
+        com.stardew.craft.event.FarmAreaProtectionEvents.onBlockBreak(permission);
+        h.assertTrue(!permission.isCanceled(), "Public fern blocked by building protection");
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_PICKAXE));
+        MinecraftForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, base, level.getBlockState(base), player));
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(Items.DIAMOND_AXE));
+        MinecraftForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, high, level.getBlockState(high), player));
+        h.assertTrue(!tree.felled() && !level.isEmptyBlock(high), "Wrong tool or high frond felled fern");
+        MinecraftForge.EVENT_BUS.post(new BlockEvent.BreakEvent(level, base, level.getBlockState(base), player));
+        h.assertTrue(tree.felled() && tree.members().size() == 12, "Outer stalk did not leave the full stump");
+        var area = new AABB(root).inflate(20);
+        var falling = level.getEntitiesOfClass(com.stardew.craft.entity.FallenPrefabTreeEntity.class, area);
+        h.assertTrue(falling.size() == 1, "Expected one falling fern");
+        var fern = com.stardew.craft.port.PortJava.getFirst(falling);
+        members.addAll(tree.members());
+        // The impact is in a different chunk from the root. Observe spawns even without a player ticking that chunk.
+        var item = com.stardew.craft.item.ModItems.VANILLA_CATEGORY_ITEMS.get("fiddlehead_fern").get();
+        var drops = new java.util.concurrent.atomic.AtomicInteger();
+        java.util.function.Consumer<EntityJoinLevelEvent> observe = event -> {
+            if (event.getLevel() == level && !event.loadedFromDisk() && event.getEntity() instanceof ItemEntity entity
+                    && area.contains(entity.position()) && entity.getItem().is(item)) drops.addAndGet(entity.getItem().getCount());
+        };
+        MinecraftForge.EVENT_BUS.addListener(net.minecraftforge.eventbus.api.EventPriority.NORMAL, false, EntityJoinLevelEvent.class, observe);
+        try {
+            fern.tickCount = fern.getDurationTicks();
+            fern.tick();
+            h.assertTrue(drops.get() == 5, "Expected five fiddleheads at impact, got " + drops.get());
+            var side = root.east();
+            var stump = new BlockEvent.BreakEvent(level, side, level.getBlockState(side), player);
+            com.stardew.craft.event.FarmAreaProtectionEvents.onBlockBreak(stump);
+            h.assertTrue(!stump.isCanceled(), "Public stump blocked by building protection");
+            MinecraftForge.EVENT_BUS.post(stump);
+            h.assertTrue(drops.get() == 6, "Expected one more fiddlehead from stump, total " + drops.get());
+        } finally {
+            MinecraftForge.EVENT_BUS.unregister(observe);
+        }
+        h.assertTrue(registry.getByRoot(root) == null && members.stream().allMatch(pos ->
+                level.isEmptyBlock(pos) && registry.getByMember(pos) == null), "Orphaned fern blocks or ownership");
+        h.succeed();
+    }
 
     @GameTest(templateNamespace="stardewcraft_green_rain", template="fern", batch="autumn_tree_growth")
     public static void treeMaturingInAutumnUsesBareBranchesImmediately(GameTestHelper h) {
