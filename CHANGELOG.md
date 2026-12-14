@@ -2,22 +2,79 @@
 
 ## 0.7.1
 
-- 武器特效继续重做：森林剑、精灵之刃、圣剑、圣堂之刃、黑曜石之刃、骨化剑、黑暗剑、淬火阔剑、水晶匕首、蛇形邪剑、海王星大剑、矮人匕首、生锈的剑、钢制轻剑、木剑、海盗剑、镀银军刀、弯刀、铁刃、彩虹猫之刃、骨剑、双刃大剑、昆虫头部、钢刀、矮人剑、铁制短剑、疾风利剑、飞贼之胫和暗影匕首的挥砍、刀光、命中与技能表现重新制作，加入立体碎屑、光效和音效。重做尚未全部完成，部分武器后续还会调整。
-- Weapon effects rework continues: swings, trails, hits and skills redone for the Forest Sword, Elf Blade, Holy Blade, Templar's Blade, Obsidian Edge, Ossified Blade, Dark Sword, Tempered Broadsword, Crystal Dagger, Wicked Kris, Neptune's Glaive, Dwarf Dagger, Rusty Sword, Steel Smallsword, Wooden Blade, Pirate's Sword, Silver Saber, Cutlass, Iron Edge, Meowmere, Bone Sword, Claymore, Insect Head, Steel Falchion, Dwarf Sword, Iron Dirk, Wind Spire, Burglar's Shank and Shadow Dagger, with 3D debris, light and sound. The rework is not finished; some weapons will still change.
-- 莉亚小屋和海莉与艾米丽家的室内按原版重新布置。
-- Leah's Cottage and Haley and Emily's house are refurnished after the original interiors.
-- 山谷里多了松鼠、负鼠、野蛙、岸蟹、蝴蝶、萤火虫和果蝠。绿雨会长出巨型蕨。
+### 更新日志（中文）
+
+这次更新的重点是武器手感和镇上的两户人家。以下是相对上一正式版 **0.7.0** 的主要变化，包含未单独发布的 0.7.0fix1–fix4。
+
+#### 武器特效重做
+
+- 银河剑、银河匕首、无尽之刃、无尽匕首、熔岩武士刀、龙牙短刀、雪人牙、股骨、雕刻刀、森林剑、精灵之刃、圣剑、圣堂之刃、黑曜石之刃、骨化剑、黑暗剑、淬火阔剑、水晶匕首、蛇形邪剑、海王星大剑、矮人匕首、生锈的剑、钢制轻剑、木剑、海盗剑、镀银军刀、弯刀、铁刃、彩虹猫之刃、骨剑、双刃大剑、昆虫头部、钢刀、矮人剑、铁制短剑、疾风利剑、飞贼之胫和暗影匕首，共 38 把武器的挥砍、刀光、命中和技能表现重新制作。每把武器有自己的刀光和技能造型，配上立体碎屑、光效和音效。被冻住的生物保留本来的外观，只罩上一层冰蓝色。
+- 重做还没有全部完成。其余武器会在后续版本陆续更新，已经重做的个别武器也可能继续调整。
+- 农具、钓竿和弹弓的第一人称与第三人称动作重做，包括镰刀的挥动和收竿姿势。
+
+#### 室内与小镇
+
+- 莉亚小屋和海莉与艾米丽家按原版室内重新布置，家具、摆设和房间格局都对照原版摆放。
+- 每种农场都有与原版对应的农舍外观。
+- 镇上的剧情不论从哪个入口进镇都能触发。
+
+#### 山谷里的生活
+
+- 山谷里多了松鼠、负鼠、野蛙、岸蟹、蝴蝶、萤火虫和果蝠。绿雨天还会长出巨型蕨。
+- 浣熊一家会按季节提出委托。完成委托会扩建浣熊商店，并解锁“热心邻居”成就。联机时，多名玩家可以一起完成第一个委托。
+- 想离开当前的共享农场，可以去找刘易斯。农场主离开时，会把农场转交给其他成员。
+- 新建农场和农夫档案界面按原版角色创建界面重做。
+- 电影院的零食、观影反应和影片旁白随游戏语言显示。零食在电影开场后送到。
+
+#### 修复
+
+- 修复装有 Sodium 0.8.14 时启动即崩溃、与第一人称模型模组同用时手持工具栈溢出，以及配偶农舍没有门时服务器崩溃。
+- 蝙蝠、闹鬼骷髅、苍蝇和熔岩精灵按原版方式追击，不再贴身连打。
+- 主农舍和联机小屋的门会确认落点有地板。切换存档或重开服务器时，节日、村民和玩家的临时状态不再带到下一个世界。
+- 炸弹炸开的树枝会给木头；赌场楼梯可以走回绿洲；同一种晶洞的产出不再雷同；送货委托只来自已经认识、当时也在场的村民；森林树桩会清掉整片占地；旧下水道恢复双向通行；草原农场的起始小鸡会吃饲槽里的干草；风暴天气在登出和联机后保持不变；书商的交易台只在他来访的日子、在摊位前开放。
+- 木桶要陈酿到铱星品质才出货，中途敲下来仍保留当时的品质。树液采集器的成品气泡对附近所有玩家及时显示。
+- 温室里空着的耕地可以用镐恢复成泥土，再重新施肥。肥料施不上时会说明原因，保湿土壤会提示第二天保持湿润的概率。
+- JEI 图鉴恢复十种语言的翻译；武器提示框里的图标恢复颜色。仅供开发的调试指令不再出现在玩家服务器上。
+- 性能：空闲的告示牌不再每刻更新，寻路改为分页搜索，装饰方块的碰撞形状合并后缓存。
+
+**版本与存档。** 更新前请备份完整世界目录。网络协议已更新，客户端和服务端都需要 0.7.1。Minecraft 1.20.1 使用 Forge，1.21.1 使用 NeoForge 或实验性 Fabric；Fabric 另需 Fabric API 和 Forge Config API Port。1.21.1 世界不支持直接降级到 1.20.1。
+
+### Update Log (English)
+
+This update is about how the weapons feel in hand and two households in town. The changes below are relative to the previous official release, **0.7.0**, and include the unpublished 0.7.0fix1–fix4.
+
+#### Weapon effects
+
+- Swings, trails, hits and skills were redone for 38 weapons: the Galaxy Sword and Dagger, Infinity Blade and Dagger, Lava Katana, Dragontooth Shiv, Yeti Tooth, Femur, Carving Knife, Forest Sword, Elf Blade, Holy Blade, Templar's Blade, Obsidian Edge, Ossified Blade, Dark Sword, Tempered Broadsword, Crystal Dagger, Wicked Kris, Neptune's Glaive, Dwarf Dagger, Rusty Sword, Steel Smallsword, Wooden Blade, Pirate's Sword, Silver Saber, Cutlass, Iron Edge, Meowmere, Bone Sword, Claymore, Insect Head, Steel Falchion, Dwarf Sword, Iron Dirk, Wind Spire, Burglar's Shank and Shadow Dagger. Each has its own trail and skill shape, with 3D debris, light and sound. Frozen creatures keep their own look under an ice-blue tint.
+- The rework is not finished. The remaining weapons follow in later versions, and some reworked ones may still change.
+- First- and third-person motions for farm tools, fishing rods and the slingshot were redone, including the scythe swing and reeling poses.
+
+#### Interiors and town
+
+- Leah's Cottage and Haley and Emily's house are refurnished after the original interiors, with furniture, decorations and room layouts placed as in the original.
+- Every farm type has its own farmhouse exterior after the original.
+- Town events start whichever entrance you use to reach town.
+
+#### Life in the valley
+
 - Squirrels, opossums, wild frogs, shore crabs, butterflies, fireflies and fruit bats now live in the valley. Green rain grows giant ferns.
-- 浣熊一家的季节委托、浣熊商店扩建和“热心邻居”成就；多名玩家可以一起完成第一个委托。
-- The raccoon family's seasonal requests, the expanded raccoon shop and the Good Neighbors achievement. Several players can share the first request.
-- 电影院零食、观影反应和影片旁白改为随语言显示。
-- Movie theater snacks, reactions and film narration now follow the game language.
-- 修复：炸弹炸开树枝按方块本身的掉落给木头；赌场楼梯可以走回绿洲；同种晶洞的产出不再雷同；送货委托只来自已结识、当时在场的村民；森林树桩会清除整片占地；旧下水道恢复双向通行；草原农场的起始小鸡会吃饲槽里的干草；风暴天气在登出和联机后保持；书商的交易台只在他来访的日子、在摊位前开放。
-- Fixes: blasted twigs drop wood like a broken one; the casino stairs lead back to the oasis; cracking the same geode kind gives varied treasure; delivery requests only come from villagers you have met who are around; forest stumps clear their whole footprint; the old sewer routes work both ways again; Meadowlands starter chickens eat hay from their troughs; windstorms survive logging out and multiplayer; the bookseller's trade desk opens only at his stall on a visiting day.
-- 修复：木桶陈酿到铱星品质才出货，中途敲下仍保留当前品质；树液采集器的成品气泡对附近所有玩家及时显示；温室里空着的耕地可以用镐恢复成泥土后重新施肥；肥料施不上时会说明原因，保湿土壤会提示次日保持湿润的概率；电影院零食在开场后送到，大厅出口上方的墙面补齐；仅供开发的调试指令不再出现在玩家服务器上。
-- Fixes: casks pay out only at iridium quality, and knocking one loose early keeps the current quality; tapper product bubbles show up for every nearby player; empty greenhouse beds can be turned back into dirt with a pickaxe and fertilized again; fertilizer explains why it cannot be applied, and retaining soil states the chance it stays watered overnight; movie theater snacks arrive after the film starts, and the wall above the lobby exit is complete; development-only debug commands no longer appear on player servers.
-- 网络协议版本更新，客户端和服务端都需要 0.7.1。
-- The network protocol changed; clients and servers both need 0.7.1.
+- The raccoon family brings seasonal requests. Completing them expands the raccoon shop and unlocks the Good Neighbors achievement. In multiplayer, several players can share the first request.
+- To leave a shared farm, talk to Lewis. An owner who leaves hands the farm to another member.
+- The new farm and farmer profile screens follow the original character creation screen.
+- Movie theater snacks, reactions and film narration follow the game language. Snacks arrive after the film starts.
+
+#### Fixes
+
+- Fixed a startup crash with Sodium 0.8.14, a stack overflow when holding tools with first-person model mods, and a server crash when a spouse's farmhouse has no door.
+- Bats, haunted skulls, flies and magma sprites chase as in the original instead of sticking to the farmer.
+- Farmhouse and cabin doors check for floor at the destination. Festival, villager and player state no longer carries over when you switch saves or restart a server.
+- Blasted twigs drop wood; the casino stairs lead back to the oasis; cracking the same kind of geode gives varied treasure; delivery requests only come from villagers you have met who are around; forest stumps clear their whole footprint; the old sewer routes work both ways; Meadowlands starter chickens eat hay from their troughs; windstorms survive logging out and multiplayer; the bookseller's trade desk opens only at his stall on a visiting day.
+- Casks pay out only at iridium quality, and knocking one loose early keeps its current quality. Tapper product bubbles show up for every nearby player.
+- Empty greenhouse beds can be turned back into dirt with a pickaxe and fertilized again. Fertilizer explains why it cannot be applied, and retaining soil states the chance it stays watered overnight.
+- JEI archive translations are restored in ten languages, and weapon tooltip icons are back in colour. Development-only debug commands no longer appear on player servers.
+- Performance: idle signs no longer tick, pathfinding searches in pages, and decor collision shapes are merged and cached.
+
+**Versions and saves.** Back up the entire world directory before updating. The network protocol changed, so clients and servers both need 0.7.1. Use Forge for Minecraft 1.20.1, or NeoForge or experimental Fabric for 1.21.1. Fabric also requires Fabric API and Forge Config API Port. Directly downgrading a 1.21.1 world to 1.20.1 is unsupported.
 
 ## 0.7.0fix4
 
