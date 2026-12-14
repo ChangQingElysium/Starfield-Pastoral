@@ -62,7 +62,7 @@ public final class CraftablesModelIntegrationGameTests {
                 h.assertTrue(level.getBlockEntity(extension)==null,"Duplicate BE on extension");
                 for(BlockPos cell:cells) {
                     var shape=level.getBlockState(cell).getCollisionShape(level,cell);
-                    h.assertTrue(shape.toAabbs().size()==1,"Must use one overall box per part");
+                    h.assertTrue(shape.toAabbs().size()==1,"Must use one overall box per part "+block+facing+cell+shape.toAabbs());
                 }
                 if(block==ModBlocks.KEG.get()) {
                     var bounds=level.getBlockState(origin).getCollisionShape(level,origin).bounds();

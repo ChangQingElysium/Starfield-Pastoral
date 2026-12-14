@@ -314,11 +314,21 @@ public final class TailoringGameTests {
         outfits.add(new Outfit(musk, highlights, "(S)1263", 0, p -> {
             var clock = StardewTimeManager.get();
             int date = clock.getAbsoluteDay();
+            // The trade desk opens only at the valley stall on a visiting day, after the first book.
+            var valley = java.util.Objects.requireNonNull(h.getLevel().getServer()
+                    .getLevel(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY));
+            var buyer = net.neoforged.neoforge.common.util.FakePlayerFactory.get(valley, p.getGameProfile());
+            var stall = com.stardew.craft.shop.BooksellerEvents.POS;
+            buyer.setPos(stall.getX() + .5, stall.getY(), stall.getZ() + 1.5);
+            var data = PlayerDataManager.getPlayerData(buyer);
+            boolean read = data.hasMailFlag("read_a_book");
+            data.addMailFlag("read_a_book");
             try {
                 setDate(clock, com.stardew.craft.book.BooksellerSchedule.daysForSeason(h.getLevel(), 1, 0)[0]);
-                return barter(h, p, "BooksellerTrade", musk, ModItems.SKILL_BOOK_4.toStack());
+                return barter(h, buyer, "BooksellerTrade", musk, ModItems.SKILL_BOOK_4.toStack());
             } finally {
                 setDate(clock, date);
+                if (!read) data.removeMailFlag("read_a_book");
             }
         }));
         outfits.add(new Outfit(ModItems.DUCK_EGG.get(), ModItems.GREEN_JACKET_SHIRT.get(), "(S)1270", 0,
