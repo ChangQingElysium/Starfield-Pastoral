@@ -32,6 +32,12 @@ public final class CinemaScreenings {
                 StardewTimeManager.get().getAbsoluteDay()));
     }
 
+    static boolean snackServed(ServerPlayer host, CinemaAdmission venue) {
+        var show = shows.get(new Audience(CommunityCenterOwnership.progressKey(host.getUUID()), venue,
+                StardewTimeManager.get().getAbsoluteDay()));
+        return show != null && show.audienceSeated && show.elapsed >= 0 && show.participants.contains(host.getUUID());
+    }
+
     static boolean busyAtEntrance(ServerPlayer player, CinemaAdmission venue) {
         if (playing(player, venue)) return true;
         for (var member : CommunityCenterOwnership.onlineFarmers(player)) {

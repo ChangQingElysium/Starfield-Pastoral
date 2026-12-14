@@ -599,8 +599,15 @@ public final class NativeSamRenderer<T extends Mob> extends EntityRenderer<T> {
             double clipTime = StardewNpcEntity.isSaloonDance(event.getString("definition")) ? now / 20 : elapsed;
             if (com.stardew.craft.building.runtime.RobinHammer.isFarmhouse(event))
                 clipTime = com.stardew.craft.building.runtime.RobinHammer.phase(event,now) / 20.0;
-            activityPose.blend(event.getString("playClip"),clipTime,
-                    exiting ? 1-smooth(exitTime/exit) : smooth(elapsed/enter));
+            double weight = exiting ? 1-smooth(exitTime/exit) : smooth(elapsed/enter);
+            activityPose.blend(event.getString("playClip"),clipTime,weight);
+            if ("jodi:dishes".equals(event.getString("definition")) && event.contains("activityTarget")) {
+                // The schedule faces north. Use the server's fixture anchor, independent of final path rounding.
+                NativeActivityStandingPose.alignDishwater(activityPose, weight,
+                        16 * (event.getDouble("targetX") - event.getDouble("x")),
+                        16 * (event.getDouble("targetY") - event.getDouble("y")),
+                        16 * (event.getDouble("targetZ") - event.getDouble("z")));
+            }
         }
         if (com.stardew.craft.farm.FarmhouseInterior.BED.equals(event.getString("point"))
                 && event.contains("approachX") && (exiting || elapsed < enter)) {

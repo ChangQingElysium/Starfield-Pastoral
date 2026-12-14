@@ -324,6 +324,15 @@ public final class GingerIslandAssetGameTests {
             h.assertTrue(level.getCapability(Capabilities.ItemHandler.BLOCK, pos.above(), Direction.UP) == be.getAutomationItemHandler(),
                     "Upper automation must resolve the main job");
             long heavyTime = be.getRemainingAbsMinutes();
+            var client = new TapperBlockEntity(pos, state);
+            be.advanceDays(7);
+            var ripe = (net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket) be.getUpdatePacket();
+            client.loadWithComponents(ripe.getTag(), level.registryAccess());
+            h.assertTrue(client.isReady() && client.hasProduct(), "Mature tapper packet must show the bubble");
+            h.assertTrue(!be.harvestOne().isEmpty(), "Heavy tapper should deliver the resin");
+            var next = (net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket) be.getUpdatePacket();
+            client.loadWithComponents(next.getTag(), level.registryAccess());
+            h.assertTrue(!client.isReady() && client.hasProduct(), "Next cycle must clear the previous bubble");
             level.removeBlock(pos, false);
             h.assertTrue(level.isEmptyBlock(pos.above()), "Upper part survived main removal");
             var ordinary = ModBlocks.TAPPER.get();

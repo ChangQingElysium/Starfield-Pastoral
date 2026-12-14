@@ -2,6 +2,7 @@ package com.stardew.craft.item;
 
 import com.stardew.craft.block.FertilizerType;
 import com.stardew.craft.farming.FertilizerApplicationService;
+import com.stardew.craft.manager.FertilizerManager;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -47,13 +48,27 @@ public class FertilizerItem extends SimpleStardewItem {
         FertilizerApplicationService.Result result = FertilizerApplicationService.apply(
                 serverLevel, player, context.getClickedPos(), fertilizerType);
         if (!result.applied()) {
-            if (result.status() == FertilizerApplicationService.Status.NO_PERMISSION && player != null) {
-                player.displayClientMessage(
-                        Component.translatable("stardewcraft.farm.build_farm_only"), true);
+            if (player != null) {
+                switch (result.status()) {
+                    case NO_PERMISSION -> player.displayClientMessage(
+                            Component.translatable("stardewcraft.farm.build_farm_only"), true);
+                    case HAS_THIS_FERTILIZER, HAS_ANOTHER_FERTILIZER -> {
+                        var existing = FertilizerManager.get(serverLevel).getFertilizer(serverLevel, result.soilPos());
+                        if (existing != null) {
+                            player.displayClientMessage(Component.translatable("stardewcraft.fertilizer.already",
+                                    Component.translatable("item.stardewcraft." + existing.getSerializedName())), true);
+                        }
+                    }
+                    default -> { }
+                }
             }
             return InteractionResult.FAIL;
         }
 
+        if (player != null && fertilizerType.getWaterRetention() > 0) {
+            player.displayClientMessage(Component.translatable("stardewcraft.fertilizer.retention_applied",
+                    context.getItemInHand().getHoverName(), Math.round(fertilizerType.getWaterRetention() * 100) + "%"), true);
+        }
         level.playSound(
                 null,
                 result.soilPos(),

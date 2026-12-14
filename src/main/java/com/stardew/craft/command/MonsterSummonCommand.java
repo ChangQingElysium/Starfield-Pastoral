@@ -23,8 +23,8 @@ public final class MonsterSummonCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
                 Commands.literal("stardew")
-                        .requires(source -> source.hasPermission(2))
                         .then(Commands.literal("monster")
+                            .requires(source -> source.hasPermission(2))
                                 .then(Commands.argument("monsterId", StringArgumentType.word())
                                         .suggests((context, builder) -> SharedSuggestionProvider.suggest(
                                                 MineMonsterSpawnHandler.getSummonableMonsterIds(), builder))

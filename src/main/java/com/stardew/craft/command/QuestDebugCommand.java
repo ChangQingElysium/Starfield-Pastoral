@@ -105,6 +105,14 @@ public final class QuestDebugCommand {
                             QuestDebugCommand::forgetEvent
                         ))
                     )
+                )
+        );
+    }
+
+    public static void registerDevelopment(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("stardew")
+                .then(Commands.literal("quest")
+                    .requires(source -> source.hasPermission(2))
                     .then(Commands.literal("debug")
                         .then(CommandTargets.executesWithTarget(
                             Commands.literal("prepare21"),

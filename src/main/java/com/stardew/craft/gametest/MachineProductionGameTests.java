@@ -7,6 +7,7 @@ import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.utility.TapperBlock;
 import com.stardew.craft.blockentity.*;
 import com.stardew.craft.item.ModItems;
+import com.stardew.craft.item.quality.QualityHelper;
 import com.stardew.craft.item.artisan.ArtisanRecipeDataManager;
 import com.stardew.craft.production.MachineProductionData;
 import net.minecraft.core.BlockPos;
@@ -129,7 +130,19 @@ public final class MachineProductionGameTests {
             helper.assertTrue(Math.abs(cask.getRemainingDaysToNextQuality() - 1.75f) < 0.001f,
                 "Cask tooltip must account for configured rate and multiplier");
             cask.advanceDays(2);
-            helper.assertTrue(cask.isReady(), "Configured cask should advance quality after two days");
+            for (int quality : new int[]{QualityHelper.SILVER, QualityHelper.GOLD}) {
+                helper.assertTrue(QualityHelper.getQuality(cask.getProduct()) == quality && !cask.isReady()
+                        && cask.harvestOne().isEmpty() && cask.extractAutomation(1, false).isEmpty()
+                        && QualityHelper.getQuality(cask.getRemovalDrop()) == quality,
+                        "Early harvest or lost contents at quality " + quality);
+                var oldSave = cask.saveWithFullMetadata(level.registryAccess());
+                oldSave.putBoolean("ready", true);
+                cask.loadWithComponents(oldSave, level.registryAccess());
+                helper.assertTrue(!cask.isReady(), "Legacy ready flag allowed early collection");
+                cask.advanceDays(quality == QualityHelper.SILVER ? 2 : 3);
+            }
+            helper.assertTrue(cask.isReady() && QualityHelper.getQuality(cask.harvestOne()) == QualityHelper.IRIDIUM
+                    && cask.harvestOne().isEmpty(), "Iridium cask should pay out once");
 
             helper.assertTrue(!MachineProductionData.reload(Map.of(id("tapper"), json("{\"time_multiplier\":-1}"))),
                 "Invalid multiplier should reject the candidate");

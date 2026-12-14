@@ -35,8 +35,8 @@ public final class NpcDebugCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("stardew")
-                .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("npc")
+                    .requires(source -> source.hasPermission(2))
                     .then(Commands.literal("debug")
                         .executes(NpcDebugCommand::debugAll)
                         .then(Commands.argument("npcId", StringArgumentType.word())

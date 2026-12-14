@@ -1,4 +1,4 @@
-// Upstream-SHA256: 2df55ea9db85ab254c3f805e5beb38543c1526d13c0bd53a1b481f5b17f8aacb
+// Upstream-SHA256: d14212f099134d13316789d317fd424764d993d5aa37a31b567800377010a683
 package com.stardew.craft.blockentity;
 
 
@@ -221,7 +221,7 @@ public class CaskBlockEntity extends BlockEntity implements UtilityAutomationAcc
         QualityHelper.ensureQualityModelData(output);
 
         product = output;
-        ready = quality >= QualityHelper.SILVER;
+        ready = quality >= QualityHelper.IRIDIUM;
         agingRate = (float) (rate / MachineProductionData.profile("cask").multiplier());
         daysToMature = getDaysForQuality(quality);
         lastCheckDay = getCurrentDayIndex();
@@ -285,7 +285,7 @@ public class CaskBlockEntity extends BlockEntity implements UtilityAutomationAcc
         QualityHelper.setQuality(output, quality);
         QualityHelper.ensureQualityModelData(output);
         product = output;
-        ready = quality >= QualityHelper.SILVER;
+        ready = quality >= QualityHelper.IRIDIUM;
         agingRate = (float) (rate / MachineProductionData.profile("cask").multiplier());
         daysToMature = getDaysForQuality(quality);
         lastCheckDay = getCurrentDayIndex();
@@ -378,7 +378,7 @@ public class CaskBlockEntity extends BlockEntity implements UtilityAutomationAcc
         }
 
         boolean wasReady = ready;
-        ready = quality >= QualityHelper.SILVER;
+        ready = quality >= QualityHelper.IRIDIUM;
 
         if (updated || wasReady != ready) {
             setChanged();
@@ -453,7 +453,7 @@ public class CaskBlockEntity extends BlockEntity implements UtilityAutomationAcc
         lastCheckDay = tag.contains(TAG_LAST_CHECK_DAY) ? tag.getInt(TAG_LAST_CHECK_DAY) : -1;
         if (!product.isEmpty()) {
             int quality = QualityHelper.getQuality(product);
-            ready = quality >= QualityHelper.SILVER;
+            ready = quality >= QualityHelper.IRIDIUM;
             if (quality >= QualityHelper.IRIDIUM) {
                 daysToMature = 0f;
             }

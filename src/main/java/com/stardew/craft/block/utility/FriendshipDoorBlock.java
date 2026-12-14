@@ -67,6 +67,7 @@ public class FriendshipDoorBlock extends DoorBlock implements EntityBlock {
     protected void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
         BlockPos lower = mainPos(state, pos);
         if (!(level.getBlockEntity(lower) instanceof FriendshipDoorBlockEntity door)) return;
+        if (darkroom(level, lower) && state.getValue(OPEN)) setOpen(null, level, state, pos, false);
         syncAppearance(level, lower, FriendshipDoorBlockEntity.isClinicBinding(door.getNpcIds()));
     }
 
@@ -103,6 +104,11 @@ public class FriendshipDoorBlock extends DoorBlock implements EntityBlock {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (darkroom(level, mainPos(state, pos))) {
+            if (player instanceof ServerPlayer visitor)
+                ObjectDialogueService.show(visitor, "stardewcraft.strings_from_maps.haley_house.1");
+            return InteractionResult.SUCCESS;
+        }
         if (!canPlayerUseDoor(level, state, pos, player, true)) {
             if (!level.isClientSide) {
                 if (SunroomService.isEntrance(level, mainPos(state, pos))) {
@@ -124,6 +130,11 @@ public class FriendshipDoorBlock extends DoorBlock implements EntityBlock {
             Entity entity = entityContext.getEntity();
             if (entity instanceof StardewNpcEntity) {
                 return Shapes.empty();
+            }
+            if (entity instanceof Player visitor && darkroom(visitor.level(), mainPos(state, pos))) {
+                // Old saves can resume inside. Only the person leaving may cross the north face.
+                if (visitor.getZ() < pos.getZ() + 3 / 16d) return Shapes.empty();
+                return super.getCollisionShape(state.setValue(OPEN, false), level, pos, context);
             }
             if (entity instanceof ServerPlayer player && !canPlayerUseDoor(level, state, pos, player, false)) {
                 return super.getCollisionShape(state.setValue(OPEN, false), level, pos, context);
@@ -151,7 +162,14 @@ public class FriendshipDoorBlock extends DoorBlock implements EntityBlock {
         return canPlayerUseDoor(level, level.getBlockState(pos), pos, player, false);
     }
 
+    // HaleyHouse.1 is a locked map message. The ten-heart scene stages its own actors inside.
+    private static boolean darkroom(Level level, BlockPos lower) {
+        return level.dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
+                && lower.getX() == -8 && lower.getY() == 24 && lower.getZ() == 20;
+    }
+
     private boolean canPlayerUseDoor(BlockGetter level, BlockState state, BlockPos pos, Player player, boolean remember) {
+        if (darkroom(player.level(), mainPos(state, pos))) return false;
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return true;
         }

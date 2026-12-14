@@ -2,7 +2,6 @@ package com.stardew.craft.command;
 
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
-import com.stardew.craft.building.runtime.BuildingGroundRepair;
 import com.stardew.craft.farm.FarmInstanceRegistry;
 import com.stardew.craft.network.payload.FarmAdminSyncPayload;
 import com.stardew.craft.player.PlayerStardewData;
@@ -28,20 +27,6 @@ public class FarmAdminCommand {
     public static final String STARDEW_OP_FLAG = "stardew_op";
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
-        dispatcher.register(Commands.literal("stardew")
-                .then(Commands.literal("repairground").executes(ctx -> {
-                    var source = ctx.getSource();
-                    var player = source.getPlayerOrException();
-                    var hit = player.pick(8, 1, false);
-                    int count = hit instanceof net.minecraft.world.phys.BlockHitResult block
-                            && hit.getType() == net.minecraft.world.phys.HitResult.Type.BLOCK
-                            && block.getDirection() == net.minecraft.core.Direction.UP
-                            ? BuildingGroundRepair.repair(player, block.getBlockPos().above()) : 0;
-                    if (count == 0) source.sendFailure(Component.translatable("building.stardewcraft.repair_ground_failed"));
-                    else source.sendSuccess(() -> Component.translatable("building.stardewcraft.repair_ground_done", count), false);
-                    return count;
-                })));
-
         // /stardew op <player> — 授予权限（需要 MC OP 2）
         dispatcher.register(
             Commands.literal("stardew")

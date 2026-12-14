@@ -22,7 +22,7 @@ public final class CinemaBuildNight {
     private static final Vec3 LEFT = new Vec3(51.48, 66, -46.92);
     private static final Vec3 RIGHT = new Vec3(57.48, 66, -46.92);
     private static final Vec3 DOOR = new Vec3(109, 65, -15.25);
-    private static final BlockPos STORE_LIGHT = new BlockPos(109, 68, -14);
+    private static final BlockPos STORE_LIGHT = new BlockPos(109, 73, -16);
     private static final BlockPos WAREHOUSE_LIGHT = new BlockPos(54, 69, -46);
     private static ClientLevel litLevel;
     private static BlockPos light;
@@ -75,7 +75,7 @@ public final class CinemaBuildNight {
             }
         } else if (junimo) {
             double angle = t * Math.PI / 20;
-            var helper = new Vec3(109 + .25 * Math.sin(angle), 68.2 + .10 * Math.cos(angle), -14.6);
+            var helper = new Vec3(109 + .25 * Math.sin(angle), 73, -15.5);
             MinecartRepairArt.moveHelper("cinema_helper", 0xf5c649, helper, helper, t, 0, helper.add(0, 0, 3));
             if (t % 16 == 0) MountainWorksite.sound(ModSounds.JUNIMO_MEEP1.get(), helper, .6f);
         }

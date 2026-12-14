@@ -199,6 +199,7 @@ ITEM_ABILITY_CALLERS = {
     "com/stardew/craft/manager/ArtifactSpotDigService.java",
     "com/stardew/craft/floor/SurfaceFloorEvents.java",
     "com/stardew/craft/interior/SunroomService.java",
+    "com/stardew/craft/event/FarmlandEventHandler.java",
     "com/stardew/craft/event/WildTreeChopEvents.java",
     "com/stardew/craft/block/decor/SupplyCrateBlock.java",
     "com/stardew/craft/block/decor/FarmTwigBlock.java",
