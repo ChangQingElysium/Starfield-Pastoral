@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/calico_jack_table_painted",
+    "particle": "stardewcraft:block/casino/calico_jack_table_particle"
+  }
+}

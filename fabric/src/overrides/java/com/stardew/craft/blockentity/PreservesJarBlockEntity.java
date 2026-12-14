@@ -1,6 +1,6 @@
 package com.stardew.craft.blockentity;
 
-// Upstream-SHA256: ed4315e85d4fc98f69d60fa05208eefc71e96d268eaeffd43589c701fabe4e80
+// Upstream-SHA256: 108ba654d511cfce6ca0f746214590d8a30fabe90d7c8ef57c363d72812acec3
 
 import com.stardew.craft.api.v1.item.StardewItemDataApi;
 import com.stardew.craft.item.ModItems;
@@ -122,8 +122,9 @@ public class PreservesJarBlockEntity extends TimedProductionBlockEntity
 		}
 		double x = pos.getX() + 0.5 + (level.random.nextDouble() - 0.5) * 0.3;
 		double z = pos.getZ() + 0.5 + (level.random.nextDouble() - 0.5) * 0.3;
-		double y1 = pos.getY() + 1.15;
-		double y2 = pos.getY() + 1.05;
+		double top = pos.getY() + state.getShape(level, pos).max(net.minecraft.core.Direction.Axis.Y);
+		double y1 = top + 0.15;
+		double y2 = top + 0.05;
 		level.addParticle(ParticleTypes.ENCHANT, x, y1, z, 0.0, 0.01, 0.0);
 		level.addParticle(ParticleTypes.HAPPY_VILLAGER, x, y2, z, 0.0, 0.01, 0.0);
 	}

@@ -1,0 +1,710 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "leaf": "stardewcraft:block/friendship_door/clinic",
+    "particle": "stardewcraft:block/friendship_door/clinic_particle"
+  },
+  "elements": [
+    {
+      "name": "lower leaf",
+      "from": [
+        13,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        12,
+        16
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            0.0,
+            0.0,
+            2.0,
+            1.5
+          ],
+          "texture": "#leaf"
+        },
+        "north": {
+          "uv": [
+            2.125,
+            0.0,
+            2.5,
+            1.5
+          ],
+          "texture": "#leaf"
+        },
+        "east": {
+          "uv": [
+            2.625,
+            0.0,
+            4.625,
+            1.5
+          ],
+          "texture": "#leaf"
+        },
+        "south": {
+          "uv": [
+            4.75,
+            0.0,
+            5.125,
+            1.5
+          ],
+          "texture": "#leaf"
+        },
+        "up": {
+          "uv": [
+            5.25,
+            0.0,
+            7.25,
+            0.375
+          ],
+          "texture": "#leaf",
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            7.375,
+            0.0,
+            9.375,
+            0.375
+          ],
+          "texture": "#leaf",
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "name": "hinge side",
+      "from": [
+        13,
+        12,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        4
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            4.25,
+            3.125,
+            4.75,
+            3.625
+          ],
+          "texture": "#leaf"
+        },
+        "north": {
+          "uv": [
+            4.875,
+            3.125,
+            5.25,
+            3.625
+          ],
+          "texture": "#leaf"
+        },
+        "east": {
+          "uv": [
+            5.375,
+            3.125,
+            5.875,
+            3.625
+          ],
+          "texture": "#leaf"
+        },
+        "south": {
+          "uv": [
+            6.0,
+            3.125,
+            6.375,
+            3.625
+          ],
+          "texture": "#leaf"
+        }
+      }
+    },
+    {
+      "name": "latch side",
+      "from": [
+        13,
+        12,
+        12
+      ],
+      "to": [
+        16,
+        16,
+        16
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            6.5,
+            3.125,
+            7.0,
+            3.625
+          ],
+          "texture": "#leaf"
+        },
+        "north": {
+          "uv": [
+            7.125,
+            3.125,
+            7.5,
+            3.625
+          ],
+          "texture": "#leaf"
+        },
+        "east": {
+          "uv": [
+            7.625,
+            3.125,
+            8.125,
+            3.625
+          ],
+          "texture": "#leaf"
+        },
+        "south": {
+          "uv": [
+            8.25,
+            3.125,
+            8.625,
+            3.625
+          ],
+          "texture": "#leaf"
+        }
+      }
+    },
+    {
+      "name": "sill4",
+      "from": [
+        13,
+        12,
+        11
+      ],
+      "to": [
+        16,
+        13,
+        12
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            8.75,
+            1.625,
+            8.875,
+            1.75
+          ],
+          "texture": "#leaf"
+        },
+        "north": {
+          "uv": [
+            9.0,
+            1.625,
+            9.375,
+            1.75
+          ],
+          "texture": "#leaf"
+        },
+        "east": {
+          "uv": [
+            9.5,
+            1.625,
+            9.625,
+            1.75
+          ],
+          "texture": "#leaf"
+        },
+        "up": {
+          "uv": [
+            9.75,
+            1.625,
+            9.875,
+            2.0
+          ],
+          "texture": "#leaf",
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "name": "sill11",
+      "from": [
+        13,
+        12,
+        4
+      ],
+      "to": [
+        16,
+        13,
+        5
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            10.0,
+            1.625,
+            10.125,
+            1.75
+          ],
+          "texture": "#leaf"
+        },
+        "east": {
+          "uv": [
+            10.25,
+            1.625,
+            10.375,
+            1.75
+          ],
+          "texture": "#leaf"
+        },
+        "south": {
+          "uv": [
+            10.5,
+            1.625,
+            10.875,
+            1.75
+          ],
+          "texture": "#leaf"
+        },
+        "up": {
+          "uv": [
+            11.0,
+            1.625,
+            11.125,
+            2.0
+          ],
+          "texture": "#leaf",
+          "rotation": 270
+        }
+      }
+    },
+    {
+      "name": "wired sight glass",
+      "from": [
+        14.5,
+        12,
+        4
+      ],
+      "to": [
+        14.5,
+        16,
+        12
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            13.75,
+            3.125,
+            14.75,
+            3.625
+          ],
+          "texture": "#leaf"
+        },
+        "east": {
+          "uv": [
+            14.875,
+            3.125,
+            15.875,
+            3.625
+          ],
+          "texture": "#leaf"
+        }
+      }
+    },
+    {
+      "name": "outside bracket 2",
+      "from": [
+        12,
+        8,
+        12
+      ],
+      "to": [
+        13,
+        11,
+        14
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            0.0,
+            3.75,
+            0.25,
+            4.125
+          ],
+          "texture": "#leaf"
+        },
+        "north": {
+          "uv": [
+            0.375,
+            3.75,
+            0.5,
+            4.125
+          ],
+          "texture": "#leaf"
+        },
+        "south": {
+          "uv": [
+            0.625,
+            3.75,
+            0.75,
+            4.125
+          ],
+          "texture": "#leaf"
+        },
+        "up": {
+          "uv": [
+            0.875,
+            3.75,
+            1.125,
+            3.875
+          ],
+          "texture": "#leaf",
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            1.25,
+            3.75,
+            1.5,
+            3.875
+          ],
+          "texture": "#leaf",
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "name": "outside bracket 12",
+      "from": [
+        12,
+        8,
+        2
+      ],
+      "to": [
+        13,
+        11,
+        4
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            1.625,
+            3.75,
+            1.875,
+            4.125
+          ],
+          "texture": "#leaf"
+        },
+        "north": {
+          "uv": [
+            2.0,
+            3.75,
+            2.125,
+            4.125
+          ],
+          "texture": "#leaf"
+        },
+        "south": {
+          "uv": [
+            2.25,
+            3.75,
+            2.375,
+            4.125
+          ],
+          "texture": "#leaf"
+        },
+        "up": {
+          "uv": [
+            2.5,
+            3.75,
+            2.75,
+            3.875
+          ],
+          "texture": "#leaf",
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            2.875,
+            3.75,
+            3.125,
+            3.875
+          ],
+          "texture": "#leaf",
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "name": "outside push bar",
+      "from": [
+        11,
+        9,
+        2
+      ],
+      "to": [
+        12,
+        11,
+        14
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            3.25,
+            3.75,
+            4.75,
+            4.0
+          ],
+          "texture": "#leaf"
+        },
+        "north": {
+          "uv": [
+            4.875,
+            3.75,
+            5.0,
+            4.0
+          ],
+          "texture": "#leaf"
+        },
+        "east": {
+          "uv": [
+            5.125,
+            3.75,
+            6.625,
+            4.0
+          ],
+          "texture": "#leaf"
+        },
+        "south": {
+          "uv": [
+            6.75,
+            3.75,
+            6.875,
+            4.0
+          ],
+          "texture": "#leaf"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            3.75,
+            8.5,
+            3.875
+          ],
+          "texture": "#leaf",
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            8.625,
+            3.75,
+            10.125,
+            3.875
+          ],
+          "texture": "#leaf",
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "name": "inside bracket 2",
+      "from": [
+        16,
+        8,
+        12
+      ],
+      "to": [
+        17,
+        11,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            10.25,
+            3.75,
+            10.375,
+            4.125
+          ],
+          "texture": "#leaf"
+        },
+        "east": {
+          "uv": [
+            10.5,
+            3.75,
+            10.75,
+            4.125
+          ],
+          "texture": "#leaf"
+        },
+        "south": {
+          "uv": [
+            10.875,
+            3.75,
+            11.0,
+            4.125
+          ],
+          "texture": "#leaf"
+        },
+        "up": {
+          "uv": [
+            11.125,
+            3.75,
+            11.375,
+            3.875
+          ],
+          "texture": "#leaf",
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            11.5,
+            3.75,
+            11.75,
+            3.875
+          ],
+          "texture": "#leaf",
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "name": "inside bracket 12",
+      "from": [
+        16,
+        8,
+        2
+      ],
+      "to": [
+        17,
+        11,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.875,
+            3.75,
+            12.0,
+            4.125
+          ],
+          "texture": "#leaf"
+        },
+        "east": {
+          "uv": [
+            12.125,
+            3.75,
+            12.375,
+            4.125
+          ],
+          "texture": "#leaf"
+        },
+        "south": {
+          "uv": [
+            12.5,
+            3.75,
+            12.625,
+            4.125
+          ],
+          "texture": "#leaf"
+        },
+        "up": {
+          "uv": [
+            12.75,
+            3.75,
+            13.0,
+            3.875
+          ],
+          "texture": "#leaf",
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            13.125,
+            3.75,
+            13.375,
+            3.875
+          ],
+          "texture": "#leaf",
+          "rotation": 90
+        }
+      }
+    },
+    {
+      "name": "inside push bar",
+      "from": [
+        17,
+        9,
+        2
+      ],
+      "to": [
+        18,
+        11,
+        14
+      ],
+      "faces": {
+        "west": {
+          "uv": [
+            13.5,
+            3.75,
+            15.0,
+            4.0
+          ],
+          "texture": "#leaf"
+        },
+        "north": {
+          "uv": [
+            15.125,
+            3.75,
+            15.25,
+            4.0
+          ],
+          "texture": "#leaf"
+        },
+        "east": {
+          "uv": [
+            0.0,
+            4.25,
+            1.5,
+            4.5
+          ],
+          "texture": "#leaf"
+        },
+        "south": {
+          "uv": [
+            1.625,
+            4.25,
+            1.75,
+            4.5
+          ],
+          "texture": "#leaf"
+        },
+        "up": {
+          "uv": [
+            1.875,
+            4.25,
+            3.375,
+            4.375
+          ],
+          "texture": "#leaf",
+          "rotation": 270
+        },
+        "down": {
+          "uv": [
+            3.5,
+            4.25,
+            5.0,
+            4.375
+          ],
+          "texture": "#leaf",
+          "rotation": 90
+        }
+      }
+    }
+  ],
+  "render_type": "minecraft:translucent"
+}

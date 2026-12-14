@@ -80,6 +80,7 @@ public final class GreenRainWeedsBlock extends Block {
         if (!level.removeBlock(pos, false)) return false;
         if (!player.isCreative()) {
             var random = level.random;
+            com.stardew.craft.entity.passive.FrogHabitat.afterCut(level,pos,player,random);
             double chance = BookPowerEffects.getWildSeedsChance(PlayerDataManager.getPlayerData(player));
             ItemStack drop = ItemStack.EMPTY;
             if (random.nextBoolean()) drop = new ItemStack(ModItems.FIBER.get());

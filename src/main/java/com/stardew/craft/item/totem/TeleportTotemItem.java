@@ -250,10 +250,6 @@ public class TeleportTotemItem extends Item implements IStardewItem {
             }
         }
 
-        if (consumeStack && totemType != TotemType.ISLAND) {
-            stack.shrink(1);
-        }
-
         level.playSound(null, player.blockPosition(), ModSounds.WAND.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
         player.closeContainer();
         player.stopUsingItem();
@@ -261,6 +257,7 @@ public class TeleportTotemItem extends Item implements IStardewItem {
         if (islandDestination != null) {
             // Object.performUseAction faces south before flip:false preserves that direction.
             ModTeleport.to(player, islandDestination.level(player.server), islandDestination.feet(), 0.0F, 0.0F);
+            GingerIslandArrivalService.recordVisit(player, islandDestination);
             player.setDeltaMovement(net.minecraft.world.phys.Vec3.ZERO);
             player.fallDistance = 0.0F;
             if (consumeStack) stack.shrink(1);
@@ -270,6 +267,8 @@ public class TeleportTotemItem extends Item implements IStardewItem {
         ServerLevel stardewLevel = player.server.getLevel(ModDimensions.STARDEW_VALLEY);
         if (stardewLevel != null) {
             BlockPos target = resolveTeleportDestination(player, stack, stardewLevel);
+            // An empty stack no longer exposes its bound pole component.
+            if (consumeStack) stack.shrink(1);
             ModTeleport.to(player, stardewLevel, target, player.getYRot(), player.getXRot());
         }
     }
@@ -329,6 +328,12 @@ public class TeleportTotemItem extends Item implements IStardewItem {
 
     @Nullable
     public static BlockPos findNearbyStandablePosition(ServerLevel level, BlockPos anchor, boolean allowCenterColumn) {
+        var state = level.getBlockState(anchor);
+        boolean preferFront = state.getBlock() instanceof TotemPoleBlock;
+        if (preferFront) {
+            BlockPos front = anchor.relative(state.getValue(TotemPoleBlock.FACING));
+            if (isStandableGround(level, front.below())) return front;
+        }
         BlockPos best = null;
         int bestScore = Integer.MAX_VALUE;
 
@@ -347,11 +352,12 @@ public class TeleportTotemItem extends Item implements IStardewItem {
 
                 for (int dy = -SAFE_SEARCH_VERTICAL; dy <= SAFE_SEARCH_VERTICAL; dy++) {
                     BlockPos groundPos = anchor.offset(dx, dy, dz);
+                    if (preferFront && level.getBlockState(groundPos).is(com.stardew.craft.block.ModBlocks.SMALL_BUSH.get())) continue;
                     if (!isStandableGround(level, groundPos)) {
                         continue;
                     }
 
-                    int score = horizontalDistanceSq * 10 + Math.abs(dy);
+                    int score = horizontalDistanceSq * 10 + Math.abs(preferFront ? dy + 1 : dy);
                     if (score < bestScore) {
                         bestScore = score;
                         best = groundPos.above();
@@ -388,8 +394,8 @@ public class TeleportTotemItem extends Item implements IStardewItem {
         return switch (totemType) {
             case FARM -> player.blockPosition();
             case MOUNTAIN -> com.stardew.craft.totem.SystemTotemManager.MOUNTAIN_POLE_POS.south();
-            case BEACH -> new BlockPos(44, 60, 94);
-            case DESERT -> new BlockPos(-203, 64, -157);
+            case BEACH -> com.stardew.craft.totem.SystemTotemManager.BEACH_POLE_POS.south();
+            case DESERT -> com.stardew.craft.totem.SystemTotemManager.DESERT_POLE_POS.south();
             case ISLAND -> throw new IllegalStateException("Island travel requires a constructed farm instance");
         };
     }

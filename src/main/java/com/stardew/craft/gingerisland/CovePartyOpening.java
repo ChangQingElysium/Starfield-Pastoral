@@ -45,8 +45,11 @@ public final class CovePartyOpening {
     }
 
     private static boolean inside(ServerPlayer player) {
-        return player.isAlive() && !player.isSpectator() && player.level().dimension() == ModDimensions.STARDEW_VALLEY
-                && SoutheastBeachPassage.insideCove(player.blockPosition());
+        var level = player.level();
+        var at = player.blockPosition();
+        return player.isAlive() && !player.isSpectator()
+                && (level.dimension() == ModDimensions.STARDEW_VALLEY || level.dimension() == IslandInstanceSlots.DIMENSION)
+                && SoutheastBeachPassage.insideCove(at.subtract(IslandInstanceSlots.translation(level, at)));
     }
 
     @SubscribeEvent public static void tick(PlayerTickEvent.Post event) {
@@ -57,7 +60,7 @@ public final class CovePartyOpening {
         }
         Visit visit = visits.get(player);
         if (visit == ENTERED_DURING_PARTY) return;
-        boolean party = PirateCoveParty.isPartyTime(player.serverLevel());
+        boolean party = PirateCoveParty.isPartyTime(player.serverLevel(), player.blockPosition());
         if (visit == null) {
             visits.put(player, party ? ENTERED_DURING_PARTY : QUIET);
             return;
@@ -66,7 +69,7 @@ public final class CovePartyOpening {
             if (visit != QUIET) visits.put(player, QUIET);
             return;
         }
-        if (player.tickCount % 10 != 0 || !IslandParrotWorks.RESORT.completed(player.serverLevel())) return;
+        if (player.tickCount % 10 != 0 || !PirateCoveParty.isPirateNight(player.serverLevel(), player.blockPosition())) return;
         int day = StardewTimeManager.get().getAbsoluteDay();
         if (visit.partyDay != day) {
             visit = new Visit(day, UUID.randomUUID());
@@ -89,7 +92,7 @@ public final class CovePartyOpening {
         var visit = visits.get(player);
         var level = player.serverLevel();
         if (visit == null || !check.token.equals(visit.token) || visit.partyDay != StardewTimeManager.get().getAbsoluteDay()
-                || !inside(player) || !PirateCoveParty.isPirateNight(level) || !serverReady(player)) return;
+                || !inside(player) || !PirateCoveParty.isPirateNight(level, player.blockPosition()) || !serverReady(player)) return;
         var landing = SoutheastBeachPassage.partyLanding(player);
         if (landing == null) return;
         visits.remove(player);

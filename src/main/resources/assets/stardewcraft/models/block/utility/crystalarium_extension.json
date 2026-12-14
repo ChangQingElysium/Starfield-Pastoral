@@ -1,4 +1,5 @@
 {
+  "parent": "minecraft:block/block",
   "textures": {
     "particle": "stardewcraft:block/utility/crystalarium_particle"
   },
@@ -8,14 +9,74 @@
     "boxes": [
       {
         "from": [
-          1,
+          0,
           0,
           2
         ],
         "to": [
-          15,
-          11,
+          16,
+          3,
           14
+        ]
+      },
+      {
+        "from": [
+          4,
+          3,
+          4
+        ],
+        "to": [
+          12,
+          5,
+          12
+        ]
+      },
+      {
+        "from": [
+          1,
+          3,
+          3
+        ],
+        "to": [
+          4,
+          6,
+          13
+        ]
+      },
+      {
+        "from": [
+          12,
+          3,
+          3
+        ],
+        "to": [
+          15,
+          6,
+          13
+        ]
+      },
+      {
+        "from": [
+          1,
+          6,
+          9
+        ],
+        "to": [
+          4,
+          7,
+          12
+        ]
+      },
+      {
+        "from": [
+          12,
+          6,
+          9
+        ],
+        "to": [
+          15,
+          7,
+          12
         ]
       }
     ]

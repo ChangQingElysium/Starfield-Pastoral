@@ -167,7 +167,7 @@ public class ShippingBinBlockEntity extends net.minecraft.world.level.block.enti
             }
         }
         if (!newStack.isEmpty() && level instanceof ServerLevel server && IslandShippingBin.at(server, worldPosition)) {
-            IslandShippingBin.noteDeposit(server);
+            IslandShippingBin.noteDeposit(server, worldPosition);
         }
         items.set(0, newStack.copy());
         bufferOwnerId = newStack.isEmpty() ? null : depositor;

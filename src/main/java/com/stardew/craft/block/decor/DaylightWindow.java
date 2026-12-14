@@ -2,6 +2,7 @@ package com.stardew.craft.block.decor;
 
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.gingerisland.IslandClimate;
+import com.stardew.craft.gingerisland.GingerIslandBlocks;
 import com.stardew.craft.time.StardewTimeManager;
 import com.stardew.craft.weather.WeatherManager;
 import com.stardew.craft.world.StructureLighting;
@@ -50,9 +51,11 @@ public final class DaylightWindow {
         var level = event.getLevel();
         var source = level.getChunkSource();
         var repairs = new HashSet<BlockPos>();
-        event.getChunk().findBlocks(state -> state.getBlock() instanceof MapDecorStaticBlock && state.hasProperty(NIGHT),
+        // Pre-existing dwarf lamps were saved with zero block light. Reuse the chunk lighting pass.
+        var dwarfLantern = GingerIslandBlocks.get(GingerIslandBlocks.DWARF_SHOP_LANTERN);
+        event.getChunk().findBlocks(state -> state.is(dwarfLantern) || state.getBlock() instanceof MapDecorStaticBlock && state.hasProperty(NIGHT),
                 (pos, state) -> {
-                    level.scheduleTick(pos.immutable(), state.getBlock(), 1);
+                    if (state.hasProperty(NIGHT)) level.scheduleTick(pos.immutable(), state.getBlock(), 1);
                     int emission = state.getLightEmission(level, pos);
                     if (emission <= 0 || state.useShapeForLightOcclusion()) return;
                     boolean stale = level.getBrightness(LightLayer.BLOCK, pos) < emission;

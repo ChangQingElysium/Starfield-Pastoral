@@ -12,6 +12,26 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @PrefixGameTestTemplate(false)
 public final class AnimalNightReplayGameTests {
     @GameTest(template = "empty", batch = "animal_night_replay")
+    public static void windstormSurvivesLogoutAndNetwork(GameTestHelper h) {
+        var registries = h.getLevel().registryAccess();
+        var context = OvernightSettlementPayload.OvernightContext.unknown().withWindstorm();
+        var packet = new OvernightSettlementPayload(List.of(), List.of(), -1, 0, List.of(), context);
+        var saved = OvernightSettlementTracker.saveSettlement(packet, registries);
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), registries);
+        try {
+            OvernightSettlementPayload.STREAM_CODEC.encode(buffer, OvernightSettlementTracker.loadSettlement(saved, registries));
+            h.assertTrue(OvernightSettlementPayload.STREAM_CODEC.decode(buffer).context().equals(context)
+                    && !buffer.isReadable(), "Missed forest windstorm on replay");
+        } finally {
+            buffer.release();
+        }
+        saved.getCompound("Context").remove("RaccoonWindstorm");
+        h.assertTrue(!OvernightSettlementTracker.loadSettlement(saved, registries).context().windstorm(),
+                "Old settlement invented a windstorm");
+        h.succeed();
+    }
+
+    @GameTest(template = "empty", batch = "animal_night_replay")
     public static void animalLossSurvivesLogoutAndNetwork(GameTestHelper h) {
         var registries = h.getLevel().registryAccess();
         var context = OvernightSettlementPayload.OvernightContext.unknown().withAnimalLoss("小花");

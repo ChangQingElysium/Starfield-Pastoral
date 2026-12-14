@@ -128,6 +128,36 @@ public final class ModCostBenchGameTests {
         measure(h, "farm", player);
     }
 
+    /** The farm scenario plus a 16 x 16 field of kegs beside the player, half of them brewing. */
+    @GameTest(templateNamespace = "stardewcraft_login", template = "ring_utilities", timeoutTicks = TIMEOUT)
+    public static void machines(GameTestHelper h) {
+        if (skipOutsideBench(h)) return;
+        ServerPlayer player = prepare(h);
+        ServerLevel valley = valley(h);
+        StardewTimeManager time = StardewTimeManager.get();
+        time.setCurrentSeason(0);
+        time.setCurrentDay(3);
+        time.setCurrentTime(900);
+        var registry = com.stardew.craft.farm.FarmInstanceRegistry.get();
+        var farm = registry.hasFarm(player.getUUID()) ? registry.getFarm(player.getUUID())
+                : registry.createFarm(player.getUUID(), "Bench", "Bench", com.stardew.craft.farm.FarmType.STANDARD);
+        var spawn = farm.getSpawnPoint();
+        for (int dx = -2; dx <= 4; dx++) for (int dz = -2; dz <= 4; dz++) valley.getChunk((spawn.getX() >> 4) + dx, (spawn.getZ() >> 4) + dz);
+        player.teleportTo(valley, spawn.getX() + 0.5, spawn.getY(), spawn.getZ() + 0.5, 0F, 0F);
+        int placed = 0;
+        var keg = com.stardew.craft.block.ModBlocks.KEG.get().defaultBlockState();
+        for (int i = 0; i < 16; i++) for (int j = 0; j < 16; j++) {
+            var pos = new net.minecraft.core.BlockPos(spawn.getX() + 4 + i * 2, spawn.getY() + 6, spawn.getZ() + 4 + j * 2);
+            valley.setBlock(pos.below(), net.minecraft.world.level.block.Blocks.STONE.defaultBlockState(), 3);
+            valley.setBlock(pos, keg, 3);
+            if ((i + j) % 2 == 0 && valley.getBlockEntity(pos) instanceof com.stardew.craft.blockentity.KegBlockEntity be)
+                be.insertAutomation(new net.minecraft.world.item.ItemStack(com.stardew.craft.item.ModItems.HOPS.get()), false);
+            placed++;
+        }
+        com.stardew.craft.StardewCraft.LOGGER.info("STARDEW_BENCH machines placed {}", placed);
+        measure(h, "machines", player);
+    }
+
     /** The Egg Festival after its venue has been laid out, with the player inside it. */
     @GameTest(templateNamespace = "stardewcraft_login", template = "ring_utilities", timeoutTicks = TIMEOUT)
     public static void festival(GameTestHelper h) {

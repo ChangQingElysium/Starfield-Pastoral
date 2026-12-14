@@ -48,6 +48,6 @@ public final class NpcExecutionCoordinator {
     private static long now(StardewNpcEntity npc) { return npc.getServer().getTickCount(); }
     private static NpcControlState state(StardewNpcEntity npc) {
         return SERVERS.computeIfAbsent(npc.getServer(),ignored->new HashMap<>())
-                .computeIfAbsent(npc.getNpcId(),ignored->new NpcControlState());
+                .computeIfAbsent(npc.controlKey(),ignored->new NpcControlState());
     }
 }

@@ -51,6 +51,7 @@ public final class FxMesh {
             m.tried = false;
             m.parts = null;
         }
+        DendriteMesh.reloadAll();
     }
 
     @Nullable
@@ -105,19 +106,33 @@ public final class FxMesh {
      */
     public void part(VertexConsumer out, Matrix4f m, Matrix4f frame, String name, @Nullable Vector3f at, @Nullable Quaternionf q,
             float sx, float sy, float sz) {
+        part(out, m, frame, name, at, q, sx, sy, sz, 0xFFFFFF);
+    }
+
+    /** As above, every texel multiplied by {@code tint} (0xRRGGBB). */
+    public void part(VertexConsumer out, Matrix4f m, Matrix4f frame, String name, @Nullable Vector3f at, @Nullable Quaternionf q,
+            float sx, float sy, float sz, int tint) {
+        part(out, m, frame, name, at, q, sx, sy, sz, tint, 255);
+    }
+
+    /** As above, every texel's opacity also multiplied by {@code alpha} (0–255). */
+    public void part(VertexConsumer out, Matrix4f m, Matrix4f frame, String name, @Nullable Vector3f at, @Nullable Quaternionf q,
+            float sx, float sy, float sz, int tint, int alpha) {
+        int tr = tint >> 16 & 255, tg = tint >> 8 & 255, tb = tint & 255;
         Map<String, Part> ps = parts();
         if (ps == null || sx <= 0.001f || sy <= 0.001f || sz <= 0.001f) return;
         Part p = ps.get(name);
         if (p == null) return;
         Vector3f c = at == null ? p.pivot : at, v = new Vector3f();
         for (float[] quad : p.quads) {
-            int shade = Math.round(quad[20] * 255);
+            float shade = quad[20];
+            int cr = Math.round(shade * tr), cg = Math.round(shade * tg), cb = Math.round(shade * tb);
             for (int i = 0; i < 4; i++) {
                 v.set(quad[i * 5] - p.pivot.x, quad[i * 5 + 1] - p.pivot.y, quad[i * 5 + 2] - p.pivot.z).mul(sx, sy, sz);
                 if (q != null) q.transform(v);
                 v.add(c);
                 frame.transformPosition(v);
-                out.addVertex(m, v.x, v.y, v.z).setColor(shade, shade, shade, 255).setUv(quad[i * 5 + 3], quad[i * 5 + 4]).setLight(0xF000F0);
+                out.addVertex(m, v.x, v.y, v.z).setColor(cr, cg, cb, alpha).setUv(quad[i * 5 + 3], quad[i * 5 + 4]).setLight(0xF000F0);
             }
         }
     }

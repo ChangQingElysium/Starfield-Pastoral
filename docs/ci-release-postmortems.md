@@ -2,6 +2,10 @@
 
 This file is the durable record for release-related CI failures. A release is not considered complete until the exact candidate commit passes the full GitHub workflow from a clean, tracked-only checkout and the pushed GitHub Actions run finishes successfully.
 
+### 0.7.0fix4 — fix3 clients could join fix4 servers and drop on Lewis (2026-12-12)
+
+A player on a fix4 server disconnected with `custom_payload ... found 1 bytes extra` as soon as Lewis's menu opened. The client was running 0.7.0fix3. In fix4, `OpenLewisMenuPayload` gained a `canLeaveFarm` boolean, but the network protocol version in `PacketHandler` stayed at `40`. NeoForge therefore accepted the mismatched client, and the server's one-byte payload reached a fix3 decoder that expected an empty body. The server side encodes the menu correctly. The protocol is now `41`, so a client and server on different releases are refused at login with a version mismatch.
+
 ### 0.7.0 tag — duck reload timing and a mine-floor fixture (2026-12-05)
 
 The first NeoForge tag run with the corrected heap completed the suite with two test assertions. The duck reload fixture discarded the test duck and then explicitly added a replacement with the same UUID. A real livestock projection tick can restore that UUID before the explicit addition. Running the old fixture with one real projection tick in that window reproduced the same duplicate-UUID warning and assertion. The revised test waits for a new same-UUID duck from the normal service and still checks that it floats and returns to its home. The targeted NeoForge and Forge tests passed.
@@ -139,7 +143,8 @@ The permanent prevention rule is therefore not “fix the next missing file.” 
 4. Run the commands in `.github/workflows/build.yml` in order, including Gradle build, compatibility verifiers, GameTest runtime verification, example addon, example data pack, and addon canary.
 5. Check that no test, script, or build task requires ignored/untracked paths such as `tmp/`, `源文件/`, or machine-specific absolute paths.
 6. Push only after the clean worktree passes. Then monitor the remote Actions run until it reports success.
-7. If GitHub itself is degraded, record the check annotation and status incident, wait for recovery, and re-run the same commit. Do not use an empty follow-up commit to disguise an infrastructure retry.
+7. If any payload codec, payload ID or registered channel changed since the previous release, bump the protocol string in `PacketHandler.register` (`event.registrar(...)`).
+8. If GitHub itself is degraded, record the check annotation and status incident, wait for recovery, and re-run the same commit. Do not use an empty follow-up commit to disguise an infrastructure retry.
 
 ## Test publication policy
 

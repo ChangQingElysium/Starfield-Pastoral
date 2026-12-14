@@ -16,6 +16,8 @@ public final class TownDoorShaderGpuCheck {
 
     public static void main(String[] args) throws Exception {
         inContext(() -> {
+            if (!com.mojang.blaze3d.systems.RenderSystem.isOnRenderThread())
+                com.mojang.blaze3d.systems.RenderSystem.initRenderThread();
             checkFragments();
             checkProjectedPlane();
             checkComposite();
@@ -121,7 +123,7 @@ public final class TownDoorShaderGpuCheck {
                     GL33.glUseProgram(program);
                     GL33.glUniform4f(GL33.glGetUniformLocation(program, TownDoorClipping.SCREEN_UNIFORM), 1, 0, 0, 0);
                     GL33.glUniform4f(GL33.glGetUniformLocation(program, TownDoorClipping.VIEWPORT_UNIFORM),
-                            viewport[0], viewport[1], viewport[2], viewport[3]);
+                            viewport[0], viewport[1], 2f / viewport[2], 2f / viewport[3]);
                     GL33.glDrawArrays(GL33.GL_TRIANGLES, 0, 3);
                     pixel(viewport[0] + viewport[2] / 4, viewport[1] + viewport[3] / 2, true);
                     pixel(viewport[0] + viewport[2] * 3 / 4, viewport[1] + viewport[3] / 2, false);
@@ -141,11 +143,15 @@ public final class TownDoorShaderGpuCheck {
         var normal = new net.minecraft.world.phys.Vec3(1, 0, 0);
         var point = camera.add(.025, 0, 0);
         var projection = new org.joml.Matrix4f().perspective((float) Math.toRadians(75), 1.3f, .05f, 100f);
-        int[] locations = {GL33.glGetUniformLocation(program, TownDoorClipping.SCREEN_UNIFORM),
-                GL33.glGetUniformLocation(program, TownDoorClipping.VIEWPORT_UNIFORM)};
-        GL33.glViewport(3, 5, 51, 43);
+        var clip = new TownDoorClipping.IrisProgram();
+        com.mojang.blaze3d.systems.RenderSystem.viewport(3, 5, 51, 43);
         GL33.glUseProgram(program);
         try {
+            GL33.glClearColor(1, 0, 0, 1);
+            GL33.glClear(GL33.GL_COLOR_BUFFER_BIT);
+            clip.apply();
+            GL33.glDrawArrays(GL33.GL_TRIANGLES, 0, 3);
+            pixel(8, 10, false);
             for (org.joml.Matrix4f view : new org.joml.Matrix4f[]{new org.joml.Matrix4f(),
                     new org.joml.Matrix4f().rotateY(.35f).rotateX(.2f),
                     new org.joml.Matrix4f().translate(.01f, .02f, 0).rotateZ(.3f).rotateY(-.25f)}) {
@@ -153,7 +159,7 @@ public final class TownDoorShaderGpuCheck {
                 GL33.glClear(GL33.GL_COLOR_BUFFER_BIT);
                 // Exercise the production inverse-transpose plane and viewport upload, not a copied formula.
                 TownDoorClipping.enable(point, normal, camera, view, projection);
-                TownDoorClipping.uploadIrisUniforms(locations);
+                clip.apply();
                 GL33.glDrawArrays(GL33.GL_TRIANGLES, 0, 3);
                 var inverse = new org.joml.Matrix4f(projection).mul(view).invert();
                 for (int y = 10; y < 43; y += 8) for (int x = 8; x < 51; x += 8) {
@@ -162,8 +168,16 @@ public final class TownDoorShaderGpuCheck {
                     double distance = camera.x + relative.x / relative.w - point.x;
                     if (Math.abs(distance) > 1e-5) pixel(x, y, distance < 0);
                 }
+                com.mojang.blaze3d.systems.RenderSystem.viewport(0, 0, 25, 31);
+                clip.apply();
+                float[] viewport = new float[4];
+                GL33.glGetUniformfv(program, GL33.glGetUniformLocation(program, TownDoorClipping.VIEWPORT_UNIFORM), viewport);
+                if (viewport[0] != 0 || viewport[1] != 0 || viewport[2] != 2f / 25 || viewport[3] != 2f / 31)
+                    throw new AssertionError("Stale clip viewport");
+                assertions++;
+                com.mojang.blaze3d.systems.RenderSystem.viewport(3, 5, 51, 43);
                 TownDoorRenderContext.shadowPass(true);
-                TownDoorClipping.uploadIrisUniforms(locations);
+                clip.apply();
                 GL33.glDrawArrays(GL33.GL_TRIANGLES, 0, 3);
                 pixel(8, 10, false);
                 TownDoorRenderContext.shadowPass(false);
@@ -260,6 +274,8 @@ public final class TownDoorShaderGpuCheck {
             setEyeUniforms(outer, 67, 240);
             TownDoorForegroundUniforms.prepare(true);
             TownDoorForegroundUniforms.collect(outerHook::applied);
+            // No water program was bound on this frame. Retain the opaque program's inputs.
+            TownDoorForegroundUniforms.collect(() -> {});
             GL33.glUseProgram(child);
             setEyeUniforms(child, 37, 0);
             try {

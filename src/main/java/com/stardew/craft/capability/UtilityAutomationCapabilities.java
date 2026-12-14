@@ -122,6 +122,7 @@ public final class UtilityAutomationCapabilities {
             ModBlocks.DELUXE_WORM_BIN.get(),
             ModBlocks.KEG.get(),
             ModBlocks.PRESERVES_JAR.get(),
+            ModBlocks.CASK.get(),
             ModBlocks.LOOM.get(),
             ModBlocks.DECONSTRUCTOR.get(),
             ModBlocks.WOOD_CHIPPER.get(),

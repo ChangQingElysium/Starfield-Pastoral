@@ -95,6 +95,15 @@ public class EventActorEntity extends Mob implements AnimatedModel, StoryHop.Act
         return start < 0 ? -1 : (level().getGameTime() - start) + partialTick;
     }
 
+    private int busCushionHeight;
+
+    public void sitOnBus(boolean driver) {
+        busCushionHeight = driver ? 11 : 12;
+        setCinemaSeated(true);
+    }
+
+    public int busCushionHeight() { return busCushionHeight; }
+
     public boolean cinemaSeated() { return entityData.get(CINEMA_SEATED); }
     public float cinemaSeatProgress(float partialTick) {
         float time = Math.clamp((level().getGameTime() - entityData.get(CINEMA_SEAT_START) + partialTick) / CINEMA_SEAT_TICKS, 0, 1);

@@ -9,7 +9,7 @@ import com.stardew.craft.client.model.nativebb.BlockbenchModel;
 public class TrashBinGeoModel extends BlockbenchModel<TrashBinBlockEntity> {
     private static final ResourceLocation MODEL = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "geo/block/utility/trash_bin.geo.json");
     private static final ResourceLocation ANIMATION = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "animations/block/utility/trash_bin.animation.json");
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/block/utility/trash_bin.png");
+    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/block/utility/town_trash_bin.png");
 
     @Override
     public void pose(TrashBinBlockEntity bin, com.stardew.craft.client.npcnative.NativeNpcPose pose, float partialTick) {

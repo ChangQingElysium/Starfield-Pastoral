@@ -87,8 +87,19 @@ public final class IslandTraderBlock extends Block implements EntityBlock {
         public Merchant(BlockPos pos, BlockState state) { super(ModBlockEntities.ISLAND_TRADER.get(),pos,state); }
     }
 
+    private static boolean island(Level level) {
+        return level.dimension()==ModDimensions.STARDEW_VALLEY || level.dimension()==IslandInstanceSlots.DIMENSION;
+    }
+
     static boolean structure(ServerLevel level, boolean write) {
-        if (level.dimension()!=ModDimensions.STARDEW_VALLEY || !level.hasChunkAt(BASE)
+        return structure(level, BlockPos.ZERO, write);
+    }
+
+    /** {@code offset} is the island instance site translation (zero for the authored copy). */
+    static boolean structure(ServerLevel level, BlockPos offset, boolean write) {
+        var BASE = IslandTraderBlock.BASE.offset(offset);
+        var LEGACY_BASE = IslandTraderBlock.LEGACY_BASE.offset(offset);
+        if (!island(level) || !level.hasChunkAt(BASE)
                 || !level.getBlockState(BASE.below()).is(ModBlocks.SAND.get())) return false;
         var block = ModBlocks.ISLAND_TRADER.get();
         for (int i=0; i<CELLS.length; i++) {
@@ -124,22 +135,24 @@ public final class IslandTraderBlock extends Block implements EntityBlock {
         return true;
     }
 
-    private static boolean isShopTarget(BlockState state, BlockPos pos) {
-        if (!state.is(ModBlocks.ISLAND_TRADER.get())) return false;
+    private static boolean isShopTarget(Level level, BlockState state, BlockPos pos) {
+        if (!state.is(ModBlocks.ISLAND_TRADER.get()) || !island(level)) return false;
         Cell cell = CELLS[state.getValue(PART)];
+        pos = pos.subtract(IslandInstanceSlots.translation(level, pos));
         return cell.opensShop()
                 && (cell.pos(BASE).equals(pos) || cell.pos(LEGACY_BASE).equals(pos));
     }
 
     public static boolean isShop(String id) { return SHOP.equals(id) || "stardewcraft:island_trade".equals(id); }
     public static boolean canTrade(ServerPlayer p) {
-        if (!p.isAlive() || p.isSpectator() || p.level().dimension()!=ModDimensions.STARDEW_VALLEY
-                || !IslandParrotWorks.TRADER.completed(p.serverLevel())) return false;
-        for (var center : List.of(BASE, LEGACY_BASE)) {
+        if (!p.isAlive() || p.isSpectator() || !island(p.level())
+                || !IslandParrotWorks.TRADER.completedAt(p.serverLevel(), p.blockPosition())) return false;
+        var offset = IslandInstanceSlots.translation(p.level(), p.blockPosition());
+        for (var center : List.of(BASE.offset(offset), LEGACY_BASE.offset(offset))) {
             for (Cell cell : CELLS) {
                 if (!cell.opensShop()) continue;
                 var target = cell.pos(center);
-                if (p.canInteractWithBlock(target,0) && isShopTarget(p.level().getBlockState(target),target)) return true;
+                if (p.canInteractWithBlock(target,0) && isShopTarget(p.level(),p.level().getBlockState(target),target)) return true;
             }
         }
         return false;
@@ -160,7 +173,7 @@ public final class IslandTraderBlock extends Block implements EntityBlock {
     }
 
     @Override protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!isShopTarget(state,pos))
+        if (!isShopTarget(level,state,pos))
             return InteractionResult.PASS;
         if (level.isClientSide) return InteractionResult.SUCCESS;
         if (!(player instanceof ServerPlayer visitor) || !canTrade(visitor)) return InteractionResult.PASS;

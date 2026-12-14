@@ -3,75 +3,40 @@
   "render_type": "minecraft:cutout",
   "textures": {
     "0": "stardewcraft:block/decor/blacksmith_ventilator/fall/ventilator_fall",
-    "particle": "stardewcraft:block/decor/blacksmith_ventilator/fall/hardware_particle"
+    "particle": "stardewcraft:block/decor/blacksmith_ventilator/fall/ventilator_fall_particle"
   },
   "elements": [
     {
       "from": [
-        3,
-        8,
-        7
+        7.0,
+        8.0,
+        6.585786437626905
       ],
       "to": [
-        13,
-        9,
-        9
+        10.0,
+        8.0,
+        9.414213562373096
       ],
       "faces": {
-        "north": {
-          "texture": "#0",
-          "uv": [
-            0.0625,
-            4.9375,
-            0.6875,
-            5.0
-          ]
-        },
-        "east": {
-          "texture": "#0",
-          "uv": [
-            1.4375,
-            4.9375,
-            1.5625,
-            5.0
-          ]
-        },
-        "south": {
-          "texture": "#0",
-          "uv": [
-            0.75,
-            4.9375,
-            1.375,
-            5.0
-          ]
-        },
-        "west": {
-          "texture": "#0",
-          "uv": [
-            1.625,
-            4.9375,
-            1.75,
-            5.0
-          ]
-        },
         "up": {
           "texture": "#0",
           "uv": [
-            1.8125,
-            4.9375,
-            2.4375,
-            5.0625
-          ]
-        },
-        "down": {
-          "texture": "#0",
-          "uv": [
-            2.5,
-            4.9375,
-            3.125,
-            5.0625
+            4.0625,
+            6.1875,
+            4.25,
+            6.3642766952966365
           ]
         }
+      },
+      "rotation": {
+        "origin": [
+          8.5,
+          8.0,
+          8.0
+        ],
+        "axis": "x",
+        "angle": -45,
+        "rescale": false
       },
       "shade": true
     }

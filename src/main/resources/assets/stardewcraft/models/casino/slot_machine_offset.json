@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:casino/slot_machine",
+  "textures": {
+    "lamp": "stardewcraft:block/casino/slot_machine_lamp_offset"
+  }
+}

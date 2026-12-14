@@ -429,7 +429,8 @@ public class MapDecorStaticBlock extends Block {
         return extensionState(defaultBlockState(), BlockPos.ZERO.above());
     }
 
-    private boolean hasExtensions() {
+    /** Whether any form of this block can own secondary cells, including map-installed forms. */
+    protected boolean hasExtensions() {
         return localOccupiedOffsets().size() > 1;
     }
 

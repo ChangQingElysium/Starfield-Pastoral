@@ -9,6 +9,8 @@ import com.stardew.craft.combat.skill.WeaponSkillDamage;
 import com.stardew.craft.combat.skill.runtime.RuntimeWeaponSkillHandler;
 import com.stardew.craft.combat.skill.runtime.SkillExecutionContext;
 import com.stardew.craft.combat.skill.runtime.SkillInstance;
+import com.stardew.craft.combat.skill.runtime.SkillTickResult;
+import com.stardew.craft.combat.skill.TargetDash;
 import com.stardew.craft.combat.skill.runtime.SkillTargeting;
 import com.stardew.craft.combat.skill.runtime.SkillValidation;
 import com.stardew.craft.combat.skill.runtime.WeaponSkillMovementArbiter;
@@ -122,10 +124,12 @@ public final class GalaxyDaggerStarleapSkillHandler
                 context.player(),
                 context.nowTick()
         );
+        TargetDash dash = new TargetDash(target);
+        instance.initializeExecutionState(dash);
         instance.registerCommittedEffect(() -> {
             Vec3 departure = context.player().position();
-            teleportPlayer(context.player(), plan.destination());
-            faceTarget(context.player(), target);
+            // A real dash through to the target's back; the leap's strike lands on arrival
+            dash.go(context.player(), context.nowTick(), new TargetDash.Leg(plan.destination(), TargetDash.NO_CONTACT, (player, now) -> {
             WeaponSkillAnimationDispatcher.sendSkillAnim(
                     context.player(),
                     weaponId,
@@ -139,10 +143,12 @@ public final class GalaxyDaggerStarleapSkillHandler
                     target,
                     createHitContext(context.skillData(), marked),
                     context.weaponSnapshot(),
-                    context.nowTick() + HIT_CONTEXT_LIFETIME_TICKS,
+                    now + HIT_CONTEXT_LIFETIME_TICKS,
                     WeaponSkillDamage.AttackGatePolicy.RESPECT_AT_IMPACT,
                     WeaponSkillDamage.HitCooldownPolicy.RESPECT_VANILLA
             );
+            return null;
+            }));
         });
 
         WeaponSkillAnimationLock.setLock(
@@ -150,6 +156,25 @@ public final class GalaxyDaggerStarleapSkillHandler
                 context.nowTick(),
                 ANIMATION_TICKS
         );
+    }
+
+    @Override
+    public boolean completesImmediately() {
+        return false;
+    }
+
+    @Override
+    public SkillTickResult tick(SkillExecutionContext context, SkillInstance instance) {
+        return instance.executionState(TargetDash.class)
+                .map(state -> state.tick(context.player(), context.nowTick()))
+                .orElse(SkillTickResult.COMPLETE);
+    }
+
+    @Override
+    public void finish(SkillExecutionContext context, SkillInstance instance, SkillInstance.EndReason reason) {
+        if (reason != SkillInstance.EndReason.COMPLETED) {
+            instance.executionState(TargetDash.class).ifPresent(state -> state.abort(context.player()));
+        }
     }
 
     static SkillContext createHitContext(

@@ -9,6 +9,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from build_farmhouse_exteriors import ENTRANCE
 from import_farm_building_prefabs import native_state, value, write_nbt
 from study_ginger_island_terrain_reference import read_chunk, unpack
 
@@ -17,23 +18,6 @@ DOORS = ((103, 104, -50), (128, 104, -50), (156, 104, -50))
 RANGE = (range(-14, 9), range(-1, 15), range(-12, 4))
 OUTPUT = Path(__file__).with_name('farmhouse_exterior_reference.nbt')
 AIR = {'minecraft:air', 'minecraft:cave_air', 'minecraft:void_air'}
-MASONRY = {'bricks', 'granite', 'polished_granite', 'deepslate_bricks', 'terracotta_roof_tiles'}
-FITTINGS = {'maple_log', 'light_blue_stained_glass_pane'}
-ROOF_FIXTURES = {'campfire', 'hay_block', 'cobweb'}
-SHED_FIXTURES = {'wood_bundle', 'campfire', 'lantern'}
-TIMBER = ('oak_', 'spruce_', 'birch_', 'mangrove_', 'stripped_')
-FIXED_TIMBER = ('_wood', '_log', '_planks', '_slab', '_stairs', '_fence', '_trapdoor')
-
-
-def structure(name, relative):
-    short = name.partition('[')[0].split(':')[1]
-    x, y, z = relative
-    woodshed = -14 <= x <= -8 and 0 <= y <= 5 and -11 <= z <= 1
-    return (name in AIR or short in MASONRY or short in FITTINGS
-            or y >= 5 and short in ROOF_FIXTURES
-            or woodshed and short in SHED_FIXTURES
-            or short.startswith('material_template_') and 'button' not in short and 'pressure_plate' not in short
-            or short.startswith(TIMBER) and short.endswith(FIXED_TIMBER))
 
 
 def export(archive_path, output):
@@ -57,7 +41,7 @@ def export(archive_path, output):
                         for tag in value(root, 'block_entities', (10, []))[1]}
             return sections, entities
 
-        def finish(pos, relative):
+        def finish(pos):
             x, y, z = pos
             sections, entities = chunk(x // 16, z // 16)
             if y // 16 in sections:
@@ -71,17 +55,23 @@ def export(archive_path, output):
                 raise ValueError(f'Workshop chimney fire has cooking items at {pos}')
             if name in AIR:
                 state = native_state('minecraft:air')
-            return {'state': (10, state), **{
+            # Import visual data only. Never copy inventories, loot tables or workshop coordinates.
+            result = {'state': (10, state), **{
                 key: tag[source] for key, source in (('material', 'material'), ('fill', 'fill_material'))
-                if source in tag}}, structure(name, relative)
+                if source in tag}}
+            if name == 'stardewcraft:flooring_block':
+                result['style'] = tag['StyleId']
+            return result
 
         for door in DOORS:
-            assert value(value(finish(door, (0, 0, 0))[0], 'state'), 'Name') == 'minecraft:oak_door', door
+            assert value(value(finish(door), 'state'), 'Name') == 'minecraft:oak_door', door
         palette, indices, cells = [], {}, []
         for pos in product(*RANGE):
-            finishes = [finish(tuple(a + b for a, b in zip(door, pos)), pos) for door in DOORS]
-            states = [state for state, fixed in finishes]
-            if states[0] == states[1] == states[2] or not all(fixed for _, fixed in finishes):
+            if pos in ENTRANCE:
+                continue
+            # Keep the complete union, including identical fixtures and explicit air at retired cells.
+            states = [finish(tuple(a + b for a, b in zip(door, pos))) for door in DOORS]
+            if all(value(value(state, 'state'), 'Name') in AIR for state in states):
                 continue
             cells.extend(pos)
             for state in states:

@@ -58,6 +58,8 @@ public final class KrobusUnsealEffectService {
     }
 
     public static boolean isInSewer(BlockPos pos) {
+        if (pos.getX() >= -1 && pos.getX() <= 1 && pos.getY() >= 51 && pos.getY() <= 54
+                && pos.getZ() >= 68 && pos.getZ() <= 78) return true;
         return pos.getX() >= -1 && pos.getX() <= 39 && pos.getY() >= 49 && pos.getY() <= 58
                 && pos.getZ() >= 36 && pos.getZ() <= 67;
     }

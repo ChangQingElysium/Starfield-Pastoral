@@ -19,8 +19,7 @@ public final class PerfectionTrackerBlock extends MapDecorStaticBlock {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         BlockPos main = findMainPos(level, pos, state);
-        if (main == null || StardewLocations.find(level, main)
-                .filter(region -> region.ledgerId().equals("QiNutRoom")).isEmpty()) return InteractionResult.PASS;
+        if (main == null || !QiWalnutRoom.inRoom(level, main)) return InteractionResult.PASS;
         if (player instanceof ServerPlayer server) PerfectionTracker.read(server, main);
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

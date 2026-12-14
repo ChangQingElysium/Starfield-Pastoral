@@ -1,20 +1,58 @@
 {
   "variants": {
-    "activated=false,facing=south,part=main": { "model": "stardewcraft:block/mastery/statue_of_blessings", "y": 90 },
-    "activated=false,facing=west,part=main": { "model": "stardewcraft:block/mastery/statue_of_blessings", "y": 180 },
-    "activated=false,facing=north,part=main": { "model": "stardewcraft:block/mastery/statue_of_blessings", "y": 270 },
-    "activated=false,facing=east,part=main": { "model": "stardewcraft:block/mastery/statue_of_blessings", "y": 0 },
-    "activated=true,facing=south,part=main": { "model": "stardewcraft:block/mastery/statue_of_blessings_activated", "y": 90 },
-    "activated=true,facing=west,part=main": { "model": "stardewcraft:block/mastery/statue_of_blessings_activated", "y": 180 },
-    "activated=true,facing=north,part=main": { "model": "stardewcraft:block/mastery/statue_of_blessings_activated", "y": 270 },
-    "activated=true,facing=east,part=main": { "model": "stardewcraft:block/mastery/statue_of_blessings_activated", "y": 0 },
-    "activated=false,facing=south,part=extension": { "model": "stardewcraft:block/mastery/statue_of_blessings_extension" },
-    "activated=false,facing=west,part=extension": { "model": "stardewcraft:block/mastery/statue_of_blessings_extension" },
-    "activated=false,facing=north,part=extension": { "model": "stardewcraft:block/mastery/statue_of_blessings_extension" },
-    "activated=false,facing=east,part=extension": { "model": "stardewcraft:block/mastery/statue_of_blessings_extension" },
-    "activated=true,facing=south,part=extension": { "model": "stardewcraft:block/mastery/statue_of_blessings_activated_extension" },
-    "activated=true,facing=west,part=extension": { "model": "stardewcraft:block/mastery/statue_of_blessings_activated_extension" },
-    "activated=true,facing=north,part=extension": { "model": "stardewcraft:block/mastery/statue_of_blessings_activated_extension" },
-    "activated=true,facing=east,part=extension": { "model": "stardewcraft:block/mastery/statue_of_blessings_activated_extension" }
+    "activated=false,facing=north,part=main": {
+      "model": "stardewcraft:block/mastery/statue_of_blessings"
+    },
+    "activated=false,facing=north,part=extension": {
+      "model": "stardewcraft:block/mastery/statue_of_blessings_extension"
+    },
+    "activated=false,facing=east,part=main": {
+      "model": "stardewcraft:block/mastery/statue_of_blessings",
+      "y": 90
+    },
+    "activated=false,facing=east,part=extension": {
+      "model": "stardewcraft:block/mastery/statue_of_blessings_extension"
+    },
+    "activated=false,facing=south,part=main": {
+      "model": "stardewcraft:block/mastery/statue_of_blessings",
+      "y": 180
+    },
+    "activated=false,facing=south,part=extension": {
+      "model": "stardewcraft:block/mastery/statue_of_blessings_extension"
+    },
+    "activated=false,facing=west,part=main": {
+      "model": "stardewcraft:block/mastery/statue_of_blessings",
+      "y": 270
+    },
+    "activated=false,facing=west,part=extension": {
+      "model": "stardewcraft:block/mastery/statue_of_blessings_extension"
+    },
+    "activated=true,facing=north,part=main": {
+      "model": "stardewcraft:block/mastery/statue_of_blessings_activated"
+    },
+    "activated=true,facing=north,part=extension": {
+      "model": "stardewcraft:block/mastery/statue_of_blessings_activated_extension"
+    },
+    "activated=true,facing=east,part=main": {
+      "model": "stardewcraft:block/mastery/statue_of_blessings_activated",
+      "y": 90
+    },
+    "activated=true,facing=east,part=extension": {
+      "model": "stardewcraft:block/mastery/statue_of_blessings_activated_extension"
+    },
+    "activated=true,facing=south,part=main": {
+      "model": "stardewcraft:block/mastery/statue_of_blessings_activated",
+      "y": 180
+    },
+    "activated=true,facing=south,part=extension": {
+      "model": "stardewcraft:block/mastery/statue_of_blessings_activated_extension"
+    },
+    "activated=true,facing=west,part=main": {
+      "model": "stardewcraft:block/mastery/statue_of_blessings_activated",
+      "y": 270
+    },
+    "activated=true,facing=west,part=extension": {
+      "model": "stardewcraft:block/mastery/statue_of_blessings_activated_extension"
+    }
   }
 }

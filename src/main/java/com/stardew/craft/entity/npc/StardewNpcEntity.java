@@ -176,6 +176,7 @@ public class StardewNpcEntity extends PathfinderMob implements AnimatedModel {
         if (this.level().isClientSide) {
             return isSleepingOnSchedule() ? InteractionResult.CONSUME : InteractionResult.SUCCESS;
         }
+        com.stardew.craft.npc.runtime.IslandStandIns.noteSpeaker(player, this);
         if (facingOnComplete != null || scheduleActivity.hasPendingInteraction()) {
             return InteractionResult.SUCCESS;
         }
@@ -185,6 +186,16 @@ public class StardewNpcEntity extends PathfinderMob implements AnimatedModel {
     @Override
     public boolean canBeLeashed() {
         return false;
+    }
+
+    /** A villager's copy on one farm's island instance; the villager's identity and relationships stay shared. */
+    public boolean isIslandStandIn() {
+        return getTags().contains(com.stardew.craft.npc.runtime.IslandStandIns.TAG);
+    }
+
+    /** Execution ownership is per body: a stand-in never contends with the villager's own actor. */
+    public String controlKey() {
+        return isIslandStandIn() ? getNpcId() + "@" + getUUID() : getNpcId();
     }
 
     public String getNpcId() {
@@ -285,7 +296,8 @@ public class StardewNpcEntity extends PathfinderMob implements AnimatedModel {
                     return;
                 }
             } else {
-                if (this.tickCount >= 10
+                if (isIslandStandIn() ? !com.stardew.craft.npc.runtime.IslandStandIns.owns(this)
+                    : this.tickCount >= 10
                     && !this.getTags().contains(com.stardew.craft.auction.AuctionService.AUCTION_HOST_TAG)
                     && !com.stardew.craft.npc.runtime.NpcSpawnManager.isOfficialInstance(this)) {
                     this.discard();

@@ -17,8 +17,8 @@ public record RabbitSighted(int entityId) implements CustomPacketPayload {
 
     public static void handle(RabbitSighted report, IPayloadContext context) {
         context.enqueueWork(() -> {
-            if (context.player() instanceof ServerPlayer viewer && viewer.level().getEntity(report.entityId) instanceof WildRabbit rabbit)
-                rabbit.sightedBy(viewer);
+            if (context.player() instanceof ServerPlayer viewer && viewer.level().getEntity(report.entityId) instanceof BushRunner animal)
+                animal.sightedBy(viewer);
         });
     }
 }

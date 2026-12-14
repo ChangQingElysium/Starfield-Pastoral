@@ -3,7 +3,14 @@ package com.stardew.craft.entity;
 import com.stardew.craft.entity.passive.GroundBirdEntity;
 import com.stardew.craft.entity.passive.WoodpeckerEntity;
 import com.stardew.craft.entity.passive.NightOwl;
+import com.stardew.craft.entity.passive.WoodlandSquirrel;
 import com.stardew.craft.entity.passive.WildRabbit;
+import com.stardew.craft.entity.passive.Opossum;
+import com.stardew.craft.entity.passive.WildFrog;
+import com.stardew.craft.entity.passive.ShoreCrab;
+import com.stardew.craft.interior.FruitBatRoost;
+import com.stardew.craft.entity.passive.FieldButterfly;
+import com.stardew.craft.entity.passive.AmbientFirefly;
 import com.stardew.craft.entity.passive.CoastalGull;
 import com.stardew.craft.communitycenter.CinemaBird;
 import com.stardew.craft.shop.HatMouseEntity;
@@ -599,6 +606,10 @@ public final class ModEntities {
             "hat_mouse", () -> EntityType.Builder.of(HatMouseEntity::new, MobCategory.MISC)
                     .sized(15F / 16 * HatMouseEntity.MODEL_SCALE, 19.75F / 16 * HatMouseEntity.MODEL_SCALE).fireImmune().noSave().noSummon().clientTrackingRange(4).build("hat_mouse"));
 
+    public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.forest.ForestRaccoon>> FOREST_RACCOON =
+            ENTITY_TYPES.register("forest_raccoon", () -> EntityType.Builder.of(com.stardew.craft.forest.ForestRaccoon::new, MobCategory.MISC)
+                    .sized(.8F, .75F).fireImmune().noSave().noSummon().clientTrackingRange(5).build("forest_raccoon"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.gingerisland.CalderaMaskEntity>> CALDERA_MASK = ENTITY_TYPES.register(
             "caldera_mask", () -> EntityType.Builder.of(com.stardew.craft.gingerisland.CalderaMaskEntity::new, MobCategory.MISC)
                     .sized(13F/16, 12F/16).fireImmune().noSave().noSummon().clientTrackingRange(4).build("caldera_mask"));
@@ -692,6 +703,7 @@ public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.g
 			() -> EntityType.Builder.<com.stardew.craft.entity.npc.BooksellerEntity>of(
 							com.stardew.craft.entity.npc.BooksellerEntity::new, MobCategory.MISC)
 					.sized(0.7F, 2.1F)
+					.nameTagOffset(2.5F) // Clear the top hat without enlarging the hitbox.
 					.clientTrackingRange(10)
 					.updateInterval(20)
 					.build("bookseller")
@@ -776,9 +788,37 @@ public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.g
 					.build("minecart_station")
 	);
 
+    public static final DeferredHolder<EntityType<?>, EntityType<WoodlandSquirrel>> WOODLAND_SQUIRREL = ENTITY_TYPES.register(
+            "woodland_squirrel", () -> EntityType.Builder.of(WoodlandSquirrel::new, MobCategory.AMBIENT)
+                    .sized(.34F,.72F).clientTrackingRange(6).updateInterval(1).noSave().noSummon().build("woodland_squirrel"));
+
     public static final DeferredHolder<EntityType<?>, EntityType<WildRabbit>> WILD_RABBIT = ENTITY_TYPES.register(
             "wild_rabbit", () -> EntityType.Builder.of(WildRabbit::new, MobCategory.AMBIENT)
                     .sized(.48F,.82F).clientTrackingRange(6).updateInterval(1).noSave().noSummon().build("wild_rabbit"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<Opossum>> OPOSSUM = ENTITY_TYPES.register(
+            "opossum", () -> EntityType.Builder.of(Opossum::new, MobCategory.AMBIENT)
+                    .sized(.62F,.50F).clientTrackingRange(6).updateInterval(1).noSave().noSummon().build("opossum"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<AmbientFirefly>> AMBIENT_FIREFLY = ENTITY_TYPES.register(
+            "ambient_firefly", () -> EntityType.Builder.<AmbientFirefly>of(AmbientFirefly::new, MobCategory.MISC)
+                    .sized(.1F,.1F).clientTrackingRange(5).updateInterval(2).noSave().noSummon().build("ambient_firefly"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<FieldButterfly>> FIELD_BUTTERFLY = ENTITY_TYPES.register(
+            "field_butterfly", () -> EntityType.Builder.<FieldButterfly>of(FieldButterfly::new, MobCategory.MISC)
+                    .sized(.42F,.28F).clientTrackingRange(6).updateInterval(1).noSave().noSummon().build("field_butterfly"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<FruitBatRoost>> FRUIT_BAT_ROOST = ENTITY_TYPES.register(
+            "fruit_bat_roost", () -> EntityType.Builder.<FruitBatRoost>of(FruitBatRoost::new, MobCategory.MISC)
+                    .sized(.1F,.1F).clientTrackingRange(3).noSave().noSummon().build("fruit_bat_roost"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<ShoreCrab>> SHORE_CRAB = ENTITY_TYPES.register(
+            "shore_crab", () -> EntityType.Builder.<ShoreCrab>of(ShoreCrab::new, MobCategory.MISC)
+                    .sized(.72F,.37F).clientTrackingRange(6).updateInterval(1).noSave().noSummon().build("shore_crab"));
+
+    public static final DeferredHolder<EntityType<?>, EntityType<WildFrog>> WILD_FROG = ENTITY_TYPES.register(
+            "wild_frog", () -> EntityType.Builder.of(WildFrog::new, MobCategory.AMBIENT)
+                    .sized(.50F,.30F).clientTrackingRange(6).updateInterval(1).noSave().noSummon().build("wild_frog"));
 
     public static final DeferredHolder<EntityType<?>, EntityType<CoastalGull>> COASTAL_GULL = ENTITY_TYPES.register(
             "coastal_gull", () -> EntityType.Builder.of(CoastalGull::new, MobCategory.AMBIENT)
@@ -894,7 +934,10 @@ public static final DeferredHolder<EntityType<?>, EntityType<com.stardew.craft.g
 		event.put(DESERT_TRADER_CAMEL.get(), net.minecraft.world.entity.animal.camel.Camel.createAttributes().build());
 		event.put(CAMEL_MERCHANT.get(), com.stardew.craft.entity.npc.CamelMerchantEntity.createAttributes().build());
 		event.put(TRAVELING_CART.get(), com.stardew.craft.entity.npc.TravelingCartEntity.createAttributes().build());
+		event.put(WOODLAND_SQUIRREL.get(), net.minecraft.world.entity.Mob.createMobAttributes().build());
 		event.put(WILD_RABBIT.get(), net.minecraft.world.entity.Mob.createMobAttributes().build());
+		event.put(OPOSSUM.get(), net.minecraft.world.entity.Mob.createMobAttributes().build());
+		event.put(WILD_FROG.get(), net.minecraft.world.entity.Mob.createMobAttributes().build());
 		event.put(COASTAL_GULL.get(), net.minecraft.world.entity.Mob.createMobAttributes().build());
 		event.put(NIGHT_OWL.get(), net.minecraft.world.entity.Mob.createMobAttributes().build());
 		event.put(WOODPECKER.get(), net.minecraft.world.entity.Mob.createMobAttributes().build());

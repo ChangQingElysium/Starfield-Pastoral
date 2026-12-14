@@ -44,11 +44,11 @@ public final class CrystalCaveBlockEntity extends BlockEntity implements Crystal
         }));
     }
     public BlockPos crystal(int index) {
-        return WestCrystalCave.isStatue(level, worldPosition) ? WestCrystalCave.crystal(index)
+        return WestCrystalCave.isStatue(level, worldPosition) ? WestCrystalCave.crystal(worldPosition, index)
                 : sourceOffset(CRYSTALS[index][0], CRYSTALS[index][1]);
     }
     public BlockPos brazier(int index) {
-        return WestCrystalCave.isStatue(level, worldPosition) ? WestCrystalCave.brazier(index)
+        return WestCrystalCave.isStatue(level, worldPosition) ? WestCrystalCave.brazier(worldPosition, index)
                 : sourceOffset(index == 0 ? -1 : 1, 0);
     }
     public void detach() {
@@ -77,7 +77,7 @@ public final class CrystalCaveBlockEntity extends BlockEntity implements Crystal
     }
     public boolean start() {
         if(!(level instanceof ServerLevel server) || (WestCrystalCave.isStatue(server, worldPosition)
-                && !WestCrystalCave.open(server))) return false;
+                && !WestCrystalCave.open(server, worldPosition))) return false;
         refreshOwner();
         if(data().isCollected(REWARD) || !ready()) return false;
         puzzle.restoreFailures(data().crystalCaveFailures());
@@ -87,7 +87,7 @@ public final class CrystalCaveBlockEntity extends BlockEntity implements Crystal
     }
     public boolean enter(int index) {
         if(!(level instanceof ServerLevel server) || (WestCrystalCave.isStatue(server, worldPosition)
-                && !WestCrystalCave.open(server))) return false;
+                && !WestCrystalCave.open(server, worldPosition))) return false;
         refreshOwner();
         return index>=0 && index<5 && ready()
                 && puzzle.enter(index,level.getGameTime()*50D,this);
@@ -102,7 +102,7 @@ public final class CrystalCaveBlockEntity extends BlockEntity implements Crystal
             refreshOwner();
             if (WestCrystalCave.isStatue(server, worldPosition)) {
                 if (farm == null) return;
-                WestCrystalCave.fitWalls(server);
+                WestCrystalCave.fitWalls(server, worldPosition);
             }
             if(data().isCollected(REWARD)) {
                 puzzle.restoreCompleted();

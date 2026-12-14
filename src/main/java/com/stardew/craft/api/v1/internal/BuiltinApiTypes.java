@@ -98,6 +98,9 @@ public final class BuiltinApiTypes {
             return farm != null && PlayerDataManager.getPlayerData(farm.getOwnerUUID()).hasMailFlag(data.id()) == data.present();
         });
 
+        StardewConditions.register(id("farm_visited_ginger_island"), Codec.unit(net.minecraft.util.Unit.INSTANCE),
+                (context, unused) -> context.player() != null && com.stardew.craft.gingerisland.GingerIslandArrivalService.farmHasVisited(context.player()));
+
         StardewConditions.register(id("received_perfection_announcement"), Codec.unit(net.minecraft.util.Unit.INSTANCE),
                 (context, unused) -> context.player() != null
                         && com.stardew.craft.gingerisland.PerfectionMorning.receivedAnnouncement(context.player()));
@@ -108,6 +111,15 @@ public final class BuiltinApiTypes {
         StardewConditions.register(id("all_achievements"), Codec.unit(net.minecraft.util.Unit.INSTANCE), (context, unused) ->
                 context.player() != null && com.stardew.craft.player.HatShopAchievements.earnedAll(
                         PlayerDataManager.getPlayerData(context.player())));
+        StardewConditions.register(id("raccoon_seed_season"), Codec.intRange(0, 3), (context, season) -> {
+            var clock = com.stardew.craft.time.StardewTimeManager.get();
+            return com.stardew.craft.manager.ArtifactDropService.seedSeason(clock.getCurrentSeason(), clock.getCurrentDay()) == season;
+        });
+        StardewConditions.register(id("raccoon_deliveries"), Codec.intRange(1, Integer.MAX_VALUE), (context, minimum) ->
+                context.player() != null && com.stardew.craft.forest.ForestRaccoon.deliveries(context.player()) >= minimum);
+        StardewConditions.register(id("foraging_mastery"), Codec.unit(net.minecraft.util.Unit.INSTANCE), (context, unused) ->
+                context.player() != null && PlayerDataManager.getPlayerData(context.player()).hasClaimedMasteryReward(
+                        com.stardew.craft.player.SkillType.FORAGING));
         StardewConditions.register(id("farmhouse_tier"), Codec.intRange(1, 3), (context, minimum) -> {
             if (context.player() == null) return false;
             var server = context.level().getServer();
@@ -221,6 +233,19 @@ public final class BuiltinApiTypes {
                 StardewContentReferenceRoles.QUERY_ITEM,
                 StardewContentTypes.ITEM,
                 data.item())));
+
+        StardewItemQueries.register(id("raccoon_seeds"), Codec.intRange(1, 64), (context, count) -> {
+            var clock = com.stardew.craft.time.StardewTimeManager.get();
+            // Utility rolls the random quantity even when the calling reward supplies a fixed stack size.
+            context.random().nextInt(2);
+            double luck = com.stardew.craft.manager.ArtifactDropService.averageDailyLuck(context.player());
+            while (context.random().nextDouble() < .1 + luck) { }
+            return List.of(com.stardew.craft.manager.ArtifactDropService.seasonalSeeds(
+                    clock.getCurrentSeason(), clock.getCurrentDay(), count));
+        });
+        StardewItemQueries.<Integer>registerPreview(id("raccoon_seeds"), (ctx, count) ->
+                java.util.stream.IntStream.range(0, 4).mapToObj(season ->
+                        com.stardew.craft.manager.ArtifactDropService.seasonalSeeds(season, 1, count)).toList());
 
         StardewItemQueries.register(id("random_tag"), RandomTagQuery.CODEC, (context, data) -> {
             TagKey<Item> tag = TagKey.create(Registries.ITEM, data.tag());

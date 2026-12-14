@@ -5,7 +5,7 @@ import net.minecraft.core.BlockPos;
 
 /** Private to the viewer of Sam's concert. The parked bus and its shared collision stay in place. */
 public final class ConcertBusDoorCommand implements EventCommand {
-    public static final BlockPos BUS = new BlockPos(-60, 64, -65);
+    public static final BlockPos BUS = com.stardew.craft.desert.BusLayout.TOWN;
     private final boolean open;
     private int ticks;
 

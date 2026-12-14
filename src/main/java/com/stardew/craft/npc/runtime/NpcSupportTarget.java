@@ -2,6 +2,7 @@ package com.stardew.craft.npc.runtime;
 
 import com.google.gson.JsonObject;
 import com.stardew.craft.block.decor.BedDecorBlock;
+import com.stardew.craft.block.decor.HaleyHouseBlock;
 import com.stardew.craft.block.decor.ParkBenchBlock;
 import com.stardew.craft.block.utility.CushionBlock;
 import com.stardew.craft.block.utility.DyeableChairBlock;
@@ -106,6 +107,16 @@ public record NpcSupportTarget(BlockPos block, Vec3 origin, Vec3 approach, float
             var origin=center.add(rotate(vector(point,"origin_offset",Vec3.ZERO),yaw));
             return new NpcSupportTarget(pos,origin,
                     origin.add(rotate(vector(point,"approach_offset",new Vec3(0,0,-1)),yaw)),yaw,yaw);
+        }
+        if (state.getBlock() instanceof HaleyHouseBlock) {
+            var seat = HaleyHouseBlock.seat(pos);
+            if (bed ? !(id.equals("emily_haleyhouse_sleep") || id.equals("haley_haleyhouse_sleep"))
+                    : seat == null || !point.has("seat_yaw")) return null;
+            float yaw = bed ? 0 : seat.facing().toYRot();
+            var origin = Vec3.atBottomCenterOf(pos).add(rotate(vector(point, "origin_offset", Vec3.ZERO), yaw));
+            var approach = origin.add(rotate(vector(point, "approach_offset", Vec3.ZERO), yaw));
+            return new NpcSupportTarget(pos, origin, approach, yaw,
+                    yaw + (point.has("approach_yaw_offset") ? point.get("approach_yaw_offset").getAsFloat() : 0));
         }
         if (bed && state.getBlock() instanceof BedDecorBlock block) pos = block.resolveMainPos(level,pos,state);
         else if (point.get("furniture").getAsString().equals("chair") && state.getBlock() instanceof DyeableChairBlock block) pos = block.resolveMainPos(level,pos,state);

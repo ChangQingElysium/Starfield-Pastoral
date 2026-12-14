@@ -28,10 +28,21 @@ public final class BooksellerDecorBlockEntityRenderer implements LargeDecorBlock
     }
 
     public static void drawParts(String asset, PoseStack pose, MultiBufferSource buffer, int light, int overlay) {
+        drawParts(asset, pose, buffer, light, overlay, 0);
+    }
+
+    public static void drawParts(String asset, PoseStack pose, MultiBufferSource buffer, int light, int overlay, float gateAngle) {
         // Back-face culling is necessary for both the inverted hulls and double-sided cloth panels.
         var consumer = buffer.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
         for (var part : BooksellerDecorModels.parts(asset)) {
-            pose.pushPose(); pose.translate(part.x() / 16, part.y() / 16, part.z() / 16);
+            pose.pushPose();
+            if (part.gate() && gateAngle != 0) {
+                // Pivot of the entire door in the master, before each part's local offset.
+                pose.translate(18 / 16d, 0, 26 / 16d);
+                pose.mulPose(Axis.YP.rotationDegrees(gateAngle));
+                pose.translate(-18 / 16d, 0, -26 / 16d);
+            }
+            pose.translate(part.x() / 16, part.y() / 16, part.z() / 16);
             for (var quad : part.quads()) consumer.putBulkData(pose.last(), quad, 1, 1, 1, 1,
                     part.emissive() ? LightTexture.FULL_BRIGHT : light, overlay);
             pose.popPose();

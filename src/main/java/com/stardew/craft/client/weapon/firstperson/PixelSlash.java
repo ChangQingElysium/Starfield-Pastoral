@@ -41,7 +41,8 @@ class PixelSlash implements BladeTrail {
     final float cut;
     final List<Vector3f> tips = new ArrayList<>(), dirs = new ArrayList<>();
     private final float[] arc;
-    private final float length, wPx;
+    private final float length;
+    final float wPx;
     /** Where the band reaches full width, in texels from the head; a subclass may set its own. */
     float headPx;
     final float lenPx;
@@ -138,7 +139,7 @@ class PixelSlash implements BladeTrail {
             Vector3f tip = sample(tips, shown);
             float speed = (arcAtTime(shown + 3) - arcAtTime(shown - 3)) / 6;
             float fade = tc < cut ? Math.min(1, tc / 12) : 1 - (tc - cut) / 70;
-            float size = (0.07f + 2.2f * speed) * (0.7f + 0.3f * style.width() / 0.46f);
+            float size = Math.min(glintMax(), (0.07f + 2.2f * speed) * (0.7f + 0.3f * style.width() / 0.46f));
             Vector3f right = ViewBasis.right(), up = ViewBasis.up();
             SoftFx.billboard(buffers.getBuffer(SoftFx.Sprite.GLOW.add()), m, tip, right, up, size * 2.4f, 0,
                     tipColor(), 0.55f * fade);
@@ -159,6 +160,11 @@ class PixelSlash implements BladeTrail {
 
     float haloInner() {
         return 1;
+    }
+
+    /** Cap on the tip glint's size; fast windups otherwise blow it up. */
+    float glintMax() {
+        return Float.MAX_VALUE;
     }
 
     int tipColor() {

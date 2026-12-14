@@ -17,6 +17,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.StringTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
+import com.stardew.craft.farm.FarmInstance;
 import net.minecraft.server.level.ServerLevel;
 
 /** IslandSouth.SetupIslandSchedules. The roster is chosen once per island morning, before individual routes execute. */
@@ -96,12 +97,22 @@ public final class ResortVisitors {
     }
 
     public static boolean visitingToday(ServerLevel level, String villager, boolean savePlan) {
-        return today(level, savePlan).getList("visitors",Tag.TAG_STRING).contains(StringTag.valueOf(villager))
+        return today(level, null, savePlan).getList("visitors",Tag.TAG_STRING).contains(StringTag.valueOf(villager))
+                && !away(level,villager);
+    }
+
+    /** {@code host} null is the valley's island copy; otherwise that farm's own island copy. */
+    public static boolean visitingToday(ServerLevel level, FarmInstance host, String villager) {
+        return today(level, host, true).getList("visitors",Tag.TAG_STRING).contains(StringTag.valueOf(villager))
                 && !away(level,villager);
     }
 
     public static List<String> roster(ServerLevel level) {
-        return today(level).getList("visitors", Tag.TAG_STRING).stream().map(Tag::getAsString)
+        return roster(level, null);
+    }
+
+    public static List<String> roster(ServerLevel level, FarmInstance host) {
+        return today(level, host, true).getList("visitors", Tag.TAG_STRING).stream().map(Tag::getAsString)
                 .filter(id -> !away(level,id)).toList();
     }
 
@@ -112,22 +123,33 @@ public final class ResortVisitors {
     }
 
     public static CompoundTag activity(ServerLevel level, String villager, int slot) {
-        return today(level).getCompound("activities").getCompound(Integer.toString(slot)).getCompound(villager);
+        return activity(level, null, villager, slot);
+    }
+
+    public static CompoundTag activity(ServerLevel level, FarmInstance host, String villager, int slot) {
+        return today(level, host, true).getCompound("activities").getCompound(Integer.toString(slot)).getCompound(villager);
     }
 
     public static boolean lewisHasIslandAttire(ServerLevel level) {
-        return today(level).getBoolean("lewis_attire");
+        return lewisHasIslandAttire(level, null);
+    }
+
+    public static boolean lewisHasIslandAttire(ServerLevel level, FarmInstance host) {
+        return today(level, host, true).getBoolean("lewis_attire");
     }
 
     static void prepareToday(ServerLevel level) { today(level); }
 
     private static CompoundTag today(ServerLevel level) {
-        return today(level, true);
+        return today(level, null, true);
     }
 
-    private static CompoundTag today(ServerLevel level, boolean savePlan) {
+    private static CompoundTag today(ServerLevel requested, FarmInstance site, boolean savePlan) {
+        // An island instance keeps its own roster; the plan is stored with the valley's.
+        final ServerLevel level = site == null ? requested : requested.getServer().getLevel(ModDimensions.STARDEW_VALLEY);
+        if (site != null && (level == null || !IslandParrotWorks.RESORT.completed(site))) return new CompoundTag();
         if (level.dimension() != ModDimensions.STARDEW_VALLEY) return new CompoundTag();
-        var farm = IslandParrotWorks.RESORT.farm(level);
+        var farm = site != null ? java.util.Optional.of(site) : IslandParrotWorks.RESORT.farm(level);
         if (farm.isEmpty()) return new CompoundTag();
         var host = farm.get();
         var time = StardewTimeManager.get();

@@ -98,14 +98,8 @@ public final class SkillEffectsClient {
     public static void playFishcatchReady(Player player) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) return;
+        // The fish itself is drawn by TridentSkillFx; this only rings.
         player.playSound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.35f, 1.65f);
-        if (!com.stardew.craft.Config.ENABLE_WEAPON_SPECIAL_EFFECTS.getAsBoolean()) return;
-        Vec3 point = player.getEyePosition().add(player.getLookAngle().scale(0.8)).add(0, -0.35, 0);
-        for (int i = 0; i < 8; i++) {
-            double angle = i * Math.PI / 4;
-            mc.level.addParticle(ParticleTypes.SPLASH, point.x, point.y, point.z,
-                    Math.cos(angle) * 0.04, 0.035, Math.sin(angle) * 0.04);
-        }
     }
 
     /**

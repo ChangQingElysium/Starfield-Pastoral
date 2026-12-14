@@ -67,7 +67,7 @@ public final class ShopHoursService {
     @javax.annotation.Nullable
     public static Component closedPortalReason(ServerPlayer player, String targetId) {
         if (player != null && com.stardew.craft.gingerisland.QiWalnutRoom.ENTER.equals(targetId)) {
-            return com.stardew.craft.gingerisland.QiWalnutRoom.closedReason(player.serverLevel());
+            return com.stardew.craft.gingerisland.QiWalnutRoom.closedReason(player.serverLevel(), player.blockPosition());
         }
         if ("stardewcraft:elliott_cabin_enter".equals(targetId) || "stardewcraft:leah_cottage_enter".equals(targetId)) {
             targetId = targetId.substring("stardewcraft:".length());

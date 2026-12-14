@@ -56,7 +56,7 @@ public final class TownDoorShaderPatcher {
         String uniforms = "uniform vec4 " + TownDoorClipping.SCREEN_UNIFORM + ";\n"
                 + "uniform vec4 " + TownDoorClipping.VIEWPORT_UNIFORM + ";\n";
         String clip = "\n    if (dot(vec4((gl_FragCoord.xy - " + TownDoorClipping.VIEWPORT_UNIFORM
-                + ".xy) / " + TownDoorClipping.VIEWPORT_UNIFORM + ".zw * 2.0 - 1.0, "
+                + ".xy) * " + TownDoorClipping.VIEWPORT_UNIFORM + ".zw - 1.0, "
                 + "gl_FragCoord.z * 2.0 - 1.0, 1.0), " + TownDoorClipping.SCREEN_UNIFORM + ") < 0.0) discard;\n";
         return source.substring(0, main.start()) + uniforms + source.substring(main.start(), main.end())
                 + clip + source.substring(main.end());

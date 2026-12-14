@@ -103,7 +103,7 @@ public final class TownDoorDefinitions {
             pair(11, "marnie_ranch", row(-92, 64, 20, 2), row(-87, 34, 27, 2),
                     area(-92, 64, 21, 2, 2, "marnie_ranch_enter"), area(-87, 34, 26, 3, 3, "marnie_ranch_exit")),
             pair(12, "leah_cottage", row(-83, 64, 51, 2), row(-83, 38, 53, 2),
-                    area(-83, 64, 52, 2, 2, "leah_cottage_enter"), area(-84, 38, 52, 3, 3, "leah_cottage_exit")),
+                    area(-83, 64, 52, 2, 2, "leah_cottage_enter"), area(-83, 38, 52, 2, 2, "leah_cottage_exit")),
             pair(13, "fish_shop", row(64, 60, 149, 2), row(65, 31, 149, 2),
                     area(64, 60, 150, 2, 2, "fish_shop_enter"), area(64, 31, 148, 3, 3, "fish_shop_exit")),
             pair(14, "elliott_cabin", row(80, 60, 100, 2), row(75, 45, 104, 2),

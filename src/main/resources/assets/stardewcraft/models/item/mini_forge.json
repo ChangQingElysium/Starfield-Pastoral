@@ -1,3 +1,18 @@
 {
-  "parent": "stardewcraft:block/mastery/mini_forge"
+  "parent": "stardewcraft:block/mastery/mini_forge",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/mastery/mini_forge"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/utility/mini_forge"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/mastery/mini_forge_particle"
+  }
 }

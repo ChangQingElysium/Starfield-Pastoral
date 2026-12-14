@@ -7,7 +7,9 @@ import com.stardew.craft.item.ModItems;
 import com.stardew.craft.network.payload.GalaxySwordRitualPayload;
 import com.stardew.craft.network.payload.HoldUpItemPayload;
 import com.stardew.craft.player.PlayerDataManager;
-import com.stardew.craft.player.PlayerStardewData;
+import com.stardew.craft.player.PlayerDisplayName;
+import com.stardew.craft.player.PlayerDataEventHandler;
+import net.minecraft.network.chat.Component;
 import com.stardew.craft.sound.ModSounds;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
@@ -23,6 +25,8 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.Map;
 import java.util.UUID;
 
@@ -33,9 +37,7 @@ public final class DesertGalaxySwordEventHandler {
     private static final String GALAXY_SWORD_FLAG = "galaxySword";
     private static final long RITUAL_DURATION_TICKS = 140L;
     private static final long STARDROP_SOUND_DELAY_TICKS = 30L;
-    private static final long EMPTY_TRIGGER_SOUND_COOLDOWN_TICKS = 20L;
-    private static final String TAG_LAST_EMPTY_TRIGGER_SOUND = "stardewcraft_galaxy_pillar_empty_sound";
-
+    private static final Set<UUID> ON_TRIGGER = PlayerScopedState.track("DesertGalaxySwordEventHandler.ON_TRIGGER", new HashSet<>());
     private static final Map<UUID, RitualState> ACTIVE_RITUALS = PlayerScopedState.track("DesertGalaxySwordEventHandler.ACTIVE_RITUALS", new HashMap<>());
 
     private DesertGalaxySwordEventHandler() {}
@@ -52,27 +54,17 @@ public final class DesertGalaxySwordEventHandler {
             return;
         }
 
-        if (!ModDimensions.STARDEW_VALLEY.equals(player.serverLevel().dimension())) {
+        if (!ModDimensions.STARDEW_VALLEY.equals(player.serverLevel().dimension())
+                || !player.blockPosition().equals(DesertGalaxyPillarBootstrap.RITUAL_TRIGGER_POS)) {
+            ON_TRIGGER.remove(player.getUUID());
             return;
         }
-
-        PlayerStardewData data = PlayerDataManager.getPlayerData(player);
-        if (data.hasMailFlag(GALAXY_SWORD_FLAG)) {
-            return;
-        }
-        if (!player.blockPosition().equals(DesertGalaxyPillarBootstrap.RITUAL_TRIGGER_POS)) {
-            return;
-        }
+        if (player.isSpectator() || !ON_TRIGGER.add(player.getUUID())
+                || PlayerDataManager.getPlayerData(player).hasMailFlag(GALAXY_SWORD_FLAG)) return;
 
         if (player.getMainHandItem().is(ModItems.PRISMATIC_SHARD.get())) {
             startRitual(player);
-            return;
-        }
-
-        long now = player.serverLevel().getGameTime();
-        long lastSoundTick = player.getPersistentData().getLong(TAG_LAST_EMPTY_TRIGGER_SOUND);
-        if (now - lastSoundTick >= EMPTY_TRIGGER_SOUND_COOLDOWN_TICKS) {
-            player.getPersistentData().putLong(TAG_LAST_EMPTY_TRIGGER_SOUND, now);
+        } else {
             player.playNotifySound(ModSounds.SPRING_BIRDS.get(), SoundSource.PLAYERS, 0.6f, 1.0f);
         }
     }
@@ -191,7 +183,11 @@ public final class DesertGalaxySwordEventHandler {
             player.drop(galaxySword, false);
         }
 
-        PlayerDataManager.getPlayerData(player).addMailFlag(GALAXY_SWORD_FLAG);
+        var data = PlayerDataManager.getPlayerData(player);
+        data.addMailFlag(GALAXY_SWORD_FLAG);
+        PlayerDataEventHandler.syncPlayerData(player, data);
+        player.server.getPlayerList().broadcastSystemMessage(Component.translatable(
+                "stardewcraft.strings_ui.chat_galaxy_sword", PlayerDisplayName.get(player)), false);
         StardewCraft.LOGGER.info("[DESERT] {} obtained Galaxy Sword from desert ritual", player.getGameProfile().getName());
     }
 

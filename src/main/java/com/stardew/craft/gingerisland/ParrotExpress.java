@@ -39,7 +39,13 @@ public final class ParrotExpress {
         Stop(int x, int y, int z) { root = new BlockPos(x,y,z); }
 
         public boolean present(Level level) {
-            if (level.dimension() != ModDimensions.STARDEW_VALLEY || !level.hasChunkAt(root)) return false;
+            return present(level, BlockPos.ZERO);
+        }
+
+        /** {@code offset} is the island instance site translation (zero for the authored copy). */
+        public boolean present(Level level, BlockPos offset) {
+            var root = this.root.offset(offset);
+            if (!island(level) || !level.hasChunkAt(root)) return false;
             var state = level.getBlockState(root);
             return state.is(GingerIslandBlocks.get("ginger_island_parrot_platform"))
                     && state.getValue(MapDecorStaticBlock.PART) == MapDecorStaticBlock.Part.MAIN
@@ -47,13 +53,15 @@ public final class ParrotExpress {
         }
 
         boolean boarded(ServerPlayer p) {
-            var pos = p.blockPosition();
+            var offset = IslandInstanceSlots.translation(p.level(), p.blockPosition());
+            var pos = p.blockPosition().subtract(offset);
             return pos.getZ() == root.getZ()-1 && pos.getX() >= root.getX()-2 && pos.getX() <= root.getX()
-                    && p.getY() >= root.getY() && p.getY() <= root.getY()+.6 && present(p.level())
+                    && p.getY() >= root.getY() && p.getY() <= root.getY()+.6 && present(p.level(), offset)
                     && !p.level().noCollision(p,p.getBoundingBox().move(0,-.04,0));
         }
 
-        boolean accessible(ServerLevel level, FarmInstance farm) {
+        boolean accessible(ServerLevel level, FarmInstance farm, BlockPos offset) {
+            var root = this.root.offset(offset);
             if (IslandContext.isBound(level,root) && IslandContext.farmInstance(level,root)
                     .filter(farm.getInstanceId()::equals).isEmpty()) return false;
             return switch (this) {
@@ -67,8 +75,10 @@ public final class ParrotExpress {
 
         Optional<Vec3> landing(ServerPlayer player) {
             var level = player.serverLevel();
+            var offset = IslandInstanceSlots.translation(level, player.blockPosition());
+            var root = this.root.offset(offset);
             level.getChunkAt(root);
-            if (!present(level)) return Optional.empty();
+            if (!present(level, offset)) return Optional.empty();
             // South-facing, one tile beyond the open centre of the deck.
             return LeoTreehouseDoor.landing(level,root.west().south(),player).filter(at -> {
                 var box = player.getDimensions(Pose.STANDING).makeBoundingBox(at);
@@ -79,7 +89,7 @@ public final class ParrotExpress {
 
     static final String FLAG = "Island_UpgradeParrotPlatform";
     public static final int ARRIVAL = 74;
-    private record Ticket(UUID token, UUID farm, ServerLevel level, Stop from, int routes) {}
+    private record Ticket(UUID token, UUID farm, ServerLevel level, Stop from, int routes, BlockPos offset) {}
     private record Flight(Ticket ticket, Stop to, int started) {}
     private static final Map<ServerPlayer, Stop> standing = new WeakHashMap<>();
     private static final Map<ServerPlayer, Ticket> tickets = new WeakHashMap<>();
@@ -122,18 +132,23 @@ public final class ParrotExpress {
                 com.stardew.craft.client.gingerisland.ParrotExpressView.departure(p)));
     }
 
+    private static boolean island(Level level) {
+        return level.dimension() == ModDimensions.STARDEW_VALLEY || level.dimension() == IslandInstanceSlots.DIMENSION;
+    }
+
     private static boolean ready(ServerPlayer p) {
-        return p.level().dimension() == ModDimensions.STARDEW_VALLEY && p.isAlive() && !p.isSpectator()
+        return island(p.level()) && p.isAlive() && !p.isSpectator()
                 && !p.isPassenger() && !p.isFallFlying() && !p.getAbilities().flying
                 && !com.stardew.craft.cutscene.server.ServerCutsceneTracker.isActive(p.getUUID());
     }
 
     private static boolean routeOpen(ServerPlayer rider, Ticket ticket, Stop to) {
         if (ticket.level()!=rider.level() || !ready(rider) || !ticket.from().boarded(rider)
-                || (ticket.routes() & (1<<to.ordinal())) == 0) return false;
-        var host = IslandParrotWorks.EXPRESS.farm(ticket.level()).orElse(null);
+                || (ticket.routes() & (1<<to.ordinal())) == 0
+                || !ticket.offset().equals(IslandInstanceSlots.translation(rider.level(), rider.blockPosition()))) return false;
+        var host = IslandParrotWorks.EXPRESS.farmAt(ticket.level(), rider.blockPosition()).orElse(null);
         return host!=null && host.getInstanceId().equals(ticket.farm()) && IslandParrotWorks.EXPRESS.completed(host)
-                && ticket.from().accessible(ticket.level(),host) && to.accessible(ticket.level(),host);
+                && ticket.from().accessible(ticket.level(),host,ticket.offset()) && to.accessible(ticket.level(),host,ticket.offset());
     }
 
     static void depart(ServerPlayer rider, Choice choice) {
@@ -176,10 +191,11 @@ public final class ParrotExpress {
         var flight = flights.get(player);
         if (flight!=null) { fly(player,flight); return; }
         Stop aboard = null;
-        if (player.level().dimension()==ModDimensions.STARDEW_VALLEY && player.tickCount%20==0) {
+        if (island(player.level()) && player.tickCount%20==0) {
+            var offset = IslandInstanceSlots.translation(player.level(), player.blockPosition());
             for (Stop stop : Stop.values()) {
-                if (stop.root.closerToCenterThan(player.position(),48) && stop.present(player.level())) {
-                    PacketDistributor.sendToPlayer(player,new Service(IslandParrotWorks.EXPRESS.completed(player.serverLevel())));
+                if (stop.root.offset(offset).closerToCenterThan(player.position(),48) && stop.present(player.level(), offset)) {
+                    PacketDistributor.sendToPlayer(player,new Service(IslandParrotWorks.EXPRESS.completedAt(player.serverLevel(), player.blockPosition())));
                     // One update per nearby player is sufficient for all visible stations.
                     break;
                 }
@@ -195,11 +211,12 @@ public final class ParrotExpress {
         }
         if (standing.put(player,aboard)==aboard) return;
         var level=player.serverLevel();
-        var farm=IslandParrotWorks.EXPRESS.farm(level).orElse(null);
-        if (farm==null || !IslandParrotWorks.EXPRESS.completed(farm) || !aboard.accessible(level,farm)) return;
+        var offset=IslandInstanceSlots.translation(level, player.blockPosition());
+        var farm=IslandParrotWorks.EXPRESS.farmAt(level, player.blockPosition()).orElse(null);
+        if (farm==null || !IslandParrotWorks.EXPRESS.completed(farm) || !aboard.accessible(level,farm,offset)) return;
         int routes=0;
-        for (Stop stop : Stop.values()) if (stop!=aboard && stop.accessible(level,farm)) routes |= 1<<stop.ordinal();
-        var ticket=new Ticket(UUID.randomUUID(),farm.getInstanceId(),level,aboard,routes);
+        for (Stop stop : Stop.values()) if (stop!=aboard && stop.accessible(level,farm,offset)) routes |= 1<<stop.ordinal();
+        var ticket=new Ticket(UUID.randomUUID(),farm.getInstanceId(),level,aboard,routes,offset);
         tickets.put(player,ticket);
         PacketDistributor.sendToPlayer(player,new Menu(ticket.token(),routes));
     }

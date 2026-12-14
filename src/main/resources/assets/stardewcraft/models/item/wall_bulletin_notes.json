@@ -1,6 +1,6 @@
 {
-    "parent":  "stardewcraft:decor/wall_decor/common/wall_bulletin_notes",
-    "textures":  {
-                     "particle":  "stardewcraft:block/deco/misc/pierres_shop/8_4"
-                 }
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/wall_bulletin_notes"
+  }
 }

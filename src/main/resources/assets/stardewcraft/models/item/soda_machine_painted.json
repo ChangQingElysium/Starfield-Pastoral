@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/utility/soda_machine_fittings",
+    "layer1": "stardewcraft:item/utility/soda_machine_enamel"
+  }
+}

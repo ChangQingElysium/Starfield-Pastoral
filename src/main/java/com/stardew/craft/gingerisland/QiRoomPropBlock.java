@@ -95,13 +95,17 @@ public final class QiRoomPropBlock extends MapDecorStaticBlock {
 
     @Override protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
             Player player, net.minecraft.world.phys.BlockHitResult hit) {
+        // Island instances hold shifted copies of the authored room.
+        var offset = IslandInstanceSlots.translation(level, pos);
+        var root = findMainPos(level, pos, state);
+        var authored = root == null ? null : root.subtract(offset);
         if (computer
-                && QiWalnutRoom.COMPUTER.equals(findMainPos(level, pos, state))
-                && level.dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY) {
-            boolean shopSide = pos.getX() == QiWalnutRoom.COMPUTER.getX();
+                && QiWalnutRoom.COMPUTER.equals(authored)
+                && QiWalnutRoom.island(level)) {
+            boolean shopSide = pos.getX() - offset.getX() == QiWalnutRoom.COMPUTER.getX();
             boolean hasDedicatedFixture = shopSide
-                    ? level.getBlockState(QiRoomFixtures.SHOP).is(com.stardew.craft.block.ModBlocks.QI_GEM_SHOP.get())
-                    : level.getBlockState(QiRoomFixtures.CAT).getBlock() instanceof PerfectionTrackerBlock;
+                    ? level.getBlockState(QiRoomFixtures.SHOP.offset(offset)).is(com.stardew.craft.block.ModBlocks.QI_GEM_SHOP.get())
+                    : level.getBlockState(QiRoomFixtures.CAT.offset(offset)).getBlock() instanceof PerfectionTrackerBlock;
             if (hasDedicatedFixture) return super.useWithoutItem(state, level, pos, player, hit);
             if (player instanceof net.minecraft.server.level.ServerPlayer server) {
                 if (shopSide) {
@@ -113,8 +117,8 @@ public final class QiRoomPropBlock extends MapDecorStaticBlock {
             }
             return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
         }
-        if (!computer && QiWalnutRoom.CHALLENGE_BOARD.equals(findMainPos(level, pos, state))
-                && level.dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY) {
+        if (!computer && QiWalnutRoom.CHALLENGE_BOARD.equals(authored)
+                && QiWalnutRoom.island(level)) {
             if (player instanceof net.minecraft.server.level.ServerPlayer server) {
                 PerfectionTracker.cancel(server);
                 com.stardew.craft.specialorder.QiChallengeOrders.openBoard(server);

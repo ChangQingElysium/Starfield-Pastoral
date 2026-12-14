@@ -22,12 +22,38 @@ public final class MermaidPuzzle {
     static final String KEY = "Mermaid";
     private MermaidPuzzle() {}
 
+    /** The authored copy keeps its original actor; each instance site gets its own. */
+    private static UUID actor(ServerLevel level, BlockPos offset) {
+        return level.dimension() != IslandInstanceSlots.DIMENSION ? ACTOR : UUID.nameUUIDFromBytes(("stardewcraft:IslandSouthEast.mermaid:instance:" + offset.asLong())
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
+    private static Optional<com.stardew.craft.farm.FarmInstance> resortHost(ServerLevel level, BlockPos offset) {
+        var farm = level.dimension() == IslandInstanceSlots.DIMENSION
+                ? IslandContext.farm(level, IslandParrotWorks.RESORT.perch.offset(offset)) : IslandParrotWorks.RESORT.farm(level);
+        return farm.filter(IslandParrotWorks.RESORT::completed);
+    }
+
     @SubscribeEvent public static void tick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension()!=ModDimensions.STARDEW_VALLEY
-                || level.getGameTime()%5!=0 || !level.isPositionEntityTicking(REEF)) return;
-        var actor = level.getEntity(ACTOR) instanceof IslandMermaid m ? m : null;
-        boolean present = level.getNearestPlayer(REEF.getX()+.5,REEF.getY(),REEF.getZ()+.5,72,false)!=null;
-        var host = present ? IslandParrotWorks.RESORT.farm(level).filter(IslandParrotWorks.RESORT::completed) : Optional.<com.stardew.craft.farm.FarmInstance>empty();
+        if (!(event.getLevel() instanceof ServerLevel level) || level.getGameTime()%5!=0) return;
+        if (level.dimension() == ModDimensions.STARDEW_VALLEY) {
+            if (level.isPositionEntityTicking(REEF)) tick(level, BlockPos.ZERO);
+        } else if (level.dimension() == IslandInstanceSlots.DIMENSION) {
+            var seen = new java.util.HashSet<BlockPos>();
+            for (var player : level.players()) {
+                var offset = IslandInstanceSlots.translation(level, player.blockPosition());
+                if (IslandInstanceSlots.get(level.getServer()).owner(player.blockPosition()).isEmpty() || !seen.add(offset)) continue;
+                var reef = REEF.offset(offset);
+                if (level.hasChunkAt(reef) && level.isPositionEntityTicking(reef)) tick(level, offset);
+            }
+        }
+    }
+
+    private static void tick(ServerLevel level, BlockPos offset) {
+        var reef = REEF.offset(offset);
+        var actor = level.getEntity(actor(level, offset)) instanceof IslandMermaid m ? m : null;
+        boolean present = level.getNearestPlayer(reef.getX()+.5,reef.getY(),reef.getZ()+.5,72,false)!=null;
+        var host = present ? resortHost(level, offset) : Optional.<com.stardew.craft.farm.FarmInstance>empty();
         if (host.isEmpty() || !IslandWeather.forecast(level,host.get().getInstanceId()).rain()) {
             if (actor!=null) actor.discard();
             return;
@@ -36,29 +62,29 @@ public final class MermaidPuzzle {
         if (actor==null) {
             actor = ModEntities.ISLAND_MERMAID.get().create(level);
             if (actor==null) return;
-            actor.setUUID(ACTOR);
-            actor.moveTo(REEF.getX()+.5,REEF.getY(),REEF.getZ()+.5,151,0);
+            actor.setUUID(actor(level, offset));
+            actor.moveTo(reef.getX()+.5,reef.getY(),reef.getZ()+.5,151,0);
             if (!level.addFreshEntity(actor)) return;
         }
         boolean wave = GoldenWalnutData.get(level.getServer(),farm).isCollected(KEY) && level.players().stream()
-                .anyMatch(p -> !p.isSpectator() && SoutheastBeachPassage.onSoutheastShore(p.blockPosition())
-                        && p.getX()>=226 && p.getZ()>=1899);
+                .anyMatch(p -> !p.isSpectator() && SoutheastBeachPassage.onSoutheastShore(p.blockPosition().subtract(offset))
+                        && p.getX()-offset.getX()>=226 && p.getZ()-offset.getZ()>=1899);
         actor.rest(wave);
     }
 
     static void play(ServerPlayer player, BlockPos pos, int note, int repeatDelay) {
         var level = player.serverLevel();
-        if (!IslandFluteBlock.beach(level,pos) || !(level.getEntity(ACTOR) instanceof IslandMermaid actor)) return;
-        var farm = IslandParrotWorks.RESORT.farm(level).filter(IslandParrotWorks.RESORT::completed)
-                .map(com.stardew.craft.farm.FarmInstance::getInstanceId);
+        var offset = IslandInstanceSlots.translation(level, pos);
+        if (!IslandFluteBlock.beach(level,pos) || !(level.getEntity(actor(level, offset)) instanceof IslandMermaid actor)) return;
+        var farm = resortHost(level, offset).map(com.stardew.craft.farm.FarmInstance::getInstanceId);
         if (farm.isEmpty() || !IslandContext.canModify(player,farm.get()) || !IslandWeather.forecast(level,farm.get()).rain()) return;
         if (!actor.note(player, pos, note, repeatDelay)) return;
-        level.playSound(null,REEF,ModSounds.YOBA.get(),SoundSource.NEUTRAL,1,1);
+        level.playSound(null,REEF.offset(offset),ModSounds.YOBA.get(),SoundSource.NEUTRAL,1,1);
         var ledger = GoldenWalnutData.get(player.server,farm.get());
         if (ledger.isCollected(KEY)) return;
         while (ledger.limitedDrops(KEY)<5) {
-            BlockPos landing = SCORE.offset(9 + ledger.limitedDrops(KEY) % 3, 0, 2);
-            if (!WalnutDebris.tossToShore(level, REEF.north().above(), landing, farm.get())) return;
+            BlockPos landing = SCORE.offset(offset).offset(9 + ledger.limitedDrops(KEY) % 3, 0, 2);
+            if (!WalnutDebris.tossToShore(level, REEF.offset(offset).north().above(), landing, farm.get())) return;
             ledger.reserveLimitedDrop(KEY,5);
         }
         ledger.markCollectedNut(KEY);

@@ -38,8 +38,7 @@ public final class StardewPauseClientState {
             return;
         }
 
-        boolean inStardewTimeDimension = ModDimensions.STARDEW_VALLEY.equals(minecraft.level.dimension())
-            || ModMiningDimensions.STARDEW_MINING.equals(minecraft.level.dimension());
+        boolean inStardewTimeDimension = ModDimensions.isStardewWorld(minecraft.level.dimension());
         boolean nonGameplay = inStardewTimeDimension && isNonGameplayScreen(minecraft.screen);
         boolean guiOpen = minecraft.screen != null;
         ticksSinceReport++;
@@ -59,8 +58,7 @@ public final class StardewPauseClientState {
             return;
         }
         boolean inStardewTimeDimension =
-                ModDimensions.STARDEW_VALLEY.equals(minecraft.level.dimension())
-                        || ModMiningDimensions.STARDEW_MINING.equals(minecraft.level.dimension());
+                ModDimensions.isStardewWorld(minecraft.level.dimension());
         report(
                 inStardewTimeDimension && isNonGameplayScreen(minecraft.screen),
                 minecraft.screen != null);

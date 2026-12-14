@@ -60,7 +60,7 @@ public abstract class EventCameraMixin {
             setPosition(eye.x, eye.y, eye.z);
             setRotation(180, 40);
         } else if (PirateDartsView.usesBoardCamera(entity)) {
-            var eye = PirateDarts.THROW_EYE;
+            var eye = PirateDartsView.throwEye();
             setPosition(eye.x, eye.y, eye.z);
             setRotation(entity.getViewYRot(partialTick), entity.getViewXRot(partialTick));
         }

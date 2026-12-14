@@ -73,25 +73,20 @@ public record BuildingTransfer(BuildingRecord before, BuildingRecord after, List
         var oldNative = nativeCells(level, record, record.tier());
         var nextNative = nativeCells(level, target, target.tier());
         Map<BlockPos, Cell> contents = new LinkedHashMap<>(nextNative);
-        var current = contentBounds(record);
-        var retainedGround = PrefabDefinitions.retainedGround(level, record);
+        var conflicts = new java.util.LinkedHashSet<BlockPos>();
         var targetBounds = contentBounds(target);
         for (var pos : BuildingTransferExtras.stationaryProducts(level, targetBounds, record))
-            if (nextNative.containsKey(pos)) throw new Collision(pos);
-        for (BlockPos pos : BlockPos.betweenClosed(record.claim().min(), record.claim().maxInclusive())) {
+            if (nextNative.containsKey(pos)) conflicts.add(pos);
+        // Only the next shell can overwrite extra blocks. Leave the contents of unchanged
+        // air cells in place, including their block entities and scheduled updates.
+        for (var pos : nextNative.keySet()) {
             if (oldNative.containsKey(pos)) continue;
             var state = level.getBlockState(pos);
             if (state.isAir() || state.is(com.stardew.craft.block.ModBlocks.UPGRADE_NOTICE.get())) continue;
-            if(pos.getY()==record.claim().min().getY() && (!current.contains(pos) || retainedGround.contains(pos))
-                    && state.isCollisionShapeFullBlock(level,pos) && state.getFluidState().isEmpty() && level.getBlockEntity(pos)==null) continue;
-            if (current.contains(pos) || targetBounds.contains(pos)) {
-                if (!target.claim().contains(pos) || nextNative.containsKey(pos)) throw new Collision(pos.immutable());
-                // Extra content which fits the upgraded layout need not strand a paid order.
-                // Capture its complete block/entity data before the transfer clears the old footprint.
-                contents.put(pos.immutable(), capture(level, pos));
-            }
+            if (pos.getY() == target.anchor().getY() && isGround(level, pos)) continue;
+            conflicts.add(pos);
         }
-        BuildingTransferExtras.requireUpgradeClear(level, record,targetBounds);
+        BuildingTransferExtras.upgradeConflicts(level, record, oldNative, nextNative, conflicts);
         // Pair native functional block entities by type and nearest anchor-relative position.
         // A used facility with no matching destination blocks completion, rather than losing its data.
         var available = new java.util.LinkedHashSet<>(nextNative.keySet());
@@ -114,19 +109,19 @@ public record BuildingTransfer(BuildingRecord before, BuildingRecord after, List
                     .min(java.util.Comparator.comparingDouble(pos -> pos.distSqr(entry.getKey()))).orElse(null);
             if (destination == null && sourceEntity instanceof net.minecraft.world.Container container && container.isEmpty()
                     && !actual.data().contains("LootTable")) continue;
-            if (destination == null) throw new Collision(entry.getKey());
+            if (destination == null) { conflicts.add(entry.getKey()); continue; }
             available.remove(destination);
             // Geometry/facing comes from the target template; dynamic block-entity data is carried over.
             BlockState state = nextNative.get(destination).state();
             for (var property : actual.state().getProperties()) if (java.util.Set.of("full", "has_hay", "honey_level", "lit").contains(property.getName())) state = carryProperty(state, actual.state(), property);
             contents.put(destination, new Cell(destination, state, com.stardew.craft.api.v1.agriculture.StardewAnimalFacilities.upgrade(actual.state().getBlock(),state.getBlock(),actual.data())));
         }
-        // A terrain placeholder in the next tier must not erase an existing solid floor either.
-        var nextGround = PrefabDefinitions.retainedGround(level, target);
-        boolean restyling = !record.family().equals(target.family());
-        var removed = sourcePositions(level, record).stream()
-                .filter(pos -> restyling && pos.getY()==record.claim().min().getY() && oldNative.containsKey(pos)
-                        || !nextGround.contains(pos) || !isGround(level, pos)).toList();
+        if (!conflicts.isEmpty()) throw new Collision(conflicts);
+        var removed = new ArrayList<>(oldNative.keySet());
+        if (record.phase() == BuildingRecord.Phase.UPGRADING) {
+            for (var pos : BlockPos.betweenClosed(record.claim().min(), record.claim().maxInclusive()))
+                if (level.getBlockState(pos).is(com.stardew.craft.block.ModBlocks.UPGRADE_NOTICE.get())) removed.add(pos.immutable());
+        }
         return new BuildingTransfer(record, target, List.copyOf(contents.values()), removed, BuildingTransferExtras.capture(level, record, target));
     }
 
@@ -137,9 +132,11 @@ public record BuildingTransfer(BuildingRecord before, BuildingRecord after, List
     public static List<BlockPos> sourcePositions(ServerLevel level, BuildingRecord record) {
         var result = new ArrayList<BlockPos>();
         var bounds = contentBounds(record);
-        var retainedGround = PrefabDefinitions.retainedGround(level, record);
+        var embedded = record.mode() == BuildingRecord.Mode.PREFAB
+                ? nativeCells(level, record, record.tier()).keySet() : null;
         for (BlockPos pos : BlockPos.betweenClosed(bounds.min(), bounds.maxInclusive())) {
-            if (retainedGround.contains(pos) && isGround(level, pos)) continue;
+            if (embedded != null && pos.getY() <= record.anchor().getY()
+                    && !embedded.contains(pos) && isGround(level, pos)) continue;
             if (!level.getBlockState(pos).isAir()) result.add(pos.immutable());
         }
         if (record.phase() == BuildingRecord.Phase.UPGRADING) for (BlockPos pos : BlockPos.betweenClosed(record.claim().min(), record.claim().maxInclusive()))
@@ -190,9 +187,10 @@ public record BuildingTransfer(BuildingRecord before, BuildingRecord after, List
                 level.removeBlockEntity(pos);
                 level.setBlock(pos, Blocks.AIR.defaultBlockState(), Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
             }
-            // Restore the embedded footprint of the old miniature cabin, or the service block
-            // of an authored porch. Existing terrain was excluded from the removal snapshot.
-            if (!before.family().equals(after.family())) {
+            // Old restyle journals predate the ground snapshot.
+            if (extras.contains("RestoreGround")) {
+                BuildingGround.restore(level, before, extras.getCompound("RestoreGround"));
+            } else if (!before.family().equals(after.family())) {
                 for (var pos : removed) if (pos.getY()==before.claim().min().getY())
                     level.setBlock(pos,Blocks.DIRT.defaultBlockState(),Block.UPDATE_CLIENTS);
             }
@@ -254,6 +252,12 @@ public record BuildingTransfer(BuildingRecord before, BuildingRecord after, List
     }
     public static final class Collision extends RuntimeException {
         public final BlockPos pos;
-        public Collision(BlockPos pos) { super("Building transfer conflict at " + pos); this.pos = pos; }
+        public final List<BlockPos> positions;
+        public Collision(BlockPos pos) { this(List.of(pos.immutable())); }
+        private Collision(java.util.Collection<BlockPos> positions) {
+            super("Building transfer conflict at " + positions.iterator().next());
+            this.positions = List.copyOf(positions);
+            this.pos = this.positions.getFirst();
+        }
     }
 }

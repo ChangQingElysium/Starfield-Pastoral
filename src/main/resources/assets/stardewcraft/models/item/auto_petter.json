@@ -1,7 +1,7 @@
 {
-    "parent":  "item/generated",
-    "textures":  {
-                     "layer0":  "stardewcraft:item/utility/auto_petter",
-                     "particle":  "stardewcraft:item/utility/auto_petter"
-                 }
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/utility/auto_petter",
+    "particle": "stardewcraft:block/utility/auto_petter_particle"
+  }
 }

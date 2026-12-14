@@ -46,6 +46,42 @@ for model in [body, door, read('fridge_extension')]:
                 dimensions.reverse()
             assert all(math.isclose(p, d) for p, d in zip(pixels, dimensions)), (e['name'], side, pixels, dimensions)
             count += 1
+# Door-front inserts tile the original face. Check their positions, UVs and tint in pixel space.
+for model, name, side, axis, front_uv, paper_rows in [
+    (body, 'upper_door', 'north', 0, (65, 32), {2: (3, 5), **dict.fromkeys(range(3, 8), (2, 7))}),
+    (door, 'lower_door', 'east', 2, (1, 32), {2: (3, 4), **dict.fromkeys(range(3, 7), (2, 6)),
+                                                **dict.fromkeys(range(7, 13), (3, 8))}),
+]:
+    panel = next(e for e in model['elements'] if e['name'] == name)
+    assert side not in panel['faces']
+    pixels = {}
+    for patch in (e for e in model['elements'] if e['name'].startswith(name + '_front_')):
+        face = patch['faces'][side]
+        assert len(patch['faces']) == 1 and face['texture'] == '#0'
+        width_axis_max, top = panel['to'][axis], panel['to'][1]
+        x, X = width_axis_max - patch['to'][axis], width_axis_max - patch['from'][axis]
+        y, Y = top - patch['to'][1], top - patch['from'][1]
+        u, v = front_uv
+        assert face['uv'] == [(u+x)/8, (v+y)/8, (u+X)/8, (v+Y)/8]
+        for row in range(y, Y):
+            for col in range(x, X):
+                assert (col, row) not in pixels, 'Overlapping door patches'
+                pixels[col, row] = face.get('tintindex', -1)
+    width = panel['to'][axis] - panel['from'][axis]
+    height = panel['to'][1] - panel['from'][1]
+    for row in range(height):
+        left, right = paper_rows.get(row, (0, 0))
+        for col in range(width):
+            assert pixels[col, row] == (-1 if left <= col < right else 1), (name, col, row)
+    for element in model['elements']:
+        for face in element['faces'].values():
+            if face['texture'] == '#1' or 'handle' in element['name'] or 'gasket' in element['name']:
+                assert 'tintindex' not in face
+icon = image_for('stardewcraft:item/fridge')
+fixed = image_for('stardewcraft:item/fridge_fittings')
+enamel = image_for('stardewcraft:item/fridge_enamel')
+assert not any(a and b for a, b in zip(fixed.getchannel('A').getdata(), enamel.getchannel('A').getdata()))
+assert Image.alpha_composite(fixed, enamel).tobytes() == icon.tobytes()
 # Inverse hinge rotation of the authored open door must recover the original closed envelope.
 for name in ['lower_door', 'lower_handle']:
     e = next(e for e in door['elements'] if e['name'] == name)

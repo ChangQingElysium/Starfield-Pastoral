@@ -43,6 +43,7 @@ public final class CasinoContentService {
     private static final int QI_COIN_BUNDLE_PRICE = 1_000;
     private static final int QI_COIN_BUNDLE_SIZE = 100;
     private static final int ENDLESS_FORTUNE_PRICE = 1_000_000;
+    private static final java.util.Map<ServerPlayer, java.util.UUID> statueOffers = new java.util.WeakHashMap<>();
 
     private CasinoContentService() {
     }
@@ -55,13 +56,18 @@ public final class CasinoContentService {
     }
 
     public static void handleQuestionResponse(ServerPlayer player, String context, String choiceId) {
+        if (BUY_ENDLESS_FORTUNE_CONTEXT.equals(context)) {
+            var sellerId = statueOffers.remove(player);
+            if ("yes".equals(choiceId) && sellerId != null
+                    && player.serverLevel().getEntity(sellerId) instanceof StardewNpcEntity seller
+                    && canBuyStatueHere(player, seller)) buyEndlessFortuneStatue(player);
+            return;
+        }
         if (!"yes".equals(choiceId)) {
             return;
         }
         if (BUY_QI_COINS_CONTEXT.equals(context)) {
             buyQiCoins(player);
-        } else if (BUY_ENDLESS_FORTUNE_CONTEXT.equals(context)) {
-            buyEndlessFortuneStatue(player);
         }
     }
 
@@ -116,7 +122,17 @@ public final class CasinoContentService {
         return InteractionResult.SUCCESS;
     }
 
+    private static boolean canBuyStatueHere(ServerPlayer player, StardewNpcEntity seller) {
+        return player.level() == seller.level()
+                && player.level().dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
+                && CasinoAccessService.isCasinoPosition(player.getX(), player.getY(), player.getZ())
+                && STATUE_VENDOR_NPC_ID.equals(seller.getNpcId()) && seller.isAlive()
+                && player.canInteractWithEntity(seller, 0);
+    }
+
     public static InteractionResult interactStatueVendor(ServerPlayer player, StardewNpcEntity npc) {
+        if (!canBuyStatueHere(player, npc)) return InteractionResult.PASS;
+        statueOffers.put(player, npc.getUUID());
         npc.facePlayerTemporarily(player, 60, null);
         sendQuestion(player, BUY_ENDLESS_FORTUNE_CONTEXT,
                 "stardewcraft.npc.club_seller.offer",
@@ -126,9 +142,6 @@ public final class CasinoContentService {
     }
 
     private static void buyEndlessFortuneStatue(ServerPlayer player) {
-        if (!CasinoAccessService.isCasinoPosition(player.getX(), player.getY(), player.getZ())) {
-            return;
-        }
         if (!PlayerStardewDataAPI.removeMoney(player, ENDLESS_FORTUNE_PRICE)) {
             ObjectDialogueService.show(player, "stardewcraft.npc.club_seller.not_enough_money");
             return;

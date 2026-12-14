@@ -342,6 +342,22 @@
                                         "item": "stardewcraft:wild_bait",
                                         "count": 10
                                       }
+                                    },
+                                    {
+                                      "type": "stardewcraft:one_of",
+                                      "data": {
+                                        "items": [
+                                          "stardewcraft:skill_book_0",
+                                          "stardewcraft:skill_book_1",
+                                          "stardewcraft:skill_book_2",
+                                          "stardewcraft:skill_book_3",
+                                          "stardewcraft:skill_book_4"
+                                        ]
+                                      }
+                                    },
+                                    {
+                                      "type": "stardewcraft:raccoon_seeds",
+                                      "data": 8
                                     }
                                   ]
                                 }

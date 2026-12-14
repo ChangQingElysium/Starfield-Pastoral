@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/scarecrow/9",
+  "textures": {
+    "serge": "stardewcraft:block/scarecrow/9_serge"
+  }
+}

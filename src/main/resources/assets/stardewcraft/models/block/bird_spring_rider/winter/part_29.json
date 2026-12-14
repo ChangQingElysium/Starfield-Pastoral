@@ -1,3 +1,6 @@
 {
-  "parent": "stardewcraft:block/bird_spring_rider/spring/part_29"
+  "parent": "stardewcraft:block/bird_spring_rider/spring/part_29",
+  "textures": {
+    "surface": "stardewcraft:block/bird_spring_rider/bird_winter"
+  }
 }

@@ -12,5 +12,6 @@ public record CrescentFalchionEndPayload(int lineId,int actor,String action) imp
     public static void handle(CrescentFalchionEndPayload p,IPayloadContext c){c.enqueueWork(()->{
         com.stardew.craft.client.weapon.SteelFalchionLineEffectClient.remove(p.lineId());
         com.stardew.craft.client.weapon.WeaponSkillAnimationClient.stopMatching(p.actor(),p.action());
+        if("crescent_slash".equals(p.action()))com.stardew.craft.client.weapon.CutlassVisuals.cancel(p.actor());
     });}
 }

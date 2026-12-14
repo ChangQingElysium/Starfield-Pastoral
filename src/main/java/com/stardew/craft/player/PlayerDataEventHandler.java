@@ -72,6 +72,7 @@ public class PlayerDataEventHandler {
             PlayerDataManager.getPlayerData(player).getQuestManager().finishOpenQuestLetter(player);
             // Recover shop purchases that were paid for but not placed before disconnect/restart.
             com.stardew.craft.network.payload.ShopPickupPayload.deliverAllPending(player);
+            com.stardew.craft.shop.BlacksmithService.catchUpOfflineDays(player);
 
             // 初始化 AFK 跟踪
             com.stardew.craft.event.SleepVoteTracker.markActive(player);
@@ -87,6 +88,7 @@ public class PlayerDataEventHandler {
             data.applyRecipeUnlockMigrations();
             HatShopAchievements.refresh(player);
             com.stardew.craft.item.PowerSpecialItemService.restoreSpringOnionMastery(player);
+            com.stardew.craft.secretnote.SecretNoteStoryTriggerService.restoreOnLogin(player);
             com.stardew.craft.farm.FarmhouseUpgrades.recoverCellarRecipe(player);
             PlayerStardewDataAPI.applyStardewCraftingConditionUnlocks(player);
             backfillMine100StardropReward(player, data);
@@ -246,6 +248,7 @@ public class PlayerDataEventHandler {
             // 把"加入日"误记为"加入日+1"，使所有按 personalDay 触发的信件晚 1 天送达。
             com.stardew.craft.player.PlayerStardewData pData =
                     com.stardew.craft.player.PlayerDataManager.getPlayerData(player);
+            com.stardew.craft.mastery.MasteryBuffLifecycle.catchUpBlessingDay(player, absDay);
             if (pData.getFirstJoinDay() < 0) {
                 // 与 scheduleMailByDate 中的公式保持一致（currentDay 为 1-based，不减 1）
                 int globalDays = (tm.getCurrentYear() - 1) * (28 * 4)
@@ -424,8 +427,7 @@ public class PlayerDataEventHandler {
     public static void onPlayerDeath(net.neoforged.neoforge.event.entity.living.LivingDeathEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             // 星露谷维度：不走 MC 原版死亡（后续要接“晕倒/结算”流程）。
-            if (player.level().dimension() == ModDimensions.STARDEW_VALLEY
-                || player.level().dimension() == ModMiningDimensions.STARDEW_MINING) {
+            if (ModDimensions.isStardewWorld(player.level().dimension())) {
                 event.setCanceled(true);
                 if (PassOutService.isInCombatDeathRecovery(player)) {
                     PassOutService.restoreDuringCombatDeathRecovery(player);
@@ -509,8 +511,7 @@ public class PlayerDataEventHandler {
             amount *= shelterMultiplier;
         }
 
-        if (player.level().dimension() != ModDimensions.STARDEW_VALLEY
-            && player.level().dimension() != ModMiningDimensions.STARDEW_MINING) {
+        if (!ModDimensions.isStardewWorld(player.level().dimension())) {
             com.stardew.craft.combat.equipment.EquipmentPlayerAttributes
                     .sync(player);
             if (com.stardew.craft.combat.equipment.CrossDimensionCombatHandler
@@ -1021,8 +1022,7 @@ public class PlayerDataEventHandler {
             com.stardew.craft.item.tool.WizardTowerCompassItem.serverTick(player);
         }
 
-        if (player.level().dimension() != ModDimensions.STARDEW_VALLEY
-            && player.level().dimension() != ModMiningDimensions.STARDEW_MINING) {
+        if (!ModDimensions.isStardewWorld(player.level().dimension())) {
             return;
         }
 

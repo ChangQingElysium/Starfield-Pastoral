@@ -30,7 +30,7 @@ public final class SecretNoteBuriedTreasureService {
         BuriedTreasure treasure = treasureAt(pos);
         if (treasure == null) return false;
         return treasure.vanillaNumber() == 18
-                ? state.is(Blocks.SAND)
+                ? state.is(Blocks.SAND) || state.is(ModBlocks.SAND.get())
                 : (state.is(ModBlocks.YELLOW_DIRT.get()) || state.is(ModBlocks.DIRT.get()));
     }
 

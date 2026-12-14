@@ -18,7 +18,12 @@ public class PillarGeoBlockEntity extends net.minecraft.world.level.block.entity
     public void onLoad() {
         super.onLoad();
         BlockState root = getBlockState();
-        if (level == null || level.isClientSide || !(root.getBlock() instanceof FurniturePillarBlock.Gold gold)) return;
+        if (level == null || level.isClientSide) return;
+        if (root.getBlock() instanceof com.stardew.craft.block.decor.GalaxyPillarBlock pillar) {
+            level.scheduleTick(worldPosition, pillar, 1);
+            return;
+        }
+        if (!(root.getBlock() instanceof FurniturePillarBlock.Gold gold)) return;
         for (int height = 1; height <= 2; height++) {
             BlockPos pos = worldPosition.above(height);
             BlockState old = level.getBlockState(pos);

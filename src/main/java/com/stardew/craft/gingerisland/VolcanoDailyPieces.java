@@ -14,7 +14,7 @@ final class VolcanoDailyPieces {
     private record Material(String name, Map<String,String> props, String entity) {}
     private record Branch(int[] door, int[][] buttons, double chance) {}
     private record Piece(int[][] cells, int[][] cyan, int[][] exits, int[][] traps, Branch[] branches,
-                         int[][] rolls) {}
+                         int[][] rolls, int[][] legacyCells) {}
     private record Kind(int cols, int rows, Piece[] pieces) {}
     private record Outline(int[][][] sockets, int[][] cyan, int[][] exits, int[][] traps, int[][] spill) {}
     private record Catalog(Map<Integer,Kind> kinds, Material[] palette, Outline[] rooms) {}
@@ -38,7 +38,7 @@ final class VolcanoDailyPieces {
         var rng = StardewDeterministicRandom.createFromDoubles(generation,0,0,0,0);
         rng.nextInt();
         boolean flip = rng.nextInt(2) == 1;
-        return base.name() + FORMAT + "2" + (flip ? "m" : "n") + Integer.toUnsignedString(generation,16);
+        return base.name() + FORMAT + "3" + (flip ? "m" : "n") + Integer.toUnsignedString(generation,16);
     }
 
     static String baseName(String name) {
@@ -46,7 +46,7 @@ final class VolcanoDailyPieces {
         return separator < 0 ? name : name.substring(0,separator);
     }
     static boolean sourceOrder(String name) {
-        return name.contains("_daily2");
+        return name.contains("_daily2") || name.contains("_daily3");
     }
 
     static boolean mirrored(String name) {
@@ -256,7 +256,9 @@ final class VolcanoDailyPieces {
         int[] ids=new int[DATA.palette.length];
         for (int i=0;i<ids.length;i++) ids[i]=state(palette,DATA.palette[i].name,DATA.palette[i].props);
         for (var placement : assembly(name).parts) {
-            for (var part : placement.piece.cells) {
+            var piece = placement.piece;
+            var cells = piece.legacyCells != null && !name.contains("_daily3") ? piece.legacyCells : piece.cells;
+            for (var part : cells) {
                 var p=placement.at.offset(part[0],part[1],part[2]);
                 if (p.getX()<0 || p.getX()>=64 || p.getZ()<0 || p.getZ()>=64) continue;
                 int key=p.getX()+64*(p.getZ()+64*p.getY());

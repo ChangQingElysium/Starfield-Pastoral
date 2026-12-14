@@ -14,6 +14,7 @@ import com.stardew.craft.time.StardewTimeManager;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.gametest.framework.GameTest;
 import net.minecraft.gametest.framework.GameTestHelper;
 import net.minecraft.server.level.ServerPlayer;
@@ -23,6 +24,32 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("stardewcraft_farmhouse_exterior")
 @PrefixGameTestTemplate(false)
 public class ShaneSaloonGameTests {
+    @GameTest(batch="shane_bar_route", templateNamespace="stardewcraft_farmhouse_exterior", template="empty")
+    public static void eveningBarRoute(GameTestHelper h) {
+        var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);
+        for (int x = 1; x <= 2; x++) for (int z = 0; z <= 1; z++) level.getChunk(x, z);
+        var entry = NpcRoutePlanner.pointFromConfig(level, "saloon_indoor_entry", null);
+        var exit = NpcRoutePlanner.pointFromConfig(level, "saloon_indoor_exit", null);
+        var drink = NpcRoutePlanner.pointFromConfig(level, "shane_saloon_drink", null);
+        var seat = NpcRoutePlanner.pointFromConfig(level, "shane_saloon_seat", null);
+        var pam = NpcRoutePlanner.pointFromConfig(level, "pam_saloon_seat", null);
+        h.assertTrue(!level.isEmptyBlock(new BlockPos(32, 36, 12)), "Missing packaged saloon counter");
+        h.assertTrue(drink.x > 33 && pam.x < 22 && seat.distanceTo(pam) > 1, "Bar customers overlap");
+        var actor = com.stardew.craft.entity.ModEntities.STARDEW_NPC.get().create(level);
+        actor.setNpcId("shane");
+        actor.setPos(entry);
+        actor.setOnGround(true);
+        var nav = (com.stardew.craft.entity.npc.NpcPathNavigation) actor.getNavigation();
+        for (var target : List.of(drink, exit, entry, seat, drink, exit)) {
+            nav.stop();
+            h.assertTrue(nav.moveToAuthoredTarget(target, 1, 0) && nav.getPath().canReach(),
+                    "No route from " + actor.position() + " to " + target);
+            actor.setPos(target);
+            h.assertTrue(level.noCollision(actor), "Blocked endpoint " + target);
+        }
+        h.succeed();
+    }
+
     @GameTest(batch = "shane_saloon_on_three_town_visits", templateNamespace="stardewcraft_farmhouse_exterior",template="empty")
     public static void shaneSaloonOnThreeTownVisits(GameTestHelper h) {
         var level = h.getLevel().getServer().getLevel(ModDimensions.STARDEW_VALLEY);

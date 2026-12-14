@@ -14,8 +14,8 @@ public final class MachineModelFootprint {
         // Adjacent owners must be loaded before an extension can be judged orphaned.
         if (!level.hasChunksAt(pos.offset(-3, -1, -3), pos.offset(3, 3, 3))) return false;
         if (block instanceof KegBlock) {
-            // Old kegs occupied the cell above their 18.5-unit body; the approved body is 16 high.
-            for (BlockPos cell : BlockPos.betweenClosed(pos.offset(-1, 1, -1), pos.offset(1, 1, 1))) {
+            // Earlier kegs occupied cells behind and above the root. The original barrel fits one cell.
+            for (BlockPos cell : BlockPos.betweenClosed(pos.offset(-1, 0, -1), pos.offset(1, 1, 1))) {
                 var existing = level.getBlockState(cell);
                 if (existing.is(block) && existing.getValue(MapDecorStaticBlock.PART) == MapDecorStaticBlock.Part.EXTENSION
                         && block.findMainPos(level, cell, existing) == null) {

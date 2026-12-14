@@ -61,30 +61,77 @@ public final class FieldOffice extends Entity {
                 && pos.getY() >= 45 && pos.getY() <= 49;
     }
 
+    /** Authored-copy host; island-instance callers use {@link #host(ServerLevel, BlockPos)}. */
     static Optional<FarmInstance> host(ServerLevel level) {
-        return IslandParrotWorks.DIG_SITE.farm(level).filter(farm -> NorthTurtlePassage.open(
-                GoldenWalnutData.get(level.getServer(), farm.getInstanceId()), level.getGameTime()));
+        return host(level, BlockPos.ZERO);
+    }
+
+    static Optional<FarmInstance> host(ServerLevel level, BlockPos at) {
+        var farm = level.dimension() == IslandInstanceSlots.DIMENSION
+                ? IslandParrotWorks.DIG_SITE.farmAt(level, at) : IslandParrotWorks.DIG_SITE.farm(level);
+        return farm.filter(host -> NorthTurtlePassage.open(
+                GoldenWalnutData.get(level.getServer(), host.getInstanceId()), level.getGameTime()));
+    }
+
+    private static boolean island(Level level) {
+        return level.dimension() == ModDimensions.STARDEW_VALLEY || level.dimension() == IslandInstanceSlots.DIMENSION;
+    }
+
+    /** {@link #indoors(BlockPos)} for a real position in either island dimension. */
+    static boolean indoors(Level level, BlockPos pos) {
+        return island(level) && indoors(pos.subtract(IslandInstanceSlots.translation(level, pos)));
     }
 
     public static DoorConnection portal(ServerPlayer player) {
         var level = player.serverLevel();
-        if (level.dimension() != ModDimensions.STARDEW_VALLEY || !VolcanoPassages.trackedPassage(player, TENT, INNER)
-                || !level.getBlockState(TENT).is(GingerIslandBlocks.get("ginger_professor_field_tent_assembly"))
-                || !level.getBlockState(INNER.south()).is(Blocks.BLACK_CONCRETE) || host(level).isEmpty()) return null;
-        return DOOR;
+        var at = player.blockPosition();
+        var offset = IslandInstanceSlots.translation(level, at);
+        var tent = TENT.offset(offset);
+        var inner = INNER.offset(offset);
+        if (!island(level) || !VolcanoPassages.trackedPassage(player, tent, inner)
+                || !level.getBlockState(tent).is(GingerIslandBlocks.get("ginger_professor_field_tent_assembly"))
+                || !level.getBlockState(inner.south()).is(Blocks.BLACK_CONCRETE) || host(level, at).isEmpty()) return null;
+        return offset.equals(BlockPos.ZERO) ? DOOR : shift(DOOR, offset);
+    }
+
+    private static DoorConnection shift(DoorConnection door, BlockPos offset) {
+        var delta = Vec3.atLowerCornerOf(offset);
+        return new DoorConnection(door.outside().add(delta), door.inside().add(delta), door.width(),
+                door.outsideSign(), door.insideSign(), door.height(), door.eastWest(), door.turns());
     }
 
     @SubscribeEvent public static void visit(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ModDimensions.STARDEW_VALLEY
-                || level.getGameTime() % 10 != 0) return;
-        inside.removeIf(player -> player.hasDisconnected() || player.serverLevel() != level || !indoors(player.blockPosition()));
-        if (!level.isPositionEntityTicking(INNER)
-                || !level.areEntitiesLoaded(ChunkPos.asLong(BlockPos.containing(DESK)))) return;
-        var farm = host(level);
-        if (farm.isPresent() && level.getGameTime() % 40 == 0
-                && level.players().stream().anyMatch(p -> TENT.closerThan(p.blockPosition(), 20) || indoors(p.blockPosition())))
+        if (!(event.getLevel() instanceof ServerLevel level) || !island(level) || level.getGameTime() % 10 != 0) return;
+        inside.removeIf(player -> player.hasDisconnected() || !indoors(player.serverLevel(), player.blockPosition()));
+        if (level.dimension() == ModDimensions.STARDEW_VALLEY) {
+            visit(level, BlockPos.ZERO);
+            return;
+        }
+        var sites = IslandInstanceSlots.get(level.getServer());
+        var seen = new java.util.HashSet<BlockPos>();
+        for (var player : level.players()) {
+            var at = player.blockPosition();
+            var offset = IslandInstanceSlots.translation(level, at);
+            // Slot 0 has a zero offset, so ownership (not the offset) identifies a site.
+            if (sites.owner(at).isEmpty() || !seen.add(offset) || !level.hasChunkAt(INNER.offset(offset))) continue;
+            visit(level, offset);
+        }
+    }
+
+    private static void visit(ServerLevel level, BlockPos offset) {
+        var inner = INNER.offset(offset);
+        var desk = DESK.add(Vec3.atLowerCornerOf(offset));
+        if (!level.isPositionEntityTicking(inner)
+                || !level.areEntitiesLoaded(ChunkPos.asLong(BlockPos.containing(desk)))) return;
+        var farm = host(level, inner);
+        var tent = TENT.offset(offset);
+        // FieldOfficeFurniture fits the authored copy only.
+        if (offset.equals(BlockPos.ZERO) && level.dimension() == ModDimensions.STARDEW_VALLEY
+                && farm.isPresent() && level.getGameTime() % 40 == 0
+                && level.players().stream().anyMatch(p -> tent.closerThan(p.blockPosition(), 20) || indoors(p.blockPosition())))
             FieldOfficeFurniture.fit(level);
-        var residents = level.getEntitiesOfClass(FieldOffice.class, new AABB(175,45,1811,187,50,1822));
+        var residents = level.getEntitiesOfClass(FieldOffice.class,
+                new AABB(175,45,1811,187,50,1822).move(offset.getX(), offset.getY(), offset.getZ()));
         if (farm.filter(ProfessorCave::open).isEmpty()) {
             residents.forEach(Entity::discard);
             return;
@@ -93,19 +140,19 @@ public final class FieldOffice extends Entity {
         if (residents.isEmpty()) {
             professor = ModEntities.FIELD_PROFESSOR.get().create(level);
             if (professor == null) return;
-            professor.moveTo(DESK.x, DESK.y, DESK.z, 0, 0);
+            professor.moveTo(desk.x, desk.y, desk.z, 0, 0);
             if (!level.noCollision(professor) || level.isEmptyBlock(professor.blockPosition().below())) return;
             if (!level.addFreshEntity(professor)) return;
         } else {
             professor = residents.getFirst();
-            if (professor.position().distanceToSqr(DESK) > .01) professor.moveTo(DESK.x,DESK.y,DESK.z,0,0);
+            if (professor.position().distanceToSqr(desk) > .01) professor.moveTo(desk.x,desk.y,desk.z,0,0);
             residents.stream().skip(1).forEach(Entity::discard);
         }
         professor.entityData.set(SURVEY_AVAILABLE,level.getServer().getCommandStorage()
                 .get(OfficeSurvey.ledger(farm.orElseThrow().getInstanceId())).getInt("surveys")<2);
         if (professor.greetedVisitor!=null) {
             var visitor=level.getPlayerByUUID(professor.greetedVisitor);
-            if (level.getGameTime()>=professor.faceUntil || visitor==null || !indoors(visitor.blockPosition())) {
+            if (level.getGameTime()>=professor.faceUntil || visitor==null || !indoors(visitor.blockPosition().subtract(offset))) {
                 professor.greetedVisitor=null;
                 professor.setYRot(0);
             } else {
@@ -113,12 +160,12 @@ public final class FieldOffice extends Entity {
             }
         }
         for (var player : level.players()) {
-            if (!player.isAlive() || player.isSpectator() || !indoors(player.blockPosition())) continue;
+            if (!player.isAlive() || player.isSpectator() || !indoors(player.blockPosition().subtract(offset))) continue;
             boolean entering = inside.add(player);
             var personal = PlayerDataManager.getPlayerData(player);
             if (!personal.hasMailFlag(INTRO_MAIL) && !personal.hasMailFlagForTomorrow(INTRO_MAIL)
                     && !EventSeenData.get(level).hasSeen(player.getUUID(), INTRO)) {
-                if (ServerCutsceneTracker.canStartEvent(player, INTRO)) ServerCutsceneTracker.startEvent(player, INTRO);
+                if (ServerCutsceneTracker.canStartEvent(player, INTRO)) startScene(player, INTRO);
             } else if (entering) {
                 OfficeSurvey.finale(player);
                 if (ServerCutsceneTracker.isActive(player.getUUID()) || !level.random.nextBoolean()) continue;
@@ -128,6 +175,14 @@ public final class FieldOffice extends Entity {
                 PacketDistributor.sendToPlayer(player, new OfficeDonations.Greeting(professor.getId(), level.random.nextInt(4)));
             }
         }
+    }
+
+    /** Office scenes are relative to the island copy's origin (zero on the authored copy). */
+    static boolean startScene(ServerPlayer player, String id) {
+        var delta = IslandInstanceSlots.translation(player.level(), player.blockPosition());
+        PacketDistributor.sendToPlayer(player, new com.stardew.craft.cutscene.network.CutsceneAnchorPayload(
+                "ginger_island_origin", delta.getX(), delta.getY(), delta.getZ()));
+        return ServerCutsceneTracker.startEvent(player, id);
     }
 
     public static void afterDialogue(ServerPlayer player,String npc) {
@@ -140,8 +195,8 @@ public final class FieldOffice extends Entity {
 
     @Override public InteractionResult interact(Player player, InteractionHand hand) {
         if (hand != InteractionHand.MAIN_HAND || player.isSpectator()) return InteractionResult.PASS;
-        if (player instanceof ServerPlayer visitor && indoors(visitor.blockPosition()) && visitor.canInteractWithEntity(this, 0)
-                && host(visitor.serverLevel()).filter(ProfessorCave::open).isPresent()) {
+        if (player instanceof ServerPlayer visitor && indoors(visitor.serverLevel(), visitor.blockPosition()) && visitor.canInteractWithEntity(this, 0)
+                && host(visitor.serverLevel(), visitor.blockPosition()).filter(ProfessorCave::open).isPresent()) {
             OfficeDonations.open(visitor);
         }
         return InteractionResult.sidedSuccess(level().isClientSide);

@@ -28,8 +28,7 @@ public class ClientSetTimeMixin {
     private void stardewcraft$blockVanillaTimeInStardew(ClientboundSetTimePacket packet, CallbackInfo ci) {
         ClientLevel level = Minecraft.getInstance().level;
         if (level != null
-                && (level.dimension() == ModDimensions.STARDEW_VALLEY
-                    || level.dimension() == ModMiningDimensions.STARDEW_MINING)) {
+                && (ModDimensions.isStardewWorld(level.dimension()))) {
             // 只更新 gameTime（用于调度），丢弃 dayTime（天空渲染由 mod 控制）
             level.setGameTime(packet.getGameTime());
             ci.cancel();

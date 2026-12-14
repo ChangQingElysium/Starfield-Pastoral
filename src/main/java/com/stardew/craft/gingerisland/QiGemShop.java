@@ -105,7 +105,7 @@ public final class QiGemShop {
 
     private static Optional<FarmInstance> exchangeFarm(ServerPlayer player) {
         if (!canTrade(player)) return Optional.empty();
-        return QiWalnutRoom.host(player.serverLevel())
+        return QiWalnutRoom.host(player.serverLevel(), player.blockPosition())
                 .filter(farm -> farm.getOwnerUUID().equals(player.getUUID()) || farm.getMembers().contains(player.getUUID()))
                 .filter(farm -> ledger(player, farm).firstParrotFed()
                         && PlayerDataManager.getPlayerData(farm.getOwnerUUID()).hasMailFlag(EXPRESS_FLAG)
@@ -118,16 +118,18 @@ public final class QiGemShop {
 
     public static boolean canTrade(ServerPlayer player) {
         var level = player.serverLevel();
-        boolean fitted = level.getBlockState(QiRoomFixtures.SHOP).is(com.stardew.craft.block.ModBlocks.QI_GEM_SHOP.get());
-        var pos = fitted ? QiRoomFixtures.SHOP : QiWalnutRoom.COMPUTER;
-        if (level.dimension() != ModDimensions.STARDEW_VALLEY || !player.isAlive() || player.isSpectator()
+        if (!QiWalnutRoom.island(level)) return false;
+        var offset = IslandInstanceSlots.translation(level, player.blockPosition());
+        var shop = QiRoomFixtures.SHOP.offset(offset);
+        boolean fitted = level.getBlockState(shop).is(com.stardew.craft.block.ModBlocks.QI_GEM_SHOP.get());
+        var pos = fitted ? shop : QiWalnutRoom.COMPUTER.offset(offset);
+        if (!player.isAlive() || player.isSpectator()
                 || pos.distToCenterSqr(player.getX(), player.getY(), player.getZ()) > 30.25
-                || StardewLocations.find(level, player.blockPosition())
-                        .filter(r -> r.ledgerId().equals("QiNutRoom")).isEmpty()) return false;
+                || !QiWalnutRoom.inRoom(level, player.blockPosition())) return false;
         var state = level.getBlockState(pos);
         return state.is(fitted ? com.stardew.craft.block.ModBlocks.QI_GEM_SHOP.get() : GingerIslandBlocks.get("ginger_qi_computer_desk"))
                 && state.getValue(MapDecorStaticBlock.PART) == MapDecorStaticBlock.Part.MAIN
-                && QiWalnutRoom.closedReason(level) == null;
+                && QiWalnutRoom.closedReason(level, player.blockPosition()) == null;
     }
 
     static void open(ServerPlayer player) {

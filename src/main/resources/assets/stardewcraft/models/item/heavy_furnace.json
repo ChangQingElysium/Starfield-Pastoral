@@ -1,3 +1,18 @@
 {
-  "parent": "stardewcraft:block/mastery/heavy_furnace"
+  "parent": "stardewcraft:block/mastery/heavy_furnace",
+  "loader": "neoforge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/mastery/heavy_furnace"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/utility/heavy_furnace"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/mastery/heavy_furnace_particle"
+  }
 }

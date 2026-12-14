@@ -53,8 +53,9 @@ class TownDoorIrisContractTest {
                 .getDeclaredConstructor(it.unimi.dsi.fastutil.objects.ObjectArrayList.class);
         constructor.setAccessible(true);
         Object sorted = constructor.newInstance(it.unimi.dsi.fastutil.objects.ObjectArrayList.of(source));
+        var snapshots = new TownDoorSodiumLists();
         var snapshot = (net.caffeinemc.mods.sodium.client.render.chunk.lists.SortedRenderLists)
-                new TownDoorSodiumLists().copy(sorted);
+                snapshots.copy(sorted, null);
         for (String name : names) {
             var array = source.getClass().getDeclaredField(name); array.setAccessible(true);
             java.util.Arrays.fill((byte[]) array.get(source), (byte) 42);
@@ -66,6 +67,23 @@ class TownDoorIrisContractTest {
         assertEquals(9, saved.sectionsWithEntitiesIterator().nextByteAsInt());
         assertEquals(1, saved.getSectionsWithGeometryCount());
         assertEquals(42, source.sectionsWithGeometryIterator(false).nextByteAsInt());
+        var reverse = snapshots.copy(snapshot, null);
+        var owned = (it.unimi.dsi.fastutil.objects.ObjectArrayList<?>) listField(snapshot).get(snapshot);
+        for (int frame = 0; frame < 600; frame++) {
+            assertSame(snapshot, snapshots.copy(sorted, snapshot));
+            assertSame(saved, owned.get(0));
+        }
+        assertEquals(42, saved.sectionsWithGeometryIterator(false).nextByteAsInt());
+        assertSame(snapshot, snapshots.copy(snapshot, snapshot));
+        var reverseRegion = (net.caffeinemc.mods.sodium.client.render.chunk.lists.ChunkRenderList)
+                ((it.unimi.dsi.fastutil.objects.ObjectArrayList<?>) listField(reverse).get(reverse)).get(0);
+        assertEquals(7, reverseRegion.sectionsWithGeometryIterator(false).nextByteAsInt());
+        var empty = net.caffeinemc.mods.sodium.client.render.chunk.lists.SortedRenderLists.empty();
+        assertSame(snapshot, snapshots.copy(empty, snapshot));
+        assertTrue(owned.isEmpty());
+        assertSame(snapshot, snapshots.copy(sorted, snapshot));
+        assertEquals(1, owned.size());
+        assertTrue(((it.unimi.dsi.fastutil.objects.ObjectArrayList<?>) listField(empty).get(empty)).isEmpty());
     }
 
     @Test void viewportRejectsBehindTheDoorAndRestoresOuterVisibility() throws Exception {

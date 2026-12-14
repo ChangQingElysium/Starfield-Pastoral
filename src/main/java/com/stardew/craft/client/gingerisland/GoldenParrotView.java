@@ -64,10 +64,13 @@ public final class GoldenParrotView {
         if (event.getStage()!=RenderLevelStageEvent.Stage.AFTER_ENTITIES || bird==null) return;
         var mc=Minecraft.getInstance();
         var level=mc.level;
-        var perch=GoldenJojaParrot.PERCH;
+        if (level==null || mc.player==null) return;
+        // Island instances hold the perch shifted by the local player's site.
+        var offset=com.stardew.craft.gingerisland.IslandInstanceSlots.translation(level,mc.player.blockPosition());
+        var perch=GoldenJojaParrot.PERCH.offset(offset);
         var camera=event.getCamera().getPosition();
-        if (level==null || world.get()!=level || expires<level.getGameTime()
-                || !perch.closerToCenterThan(camera,40) || !GoldenJojaParrot.intact(level)) return;
+        if (world.get()!=level || expires<level.getGameTime()
+                || !perch.closerToCenterThan(camera,40) || !GoldenJojaParrot.intact(level,offset)) return;
         var pose=event.getPoseStack();
         var buffers=mc.renderBuffers().bufferSource();
         double time=level.getGameTime()+event.getPartialTick().getGameTimeDeltaPartialTick(false);

@@ -2,7 +2,9 @@ package com.stardew.craft.block.utility.totem;
 
 import com.stardew.craft.blockentity.TotemPoleBlockEntity;
 import com.stardew.craft.block.utility.MapUtilityStaticBlock;
+import com.stardew.craft.core.FarmAreaResolver;
 import com.stardew.craft.core.ModDimensions;
+import com.stardew.craft.farm.FarmInstanceAllocator;
 import com.stardew.craft.network.payload.OpenTotemNamingScreenPayload;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -244,6 +246,11 @@ public class TotemPoleBlock extends MapUtilityStaticBlock implements EntityBlock
     private boolean canPlaceTotemHere(Level level, BlockPos pos) {
         if (level.dimension() != ModDimensions.STARDEW_VALLEY) {
             return false;
+        }
+        if (totemType == TotemType.FARM && FarmInstanceAllocator.getSlotIndexAt(pos) >= 0) {
+            if (level.isClientSide) return true;
+            var farm = FarmAreaResolver.getFarmAt(pos);
+            return farm != null && farm.containsColumn(pos);
         }
         PlacementBounds bounds = getPlacementBounds();
         return bounds != null && bounds.contains(pos);

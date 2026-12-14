@@ -5,7 +5,7 @@
     "type": "enter_area",
     "location": "haleyhouse",
     "area_min": [-11, 23, 16],
-    "area_max": [14, 29, 42],
+    "area_max": [14, 29, 44],
     "on_entry": true
   },
   "preconditions": [
@@ -15,7 +15,7 @@
       "type": "npc_present",
       "npc": "haley",
       "area_min": [-11, 23, 16],
-      "area_max": [14, 29, 42]
+      "area_max": [14, 29, 44]
     }
   ],
   "skippable": true,

@@ -1,0 +1,18 @@
+{
+  "format": 1,
+  "priority": 100,
+  "source": {
+    "vanilla_version": "1.6",
+    "map": "Town",
+    "tile_action": "Bookseller (109,26) and (110,26)",
+    "code": "StardewValley.GameLocation.performAction"
+  },
+  "trigger": {
+    "dimension": "stardewcraft:stardew_valley",
+    "boxes": [{ "min": [131, 67, -51], "max": [132, 68, -50] }],
+    "blocks": ["stardewcraft:bookseller_stall"]
+  },
+  "branches": [
+    { "id": "ask_bookseller", "action": { "type": "stardewcraft:bookseller_counter", "data": {} } }
+  ]
+}

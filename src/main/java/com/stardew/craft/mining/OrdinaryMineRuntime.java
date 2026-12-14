@@ -653,8 +653,27 @@ public final class OrdinaryMineRuntime {
                 if(main!=null && progress.cacheEmpty(cacheKey(floor,main))) level.setBlock(p,s.setValue(MineCoalBackpackBlock.OPEN,true),2);
             }
         }
-        for(var cart:level.getEntitiesOfClass(com.stardew.craft.entity.minecart.CoalMinecartEntity.class,new AABB(net.minecraft.world.phys.Vec3.atLowerCornerOf(origin),net.minecraft.world.phys.Vec3.atLowerCornerOf(origin.offset(layout.size)))))
+        var data=MineFloorDataManager.get(level).getFloorData(floor);
+        for(var cart:level.getEntitiesOfClass(com.stardew.craft.entity.minecart.CoalMinecartEntity.class,new AABB(net.minecraft.world.phys.Vec3.atLowerCornerOf(origin),net.minecraft.world.phys.Vec3.atLowerCornerOf(origin.offset(layout.size))))) {
+            if(data!=null) cart.setMineGeneration(data.generationId());
             if(progress.cacheEmpty(cacheKey(floor,cart.blockPosition()))) cart.setLoaded(false);
+        }
+    }
+    /**
+     * A rebuild discards only loaded entities. A cart saved with the floor's chunks loads afterwards
+     * and would sit on the new cart, swallowing clicks, so carts of an older build stay out.
+     */
+    public static boolean staleCoalCart(ServerLevel level,com.stardew.craft.entity.minecart.CoalMinecartEntity cart) {
+        if(cart.mineGeneration()==null)
+            return !level.getEntitiesOfClass(com.stardew.craft.entity.minecart.CoalMinecartEntity.class,cart.getBoundingBox(),
+                    other->other!=cart && other.blockPosition().equals(cart.blockPosition())).isEmpty();
+        var data=MineFloorDataManager.get(level).getFloorData(MineFloorAddress.at(cart.blockPosition()));
+        return data==null || !cart.mineGeneration().equals(data.generationId());
+    }
+    @SubscribeEvent public static void coalCartLoaded(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) {
+        if(event.loadedFromDisk() && event.getLevel() instanceof ServerLevel level && level.dimension()==ModMiningDimensions.STARDEW_MINING
+                && event.getEntity() instanceof com.stardew.craft.entity.minecart.CoalMinecartEntity cart && staleCoalCart(level,cart))
+            event.setCanceled(true);
     }
     @SubscribeEvent public static void tick(LevelTickEvent.Post event) {
         if(!(event.getLevel() instanceof ServerLevel level) || level.dimension()!=ModMiningDimensions.STARDEW_MINING || level.getGameTime()%20!=0) return;

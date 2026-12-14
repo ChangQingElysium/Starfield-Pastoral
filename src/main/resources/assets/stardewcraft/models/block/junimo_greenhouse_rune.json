@@ -1,12 +1,258 @@
 {
-  "parent": "minecraft:block/cube",
+  "parent": "minecraft:block/block",
   "textures": {
-    "up":       "stardewcraft:block/junimo_greenhouse_rune_top",
-    "down":     "stardewcraft:block/junimo_greenhouse_rune_bottom",
-    "north":    "stardewcraft:block/junimo_greenhouse_rune_side1",
-    "east":     "stardewcraft:block/junimo_greenhouse_rune_side2",
-    "south":    "stardewcraft:block/junimo_greenhouse_rune_side3",
-    "west":     "stardewcraft:block/junimo_greenhouse_rune_side4",
-    "particle": "stardewcraft:block/junimo_greenhouse_rune_top"
-  }
+    "rune": "stardewcraft:block/junimo_greenhouse_rune",
+    "particle": "stardewcraft:block/junimo_greenhouse_rune_particle"
+  },
+  "elements": [
+    {
+      "name": "foot",
+      "from": [
+        2,
+        0,
+        2
+      ],
+      "to": [
+        14,
+        2,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.125,
+            0.125,
+            1.625,
+            0.375
+          ],
+          "texture": "#rune"
+        },
+        "east": {
+          "uv": [
+            1.75,
+            0.125,
+            3.25,
+            0.375
+          ],
+          "texture": "#rune"
+        },
+        "south": {
+          "uv": [
+            3.375,
+            0.125,
+            4.875,
+            0.375
+          ],
+          "texture": "#rune"
+        },
+        "west": {
+          "uv": [
+            5.0,
+            0.125,
+            6.5,
+            0.375
+          ],
+          "texture": "#rune"
+        },
+        "up": {
+          "uv": [
+            6.625,
+            0.125,
+            8.125,
+            1.625
+          ],
+          "texture": "#rune"
+        },
+        "down": {
+          "uv": [
+            8.25,
+            0.125,
+            9.75,
+            1.625
+          ],
+          "texture": "#rune"
+        }
+      }
+    },
+    {
+      "name": "seal",
+      "from": [
+        2.5,
+        2,
+        2.5
+      ],
+      "to": [
+        13.5,
+        8,
+        13.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            9.875,
+            0.125,
+            11.25,
+            0.875
+          ],
+          "texture": "#rune"
+        },
+        "east": {
+          "uv": [
+            11.375,
+            0.125,
+            12.75,
+            0.875
+          ],
+          "texture": "#rune"
+        },
+        "south": {
+          "uv": [
+            12.875,
+            0.125,
+            14.25,
+            0.875
+          ],
+          "texture": "#rune"
+        },
+        "west": {
+          "uv": [
+            14.375,
+            0.125,
+            15.75,
+            0.875
+          ],
+          "texture": "#rune"
+        }
+      }
+    },
+    {
+      "name": "table",
+      "from": [
+        1,
+        8,
+        1
+      ],
+      "to": [
+        15,
+        10,
+        15
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.125,
+            1.75,
+            1.875,
+            2.0
+          ],
+          "texture": "#rune"
+        },
+        "east": {
+          "uv": [
+            2.0,
+            1.75,
+            3.75,
+            2.0
+          ],
+          "texture": "#rune"
+        },
+        "south": {
+          "uv": [
+            3.875,
+            1.75,
+            5.625,
+            2.0
+          ],
+          "texture": "#rune"
+        },
+        "west": {
+          "uv": [
+            5.75,
+            1.75,
+            7.5,
+            2.0
+          ],
+          "texture": "#rune"
+        },
+        "up": {
+          "uv": [
+            7.625,
+            1.75,
+            9.375,
+            3.5
+          ],
+          "texture": "#rune"
+        },
+        "down": {
+          "uv": [
+            9.5,
+            1.75,
+            11.25,
+            3.5
+          ],
+          "texture": "#rune"
+        }
+      }
+    },
+    {
+      "name": "stone_eye",
+      "from": [
+        5,
+        10,
+        5
+      ],
+      "to": [
+        11,
+        11,
+        11
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.375,
+            1.75,
+            12.125,
+            1.875
+          ],
+          "texture": "#rune"
+        },
+        "east": {
+          "uv": [
+            12.25,
+            1.75,
+            13.0,
+            1.875
+          ],
+          "texture": "#rune"
+        },
+        "south": {
+          "uv": [
+            13.125,
+            1.75,
+            13.875,
+            1.875
+          ],
+          "texture": "#rune"
+        },
+        "west": {
+          "uv": [
+            14.0,
+            1.75,
+            14.75,
+            1.875
+          ],
+          "texture": "#rune"
+        },
+        "up": {
+          "uv": [
+            14.875,
+            1.75,
+            15.625,
+            2.5
+          ],
+          "texture": "#rune"
+        }
+      }
+    }
+  ]
 }

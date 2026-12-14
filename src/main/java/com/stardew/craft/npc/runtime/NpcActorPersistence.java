@@ -26,7 +26,7 @@ public final class NpcActorPersistence {
     public static void capture(StardewNpcEntity npc) {
         if (!(npc.level() instanceof ServerLevel level) || npc.isRemoved() || !npc.isAlive()
                 || npc.getTags().contains(com.stardew.craft.auction.AuctionService.AUCTION_HOST_TAG)
-                || !npc.onGround() || npc.isInWaterOrBubble() || npc.isPassenger()
+                || npc.isIslandStandIn() || !npc.onGround() || npc.isInWaterOrBubble() || npc.isPassenger()
                 || com.stardew.craft.festival.FestivalNpcController.controlsNpc(npc.getNpcId())) return;
         var data=NpcRuntimeDataManager.get(level);
         if (data.getOrCreate(npc.getNpcId()).rememberPosition(new NpcRuntimeState.ActualPosition(

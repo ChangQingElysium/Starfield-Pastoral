@@ -15,7 +15,7 @@
     "area_max": [
       14,
       29,
-      42
+      44
     ]
   },
   "preconditions": [
@@ -39,7 +39,7 @@
       "area_max": [
         14,
         29,
-        42
+        44
       ]
     }
   ],
@@ -122,12 +122,12 @@
     {"cmd": "pause", "ticks": 60},
     {"cmd": "emily_dream", "phase": "leave"},
     {"cmd": "stop_music"},
-    {"cmd": "warp", "actor": "emily", "x": 10.5, "y": 24, "z": 23.7},
+    {"cmd": "warp", "actor": "emily", "x": 9.95, "y": 24, "z": 24.02},
     {"cmd": "face_actor", "actor": "emily", "yaw": 90},
     {"cmd": "camera", "x": 7.9, "y": 24.21, "z": 26.5, "yaw": -145, "pitch": 16, "ticks": 0},
     {"cmd": "fade", "mode": "in", "ticks": 55},
     {"cmd": "pause", "ticks": 60},
-    {"cmd": "move_actor", "actor": "emily", "x": 8.45, "y": 24, "z": 23.7, "ticks": 20, "relative": false},
+    {"cmd": "move_actor", "actor": "emily", "x": 8.45, "y": 24, "z": 24.02, "ticks": 20, "relative": false},
     {"cmd": "simultaneous", "commands": [{"cmd": "move_actor", "actor": "emily", "x": 8.45, "y": 24, "z": 26.25, "ticks": 36, "relative": false}, {"cmd": "camera", "x": 8.12, "y": 24.64, "z": 27.4, "yaw": -165, "pitch": 35, "ticks": 36}]},
     {"cmd": "face_actor", "actor": "emily", "yaw": 0},
     {"cmd": "pause", "ticks": 40},

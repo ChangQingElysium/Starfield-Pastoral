@@ -3,173 +3,171 @@ package com.stardew.craft.manager;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.utility.JunimoGreenhouseRuneBlock;
 import com.stardew.craft.farming.SeasonLocationRules;
+import com.stardew.craft.time.StardewTimeManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.GlobalPos;
 import net.minecraft.core.HolderLookup;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.NbtUtils;
 import net.minecraft.nbt.Tag;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.server.TickTask;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.saveddata.SavedData;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.event.level.ChunkEvent;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashMap;
-import java.util.List;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * 管理所有已放置的祝尼魔温室符文。
- * <p>
- * 每个符文记录放置时的季节。换季时，前一个季节放置的所有符文将自动移除。
- * 符文周围 7×7（水平±3, 垂直±2）范围内的作物免受季节限制。
- */
-@SuppressWarnings("null")
+@EventBusSubscriber(modid = StardewCraft.MODID)
 public class JunimoGreenhouseRuneManager extends SavedData {
-
     private static final String DATA_NAME = "stardew_junimo_greenhouse_rune";
     private static final int HORIZONTAL_RANGE = 3;
     private static final int VERTICAL_RANGE = 2;
+    private final Map<GlobalPos, Integer> runes = new HashMap<>();
+    // Old saves recorded no dimension. Only a matching physical rune can claim an old record.
+    private final Map<BlockPos, Integer> legacy = new HashMap<>();
+    private static boolean seasonRuleRegistered;
 
-    /** pos → 放置时的季节 (0=春 1=夏 2=秋 3=冬) */
-    private final Map<BlockPos, Integer> runes = new HashMap<>();
-
-    // ─── 符文增删 ───────────────────────────────────────────────
-
-    public void addRune(BlockPos pos, int season) {
-        runes.put(pos.immutable(), season);
+    public void addRune(ServerLevel level, BlockPos pos, int season) {
+        runes.put(GlobalPos.of(level.dimension(), pos.immutable()), season);
         setDirty();
     }
 
-    public void removeRune(BlockPos pos) {
-        if (runes.remove(pos) != null) {
-            setDirty();
-        }
+    public void removeRune(ServerLevel level, BlockPos pos) {
+        if (runes.remove(GlobalPos.of(level.dimension(), pos)) != null) setDirty();
     }
 
-    // ─── 范围查询 ───────────────────────────────────────────────
-
-    /**
-     * 服务端：检查 pos 是否在任意符文的保护范围内。
-     */
-    private boolean isInRangeInternal(BlockPos pos) {
-        for (BlockPos runePos : runes.keySet()) {
-            if (Math.abs(pos.getX() - runePos.getX()) <= HORIZONTAL_RANGE
-                    && Math.abs(pos.getY() - runePos.getY()) <= VERTICAL_RANGE
-                    && Math.abs(pos.getZ() - runePos.getZ()) <= HORIZONTAL_RANGE) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * 通用入口——服务端走 SavedData，客户端扫描方块。
-     */
     public static boolean isInRuneRange(Level level, BlockPos pos) {
-        if (level instanceof ServerLevel serverLevel) {
-            return get(serverLevel).isInRangeInternal(pos);
-        }
-        // 客户端回退：在范围内扫描是否存在符文方块
-        return scanForRuneNearby(level, pos);
-    }
-
-    private static boolean scanForRuneNearby(Level level, BlockPos pos) {
-        for (int dx = -HORIZONTAL_RANGE; dx <= HORIZONTAL_RANGE; dx++) {
-            for (int dy = -VERTICAL_RANGE; dy <= VERTICAL_RANGE; dy++) {
-                for (int dz = -HORIZONTAL_RANGE; dz <= HORIZONTAL_RANGE; dz++) {
-                    BlockPos check = pos.offset(dx, dy, dz);
-                    if (level.isLoaded(check)
-                            && level.getBlockState(check).getBlock() instanceof JunimoGreenhouseRuneBlock) {
-                        return true;
-                    }
-                }
+        if (level instanceof ServerLevel server) {
+            for (var rune : get(server).runes.keySet()) {
+                if (rune.dimension().equals(level.dimension()) && isNearby(rune.pos(), pos)
+                        && (!level.hasChunkAt(rune.pos()) || isRune(level.getBlockState(rune.pos())))) return true;
             }
+            return false;
+        }
+        for (var cell : BlockPos.betweenClosed(pos.offset(-HORIZONTAL_RANGE, -VERTICAL_RANGE, -HORIZONTAL_RANGE),
+                pos.offset(HORIZONTAL_RANGE, VERTICAL_RANGE, HORIZONTAL_RANGE))) {
+            if (level.isLoaded(cell) && isRune(level.getBlockState(cell))) return true;
         }
         return false;
+    }
+
+    private static boolean isNearby(BlockPos rune, BlockPos pos) {
+        return Math.abs(pos.getX() - rune.getX()) <= HORIZONTAL_RANGE
+                && Math.abs(pos.getZ() - rune.getZ()) <= HORIZONTAL_RANGE
+                && Math.abs(pos.getY() - rune.getY()) <= VERTICAL_RANGE;
+    }
+
+    private static boolean isRune(BlockState state) {
+        return state.getBlock() instanceof JunimoGreenhouseRuneBlock;
     }
 
     public Set<BlockPos> getAllRunePositions() {
-        return Collections.unmodifiableSet(runes.keySet());
+        var positions = new HashSet<>(legacy.keySet());
+        runes.keySet().forEach(rune -> positions.add(rune.pos()));
+        return Set.copyOf(positions);
     }
 
-    // ─── 换季清除 ───────────────────────────────────────────────
-
-    /**
-     * 换季时调用。移除所有上一季放置的符文并清除世界中的方块。
-     */
+    /** End protection everywhere before growing crops. Sleeping chunks lose the physical rune on load. */
     public void removeExpiredRunes(ServerLevel level, int currentSeason) {
-        List<BlockPos> toRemove = new ArrayList<>();
-        for (var entry : runes.entrySet()) {
-            if (entry.getValue() != currentSeason) {
-                toRemove.add(entry.getKey());
+        if (legacy.values().removeIf(season -> season != currentSeason)) setDirty();
+        var expired = new ArrayList<GlobalPos>();
+        runes.forEach((pos, season) -> { if (season != currentSeason) expired.add(pos); });
+        for (var rune : expired) {
+            runes.remove(rune);
+            var world = level.getServer().getLevel(rune.dimension());
+            if (world != null && world.hasChunkAt(rune.pos()) && isRune(world.getBlockState(rune.pos()))) {
+                world.removeBlock(rune.pos(), false);
             }
         }
-        for (BlockPos pos : toRemove) {
-            if (level.isLoaded(pos)) {
-                level.removeBlock(pos, false);
-            }
-            runes.remove(pos);
-        }
-        if (!toRemove.isEmpty()) {
-            setDirty();
-            StardewCraft.LOGGER.info("[RUNE] Removed {} expired greenhouse runes on season change", toRemove.size());
+        if (!expired.isEmpty()) setDirty();
+    }
+
+    @SubscribeEvent
+    public static void onChunkLoad(ChunkEvent.Load event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || !(event.getChunk() instanceof LevelChunk chunk)) return;
+        var sections = chunk.getSections();
+        for (int i = 0; i < sections.length; i++) {
+            if (!sections[i].maybeHas(JunimoGreenhouseRuneManager::isRune)) continue;
+            int section = i;
+            level.getServer().tell(new TickTask(level.getServer().getTickCount() + 1, () -> {
+                if (level.getChunkSource().getChunkNow(chunk.getPos().x, chunk.getPos().z) == chunk) {
+                    get(level).reconcileSection(level, chunk, section, StardewTimeManager.get().getCurrentSeason());
+                }
+            }));
         }
     }
 
-    // ─── 季节豁免规则注册 ───────────────────────────────────────
-
-    private static boolean seasonRuleRegistered = false;
+    private void reconcileSection(ServerLevel level, LevelChunk chunk, int index, int currentSeason) {
+        var section = chunk.getSections()[index];
+        int baseY = chunk.getMinBuildHeight() + index * 16;
+        for (int x = 0; x < 16; x++) for (int y = 0; y < 16; y++) for (int z = 0; z < 16; z++) {
+            if (!isRune(section.getBlockState(x, y, z))) continue;
+            var pos = new BlockPos(chunk.getPos().getMinBlockX() + x, baseY + y, chunk.getPos().getMinBlockZ() + z);
+            var key = GlobalPos.of(level.dimension(), pos);
+            Integer savedSeason = runes.get(key);
+            if (savedSeason == null) savedSeason = legacy.get(pos);
+            if (savedSeason == null || savedSeason != currentSeason) level.removeBlock(pos, false);
+            else if (!runes.containsKey(key)) addRune(level, pos, savedSeason);
+        }
+    }
 
     public static void registerSeasonRule() {
         if (seasonRuleRegistered) return;
         SeasonLocationRules.registerIgnoreSeasonsRule(JunimoGreenhouseRuneManager::isInRuneRange);
         seasonRuleRegistered = true;
-        StardewCraft.LOGGER.info("[RUNE] Greenhouse rune season immunity rule registered");
     }
-
-    // ─── 序列化 ─────────────────────────────────────────────────
 
     @Override
     public CompoundTag save(CompoundTag tag, HolderLookup.Provider provider) {
         ListTag list = new ListTag();
-        for (var entry : runes.entrySet()) {
-            CompoundTag runeTag = new CompoundTag();
-            runeTag.put("Pos", NbtUtils.writeBlockPos(entry.getKey()));
-            runeTag.putInt("Season", entry.getValue());
-            list.add(runeTag);
-        }
+        runes.forEach((pos, season) -> {
+            var entry = entry(pos.pos(), season);
+            entry.putString("Dimension", pos.dimension().location().toString());
+            list.add(entry);
+        });
+        legacy.forEach((pos, season) -> list.add(entry(pos, season)));
         tag.put("Runes", list);
         return tag;
     }
 
+    private static CompoundTag entry(BlockPos pos, int season) {
+        var tag = new CompoundTag();
+        tag.put("Pos", NbtUtils.writeBlockPos(pos));
+        tag.putInt("Season", season);
+        return tag;
+    }
+
     public static JunimoGreenhouseRuneManager load(CompoundTag tag, HolderLookup.Provider provider) {
-        JunimoGreenhouseRuneManager manager = new JunimoGreenhouseRuneManager();
-        if (tag.contains("Runes", Tag.TAG_LIST)) {
-            ListTag list = tag.getList("Runes", Tag.TAG_COMPOUND);
-            for (int i = 0; i < list.size(); i++) {
-                CompoundTag runeTag = list.getCompound(i);
-                BlockPos pos = NbtUtils.readBlockPos(runeTag, "Pos").orElse(BlockPos.ZERO);
-                int season = runeTag.getInt("Season");
-                manager.runes.put(pos, season);
+        var manager = new JunimoGreenhouseRuneManager();
+        for (var raw : tag.getList("Runes", Tag.TAG_COMPOUND)) {
+            var entry = (CompoundTag) raw;
+            var pos = NbtUtils.readBlockPos(entry, "Pos");
+            if (pos.isEmpty() || !entry.contains("Season", Tag.TAG_INT)) continue;
+            int season = entry.getInt("Season");
+            if (!entry.contains("Dimension")) manager.legacy.put(pos.get(), season);
+            else {
+                var id = ResourceLocation.tryParse(entry.getString("Dimension"));
+                if (id != null) manager.runes.put(GlobalPos.of(ResourceKey.create(Registries.DIMENSION, id), pos.get()), season);
             }
         }
         return manager;
     }
 
-    // ─── 单例获取 ───────────────────────────────────────────────
-
     public static JunimoGreenhouseRuneManager get(ServerLevel level) {
-        ServerLevel overworld = level.getServer().overworld();
-        return overworld.getDataStorage().computeIfAbsent(
-                new SavedData.Factory<>(
-                        JunimoGreenhouseRuneManager::new,
-                        JunimoGreenhouseRuneManager::load,
-                        null
-                ),
-                DATA_NAME
-        );
+        return level.getServer().overworld().getDataStorage().computeIfAbsent(
+                new SavedData.Factory<>(JunimoGreenhouseRuneManager::new, JunimoGreenhouseRuneManager::load, null), DATA_NAME);
     }
 }

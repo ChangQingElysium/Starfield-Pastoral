@@ -87,7 +87,9 @@ public class GeodeCrusherBlockEntity extends TimedProductionBlockEntity implemen
         }
 
         ServerPlayer serverPlayer = player instanceof ServerPlayer sp ? sp : null;
-        ItemStack output = GeodeLootService.getTreasureForGeodeCrusher(stack, serverPlayer);
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return false;
+        java.util.UUID farmer = serverPlayer != null ? serverPlayer.getUUID() : machineOwner(server);
+        ItemStack output = GeodeLootService.getTreasureForGeodeCrusher(stack, server, farmer, serverPlayer);
         if (output.isEmpty()) {
             return false;
         }
@@ -98,8 +100,17 @@ public class GeodeCrusherBlockEntity extends TimedProductionBlockEntity implemen
         if (plan.isEmpty()) {
             return false;
         }
+        GeodeLootService.recordGeodeCrushed(farmer, stack);
         startWork(stack, plan.get(), player);
         return true;
+    }
+
+    /** Hoppers load for the farm the crusher stands on. */
+    @Nullable
+    private java.util.UUID machineOwner(net.minecraft.server.level.ServerLevel server) {
+        var farm = com.stardew.craft.farm.SlimeIncubation.hostFarm(server, worldPosition);
+        if (farm == null) farm = com.stardew.craft.core.FarmAreaResolver.getFarmAt(worldPosition);
+        return farm == null ? null : farm.getOwnerUUID();
     }
 
     private void startWork(
@@ -142,7 +153,9 @@ public class GeodeCrusherBlockEntity extends TimedProductionBlockEntity implemen
         if (!GeodeLootService.isGeodeCrusherInput(stack)) {
             return stack;
         }
-        ItemStack output = GeodeLootService.getTreasureForGeodeCrusher(stack, null);
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return stack;
+        java.util.UUID farmer = machineOwner(server);
+        ItemStack output = GeodeLootService.getTreasureForGeodeCrusher(stack, server, farmer, null);
         if (output.isEmpty()) {
             return stack;
         }
@@ -156,6 +169,7 @@ public class GeodeCrusherBlockEntity extends TimedProductionBlockEntity implemen
             return stack;
         }
         ItemStack inputCopy = stack.copy();
+        GeodeLootService.recordGeodeCrushed(farmer, inputCopy);
         startWork(inputCopy, plan.get(), null);
         return AutomationStackHelper.remainderAfterInsert(stack, 1);
     }

@@ -1,5 +1,7 @@
 # 原版图块与场景资产对应
 
+室内重置从[室内重置方法与莉亚小屋、柳巷二号实例](interior-remodel.md)进入。先核原图拼件和游戏现场，再按房间绑定三维位置与交互。
+
 这是星露谷对照账本的地图入口。同一件东西的不同画法可以引用同一个对象；同一图块在不同场景的用途可以分别登记。
 
 随包目录包含手工核实的拼件和从既有制作表导出的对应。`authoring` 表示有制作母本，`runtime_asset` 表示有正式资源。本机扫描生成核对表，记录各地图用格和具体缺口。[共享目录](../../src/main/resources/data/stardewcraft/source_tiles/catalog.json) · [查询脚本](../../tools/parity/query_source_tiles.py) · [本机核对表](map-tile-audit.md)

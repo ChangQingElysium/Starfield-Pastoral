@@ -100,8 +100,18 @@ public final class IslandInstanceSlots extends SavedData {
         var room = VolcanoFloorRooms.at(local);
         if (room != null || VolcanoPassages.inside(local, VolcanoPassages.ZERO)) {
             if (!north || !VolcanoPassages.canOccupyFloor(level, at, room)) exit = NorthTurtlePassage.SOUTH_EXIT;
+        } else if (FieldOffice.indoors(local)) {
+            // Same gates as the valley guard in VolcanoPassages.guardDestination.
+            if (!north) exit = NorthTurtlePassage.SOUTH_EXIT;
+        } else if (ProfessorCave.indoors(local)) {
+            boolean dug = IslandParrotWorks.DIG_SITE.completed(host);
+            if (!north || !dug || !ProfessorCave.open(host)) exit = north && dug ? ProfessorCave.ROCK.south(3) : NorthTurtlePassage.SOUTH_EXIT;
         } else if (!north && NorthTurtlePassage.obstructed(feet)) exit = NorthTurtlePassage.SOUTH_EXIT;
         else if (!west && WestTurtlePassage.lockedFootprint(feet)) exit = WestTurtlePassage.FEET.east(4);
+        // A closed Qi walnut room copy, like the valley guard (the distance test keeps the region lookup local).
+        else if (local.closerThan(QiWalnutRoom.INSIDE_DOOR, 48) && QiWalnutRoom.inRoom(level, at)
+                && QiWalnutRoom.closedReason(level, at) != null)
+            exit = west ? QiWalnutRoom.OUTSIDE_SAFE : NorthTurtlePassage.SOUTH_EXIT;
         else if (!IslandParrotWorks.RESORT.completed(host) && SoutheastBeachPassage.lockedFootprint(feet))
             exit = WillyDockLanding.FEET;
         else if (!IslandParrotWorks.DIG_SITE.completed(host) && NorthDigSiteBridge.locked(feet))

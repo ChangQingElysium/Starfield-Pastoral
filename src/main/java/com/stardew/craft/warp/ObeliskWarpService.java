@@ -38,6 +38,8 @@ public final class ObeliskWarpService {
     private static final int START_FADE_AT = 20;
     private static final int FADE_TICKS = 10;
     private static final int WARP_AT = START_FADE_AT + FADE_TICKS;
+    private static final net.minecraft.server.level.TicketType<java.util.UUID> ISLAND_ARRIVAL =
+            net.minecraft.server.level.TicketType.create("stardewcraft:island_obelisk_arrival", java.util.UUID::compareTo, WARP_AT + 20);
 
     private ObeliskWarpService() {
     }
@@ -47,8 +49,15 @@ public final class ObeliskWarpService {
             return false;
         }
         if (kind == WizardBuildingKind.ISLAND_OBELISK) {
-            return GingerIslandArrivalService.prepare(player,
-                    destination -> beginSequence(player, kind.ordinal(), destination));
+            return GingerIslandArrivalService.prepare(player, destination -> {
+                if (!beginSequence(player, kind.ordinal(), destination)) return;
+                // The landing and its marker must stay loaded through the fade and final safety check.
+                var chunks = destination.level(player.server).getChunkSource();
+                var arrival = new net.minecraft.world.level.ChunkPos(destination.feet());
+                var marker = new net.minecraft.world.level.ChunkPos(destination.feet().north());
+                chunks.addRegionTicket(ISLAND_ARRIVAL, arrival, 0, player.getUUID());
+                if (!marker.equals(arrival)) chunks.addRegionTicket(ISLAND_ARRIVAL, marker, 0, player.getUUID());
+            });
         }
         if (destination(kind) == null) {
             return false;
@@ -215,6 +224,7 @@ public final class ObeliskWarpService {
                         dimension, BlockPos.of(tag.getLong("feet")), tag.getUUID("farm"), location);
                 if (GingerIslandArrivalService.isUsable(player, island)) {
                     ModTeleport.to(player, island.level(player.server), island.feet(), player.getYRot(), player.getXRot());
+                    GingerIslandArrivalService.recordVisit(player, island);
                 } else GingerIslandArrivalService.unavailable(player);
             } catch (IllegalArgumentException invalid) {
                 GingerIslandArrivalService.unavailable(player);

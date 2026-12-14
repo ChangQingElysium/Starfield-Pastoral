@@ -330,9 +330,24 @@ public final class BlacksmithService {
     public static void onNewDay(ServerPlayer player) {
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
         if (data.getDaysLeftForToolUpgrade() > 0) {
-            data.setDaysLeftForToolUpgrade(data.getDaysLeftForToolUpgrade() - 1);
+            int today = com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay();
+            // Clint works on calendar days: nights slept offline count too.
+            int elapsed = Math.max(1, data.getToolUpgradeCountedDay() > 0 ? today - data.getToolUpgradeCountedDay() : 1);
+            data.setDaysLeftForToolUpgrade(Math.max(0, data.getDaysLeftForToolUpgrade() - elapsed), today);
             PlayerDataManager.get().setDirty();
         }
+    }
+
+    /** On login, counts the calendar days that passed while the farmer was offline. */
+    public static void catchUpOfflineDays(ServerPlayer player) {
+        catchUpOfflineDays(PlayerDataManager.getPlayerData(player), com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay());
+        PlayerDataManager.get().setDirty();
+    }
+
+    static void catchUpOfflineDays(PlayerStardewData data, int today) {
+        int counted = data.getToolUpgradeCountedDay();
+        if (data.getDaysLeftForToolUpgrade() <= 0 || counted <= 0 || today <= counted) return;
+        data.setDaysLeftForToolUpgrade(Math.max(0, data.getDaysLeftForToolUpgrade() - (today - counted)), today);
     }
 
     /**

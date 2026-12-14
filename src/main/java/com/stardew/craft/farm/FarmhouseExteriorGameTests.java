@@ -38,6 +38,11 @@ public class FarmhouseExteriorGameTests {
         var owner = UUID.randomUUID();
         var farm = registry.createFarm(owner, "Exterior test", "Workshop façades", FarmType.STANDARD);
         var chunks = java.util.Set.copyOf(FarmhouseExterior.siteChunks(farm));
+        // Earlier suites leave a long chunk-save queue behind every farm they created. Hold the site and load it
+        // with its entity-ticking ring now, so the wait below measures the exterior and not disk IO.
+        FarmhouseRenovation.prepareSite(level, chunks);
+        for (var chunk : chunks) for (int dx = -2; dx <= 2; dx++) for (int dz = -2; dz <= 2; dz++)
+            level.getChunk(chunk.x + dx, chunk.z + dz);
         h.startSequence().thenWaitUntil(() -> h.assertTrue(FarmhouseRenovation.prepareSite(level, chunks),
                 "Wait for saved occupants at the whole exterior")).thenExecute(() -> {
             h.assertTrue(StructureLoader.loadAndPlaceFarmSchematicWithResult(level,
@@ -62,6 +67,14 @@ public class FarmhouseExteriorGameTests {
             h.assertTrue(stockShed.is(Blocks.CAMPFIRE) && level.isEmptyBlock(gapInWall),
                     "The starter wood pile occupies part of the future wall");
             h.assertTrue(FarmhouseExterior.update(level, farm, 0, 1, true), "Install authored stage one");
+            assertCompleteExterior(h, level, door, 1);
+            BuildingProtection.internal(() -> {
+                level.setBlock(door.offset(-7,2,-6), com.stardew.craft.block.ModBlocks.WOOD_BUNDLE.get().defaultBlockState(), 18);
+                level.setBlock(door.offset(-3,0,-5), Blocks.SPRUCE_STAIRS.defaultBlockState(), 18);
+                level.setBlock(door.offset(5,2,-1), Blocks.AIR.defaultBlockState(), 18);
+            });
+            h.assertTrue(FarmhouseExterior.restoreAuthoredExterior(level, farm, 1, 1), "Rebuild mixed first upgrade");
+            assertCompleteExterior(h, level, door, 1);
             h.assertTrue(level.isEmptyBlock(eastBrick) && level.getBlockState(rearBrick).is(Blocks.GRANITE)
                     && level.getBlockState(westWall).is(Blocks.BIRCH_PLANKS)
                     && level.getBlockState(door.offset(3, 7, -9)).is(Blocks.CAMPFIRE)
@@ -85,6 +98,7 @@ public class FarmhouseExteriorGameTests {
                     && !level.getBlockState(door.offset(3, 7, -9)).is(Blocks.CAMPFIRE)
                     && !level.isEmptyBlock(roofPocket) && drop.isAlive(),
                     "Stage two replaces the rear return and connects the roof without deleting the loose item");
+            assertCompleteExterior(h, level, door, 2);
             drop.discard();
 
             BuildingProtection.internal(() -> {
@@ -703,7 +717,8 @@ public class FarmhouseExteriorGameTests {
         return cabin.id();
     }
 
-    @GameTest(batch = "children_attend_the_town_festivals", timeoutTicks=4000,templateNamespace="stardewcraft_farmhouse_exterior",template="empty")
+    // Each visit lays its venue overlay a fixed batch per tick, after restoring the previous one.
+    @GameTest(batch = "children_attend_the_town_festivals", timeoutTicks=8000,templateNamespace="stardewcraft_farmhouse_exterior",template="empty")
     public static void childrenAttendTheTownFestivals(GameTestHelper helper) {
         com.stardew.craft.npc.runtime.FestivalHouseholdGameTests.seasonalVisits(helper);
     }
@@ -944,8 +959,14 @@ public class FarmhouseExteriorGameTests {
                         com.stardew.craft.player.PlayerDataManager.getPlayerData(player), 19) == (tier >= 2),
                         "Hunter's cap must unlock upon completion of the second paid upgrade");
                 var window = door.offset(tier == 1 ? -2 : -5, 9, 0);
-                helper.assertTrue(level.getBlockState(window).is(Blocks.LIGHT_BLUE_STAINED_GLASS_PANE)
-                        && !level.destroyBlock(window, false), "New upstairs window must exist and be protected");
+                // The reworked facades glaze the new bay with filled window templates.
+                var pane = level.getBlockState(window);
+                boolean glazed = java.util.stream.Stream.of(com.stardew.craft.templates.TemplateShape.WINDOW_FRAME,
+                                com.stardew.craft.templates.TemplateShape.WINDOW_TRANSOM)
+                        .anyMatch(shape -> pane.is(com.stardew.craft.templates.TemplateContent.TEMPLATE_BLOCKS.get(shape).get()))
+                        && pane.getOptionalValue(com.stardew.craft.templates.CompositeTemplateBlock.FILLED).orElse(false);
+                helper.assertTrue(glazed && !level.destroyBlock(window, false),
+                        "New upstairs window must exist and be protected: " + pane);
             }
             helper.assertTrue(PlayerStardewDataAPI.getMoney(player) == 75000, "Charge three orders once");
             var structure = inside.offset(1,0,4);
@@ -1416,4 +1437,23 @@ public class FarmhouseExteriorGameTests {
                 "Remember Shane's removed can");
     }
 
+
+    private static void assertCompleteExterior(GameTestHelper h, net.minecraft.server.level.ServerLevel level,
+                                               net.minecraft.core.BlockPos door, int tier) {
+        try (var stream = level.getServer().getResourceManager().open(net.minecraft.resources.ResourceLocation
+                .parse("stardewcraft:farmhouse/standard/exterior.nbt"))) {
+            var plan = net.minecraft.nbt.NbtIo.readCompressed(stream, net.minecraft.nbt.NbtAccounter.create(4L << 20));
+            var palette = plan.getList("palette", 10);
+            var cells = plan.getIntArray("cells");
+            h.assertTrue(cells.length >= 2700 * 6, "Exterior lost complete workshop footprint");
+            for (int i = 0; i < cells.length; i += 6) {
+                var pos = door.offset(cells[i], cells[i+1], cells[i+2]);
+                var name = palette.getCompound(cells[i+3+tier]).getCompound("state").getString("Name");
+                var actual = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(level.getBlockState(pos).getBlock());
+                h.assertTrue(actual.toString().equals(name), "Stage " + tier + " at " + pos.subtract(door) + " expected " + name + " found " + actual);
+            }
+        } catch (java.io.IOException ex) {
+            throw new IllegalStateException(ex);
+        }
+    }
 }

@@ -18,7 +18,7 @@ import javax.annotation.Nonnull;
 
 public final class UncertaintyStatueInstaller extends SavedData {
     private static final String DATA_NAME = "stardew_uncertainty_statue";
-    private static final int SITE_VERSION = 3;
+    private static final int SITE_VERSION = 4;
     private static final int FLAGS = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
     private static final BlockPos STATUE_POS = new BlockPos(4, 51, 57);
 
@@ -49,11 +49,11 @@ public final class UncertaintyStatueInstaller extends SavedData {
         }
 
         StardewCraft.LOGGER.info("[UNCERTAINTY_STATUE] Installing statue (version {} -> {})", placedVersion, SITE_VERSION);
-        if (placedVersion == 0) clearRequestedStrip(stardewLevel);
         if (!placeStatue(stardewLevel)) {
             StardewCraft.LOGGER.warn("[UNCERTAINTY_STATUE] New footprint is obstructed; migration will retry on next installation check");
             return;
         }
+        if (placedVersion == 0) clearOriginalRailEnds(stardewLevel);
         // v1 extended along X; v2 extended north. Keep any cell owned by the rotated statue.
         MapDecorStaticBlock.runWithDropsSuppressed(() -> {
             for (BlockPos oldColumn : new BlockPos[]{STATUE_POS.west(), STATUE_POS.east(), STATUE_POS.north()}) {
@@ -62,9 +62,8 @@ public final class UncertaintyStatueInstaller extends SavedData {
                     BlockState oldState = stardewLevel.getBlockState(oldCell);
                     if (oldState.is(ModBlocks.UNCERTAINTY_STATUE.get())
                             && oldState.getValue(MapDecorStaticBlock.PART) == MapDecorStaticBlock.Part.EXTENSION
-                            && !STATUE_POS.equals(((MapDecorStaticBlock) ModBlocks.UNCERTAINTY_STATUE.get())
-                                .findMainPos(stardewLevel, oldCell, oldState))) {
-                        stardewLevel.removeBlock(oldCell, false);
+                            && ((MapDecorStaticBlock) oldState.getBlock()).findMainPos(stardewLevel, oldCell, oldState) == null) {
+                        MapDecorStaticBlock.replaceStructureCell(stardewLevel, oldCell, Blocks.AIR.defaultBlockState(), FLAGS);
                     }
                 }
             }
@@ -73,18 +72,30 @@ public final class UncertaintyStatueInstaller extends SavedData {
         setDirty();
     }
 
-    private static void clearRequestedStrip(ServerLevel level) {
-        for (int x = 3; x <= 6; x++) {
-            level.setBlock(new BlockPos(x, 51, 57), Blocks.AIR.defaultBlockState(), FLAGS);
+    private static void clearOriginalRailEnds(ServerLevel level) {
+        // The shipped pregen leaves a polished-tuff rail end at each side of the two source cells.
+        for (var pos : new BlockPos[]{STATUE_POS.west(), STATUE_POS.east(2)}) {
+            if (level.getBlockState(pos).is(Blocks.POLISHED_TUFF_WALL)) {
+                level.setBlock(pos, Blocks.AIR.defaultBlockState(), FLAGS);
+            }
         }
     }
 
     private static boolean placeStatue(ServerLevel level) {
-        BlockState state = ModBlocks.UNCERTAINTY_STATUE.get().defaultBlockState()
-            .setValue(MapDecorStaticBlock.PART, MapDecorStaticBlock.Part.MAIN)
-            .setValue(MapDecorStaticBlock.FACING, Direction.SOUTH);
-        level.setBlock(STATUE_POS, state, FLAGS);
-        return ((MapDecorStaticBlock) ModBlocks.UNCERTAINTY_STATUE.get()).placeExtensions(level, STATUE_POS, state);
+        var statue = (MapDecorStaticBlock) ModBlocks.UNCERTAINTY_STATUE.get();
+        var state = statue.defaultBlockState().setValue(MapDecorStaticBlock.FACING, Direction.SOUTH);
+        var previous = level.getBlockState(STATUE_POS);
+        if (previous.is(statue) && previous.getValue(MapDecorStaticBlock.PART) != MapDecorStaticBlock.Part.MAIN) return false;
+        for (var pos : statue.placementPositions(STATUE_POS, Direction.SOUTH)) {
+            var existing = level.getBlockState(pos);
+            if (!existing.isAir() && !existing.is(statue)) return false;
+            if (!pos.equals(STATUE_POS) && existing.is(statue)
+                    && existing.getValue(MapDecorStaticBlock.PART) == MapDecorStaticBlock.Part.MAIN) return false;
+        }
+        if (!previous.equals(state) && !level.setBlock(STATUE_POS, state, FLAGS)) return false;
+        if (statue.placeExtensions(level, STATUE_POS, state)) return true;
+        if (!previous.equals(state)) MapDecorStaticBlock.replaceStructureCell(level, STATUE_POS, previous, FLAGS);
+        return false;
     }
 
     @Override

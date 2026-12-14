@@ -30,7 +30,7 @@ public final class CrystalVenomVisuals {
         ClientLevel next=Minecraft.getInstance().level;
         if(next!=level) {level=next;CASTS.clear();burstTick=Long.MIN_VALUE;CrystalDaggerLayerClientState.clear();WickedKrisPoisonClientState.clearAll();}
     }
-    public static void crystalBurst() {ensureLevel();if(level!=null) burstTick=level.getGameTime();}
+    public static void crystalBurst() {ensureLevel();if(level!=null) burstTick=level.getGameTime();CrystalDaggerVisuals.burst();}
     public static float burstAge(float partial) {return level==null||burstTick==Long.MIN_VALUE?-1:(float)(level.getGameTime()-burstTick)+partial;}
     public static void start(WeaponSkillAnimPayload p) {
         ensureLevel();var mc=Minecraft.getInstance();
@@ -68,7 +68,8 @@ public final class CrystalVenomVisuals {
             }
         }
         int rendered=0;
-        if(WickedKrisPoisonClientState.trackedTargetCount()>0) for(var entity:level.entitiesForRendering()) {
+        // The wicked kris draws its own poisoned targets now (WickedKrisVisuals); this old mark stays off
+        if(Boolean.FALSE.booleanValue() && WickedKrisPoisonClientState.trackedTargetCount()>0) for(var entity:level.entitiesForRendering()) {
             if(!(entity instanceof LivingEntity target)||!target.isAlive()||target.distanceToSqr(camera)>32*32) continue;
             var status=WickedKrisPoisonClientState.visualStatus(target.getUUID(),level.getGameTime());
             if(status==null) continue;

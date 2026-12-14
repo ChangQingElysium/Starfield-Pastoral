@@ -66,12 +66,32 @@ public final class NorthMarsupial extends Entity {
     }
 
     @SubscribeEvent public static void visit(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ModDimensions.STARDEW_VALLEY
-                || level.getGameTime() % 20 != 0 || !level.isPositionEntityTicking(DIG)) return;
-        var actor = (NorthMarsupial) level.getEntity(ACTOR);
-        var host = IslandWeather.host(level, DIG);
+        if (!(event.getLevel() instanceof ServerLevel level) || level.getGameTime() % 20 != 0) return;
+        if (level.dimension() == IslandInstanceSlots.DIMENSION) {
+            var seen = new java.util.HashSet<BlockPos>();
+            var sites = IslandInstanceSlots.get(level.getServer());
+            for (var player : level.players()) {
+                var at = player.blockPosition();
+                var offset = IslandInstanceSlots.translation(level, at);
+                // Slot 0 sits at a zero offset, so ownership (not the offset) identifies a site.
+                if (sites.owner(at).isEmpty() || !seen.add(offset)) continue;
+                var dig = DIG.offset(offset);
+                if (level.hasChunkAt(dig) && level.isPositionEntityTicking(dig)) visit(level, offset);
+            }
+            return;
+        }
+        if (level.dimension() != ModDimensions.STARDEW_VALLEY || !level.isPositionEntityTicking(DIG)) return;
+        visit(level, BlockPos.ZERO);
+    }
+
+    private static void visit(ServerLevel level, BlockPos offset) {
+        var dig = DIG.offset(offset);
+        var perch = PERCH.add(offset.getX(), offset.getY(), offset.getZ());
+        var host = IslandWeather.host(level, dig);
+        var actorId = actorId(level, host);
+        var actor = actorId == null ? null : (NorthMarsupial) level.getEntity(actorId);
         int today = StardewTimeManager.get().getAbsoluteDay();
-        if (!level.hasNearbyAlivePlayer(PERCH.x, PERCH.y, PERCH.z, 40) || host.isEmpty()) {
+        if (!level.hasNearbyAlivePlayer(perch.x, perch.y, perch.z, 40) || host.isEmpty()) {
             if (actor != null) actor.discard();
             return;
         }
@@ -83,32 +103,44 @@ public final class NorthMarsupial extends Entity {
         var nuts = GoldenWalnutData.get(level.getServer(), farm);
         if (actor != null && actor.entityData.get(TAKEOFF) >= 0) return;
         boolean visible = NorthTurtlePassage.open(nuts, level.getGameTime()) && (!nuts.isCollected(SOURCE)
-                || returnsAfterDig(level.getServer().overworld().getSeed(), today, WeatherManager.isRaining(level, DIG)));
-        if (visible && actor == null) spawn(level, farm);
+                || returnsAfterDig(level.getServer().overworld().getSeed(), today, WeatherManager.isRaining(level, dig)));
+        if (visible && actor == null) spawn(level, farm, offset);
         if (!visible && actor != null) actor.discard();
+    }
+
+    /** The authored copy keeps its fixed actor; every instance site gets one per owning farm. */
+    private static UUID actorId(ServerLevel level, java.util.Optional<UUID> farm) {
+        if (level.dimension() != IslandInstanceSlots.DIMENSION) return ACTOR;
+        return farm.map(id -> UUID.nameUUIDFromBytes((ACTOR + "/" + id).getBytes(java.nio.charset.StandardCharsets.UTF_8))).orElse(null);
     }
 
     static boolean returnsAfterDig(long worldSeed, int day, boolean raining) {
         return !raining && StardewDeterministicRandom.createFromDoubles(worldSeed, day, 978, 0, 0).nextDouble() < .1;
     }
 
-    private static NorthMarsupial spawn(ServerLevel level, UUID farm) {
+    private static NorthMarsupial spawn(ServerLevel level, UUID farm, BlockPos offset) {
         var actor = ModEntities.NORTH_MARSUPIAL.get().create(level);
         if (actor == null) return null;
-        actor.setUUID(ACTOR);
-        actor.setPos(PERCH);
+        actor.setUUID(actorId(level, java.util.Optional.of(farm)));
+        actor.setPos(PERCH.add(offset.getX(), offset.getY(), offset.getZ()));
         actor.day = StardewTimeManager.get().getAbsoluteDay();
         actor.farm = farm;
         return level.addFreshEntity(actor) ? actor : null;
     }
 
     static void startled(ServerLevel level, UUID farm) {
-        var actor = (NorthMarsupial) level.getEntity(ACTOR);
+        var offset = BlockPos.ZERO;
+        if (level.dimension() == IslandInstanceSlots.DIMENSION) {
+            var origin = IslandInstanceSlots.get(level.getServer()).origin(farm);
+            if (origin.isEmpty()) return;
+            offset = origin.get();
+        }
+        var actor = (NorthMarsupial) level.getEntity(actorId(level, java.util.Optional.of(farm)));
         if (actor != null && !farm.equals(actor.farm)) {
             actor.discard();
             actor = null;
         }
-        if (actor == null) actor = spawn(level, farm);
+        if (actor == null) actor = spawn(level, farm, offset);
         if (actor != null) actor.entityData.set(TAKEOFF, level.getGameTime() + 14);
     }
 

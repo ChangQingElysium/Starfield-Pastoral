@@ -197,8 +197,7 @@ public class StardewTimeHud {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.options.hideGui || mc.player.isSpectator()
                 || mc.screen instanceof StardewHudLayoutEditorScreen) return false;
-        boolean dimension = mc.level.dimension() == ModDimensions.STARDEW_VALLEY
-                || mc.level.dimension() == com.stardew.craft.core.ModMiningDimensions.STARDEW_MINING;
+        boolean dimension = ModDimensions.isStardewWorld(mc.level.dimension());
         return dimension && (!FestivalHudState.hidden() || FestivalCurrencyHudState.active() || isCasinoCurrencyActive());
     }
 
@@ -219,8 +218,7 @@ public class StardewTimeHud {
         }
         
         @SuppressWarnings("null")
-        boolean isStardewDimension = mc.level.dimension() == ModDimensions.STARDEW_VALLEY 
-            || mc.level.dimension() == com.stardew.craft.core.ModMiningDimensions.STARDEW_MINING;
+        boolean isStardewDimension = ModDimensions.isStardewWorld(mc.level.dimension());
         if (!isStardewDimension) {
             return;
         }

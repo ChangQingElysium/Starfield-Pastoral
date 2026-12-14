@@ -1,0 +1,20 @@
+{
+  "output": "stardewcraft:scarecrow_9",
+  "output_count": 1,
+  "big_craftable": true,
+  "ingredients": [
+    {
+      "item": "stardewcraft:wood_normal",
+      "count": 50
+    },
+    {
+      "item": "stardewcraft:iridium_ore",
+      "count": 1
+    },
+    {
+      "item": "stardewcraft:fiber",
+      "count": 40
+    }
+  ],
+  "legacy_unlock_condition": "null"
+}

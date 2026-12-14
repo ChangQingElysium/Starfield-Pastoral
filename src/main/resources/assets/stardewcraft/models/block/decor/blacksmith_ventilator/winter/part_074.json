@@ -1,0 +1,70 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "0": "stardewcraft:block/decor/blacksmith_ventilator/winter/ventilator_winter",
+    "particle": "stardewcraft:block/decor/blacksmith_ventilator/winter/iron_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        4,
+        8
+      ],
+      "to": [
+        9,
+        12,
+        9
+      ],
+      "faces": {
+        "south": {
+          "texture": "#0",
+          "uv": [
+            0.8125,
+            8.375,
+            0.9375,
+            8.875
+          ]
+        },
+        "east": {
+          "texture": "#0",
+          "uv": [
+            1.0,
+            8.375,
+            1.0625,
+            8.875
+          ]
+        },
+        "west": {
+          "texture": "#0",
+          "uv": [
+            1.125,
+            8.375,
+            1.1875,
+            8.875
+          ]
+        },
+        "up": {
+          "texture": "#0",
+          "uv": [
+            1.25,
+            8.375,
+            1.375,
+            8.4375
+          ]
+        },
+        "down": {
+          "texture": "#0",
+          "uv": [
+            1.4375,
+            8.375,
+            1.5625,
+            8.4375
+          ]
+        }
+      },
+      "shade": true
+    }
+  ]
+}

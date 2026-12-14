@@ -38,16 +38,20 @@ record ResortGuest(String home, String bed, String sleep, int facing, ChangingRo
     static ResortGuest of(String npcId) { return GUESTS.get(npcId); }
 
     boolean hasIslandAttire(ServerLevel level, String npcId) {
-        return room != null && (!"lewis".equals(npcId) || ResortVisitors.lewisHasIslandAttire(level));
+        return hasIslandAttire(level, npcId, null);
     }
 
-    String changingPoint(ServerLevel level, List<String> roster, String npcId) {
-        if (!hasIslandAttire(level, npcId)) return "";
+    boolean hasIslandAttire(ServerLevel level, String npcId, com.stardew.craft.farm.FarmInstance host) {
+        return room != null && (!"lewis".equals(npcId) || ResortVisitors.lewisHasIslandAttire(level, host));
+    }
+
+    String changingPoint(ServerLevel level, List<String> roster, String npcId, com.stardew.craft.farm.FarmInstance host) {
+        if (!hasIslandAttire(level, npcId, host)) return "";
         // The daily roster is persisted in draw order, so the stations survive a reload.
         boolean[] occupied = new boolean[ChangingRoom.STATIONS.size()];
         for (String visitor : roster) {
             var guest = of(visitor);
-            if (guest == null || guest.room != room || !guest.hasIslandAttire(level, visitor)) continue;
+            if (guest == null || guest.room != room || !guest.hasIslandAttire(level, visitor, host)) continue;
             int station = guest.preferredStation;
             if (occupied[station]) {
                 station = 0;

@@ -1,8 +1,5 @@
 {
-  "ambientocclusion": false,
-  "parent": "block/cube_all",
   "textures": {
-    "all": "stardewcraft:block/utility/trash_bin",
-    "particle": "stardewcraft:block/utility/trash_bin"
+    "particle": "stardewcraft:block/utility/town_trash_bin_particle"
   }
 }

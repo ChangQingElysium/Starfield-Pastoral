@@ -172,8 +172,7 @@ public class DimensionEventHandler {
         if (player == null) {
             return;
         }
-        if (player.level().dimension() != ModDimensions.STARDEW_VALLEY
-            && player.level().dimension() != ModMiningDimensions.STARDEW_MINING) {
+        if (!ModDimensions.isStardewWorld(player.level().dimension())) {
             return;
         }
         ServerLevel stardewLevel = player.server.getLevel(ModDimensions.STARDEW_VALLEY);
@@ -247,8 +246,7 @@ public class DimensionEventHandler {
         if (player == null) {
             return false;
         }
-        if (player.level().dimension() != ModDimensions.STARDEW_VALLEY
-            && player.level().dimension() != ModMiningDimensions.STARDEW_MINING) {
+        if (!ModDimensions.isStardewWorld(player.level().dimension())) {
             return false;
         }
         ServerLevel stardewLevel = player.server.getLevel(ModDimensions.STARDEW_VALLEY);
@@ -500,7 +498,7 @@ public class DimensionEventHandler {
         }
 
         // 星露谷维度和矿井维度都需要确保昼夜循环开启
-        if (ModDimensions.STARDEW_VALLEY.equals(event.getTo()) || ModMiningDimensions.STARDEW_MINING.equals(event.getTo())) {
+        if (ModDimensions.isStardewWorld(event.getTo())) {
             ServerPlayer player = (ServerPlayer) event.getEntity();
             ServerLevel level = player.serverLevel();
 
@@ -540,8 +538,10 @@ public class DimensionEventHandler {
             player.connection.send(new ClientboundSetTimePacket(
                 level.getGameTime(), virtualDayTime, true));
 
-            // 发送星露谷天气渲染包（覆盖原版 sendLevelInfo 发的主世界天气）
-            {
+            // 发送星露谷天气渲染包（覆盖原版 sendLevelInfo 发的主世界天气）。
+            // 姜岛实例和火山口的天气由 WeatherManager.syncPlayer 按岛屿预报单独下发。
+            if (ModDimensions.STARDEW_VALLEY.equals(event.getTo())
+                    || ModMiningDimensions.STARDEW_MINING.equals(event.getTo())) {
                 var weatherData = com.stardew.craft.weather.WeatherSavedData.get(level);
                 var weatherState = weatherData.getWeatherState(level.dimension());
                 com.stardew.craft.weather.WeatherManager.WeatherState.sendWeatherPackets(
@@ -635,9 +635,11 @@ public class DimensionEventHandler {
         }
         long virtualDayTime = com.stardew.craft.festival.ActiveFestivalHandlers.applyTimeFreeze(serverLevel, timeManager);
         serverLevel.setDayTime(virtualDayTime);
-        ServerLevel miningLevel = server.getLevel(ModMiningDimensions.STARDEW_MINING);
-        if (miningLevel != null) {
-            miningLevel.setDayTime(virtualDayTime);
+        // 矿井、姜岛实例、火山口都跟随同一个星露谷时钟。
+        for (ServerLevel other : server.getAllLevels()) {
+            if (other != serverLevel && ModDimensions.isStardewWorld(other.dimension())) {
+                other.setDayTime(virtualDayTime);
+            }
         }
 
 
@@ -649,8 +651,7 @@ public class DimensionEventHandler {
         var allPlayers = server.getPlayerList().getPlayers();
         java.util.List<ServerPlayer> stardewPlayers = new java.util.ArrayList<>();
         for (var player : allPlayers) {
-            if (ModDimensions.STARDEW_VALLEY.equals(player.level().dimension())
-                || ModMiningDimensions.STARDEW_MINING.equals(player.level().dimension())) {
+            if (ModDimensions.isStardewWorld(player.level().dimension())) {
                 stardewPlayers.add(player);
             }
         }
@@ -961,8 +962,7 @@ public class DimensionEventHandler {
     }
 
     private static boolean isStardewDimension(ServerLevel level) {
-        return ModDimensions.STARDEW_VALLEY.equals(level.dimension())
-                || ModMiningDimensions.STARDEW_MINING.equals(level.dimension());
+        return ModDimensions.isStardewWorld(level.dimension());
     }
 
     private static int stardewMinutesToTimeOfDay(int stardewMinutes) {

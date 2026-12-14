@@ -72,7 +72,11 @@ public class BushBlockEntityRenderer implements BlockEntityRenderer<BushBlockEnt
             return BerryBushBlock.BerryKind.NONE;
         }
         StardewTimeManager time = StardewTimeHud.getClientTimeCache();
-        if (be.getLastHarvestAbsoluteDay() == time.getAbsoluteDay()) {
+        if (be.getLastHarvestAbsoluteDay() == time.getAbsoluteDay()
+                || be.getBlockPos().equals(com.stardew.craft.forest.RaccoonStumpView.BERRY_BUSH)
+                && be.getLevel() instanceof com.stardew.craft.forest.RaccoonStumpViewPayload.ClientView view
+                && view.stardewcraft$currentStump() != com.stardew.craft.forest.RaccoonStumpLayout.REPAIRED
+                && view.stardewcraft$berryDay() == time.getAbsoluteDay()) {
             return BerryBushBlock.BerryKind.NONE;
         }
         BerryBushBlock.BerryKind berry = BerryBushBlock.getBloomBerry(com.stardew.craft.client.model.terrain.TerrainSeasonTextures.at(be), time.getCurrentDay());

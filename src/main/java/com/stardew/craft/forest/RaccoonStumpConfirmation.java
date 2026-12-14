@@ -21,6 +21,7 @@ public final class RaccoonStumpConfirmation {
     private RaccoonStumpConfirmation() {}
 
     public static void register(PayloadRegistrar registrar) {
+        registrar.playToClient(RaccoonStumpViewPayload.TYPE, RaccoonStumpViewPayload.CODEC, RaccoonStumpViewPayload::handle);
         registrar.playToClient(Open.TYPE, Open.CODEC, (payload, context) -> context.enqueueWork(() -> show(payload)));
         registrar.playToServer(Answer.TYPE, Answer.CODEC, (payload, context) -> context.enqueueWork(() -> {
             if (context.player() instanceof ServerPlayer player) RaccoonStump.answer(player, payload.id(), payload.yes());
@@ -31,7 +32,6 @@ public final class RaccoonStumpConfirmation {
         private static final Type<Open> TYPE = new Type<>(ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "open_raccoon_stump"));
         private static final StreamCodec<FriendlyByteBuf, Open> CODEC = StreamCodec.of((buffer, payload) -> {
             buffer.writeUUID(payload.id());
-           
         }, buffer -> new Open(buffer.readUUID()));
 
         @Override public Type<Open> type() { return TYPE; }

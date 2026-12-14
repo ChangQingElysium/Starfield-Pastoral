@@ -36,7 +36,7 @@ public final class EmilyDancePerformance implements EventCommand {
     public static final String ID="emily_six_hearts_dance";
     private static final ModelResourceLocation BOX=new ModelResourceLocation(id("event/emily_dance/boombox"),"standalone");
     private static final ResourceLocation LIGHT=texture("light"), ORB=texture("orb"), RAINBOW=texture("rainbow"), BURSTS=texture("bursts");
-    private static final BlockPos STEREO = new BlockPos(10,24,23);
+    private static final BlockPos STEREO = new BlockPos(9,24,24);
     private record Cue(int ms,String action,String pose,String glow,boolean hold) {}
     private record Flyer(float y,int speed,int period,int range,boolean pulse) {}
     private static EmilyDancePerformance current;
@@ -113,7 +113,7 @@ public final class EmilyDancePerformance implements EventCommand {
             double ms=show.elapsed(story,e.getPartialTick().getGameTimeDeltaPartialTick(false))-show.pulseAt;
             pulse+=.065*(.5-.5*Math.cos(2*Math.PI*ms/420));
         }
-        p.pushPose();p.translate(10.3-cam.x,24-cam.y,23.8-cam.z); // clear of bed_2 foot (z<=23.575) and Emily at x 9.14
+        p.pushPose();p.translate(9.98-cam.x,24-cam.y,24.13-cam.z);
         p.mulPose(Axis.YP.rotationDegrees(180));p.scale((float)pulse,(float)pulse,(float)pulse);p.translate(-.5,0,-.5);
         var buffers=mc.renderBuffers().bufferSource();
         mc.getBlockRenderer().getModelRenderer().renderModel(p.last(),buffers.getBuffer(Sheets.cutoutBlockSheet()),

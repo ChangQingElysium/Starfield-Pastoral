@@ -1,6 +1,7 @@
 package com.stardew.craft.blockentity;
 
 import com.stardew.craft.block.utility.totem.TotemType;
+import com.stardew.craft.block.utility.totem.TotemPoleBlock;
 import com.stardew.craft.totem.TotemPoleTracker;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
@@ -64,6 +65,24 @@ public class TotemPoleBlockEntity extends BlockEntity {
         return systemPole;
     }
 
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        syncUpperActivation();
+    }
+
+    private void syncUpperActivation() {
+        if (!(level instanceof ServerLevel server)) return;
+        var base = getBlockState();
+        var topPos = worldPosition.above();
+        var top = server.getBlockState(topPos);
+        if (base.getBlock() instanceof TotemPoleBlock pole && top.is(pole)
+                && worldPosition.equals(pole.findMainPos(server, topPos, top))
+                && top.getValue(TotemPoleBlock.ACTIVATED) != base.getValue(TotemPoleBlock.ACTIVATED)) {
+            server.setBlockAndUpdate(topPos, top.setValue(TotemPoleBlock.ACTIVATED, base.getValue(TotemPoleBlock.ACTIVATED)));
+        }
+    }
+
     /** 设置为系统柱（不可破坏，始终激活） */
     public void setSystemPole(boolean system) {
         this.systemPole = system;
@@ -120,6 +139,7 @@ public class TotemPoleBlockEntity extends BlockEntity {
             if (state.hasProperty(com.stardew.craft.block.utility.totem.TotemPoleBlock.ACTIVATED)) {
                 level.setBlock(getBlockPos(), state.setValue(
                         com.stardew.craft.block.utility.totem.TotemPoleBlock.ACTIVATED, activated), 3);
+                syncUpperActivation();
             }
         }
         syncToClient();

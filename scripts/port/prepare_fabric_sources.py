@@ -223,6 +223,7 @@ BLOCK_ENTITY_LOAD_CLASSES = {
     "com/stardew/craft/communitycenter/block/YarnCabinetBlockEntity.java",
     "com/stardew/craft/communitycenter/block/VaultSafeBlockEntity.java",
     "com/stardew/craft/blockentity/JojaShelfBlockEntity.java",
+    "com/stardew/craft/blockentity/FlowerDanceDecorBlockEntity.java",
     "com/stardew/craft/blockentity/IslandHopperBlockEntity.java",
     "com/stardew/craft/blockentity/FairStrengthTesterBlockEntity.java",
     "com/stardew/craft/blockentity/JojaEntryBlockEntity.java",
@@ -233,7 +234,7 @@ BLOCK_ENTITY_LOAD_CLASSES = {
         "TimedProductionBlockEntity", "FeedTroughBlockEntity", "FishPondBucketBlockEntity",
         "WardrobeBlockEntity", "ScarecrowBlockEntity", "PortalTriggerBlockEntity", "AutoFeedTroughBlockEntity",
         "FridgeBlockEntity", "AquariumBlockEntity", "FishMarketCrateBlockEntity", "PlacedFishBlockEntity",
-        "AnimalProduceSpotBlockEntity", "FriendshipDoorBlockEntity", "PillarGeoBlockEntity")],
+        "AnimalProduceSpotBlockEntity", "FriendshipDoorBlockEntity", "PillarGeoBlockEntity", "WizardBuildingBlockEntity")],
     "com/stardew/craft/templates/TemplateBlockEntity.java",
 }
 DATA_MAP_CALLERS = {
@@ -958,7 +959,8 @@ def convert(source: str, relative: str = "") -> tuple[str, dict[str, int]]:
                 "com.stardew.craft.platform.fabric.client.shader.FabricShaders.create(", source)
         if count == 0: raise ValueError("Review changed weapon shader construction: " + relative)
         changes["Shader.FabricNamespacedProgram"] = changes.get("Shader.FabricNamespacedProgram", 0) + count
-    if relative in ("com/stardew/craft/client/weapon/firstperson/BladeHeat.java",
+    if relative in ("com/stardew/craft/client/texture/CompactBlockAtlas.java",
+                    "com/stardew/craft/client/weapon/firstperson/BladeHeat.java",
                     "com/stardew/craft/client/weapon/firstperson/FemurCharge.java"):
         # Neo exposes SpriteContents#getOriginalImage; Fabric widens the field (stardewcraft.accesswidener).
         source, count = re.subn(r"\bcontents\.getOriginalImage\(\)", "contents.originalImage", source)

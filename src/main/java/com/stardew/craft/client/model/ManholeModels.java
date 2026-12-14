@@ -3,7 +3,6 @@ package com.stardew.craft.client.model;
 import com.stardew.craft.client.model.terrain.SeasonalBlockModel;
 import com.stardew.craft.client.model.terrain.TerrainSeasonTextures;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
 import java.util.ArrayList;
@@ -19,8 +18,6 @@ import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.RandomSource;
-import net.minecraft.world.item.ItemDisplayContext;
-import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -29,7 +26,7 @@ import net.neoforged.neoforge.client.event.ModelEvent;
 import net.neoforged.neoforge.client.model.IDynamicBakedModel;
 import net.neoforged.neoforge.client.model.data.ModelData;
 
-/** Seasonal 3x3 covers, with invisible owned cells and centered items. */
+/** Seasonal 3x3 covers, with material-matched particles on the invisible owned cells. */
 @SuppressWarnings("removal")
 @EventBusSubscriber(modid = StardewCraft.MODID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
 public final class ManholeModels {
@@ -58,8 +55,7 @@ public final class ManholeModels {
             var key = BlockModelShaper.stateToModelLocation(state);
             event.getModels().put(key, new Seasonal(Objects.requireNonNull(event.getModels().get(key)), materials));
         }
-        var item = new ModelResourceLocation(ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "manhole"), "inventory");
-        event.getModels().put(item, new Seasonal(Objects.requireNonNull(event.getModels().get(item)), materials));
+
     }
 
     private static BakedQuad retexture(BakedQuad source, TextureAtlasSprite target) {
@@ -102,9 +98,6 @@ public final class ManholeModels {
                 RandomSource random, ModelData data, @Nullable RenderType type) { return quads.get(season(data)).get(side == null ? 6 : side.ordinal()); }
         @Override public TextureAtlasSprite getParticleIcon() { return materials[TerrainSeasonTextures.currentTextureSet()][1]; }
         @Override public TextureAtlasSprite getParticleIcon(ModelData data) { return materials[season(data)][1]; }
-        @Override public BakedModel applyTransform(ItemDisplayContext context, PoseStack pose, boolean left) {
-            getTransforms().getTransform(context).apply(left, pose); return this;
-        }
-        @Override public List<BakedModel> getRenderPasses(ItemStack stack, boolean fabulous) { return List.of(this); }
+
     }
 }

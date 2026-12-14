@@ -321,6 +321,8 @@ final class NpcRoutePlanner {
         double x = obj.has("x") ? obj.get("x").getAsDouble() : defaultPoint.x;
         double y = obj.has("y") ? obj.get("y").getAsDouble() : defaultPoint.y;
         double z = obj.has("z") ? obj.get("z").getAsDouble() : defaultPoint.z;
+        // Authored world centres can fall directly on the seam of two cells.
+        if (obj.has("exact_position") && obj.get("exact_position").getAsBoolean()) return new Vec3(x, y, z);
         return new Vec3(centerRouteAxis(x), y, centerRouteAxis(z));
     }
 

@@ -28,27 +28,52 @@ public final class ProfessorCaveForage {
             ModBlocks.FORAGE_COMMON_MUSHROOM, ModBlocks.FORAGE_RED_MUSHROOM, ModBlocks.FORAGE_PURPLE_MUSHROOM);
 
     public static boolean mushroom(ServerLevel level, BlockPos pos, BlockState state) {
-        return level.dimension() == ModDimensions.STARDEW_VALLEY && pos.getY() == MIN.getY() && ProfessorCave.indoors(pos)
+        return pos.getY() == MIN.getY() && ProfessorCave.indoors(level, pos)
                 && MUSHROOMS.stream().anyMatch(block -> state.is(block.get()));
     }
 
     public static boolean mayPick(ServerPlayer player) {
         var work = IslandParrotWorks.DIG_SITE;
-        return work.farm(player.serverLevel()).filter(work::completed).filter(ProfessorCave::open)
-                .filter(farm -> IslandContext.canModify(player, farm.getInstanceId())).isPresent();
+        var level = player.serverLevel();
+        var farm = level.dimension() == IslandInstanceSlots.DIMENSION ? work.farmAt(level, player.blockPosition()) : work.farm(level);
+        return farm.filter(work::completed).filter(ProfessorCave::open)
+                .filter(candidate -> IslandContext.canModify(player, candidate.getInstanceId())).isPresent();
     }
 
     @SubscribeEvent
     public static void tick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ModDimensions.STARDEW_VALLEY
-                || level.getGameTime() % 20 != 0 || !level.hasNearbyAlivePlayer(156, 54, 1824, 20)
-                || !level.hasChunksAt(MIN, MAX)) return;
+        if (!(event.getLevel() instanceof ServerLevel level) || level.getGameTime() % 20 != 0) return;
+        if (level.dimension() == ModDimensions.STARDEW_VALLEY) {
+            tick(level, BlockPos.ZERO);
+            return;
+        }
+        if (level.dimension() != IslandInstanceSlots.DIMENSION) return;
+        var sites = IslandInstanceSlots.get(level.getServer());
+        var seen = new java.util.HashSet<BlockPos>();
+        for (var player : level.players()) {
+            var at = player.blockPosition();
+            var offset = IslandInstanceSlots.translation(level, at);
+            // Slot 0 has a zero offset, so ownership (not the offset) identifies a site.
+            if (sites.owner(at).isEmpty() || !seen.add(offset)) continue;
+            tick(level, offset);
+        }
+    }
+
+    private static void tick(ServerLevel level, BlockPos offset) {
+        if (!level.hasNearbyAlivePlayer(156 + offset.getX(), 54 + offset.getY(), 1824 + offset.getZ(), 20)
+                || !level.hasChunksAt(MIN.offset(offset), MAX.offset(offset))) return;
         var work = IslandParrotWorks.DIG_SITE;
-        work.farm(level).filter(work::completed).filter(ProfessorCave::open)
-                .ifPresent(farm -> refresh(level, farm, StardewTimeManager.get().getAbsoluteDay()));
+        var farm = level.dimension() == IslandInstanceSlots.DIMENSION ? work.farmAt(level, MIN.offset(offset)) : work.farm(level);
+        farm.filter(work::completed).filter(ProfessorCave::open)
+                .ifPresent(host -> refresh(level, host, StardewTimeManager.get().getAbsoluteDay(), offset));
     }
 
     static void refresh(ServerLevel level, FarmInstance farm, int today) {
+        refresh(level, farm, today, BlockPos.ZERO);
+    }
+
+    /** Saved sites are real positions in the copy that the farm owns. */
+    private static void refresh(ServerLevel level, FarmInstance farm, int today, BlockPos offset) {
         var storage = level.getServer().getCommandStorage();
         var id = farm.getInstanceId();
         var key = ResourceLocation.fromNamespaceAndPath("stardewcraft", "north_cave_mushrooms/" + id);
@@ -71,7 +96,7 @@ public final class ProfessorCaveForage {
                 // GameLocation.spawnObjects creates a fresh day/save generator on every invocation.
                 var random = StardewDeterministicRandom.create(day, level.getSeed(), id.getLeastSignificantBits());
                 int slots = Math.min(6 - entries.size(), 1 + random.nextInt(4));
-                for (int n = 0; n < slots; n++) place(level, random, entries);
+                for (int n = 0; n < slots; n++) place(level, random, entries, offset);
             }
         }
         var result = saved.copy();
@@ -80,10 +105,10 @@ public final class ProfessorCaveForage {
         storage.set(key, result);
     }
 
-    private static void place(ServerLevel level, StardewDeterministicRandom random, CompoundTag entries) {
+    private static void place(ServerLevel level, StardewDeterministicRandom random, CompoundTag entries, BlockPos offset) {
         for (int attempt = 0; attempt < 11; attempt++) {
-            var pos = MIN.offset(random.nextInt(MAX.getX() - MIN.getX() + 1), 0, random.nextInt(MAX.getZ() - MIN.getZ() + 1));
-            if (pos.equals(Fizz.STAND) || !level.isEmptyBlock(pos) || !level.getBlockState(pos.below()).is(ModBlocks.MINE_EARTH_DARK_LOOSE_SOIL.get())
+            var pos = MIN.offset(random.nextInt(MAX.getX() - MIN.getX() + 1), 0, random.nextInt(MAX.getZ() - MIN.getZ() + 1)).offset(offset);
+            if (pos.equals(Fizz.STAND.offset(offset)) || !level.isEmptyBlock(pos) || !level.getBlockState(pos.below()).is(ModBlocks.MINE_EARTH_DARK_LOOSE_SOIL.get())
                     || !level.isUnobstructed(null, Shapes.block().move(pos.getX(), pos.getY(), pos.getZ()))) continue;
             int variant = random.nextInt(MUSHROOMS.size());
             if (random.nextDouble() < .9 && level.setBlock(pos, MUSHROOMS.get(variant).get().defaultBlockState(), Block.UPDATE_ALL)) {

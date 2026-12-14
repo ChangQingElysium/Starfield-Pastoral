@@ -37,8 +37,7 @@ public class ItemPickupEventHandler {
 
         // Only in stardew dimensions
         var dim = player.level().dimension();
-        if (!ModDimensions.STARDEW_VALLEY.equals(dim) && !ModMiningDimensions.STARDEW_MINING.equals(dim)
-                && dim != com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION && !ModDimensions.isCaldera(dim)) {
+        if (!ModDimensions.isStardewWorld(dim)) {
             return;
         }
 

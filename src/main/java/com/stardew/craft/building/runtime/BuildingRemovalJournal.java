@@ -20,6 +20,11 @@ public final class BuildingRemovalJournal extends SavedData {
     public void prepare(ServerPlayer player,BuildingRecord record,Collection<BlockPos> positions){
         if(pending.containsKey(record.id()))return;
         var tag=new CompoundTag();tag.put("Building",record.save());tag.putUUID("Actor",player.getUUID());tag.putLongArray("Positions",positions.stream().mapToLong(BlockPos::asLong).toArray());
+        if (record.mode() == BuildingRecord.Mode.PREFAB) {
+            var floor = BuildingGround.footprint(player.serverLevel(), record);
+            floor.retainAll(positions);
+            tag.put("Ground", BuildingGround.uncovered(player.serverLevel(), record, floor));
+        }
         pending.put(record.id(),tag);setDirty();player.server.overworld().getDataStorage().save();
     }
     /** Preflight and recovery must agree on stacking, including the per-building refund receipt. */
@@ -38,7 +43,15 @@ public final class BuildingRemovalJournal extends SavedData {
             var level=server.getLevel(net.minecraft.resources.ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION,record.dimension()));if(level==null)continue;
             if(!tag.getBoolean("Removed")){
                 for(long packed:tag.getLongArray("Positions"))level.getChunkAt(BlockPos.of(packed));
-                BuildingProtection.transfer(()->{for(long packed:tag.getLongArray("Positions")){var pos=BlockPos.of(packed);level.removeBlockEntity(pos);level.setBlock(pos,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);}});
+                BuildingProtection.transfer(() -> {
+                    for (long packed : tag.getLongArray("Positions")) {
+                        var pos = BlockPos.of(packed);
+                        level.removeBlockEntity(pos);
+                        level.setBlock(pos, Blocks.AIR.defaultBlockState(),
+                                Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE | Block.UPDATE_SUPPRESS_DROPS);
+                    }
+                    BuildingGround.restore(level, record, tag.getCompound("Ground"));
+                });
                 com.stardew.craft.horse.StableHorses.remove(level,record);
                 FishPondPrefabs.remove(level,record);
                 com.stardew.craft.pet.PetBowlBuildings.removeContents(level,record);

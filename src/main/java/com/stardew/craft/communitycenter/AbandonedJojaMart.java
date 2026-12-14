@@ -30,8 +30,9 @@ public final class AbandonedJojaMart {
     private static final BlockPos ROOM = new BlockPos(100, -42, -31);
     public static final BlockPos NOTE = ROOM.offset(8, 1, 8);
     public static final BlockPos WATCH = new BlockPos(109, 65, -11);
-    public static final DoorConnection DOOR = new DoorConnection(new Vec3(109, 66, -15.58),
-            new Vec3(109, -40, -15.55), 1.85, -1, 1, 2);
+    // The boards are gone. Both unobstructed 2x2 openings meet the viewer-facing wall surface.
+    public static final DoorConnection DOOR = new DoorConnection(new Vec3(109, 66, -16),
+            new Vec3(109, -40, -15), 2, -1, 1, 2);
 
     private AbandonedJojaMart() {}
 

@@ -207,7 +207,7 @@ public final class MutantBugLairService {
     }
 
     private static void openRewardChest(ServerPlayer player) {
-        RewardContainer container = new RewardContainer(hasClaimedReward(player));
+        RewardContainer container = new RewardContainer(PowerSpecialItemService.hasDarkTalisman(player));
         player.openMenu(new MenuProvider() {
             @Override
             public Component getDisplayName() {
@@ -219,12 +219,6 @@ public final class MutantBugLairService {
                 return new WoodenChestMenu(containerId, inventory, container, null, CHEST_GRAY_COLOR, true);
             }
         });
-    }
-
-    private static boolean hasClaimedReward(ServerPlayer player) {
-        var data = PlayerDataManager.getPlayerData(player);
-        return data.hasMailFlag(PowerSpecialItemService.DARK_TALISMAN_FLAG)
-                || data.hasSpecialItem(PowerSpecialItemService.DARK_TALISMAN_ID);
     }
 
     private static void fillWeedsToTarget(ServerLevel level) {

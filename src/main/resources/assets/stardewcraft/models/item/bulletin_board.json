@@ -1,3 +1,6 @@
 {
-    "parent": "stardewcraft:block/decor/bulletin_board"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/bulletin_board"
+  }
 }

@@ -28,9 +28,15 @@ final class NorthDigSiteBridge {
     }
 
     static boolean prepare(ServerLevel level, boolean repaired) {
+        return prepare(level, BlockPos.ZERO, repaired);
+    }
+
+    /** {@code offset} is the island instance site translation (zero for the authored copy). */
+    static boolean prepare(ServerLevel level, BlockPos offset, boolean repaired) {
+        var ROOT = NorthDigSiteBridge.ROOT.offset(offset);
         if (!level.hasChunkAt(ROOT.west()) || !level.hasChunkAt(ROOT.east(4))) return false;
-        if (installed(level, repaired)) return true;
-        if (repaired && repair(level)) return true;
+        if (installed(level, offset, repaired)) return true;
+        if (repaired && repair(level, offset)) return true;
         // Both builder variants mark the crossing with two horizontal timbers at water level.
         // Keep those foundations and the three source-water blocks between them.
         for (int i = -1; i <= 4; i++) {
@@ -46,12 +52,22 @@ final class NorthDigSiteBridge {
     }
 
     static boolean installed(ServerLevel level, boolean repaired) {
+        return installed(level, BlockPos.ZERO, repaired);
+    }
+
+    static boolean installed(ServerLevel level, BlockPos offset, boolean repaired) {
+        var ROOT = NorthDigSiteBridge.ROOT.offset(offset);
         for (int i = 0; i < 4; i++)
             if (!level.getBlockState(ROOT.east(i)).equals(deck(i, repaired))) return false;
         return true;
     }
 
     static boolean repair(ServerLevel level) {
+        return repair(level, BlockPos.ZERO);
+    }
+
+    static boolean repair(ServerLevel level, BlockPos offset) {
+        var ROOT = NorthDigSiteBridge.ROOT.offset(offset);
         // A paid order can outlive the save that wrote some of its deck cells.
         // Validate the entire footprint before changing any of the remaining timbers.
         for (int i = 0; i < 4; i++) {

@@ -78,8 +78,14 @@ public final class PlazaDisplayGameTests {
                                     "Collision escaped its cell");
                         }
                     }
+                    if (season == 2) {
+                        BlockPos upper = origin.offset(PlazaDisplayBlock.rotateOffset(new BlockPos(1, 1, 1), facing));
+                        var upperState = level.getBlockState(upper);
+                        h.assertTrue(upperState.getCollisionShape(level, upper).isEmpty() && upperState.getShape(level, upper).isEmpty(),
+                                "Autumn's ground pumpkins left a raised target above the hay");
+                    }
                     double top = level.getBlockState(origin).getCollisionShape(level, origin).bounds().maxY;
-                    h.assertTrue(Math.abs(top - (season == 1 ? .75 : 1)) < 1e-7, "Season did not select the matching pot/tree collision");
+                    h.assertTrue(Math.abs(top - switch (season) { case 1 -> 7.0 / 16; case 2 -> .75; default -> 1.0; }) < 1e-7, "Season did not select the matching pot/tree collision");
                 }
                 for (var item : level.getEntitiesOfClass(ItemEntity.class, new AABB(origin).inflate(8))) item.discard();
                 var extension = origin.offset(PlazaDisplayBlock.rotateOffset(new BlockPos(1, 2, 1), facing));
@@ -116,16 +122,19 @@ public final class PlazaDisplayGameTests {
     }
     @GameTest(batch = "plaza_display", templateNamespace = "stardewcraft_plaza", template = "plaza_test")
     public static void allFourAssembliesHaveNativeModelsAndMaterialParticles(GameTestHelper h) throws Exception {
-        var expected = java.util.Map.of("spring", 36, "summer", 36, "fall", 32, "winter", 118);
+        var expected = java.util.Map.of("spring", 89, "summer", 119, "fall", 82, "winter", 167);
         for (String season : expected.keySet()) {
             var parts = json("plaza_display/" + season + ".json").getAsJsonArray("parts");
-            h.assertTrue(parts.size() == expected.get(season), "Incomplete seasonal model");
-            int invertedParts = 0;
+            int elements = 0;
             for (var entry : parts) {
                 var part = entry.getAsJsonObject(); String path = part.get("model").getAsString().split(":")[1];
                 var model = json("models/" + path + ".json");
                 h.assertTrue(!model.has("loader") && model.get("render_type").getAsString().equals("minecraft:cutout"), "Changed native/cutout format");
-                for (var texture : model.getAsJsonObject("textures").entrySet()) {
+                var textures = model.getAsJsonObject("textures");
+                String particle = "stardewcraft:block/plaza_display/" + season + "/plaza_" + season + "_"
+                        + part.get("material").getAsString() + "_particle";
+                h.assertTrue(particle.equals(textures.get("particle").getAsString()), "Incorrect material particle for " + path);
+                for (var texture : textures.entrySet()) {
                     String png = texture.getValue().getAsString().split(":")[1];
                     try (var stream = PlazaDisplayGameTests.class.getResourceAsStream("/assets/stardewcraft/textures/" + png + ".png")) {
                         h.assertTrue(stream != null, "Missing material texture");
@@ -135,14 +144,15 @@ public final class PlazaDisplayGameTests {
                     for (var coordinate : value.getAsJsonObject().getAsJsonArray(bound)) h.assertTrue(coordinate.getAsDouble() >= -16 && coordinate.getAsDouble() <= 32, "Invalid native model bounds");
                 for (var value : model.getAsJsonArray("elements")) {
                     var element = value.getAsJsonObject();
-                    int reversedAxes = 0;
-                    for (int axis = 0; axis < 3; axis++)
-                        if (element.getAsJsonArray("from").get(axis).getAsDouble() > element.getAsJsonArray("to").get(axis).getAsDouble()) reversedAxes++;
-                    h.assertTrue(reversedAxes == 0 || reversedAxes == 3, "Partially reversed outline winding");
-                    if (reversedAxes == 3) invertedParts++;
+                    elements++;
+                    for (int axis = 0; axis < 3; axis++) {
+                        double min = element.getAsJsonArray("from").get(axis).getAsDouble();
+                        double max = element.getAsJsonArray("to").get(axis).getAsDouble();
+                        h.assertTrue(min <= max, "Incorrect face winding for " + path);
+                    }
                 }
             }
-            h.assertTrue(invertedParts == (season.equals("winter") ? 45 : 0), "Winter ornament outline winding was lost during export");
+            h.assertTrue(elements == expected.get(season), "Incomplete " + season + " assembly");
         }
         h.succeed();
     }

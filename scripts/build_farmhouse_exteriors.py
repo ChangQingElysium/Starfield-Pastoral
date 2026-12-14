@@ -8,6 +8,8 @@ DATA = ROOT / "src/main/resources/data/stardewcraft"
 FARMS = DATA / "structures/farm"
 OUTPUT = DATA / "farmhouse"
 LAYOUTS = ("standard", "beach", "forest", "four_corners", "hilltop", "meadowlands", "riverland", "wilderness")
+# The live two-way entrance and its pressure plates belong to the door controller.
+ENTRANCE = {(0, 0, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)}
 AIR = ("minecraft:air", None, None)
 REFERENCE = Path(__file__).with_name("data") / "farmhouse_exterior_reference.nbt"
 
@@ -17,36 +19,6 @@ def appearance(source, door, pos):
     state = source.state(absolute)
     data = value(source.block_entities.get(absolute, {}), "Data", {})
     return state, value(data, "material"), value(data, "fill_material")
-
-
-def shell(pos, cell):
-    """Only building fabric: never the log pile, porch table, indoor objects or soil."""
-    x, y, z = pos
-    state = cell[0].split("[")[0].split(":")[1]
-    if state == "air":
-        return False
-    if y == -1:
-        return (-13 <= x <= 7 and -11 <= z <= 3 and
-                not (-6 < x < 6 and -10 < z < 0) and
-                state in {"oak_planks", "oak_stairs", "material_template_post", "stripped_oak_wood"})
-    if y == 5 and -13 <= x <= -7 and -11 <= z <= 1:
-        return state in {"mangrove_slab", "material_template_slab", "material_template_iron_trapdoor"}
-    if x == -13 and z in (-11, 1) and 0 <= y < 5:
-        return state == "material_template_corner_pillar"
-    if y >= 6 and -11 <= z <= 1:
-        if state in {"material_template_roof_slope", "material_template_slope",
-                     "material_template_vertical_stairs", "stripped_mangrove_wood", "material_template_slab"}:
-            return True
-        if z not in (-11, -10, 0, 1) and abs(x) != 6:
-            return False
-    wall = ((abs(x) == 6 and -10 <= z <= 0) or (z in (-10, 0) and abs(x) <= 6))
-    front = z == 1 and -6 <= x <= 6
-    rear = z == -11 and y >= 6 and abs(x) <= 6
-    if wall or front or rear:
-        return (state.startswith("material_template_") or state in {
-            "oak_planks", "stripped_oak_wood", "stripped_spruce_log", "stripped_oak_log",
-            "oak_door", "oak_stairs", "light_blue_stained_glass_pane", "shop_window_1"})
-    return z == 3 and y == 0 and state == "material_template_iron_trapdoor"
 
 
 def previous_stages(base):
@@ -157,22 +129,19 @@ def compile_layout(layout, reference):
         return ids[key]
 
     for pos, old in base.items():
+        if pos in ENTRANCE:
+            continue
         old_finish = encode(old)
         stages = reference.get(pos)
-        states = [old_finish] * 3 if stages is None else [old_finish, *(
-            old_finish if step == stages[0] else step for step in stages[1:])]
-        old_steps = [encode(plan.get(pos, old)) for plan in previous[1:]]
-        if states[0] == states[1] == states[2] and old_steps == states[1:] and not shell(pos, old):
+        if old[0].split('[')[0] == 'stardewcraft:flooring_block':
+            data = value(source.block_entities.get(tuple(a+b for a,b in zip(door,pos)), {}), 'Data', {})
+            old_finish['style'] = data.get('StyleId', (8, '0'))
+        old_steps = [encode(plan[pos]) if pos in plan else old_finish for plan in previous[1:]]
+        # Layout-only fixtures (e.g. the hilltop fireplace shutters) must also retire
+        # when all three workshop houses have empty space at their coordinates.
+        if stages is None and old == AIR and old_steps == [old_finish, old_finish]:
             continue
-        if states.count(old_finish) != 3:
-            absolute = tuple(a+b for a,b in zip(door, pos))
-            data = value(source.block_entities.get(absolute, {}), "Data", {})
-            if value(data, "id") == "minecraft:campfire":
-                assert not value(data, "Items", (0, []))[1], (layout, pos, data)
-                data = {key: tag for key, tag in data.items()
-                        if key not in {"Items", "CookingTimes", "CookingTotalTimes"}}
-            assert not (set(data) - {"id", "material", "fill_material", "components"}), (layout, pos, data)
-            assert not (set(value(data, "components", {})) - {"minecraft:block_state", "minecraft:enchantment_glint_override"}), (layout, pos, data)
+        states = [old_finish, *stages[1:]] if stages else [old_finish, encode(AIR), encode(AIR)]
         cells.append((pos, list(map(index, states))))
         if old_steps != states[1:]:
             stale.extend((*pos, *map(index, old_steps)))

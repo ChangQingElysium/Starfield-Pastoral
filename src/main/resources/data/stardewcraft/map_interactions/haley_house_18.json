@@ -12,9 +12,14 @@
     "location": "stardewcraft:2_willow_lane",
     "positions": [
       [
-        -8,
-        25,
-        38
+        -6,
+        24,
+        37
+      ],
+      [
+        -7,
+        24,
+        37
       ]
     ],
     "hand": "main_hand"

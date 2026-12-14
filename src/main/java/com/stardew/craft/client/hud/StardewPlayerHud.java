@@ -110,8 +110,7 @@ public class StardewPlayerHud {
 
     public static boolean shouldRenderCustomHUD(Player player) {
         return !Minecraft.getInstance().options.hideGui && !player.isCreative() && !player.isSpectator()
-                && (player.level().dimension() == ModDimensions.STARDEW_VALLEY
-                || player.level().dimension() == ModMiningDimensions.STARDEW_MINING);
+                && (ModDimensions.isStardewWorld(player.level().dimension()));
     }
 
     @SubscribeEvent

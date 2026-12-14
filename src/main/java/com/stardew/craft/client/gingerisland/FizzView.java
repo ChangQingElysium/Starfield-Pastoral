@@ -72,10 +72,17 @@ public final class FizzView {
         }
     }
 
+    /** Fizz's stand in the viewer's island copy; the translation is zero outside the instance dimension. */
+    private static net.minecraft.core.BlockPos stand() {
+        var player = Minecraft.getInstance().player;
+        return player == null ? Fizz.STAND : Fizz.STAND.offset(
+                com.stardew.craft.gingerisland.IslandInstanceSlots.translation(player.level(), player.blockPosition()));
+    }
+
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         var level = Minecraft.getInstance().level;
         if (level != null && world.get() == level && purchaseSound >= 0 && level.getGameTime() >= purchaseSound) {
-            level.playLocalSound(Fizz.STAND, ModSounds.QI_SHOP_PURCHASE.get(), SoundSource.NEUTRAL, 1, 1, false);
+            level.playLocalSound(stand(), ModSounds.QI_SHOP_PURCHASE.get(), SoundSource.NEUTRAL, 1, 1, false);
             purchaseSound = -1;
         }
     }
@@ -101,13 +108,14 @@ public final class FizzView {
         var camera = event.getCamera().getPosition();
         var stack = event.getPoseStack();
         var buffers = mc.renderBuffers().bufferSource();
+        var stand = stand();
         stack.pushPose();
-        stack.translate(Fizz.STAND.getX() + .5 - camera.x, Fizz.STAND.getY() - camera.y, Fizz.STAND.getZ() + .5 - camera.z);
+        stack.translate(stand.getX() + .5 - camera.x, stand.getY() - camera.y, stand.getZ() + .5 - camera.z);
         stack.pushPose();
         if (time < shakeEnd) stack.translate(.045 * Math.sin((shakeEnd - time) * 3), 0, 0);
         stack.mulPose(Axis.YP.rotationDegrees(180));
         stack.scale(1/16F, 1/16F, 1/16F);
-        HutActors.geometry.renderGeometry(stack, buffers, LevelRenderer.getLightColor(mc.level, Fizz.STAND.above()), model, pose);
+        HutActors.geometry.renderGeometry(stack, buffers, LevelRenderer.getLightColor(mc.level, stand.above()), model, pose);
         stack.popPose();
         if (time < bubbleEnd) {
             stack.translate(0, 2.35, 0);

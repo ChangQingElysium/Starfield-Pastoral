@@ -83,7 +83,7 @@ public final class CommunityCenterSystem {
         lastFarm.clear();
     }
 
-    private static void syncFarm(ServerPlayer player) {
+    public static void syncFarm(ServerPlayer player) {
         UUID id = player.getUUID();
         UUID farm = com.stardew.craft.communitycenter.state.CommunityCenterOwnership.progressKey(id);
         UUID previous = lastFarm.put(id, farm);

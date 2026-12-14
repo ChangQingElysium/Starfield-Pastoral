@@ -23,7 +23,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Independent native-model structures with per-cell collision and unambiguous ownership. */
-public final class PlaygroundBlock extends MapDecorStaticBlock implements EntityBlock {
+public class PlaygroundBlock extends MapDecorStaticBlock implements EntityBlock {
     public static final IntegerProperty CELL = IntegerProperty.create("cell", 0, 69);
     public static final int CENTER = 4;
     private final boolean slide;
@@ -130,7 +130,6 @@ public final class PlaygroundBlock extends MapDecorStaticBlock implements Entity
         if (seat.isVehicle()) return net.minecraft.world.InteractionResult.CONSUME;
         if (!player.startRiding(seat, false)) return net.minecraft.world.InteractionResult.PASS;
         seat.positionRider(player);
-        player.setYRot(facing.toYRot()); player.setYBodyRot(facing.toYRot()); player.setYHeadRot(facing.toYRot());
         return net.minecraft.world.InteractionResult.CONSUME;
     }
 

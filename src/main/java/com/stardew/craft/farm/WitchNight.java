@@ -87,11 +87,10 @@ public final class WitchNight extends SavedData {
     public Night schedule(ServerLevel level, FarmInstance farm, int day, java.util.List<UUID> online) {
         if (day == 31 || com.stardew.craft.forest.RaccoonStump.settleNight(level, farm, day))
             return Night.RESERVED;
-        var owner = PlayerDataManager.getPlayerData(farm.getOwnerUUID());
         if (qiPlane(level, farm, day, online)) return Night.RESERVED;
         var random = StardewDeterministicRandom.create(day, level.getServer().overworld().getSeed() / 2, 0);
         for (int i = 0; i < 10; i++) random.nextDouble();
-        if (owner.hasMailFlag("ccPantry")) random.nextDouble();
+        if (com.stardew.craft.communitycenter.state.FarmTownHistory.pantryEffective(level, farm, day)) random.nextDouble();
         double fairy = random.nextDouble();
         if ((day - 1) % 112 < 84 && (day - 1) % 28 != 0
                 && (fairy < .01 || fairy < .017 && hasFairyRose(level, farm))) return Night.RESERVED;

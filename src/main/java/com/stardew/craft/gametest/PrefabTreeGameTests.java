@@ -83,9 +83,9 @@ public final class PrefabTreeGameTests {
                 var tapper = def == WildTrees.GREEN_10 || def == WildTrees.GREEN_11 ? null : def;
                 helper.assertTrue(WildTrees.findTapperSupportDef(level, root) == tapper, "Wrong trunk base tapper eligibility: " + def.id());
                 if (def == WildTrees.GREEN_12) {
-                    var branch = members.stream().filter(pos -> def.isModernLog(level.getBlockState(pos)) && pos.getY() > root.getY() + 1)
+                    log = members.stream().filter(pos -> def.isModernLog(level.getBlockState(pos)) && pos.getY() > root.getY() + 1)
                             .findFirst().orElseThrow();
-                    helper.assertTrue(WildTrees.findTapperSupportDef(level, branch) == null, "Tall fiddlehead branch accepted a tapper");
+                    helper.assertTrue(WildTrees.findTapperSupportDef(level, log) == null, "Tall fiddlehead branch accepted a tapper");
                 } else {
                     helper.assertTrue(WildTrees.findTapperSupportDef(level, log) == tapper, "Wrong natural log tapper eligibility: " + def.id());
                 }

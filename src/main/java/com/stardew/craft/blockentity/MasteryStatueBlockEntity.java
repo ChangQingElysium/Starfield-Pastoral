@@ -64,7 +64,11 @@ public class MasteryStatueBlockEntity extends BlockEntity {
             return;
         }
         int currentDay = StardewTimeManager.get().getAbsoluteDay();
-        if (activatedDay >= 0 && currentDay > activatedDay) {
+        if (activatedDay < 0) {
+            // An old activated statue without a timestamp keeps its pose until the next morning.
+            activatedDay = currentDay;
+            setChanged();
+        } else if (currentDay > activatedDay) {
             StatueOfBlessingsBlock.setActivated(level, worldPosition, state, false);
             activatedDay = -1;
             setChanged();

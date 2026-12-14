@@ -29,24 +29,31 @@ public final class PirateRoastingSpit extends MapDecorStaticBlock {
     @Override public String getDescriptionId() { return Blocks.CAMPFIRE.getDescriptionId(); }
 
     void updateRoom(ServerLevel level, boolean party) {
-        if (!level.isPositionEntityTicking(WEST) || !level.isPositionEntityTicking(EAST)) return;
-        var root = level.getBlockState(WEST);
-        var end = level.getBlockState(EAST);
-        if (!party || !supported(level, WEST) || !supported(level, EAST)) {
-            if (root.is(this)) level.removeBlock(WEST, false);
-            if (level.getBlockState(EAST).is(this)) level.removeBlock(EAST, false);
+        updateRoom(level, BlockPos.ZERO, party);
+    }
+
+    void updateRoom(ServerLevel level, BlockPos offset, boolean party) {
+        var west = WEST.offset(offset);
+        var east = EAST.offset(offset);
+        if (!level.hasChunkAt(west) || !level.hasChunkAt(east)) return;
+        if (!level.isPositionEntityTicking(west) || !level.isPositionEntityTicking(east)) return;
+        var root = level.getBlockState(west);
+        var end = level.getBlockState(east);
+        if (!party || !supported(level, west) || !supported(level, east)) {
+            if (root.is(this)) level.removeBlock(west, false);
+            if (level.getBlockState(east).is(this)) level.removeBlock(east, false);
             return;
         }
         var main = defaultBlockState();
         var extension = main.setValue(PART, Part.EXTENSION);
         if ((!root.isAir() && !root.equals(main)) || (!end.isAir() && !end.equals(extension))) return;
-        if (root.isAir() && !level.setBlockAndUpdate(WEST, main)) return;
-        if (!end.equals(extension) && !placeExtensions(level, WEST, main)) {
-            level.removeBlock(WEST, false);
+        if (root.isAir() && !level.setBlockAndUpdate(west, main)) return;
+        if (!end.equals(extension) && !placeExtensions(level, west, main)) {
+            level.removeBlock(west, false);
             return;
         }
-        level.sendParticles(ModParticles.COVE_SMOKE_PUFF.get(), WEST.getX() + 1, WEST.getY() + .46,
-                WEST.getZ() + .73, 1, 0, 0, 0, 0);
+        level.sendParticles(ModParticles.COVE_SMOKE_PUFF.get(), west.getX() + 1, west.getY() + .46,
+                west.getZ() + .73, 1, 0, 0, 0, 0);
     }
 
     private static boolean supported(ServerLevel level, BlockPos foot) {

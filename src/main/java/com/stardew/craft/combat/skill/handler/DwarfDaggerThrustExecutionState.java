@@ -206,7 +206,7 @@ final class DwarfDaggerThrustExecutionState
                 DwarfDaggerThrustSkillHandler.WEAK_POINT_DURATION_TICKS,
                 DwarfDaggerThrustSkillHandler.WEAK_POINT_AMPLIFIER,
                 false,
-                true,
+                false, // no swirl particles: in first person they fill the view in purple/blue squares
                 true
         ));
         if (shouldApplyHitBonus(true, bonusApplied)) {
@@ -217,7 +217,7 @@ final class DwarfDaggerThrustExecutionState
                             .RESISTANCE_DURATION_TICKS,
                     DwarfDaggerThrustSkillHandler.RESISTANCE_AMPLIFIER,
                     false,
-                    true,
+                    false, // no swirl particles: in first person they fill the view in purple/blue squares
                     true
             ));
             PlayerStardewDataAPI.restoreEnergy(

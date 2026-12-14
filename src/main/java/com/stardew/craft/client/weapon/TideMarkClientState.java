@@ -22,6 +22,9 @@ public final class TideMarkClientState {
         return Math.clamp((MARKS.getOrDefault(id, tick) - tick) / 100f, 0, 1);
     }
 
+    /** The tick the mark on {@code id} ends, or -1 when it has none. */
+    public static long endTick(int id) { Long end = MARKS.get(id); return end == null ? -1 : end; }
+
     public static void apply(int entityId, int durationTicks) {
         ensureLevel();
         Minecraft mc = Minecraft.getInstance();

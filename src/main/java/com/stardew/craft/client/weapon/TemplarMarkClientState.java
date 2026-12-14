@@ -14,6 +14,7 @@ public final class TemplarMarkClientState {
     private TemplarMarkClientState() {}
     static Key key(TemplarMarkPayload p) { return new Key(p.casterId(), p.castTick(), p.entityId()); }
     public static void apply(TemplarMarkPayload p) {
+        TemplarBladeVisuals.mark(p);
         var mc = Minecraft.getInstance(); ensureLevel(mc.level);
         if (mc.level == null) return;
         if (p.durationTicks() <= 0) { MARKS.remove(key(p)); return; }

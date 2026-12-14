@@ -1,8 +1,31 @@
 {
   "variants": {
-    "facing=north": { "model": "stardewcraft:block/dark_talisman_seal" },
-    "facing=east": { "model": "stardewcraft:block/dark_talisman_seal", "y": 90 },
-    "facing=south": { "model": "stardewcraft:block/dark_talisman_seal", "y": 180 },
-    "facing=west": { "model": "stardewcraft:block/dark_talisman_seal", "y": 270 }
+    "facing=north,half=lower": {
+      "model": "stardewcraft:block/dark_talisman_seal"
+    },
+    "facing=north,half=upper": {
+      "model": "stardewcraft:block/dark_talisman_seal_upper"
+    },
+    "facing=east,half=lower": {
+      "model": "stardewcraft:block/dark_talisman_seal",
+      "y": 90
+    },
+    "facing=east,half=upper": {
+      "model": "stardewcraft:block/dark_talisman_seal_upper"
+    },
+    "facing=south,half=lower": {
+      "model": "stardewcraft:block/dark_talisman_seal",
+      "y": 180
+    },
+    "facing=south,half=upper": {
+      "model": "stardewcraft:block/dark_talisman_seal_upper"
+    },
+    "facing=west,half=lower": {
+      "model": "stardewcraft:block/dark_talisman_seal",
+      "y": 270
+    },
+    "facing=west,half=upper": {
+      "model": "stardewcraft:block/dark_talisman_seal_upper"
+    }
   }
 }

@@ -13,6 +13,9 @@ import javax.annotation.Nonnull;
 
 @SuppressWarnings("null")
 public final class WizardBuildingBlockEntityRenderer extends StardewGeoBlockRenderer<WizardBuildingBlockEntity> {
+    private static final net.minecraft.resources.ResourceLocation ISLAND_MODEL =
+            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("stardewcraft", "blockbench/block/utility/island_obelisk.json");
+
     public WizardBuildingBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
         super(new WizardBuildingGeoModel());
     }
@@ -26,7 +29,10 @@ public final class WizardBuildingBlockEntityRenderer extends StardewGeoBlockRend
         poseStack.translate(0.5, 0.0, 0.5);
         poseStack.mulPose(Axis.YP.rotationDegrees(-facing.toYRot() + 180.0F));
         poseStack.translate(-0.5, 0.0, -0.5);
-        if (animatable.kind().isGoldClock()) {
+        if (animatable.kind() == com.stardew.craft.block.utility.WizardBuildingKind.ISLAND_OBELISK) {
+            BlockbenchElementRenderer.renderAllWithReversedU(
+                    ISLAND_MODEL, poseStack, bufferSource, packedLight, packedOverlay);
+        } else if (animatable.kind().isGoldClock()) {
             if (animatable.isGoldClockEnabled()) {
                 float[] angles = currentClockHandAngles();
                 BlockbenchElementRenderer.renderGoldClock(
@@ -41,6 +47,15 @@ public final class WizardBuildingBlockEntityRenderer extends StardewGeoBlockRend
             super.render(animatable, partialTick, poseStack, bufferSource, packedLight, packedOverlay);
         }
         poseStack.popPose();
+    }
+
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(WizardBuildingBlockEntity building) {
+        if (building.kind() == com.stardew.craft.block.utility.WizardBuildingKind.ISLAND_OBELISK) {
+            var pos = building.getBlockPos();
+            return building.getBlockState().getShape(building.getLevel(), pos).bounds().move(pos);
+        }
+        return super.getRenderBoundingBox(building);
     }
 
     /** 祝尼魔小屋的叶冠只画正面（同 Blockbench “渲染面 = 外面”）；其余法师建筑保持原来的不剔背面。 */

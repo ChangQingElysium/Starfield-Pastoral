@@ -10,14 +10,21 @@
   "trigger": {
     "dimension": "stardewcraft:stardew_valley",
     "location": "stardewcraft:leah_cottage",
-    "positions": [
-      [
-        -85,
-        38,
-        46
-      ]
-    ],
-    "hand": "main_hand"
+    "hand": "main_hand",
+    "boxes": [
+      {
+        "min": [
+          -85,
+          38,
+          45
+        ],
+        "max": [
+          -85,
+          39,
+          45
+        ]
+      }
+    ]
   },
   "branches": [
     {

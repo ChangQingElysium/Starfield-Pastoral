@@ -630,7 +630,8 @@ public final class SpecialOrderManager {
             flags.addAll(PlayerDataManager.getPlayerData(player).getMailFlags());
             for (String eventId : com.stardew.craft.cutscene.server.EventSeenData.get(player.serverLevel())
                     .getSeenEvents(player.getUUID())) {
-                flags.add("event_" + eventId);
+                // Orders name the original event number (event_992559); seen events are stored by project id.
+                for (String id : com.stardew.craft.cutscene.data.EventRegistry.equivalentIds(eventId)) flags.add("event_" + id);
             }
         }
         var farms = com.stardew.craft.farm.FarmInstanceRegistry.get(server);

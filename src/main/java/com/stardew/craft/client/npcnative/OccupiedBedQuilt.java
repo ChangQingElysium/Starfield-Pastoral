@@ -58,6 +58,7 @@ enum OccupiedBedQuilt {
         };
         if (quilt == null) return null;
         var state = entity.level().getBlockState(BlockPos.of(event.getLong("block")));
+        if (quilt == SINGLE && state.is(com.stardew.craft.block.ModBlocks.TOWN_RED_BED.get())) return quilt;
         if (quilt == DOUBLE_EAST && themedModel(state.getBlock()) != null) return quilt;
         return BuiltInRegistries.BLOCK.getKey(state.getBlock()).equals(quilt.bed) ? quilt : null;
     }

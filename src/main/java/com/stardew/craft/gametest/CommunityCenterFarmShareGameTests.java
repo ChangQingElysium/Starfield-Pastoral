@@ -90,6 +90,36 @@ public final class CommunityCenterFarmShareGameTests {
         h.succeed();
     }
 
+    /** A farmhand still holding the finished note keeps the scene waiting when the owner walks in. */
+    @GameTest(templateNamespace = "stardewcraft_joja_membership", template = "ring_utilities")
+    public static void ownerEntryWaitsForDonorPresent(GameTestHelper h) {
+        var level = h.getLevel();
+        var registry = FarmInstanceRegistry.get(level.getServer());
+        UUID owner = UUID.randomUUID();
+        registry.createFarm(owner, "CcOwner", "CC share", FarmType.STANDARD);
+        UUID member = UUID.randomUUID();
+        h.assertTrue(registry.addMember(owner, member), "Donor could not join the test farm");
+        var donor = FakePlayerFactory.get(level, new GameProfile(member, "BundleDonor"));
+        level.players().add(donor);
+        try {
+            donor.containerMenu = new com.stardew.craft.communitycenter.menu.BundleMenu(1, donor.getInventory(), 0);
+            AreaRestoreCutscene.start(level, 0, donor.getUUID());
+            AreaRestoreCutscene.start(level, 0, owner);
+            AreaRestoreCutscene.tick();
+            h.assertTrue(!AreaRestoreCutscene.isRunning() && AreaRestoreCutscene.hasQueuedRestore(level, owner),
+                    "Owner entry started the room under the donor's open note");
+            donor.containerMenu = donor.inventoryMenu;
+            AreaRestoreCutscene.tick();
+            h.assertTrue(AreaRestoreCutscene.restoring(level, owner), "Closing the note did not start the room");
+        } finally {
+            AreaRestoreCutscene.reset();
+            level.players().remove(donor);
+            donor.containerMenu = donor.inventoryMenu;
+            registry.deleteFarm(CommunityCenterOwnership.key(owner));
+        }
+        h.succeed();
+    }
+
     @GameTest(templateNamespace = "stardewcraft_joja_membership", template = "ring_utilities")
     public static void queuedRepairStaysWithTown(GameTestHelper h) {
         var level = h.getLevel();

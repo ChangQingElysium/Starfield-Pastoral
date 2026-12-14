@@ -96,35 +96,45 @@ public final class IslandCoconutPalms {
                 farm.getMostSignificantBits(), farm.getLeastSignificantBits());
     }
 
+    private static boolean island(ServerLevel level) {
+        return level.dimension() == ModDimensions.STARDEW_VALLEY || level.dimension() == IslandInstanceSlots.DIMENSION;
+    }
+
     @SubscribeEvent public static void tick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ModDimensions.STARDEW_VALLEY
+        if (!(event.getLevel() instanceof ServerLevel level) || !island(level)
                 || level.players().isEmpty() || level.getGameTime() % 20 != 0) return;
-        for (var tree : trees) {
-            if (!level.hasChunkAt(tree.root) || !level.hasNearbyAlivePlayer(tree.root.getX() + .5,
-                    tree.root.getY(), tree.root.getZ() + .5, 96)) continue;
-            refresh(level, tree);
+        // Each visited island copy is refreshed once, with the offset of its reserved site.
+        var sites = new java.util.LinkedHashSet<BlockPos>();
+        for (var player : level.players()) sites.add(IslandInstanceSlots.translation(level, player.blockPosition()));
+        for (var offset : sites) for (var tree : trees) {
+            var root = tree.root.offset(offset);
+            if (!level.hasChunkAt(root) || !level.hasNearbyAlivePlayer(root.getX() + .5,
+                    root.getY(), root.getZ() + .5, 96)) continue;
+            refresh(level, tree, offset);
         }
     }
 
     static void refreshAt(ServerLevel level, BlockPos root) {
-        var tree = trunks.get(root);
-        if (tree != null) refresh(level, tree);
+        var offset = IslandInstanceSlots.translation(level, root);
+        var tree = trunks.get(root.subtract(offset));
+        if (tree != null) refresh(level, tree, offset);
     }
 
-    private static void refresh(ServerLevel level, Tree tree) {
-        if (!level.getBlockState(tree.root).is(ModBlocks.PALM_WOOD.get())) return;
-        var host = IslandWeather.host(level, tree.root);
+    private static void refresh(ServerLevel level, Tree tree, BlockPos offset) {
+        if (!level.getBlockState(tree.root.offset(offset)).is(ModBlocks.PALM_WOOD.get())) return;
+        var host = IslandWeather.host(level, tree.root.offset(offset));
         if (host.isEmpty()) return;
         var farm = host.get();
         int day = StardewTimeManager.get().getAbsoluteDay();
         var stored = level.getServer().getCommandStorage().get(harvestKey(farm));
         String stem = Long.toString(tree.root.asLong());
         boolean bare = stored.contains(stem) && stored.getInt(stem) == day || roll(level, tree, farm, day).nextDouble() >= .15;
-        showBunch(level, tree, bare);
+        showBunch(level, tree, offset, bare);
     }
 
-    private static void showBunch(ServerLevel level, Tree tree, boolean bare) {
-        for (var pos : tree.bunch) {
+    private static void showBunch(ServerLevel level, Tree tree, BlockPos offset, boolean bare) {
+        for (var authored : tree.bunch) {
+            var pos = authored.offset(offset);
             if (!level.hasChunkAt(pos)) continue;
             var state = level.getBlockState(pos);
             if (state.is(ModBlocks.PALM_COCONUT_BLOCK.get()) && state.getValue(PalmCoconutBlock.DORMANT) != bare)
@@ -134,19 +144,25 @@ public final class IslandCoconutPalms {
 
     public static boolean canShake(ServerPlayer player, BlockPos hit) {
         var level = player.serverLevel();
-        if (level.dimension() != ModDimensions.STARDEW_VALLEY || !player.getMainHandItem().isEmpty() || player.isSpectator()) return false;
-        Tree tree = trunks.get(hit);
-        return tree != null && level.getBlockState(hit).is(ModBlocks.PALM_WOOD.get())
-                && level.getBlockState(tree.root).is(ModBlocks.PALM_WOOD.get()) && level.hasChunkAt(tree.fruit)
-                && level.getBlockState(tree.fruit).is(ModBlocks.PALM_COCONUT_BLOCK.get())
-                && IslandWeather.host(level, tree.root).map(id -> IslandContext.canModify(player, id)).orElse(false);
+        if (!island(level) || !player.getMainHandItem().isEmpty() || player.isSpectator()) return false;
+        var offset = IslandInstanceSlots.translation(level, hit);
+        Tree tree = trunks.get(hit.subtract(offset));
+        if (tree == null) return false;
+        var root = tree.root.offset(offset);
+        var fruit = tree.fruit.offset(offset);
+        return level.getBlockState(hit).is(ModBlocks.PALM_WOOD.get())
+                && level.getBlockState(root).is(ModBlocks.PALM_WOOD.get()) && level.hasChunkAt(fruit)
+                && level.getBlockState(fruit).is(ModBlocks.PALM_COCONUT_BLOCK.get())
+                && IslandWeather.host(level, root).map(id -> IslandContext.canModify(player, id)).orElse(false);
     }
 
     public static boolean shake(ServerPlayer player, BlockPos hit) {
         if (!canShake(player, hit)) return false;
-        Tree tree = trunks.get(hit);
         var level = player.serverLevel();
-        var farm = IslandWeather.host(level, tree.root).orElseThrow();
+        var offset = IslandInstanceSlots.translation(level, hit);
+        Tree tree = trunks.get(hit.subtract(offset));
+        var fruit = tree.fruit.offset(offset);
+        var farm = IslandWeather.host(level, tree.root.offset(offset)).orElseThrow();
         int day = StardewTimeManager.get().getAbsoluteDay();
         var storage = player.server.getCommandStorage();
         var key = harvestKey(farm);
@@ -159,8 +175,8 @@ public final class IslandCoconutPalms {
             var updated = harvested.copy();
             updated.putInt(stem, day);
             storage.set(key, updated);
-            showBunch(level, tree, true);
-            var dropAt = dropPosition(player, hit, tree.fruit);
+            showBunch(level, tree, offset, true);
+            var dropAt = dropPosition(player, hit, fruit);
             var coconut = FishPondQualifiedItemService.createItemStack("(O)88", 1);
             if (PlayerStardewDataAPI.hasProfession(player, ProfessionType.BOTANIST)) {
                 QualityHelper.setQuality(coconut, QualityHelper.IRIDIUM);
@@ -186,7 +202,7 @@ public final class IslandCoconutPalms {
         }
         level.playSound(null, hit, SoundEvents.AZALEA_LEAVES_HIT, SoundSource.BLOCKS, .7f, 1);
         level.sendParticles(new BlockParticleOption(ParticleTypes.BLOCK, ModBlocks.PALM_LEAVES.get().defaultBlockState()),
-                tree.fruit.getX() + .5, tree.fruit.getY() + .5, tree.fruit.getZ() + .5, 8, .6, .2, .6, .03);
+                fruit.getX() + .5, fruit.getY() + .5, fruit.getZ() + .5, 8, .6, .2, .6, .03);
         return true;
     }
 

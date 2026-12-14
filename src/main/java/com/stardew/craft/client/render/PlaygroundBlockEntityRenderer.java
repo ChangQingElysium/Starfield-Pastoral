@@ -32,7 +32,7 @@ public final class PlaygroundBlockEntityRenderer implements LargeDecorBlockEntit
                     pose.translate(-.5, -.5, -15.0 / 16);
                 }
                 pose.translate(part.x() / 16, part.y() / 16, part.z() / 16);
-                for (var quad : part.quads()) consumer.putBulkData(pose.last(), quad, 1, 1, 1, 1, light, overlay);
+                for (var quad : part.quads(entity.riderFinish())) consumer.putBulkData(pose.last(), quad, 1, 1, 1, 1, light, overlay);
                 pose.popPose();
             }
         }

@@ -56,6 +56,11 @@ public enum IslandParrotWorks {
         var idAtSite = IslandContext.isBound(level,perch) ? IslandContext.farmInstance(level,perch) : WillyDockLanding.recordedOwner(level);
         return idAtSite.map(id->FarmInstanceRegistry.get(level.getServer()).getFarmByInstanceId(id));
     }
+    /** The farm owning the copy of this work's island that contains {@code at} (either dimension). */
+    Optional<FarmInstance> farmAt(ServerLevel level, BlockPos at) {
+        return farm(level, perch.offset(IslandInstanceSlots.translation(level, at)));
+    }
+    boolean completedAt(ServerLevel level, BlockPos at) { return farmAt(level, at).map(this::completed).orElse(false); }
     boolean completed(FarmInstance host) { return has(host, flag); }
     boolean completed(ServerLevel level) { return farm(level).map(this::completed).orElse(false); }
     private String eventId() {
@@ -107,18 +112,21 @@ public enum IslandParrotWorks {
         if (!post().placeExtensions(level,perch,main)) level.removeBlock(perch,false);
     }
     private boolean clear(ServerLevel level, BlockPos perch) {
-        if (this == MAILBOX || this == OBELISK) return IslandFarmServices.ready(level, this == MAILBOX);
-        if (this == EXPRESS) return ParrotExpress.Stop.FARM.present(level);
-        if (this == DIG_SITE) return NorthDigSiteBridge.installed(level,false);
-        if (this == TRADER) return IslandTraderBlock.structure(level,false);
-        if (this == HOUSE) return IslandFarmhouse.repair(level,false);
-        if (this == RESORT) return ResortRestoration.construction(level, false) == ResortRestoration.Result.READY;
-        if (this==WEST) return WestTurtlePassage.actorReady(level);
+        var offset = perch.subtract(this.perch);
+        if (this == MAILBOX || this == OBELISK) return IslandFarmServices.ready(level, offset, this == MAILBOX);
+        if (this == EXPRESS) return ParrotExpress.Stop.FARM.present(level, offset);
+        if (this == DIG_SITE) return NorthDigSiteBridge.installed(level,offset,false);
+        if (this == TRADER) return IslandTraderBlock.structure(level,offset,false);
+        if (this == HOUSE) return IslandFarmhouse.repair(level,offset,false);
+        if (this == RESORT) return (level.dimension() != IslandInstanceSlots.DIMENSION ? ResortRestoration.construction(level, false)
+                : ResortRestoration.construction(level, false, offset)) == ResortRestoration.Result.READY;
+        // Instance copies have per-site gate turtles that WestTurtlePassage removes once the work is paid.
+        if (this==WEST) return level.dimension() == IslandInstanceSlots.DIMENSION || WestTurtlePassage.actorReady(level);
         if (this==EXIT) return station(level, perch) && supportsPerch(level, perch);
         return VolcanoEntranceBridge.clearForBridge(level,perch);
     }
     private void finish(ServerLevel level, BlockPos perch) {
-        if (this==WEST) { WestTurtlePassage.wake(level); return; }
+        if (this==WEST) { if (level.dimension() != IslandInstanceSlots.DIMENSION) WestTurtlePassage.wake(level); return; }
         if (this==EXIT) {
             MapDecorStaticBlock.runWithDropsSuppressed(()->level.removeBlock(perch,false));
             level.setBlock(perch.below(),hole().defaultBlockState(),Block.UPDATE_ALL);
@@ -147,7 +155,7 @@ public enum IslandParrotWorks {
         visit(level, BlockPos.ZERO);
     }
     void visit(ServerLevel level, BlockPos offset) {
-        if (!VolcanoPassages.portalWorld(level) || floor < 0 && level.dimension() == IslandInstanceSlots.DIMENSION) return;
+        if (!VolcanoPassages.portalWorld(level)) return;
         var perch = this.perch.offset(offset);
         long now = level.getGameTime();
         if (now % 10 != 0 && this.due.getOrDefault(level, Map.of()).getOrDefault(perch, -1L) != now) return;
@@ -174,26 +182,26 @@ public enum IslandParrotWorks {
         }
         boolean restored=has(host,this.flag);
         if (this == DIG_SITE && progress.getInt("siteRevision") < (restored ? 2 : 1)) {
-            if (NorthDigSiteBridge.prepare(level,restored)) {
+            if (NorthDigSiteBridge.prepare(level,offset,restored)) {
                 progress = progress.copy();
                 progress.putInt("siteRevision",restored ? 2 : 1);
                 storage.set(key,progress);
             } else if (!progress.contains("start")) return;
         }
         if (this==HOUSE && !restored && !progress.contains("start") && progress.getInt("facadeRevision")<2) {
-            if (!IslandFarmhouse.facade(level,false,true)) return;
+            if (!IslandFarmhouse.facade(level,offset,false,true)) return;
             progress=progress.copy();
             progress.putInt("facadeRevision",2);
             storage.set(key,progress);
         }
         if (restored) {
-            if (this == TRADER && progress.getInt("siteRevision") < IslandTraderBlock.SITE_REVISION && IslandTraderBlock.structure(level,true)) {
+            if (this == TRADER && progress.getInt("siteRevision") < IslandTraderBlock.SITE_REVISION && IslandTraderBlock.structure(level,offset,true)) {
                 var saved=progress.copy();
                 saved.putInt("siteRevision",IslandTraderBlock.SITE_REVISION);
                 storage.set(key,saved);
             }
             if ((this == MAILBOX || this == OBELISK) && !progress.getBoolean("installed")
-                    && IslandFarmServices.install(level, host, this == MAILBOX)) {
+                    && IslandFarmServices.install(level, offset, host, this == MAILBOX)) {
                 var installed = progress.copy();
                 installed.putBoolean("installed", true);
                 storage.set(key, installed);
@@ -203,10 +211,13 @@ public enum IslandParrotWorks {
         boolean active = progress.contains("start");
         if ((this == TRADER || this == DIG_SITE || this == EXPRESS) && !active && !available(level,host)) return;
         if (this == MAILBOX || this == OBELISK) {
-            if (this == MAILBOX && !active) IslandFarmServices.stowAuthoredMailbox(level);
+            if (this == MAILBOX && !active) IslandFarmServices.stowAuthoredMailbox(level, offset);
             if (!active && !available(level, host)) return;
         }
-        if (this == RESORT && !active && !ResortRestoration.initializeRuins(level)) return;
+        if (this == RESORT && !active) {
+            if (level.dimension() != IslandInstanceSlots.DIMENSION) { if (!ResortRestoration.initializeRuins(level)) return; }
+            else if (!ResortRestoration.initializeRuins(level, offset)) return;
+        }
         if (!active && this == BRIDGE && !has(host, "reachedCaldera")) return;
         if (this != RESORT && this != HOUSE && (this!=WEST || !progress.getBoolean("postSupplied"))) {
             prepareStation(level, perch);
@@ -225,7 +236,8 @@ public enum IslandParrotWorks {
             return;
         }
         if (this == RESORT) {
-            var result = ResortRestoration.construction(level, true);
+            var result = level.dimension() != IslandInstanceSlots.DIMENSION ? ResortRestoration.construction(level, true)
+                    : ResortRestoration.construction(level, true, offset);
             if (result != ResortRestoration.Result.PLACED && result != ResortRestoration.Result.ALREADY_RESTORED) {
                 this.broadcast(level, perch, start, -1);
                 return;
@@ -233,18 +245,18 @@ public enum IslandParrotWorks {
         } else if (this == EXPRESS) {
             MapDecorStaticBlock.runWithDropsSuppressed(() -> level.removeBlock(perch,false));
         } else if (this == DIG_SITE) {
-            if (!NorthDigSiteBridge.repair(level)) {
+            if (!NorthDigSiteBridge.repair(level, offset)) {
                 this.broadcast(level, perch, start, -1);
                 return;
             }
         } else if (this == TRADER) {
-            if (!IslandTraderBlock.structure(level,true)) return;
+            if (!IslandTraderBlock.structure(level,offset,true)) return;
             MapDecorStaticBlock.runWithDropsSuppressed(()->level.removeBlock(perch,false));
         } else if (this == MAILBOX || this == OBELISK) {
-            if (!IslandFarmServices.finish(level, host, this == MAILBOX)) return;
+            if (!IslandFarmServices.finish(level, offset, host, this == MAILBOX)) return;
             MapDecorStaticBlock.runWithDropsSuppressed(() -> level.removeBlock(perch, false));
         } else if (this == HOUSE) {
-            if (!IslandFarmhouse.repair(level,true)) return;
+            if (!IslandFarmhouse.repair(level,offset,true)) return;
         } else {
             this.finish(level, perch);
         }
@@ -267,11 +279,26 @@ public enum IslandParrotWorks {
     }
     private boolean near(ServerPlayer player) {
         return player.isAlive() && !player.isSpectator() && VolcanoPassages.portalWorld(player.level())
-                && (floor >= 0 || player.level().dimension() == ModDimensions.STARDEW_VALLEY)
+                && (floor >= 0 || player.level().dimension() == ModDimensions.STARDEW_VALLEY
+                    || player.level().dimension() == IslandInstanceSlots.DIMENSION)
                 && (floor < 0 || VolcanoPassages.floorAt(player.serverLevel(),player.blockPosition())==floor)
                 && player.canInteractWithBlock(perchAt(player),0);
     }
     @SubscribeEvent public static void tickNorthWorks(LevelTickEvent.Post event) {
+        if (event.getLevel() instanceof ServerLevel sites && sites.dimension() == IslandInstanceSlots.DIMENSION) {
+            // One visit per island copy with a player near each work; the dig-site eviction is IslandInstanceSlots.guardVisitor's.
+            var seen = new HashSet<BlockPos>();
+            for (var player : sites.players()) {
+                var offset = IslandInstanceSlots.translation(sites, player.blockPosition());
+                // RESORT is visited here too: ResortRestoration's own tick only covers the authored copy.
+                for (var work : List.of(TRADER, DIG_SITE, EXPRESS, RESORT)) {
+                    var perch = work.perch.offset(offset);
+                    if (perch.closerToCenterThan(player.position(), 96) && sites.isPositionEntityTicking(perch)
+                            && seen.add(perch)) work.visit(sites, offset);
+                }
+            }
+            return;
+        }
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ModDimensions.STARDEW_VALLEY) return;
         if (level.isPositionEntityTicking(TRADER.perch)) TRADER.visit(level);
         if (level.isPositionEntityTicking(DIG_SITE.perch)) DIG_SITE.visit(level);
@@ -347,6 +374,8 @@ public enum IslandParrotWorks {
         var key=work.storage(host);
         if (has(host,work.flag) || !work.available(level,host) || !IslandContext.canModify(player,offer.farm)
                 || storage.get(key).contains("start") || !work.station(level, perch) || !work.clear(level, perch)) return true;
+        // The camera is anchored at ginger_island_origin. The scene still waits on the crew at the authored
+        // perch (WaitForParrotCrewCommand), which would never finish on a shifted copy, so instances skip it.
         var scene=work.eventId();
         if (scene!=null && !com.stardew.craft.cutscene.server.ServerCutsceneTracker.canStartEvent(player,scene)) return true;
         var ledger = GoldenWalnutData.get(player.server,offer.farm);
@@ -357,7 +386,12 @@ public enum IslandParrotWorks {
             progress.putInt("walnutsPaid",work.cost);
             storage.set(key,progress);
             work.due.computeIfAbsent(level, ignored -> new HashMap<>()).put(perch,level.getGameTime()+160);
-            if (scene!=null) com.stardew.craft.cutscene.server.ServerCutsceneTracker.startEvent(player,scene);
+            if (scene!=null) {
+                var origin=perch.subtract(work.perch);
+                PacketDistributor.sendToPlayer(player,new com.stardew.craft.cutscene.network.CutsceneAnchorPayload(
+                        "ginger_island_origin",origin.getX(),origin.getY(),origin.getZ()));
+                com.stardew.craft.cutscene.server.ServerCutsceneTracker.startEvent(player,scene);
+            }
             work.broadcast(level, perch,level.getGameTime(),-1);
             level.playSound(null,perch,ModSounds.DWOP.get(),SoundSource.BLOCKS,.8F,1);
         }

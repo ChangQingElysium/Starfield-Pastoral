@@ -1,39 +1,260 @@
 {
   "variants": {
-    "facing=east,half=lower,hinge=left,open=false": { "model": "minecraft:block/oak_door_bottom_left" },
-    "facing=south,half=lower,hinge=left,open=false": { "model": "minecraft:block/oak_door_bottom_left", "y": 90 },
-    "facing=west,half=lower,hinge=left,open=false": { "model": "minecraft:block/oak_door_bottom_left", "y": 180 },
-    "facing=north,half=lower,hinge=left,open=false": { "model": "minecraft:block/oak_door_bottom_left", "y": 270 },
-    "facing=east,half=lower,hinge=right,open=false": { "model": "minecraft:block/oak_door_bottom_right" },
-    "facing=south,half=lower,hinge=right,open=false": { "model": "minecraft:block/oak_door_bottom_right", "y": 90 },
-    "facing=west,half=lower,hinge=right,open=false": { "model": "minecraft:block/oak_door_bottom_right", "y": 180 },
-    "facing=north,half=lower,hinge=right,open=false": { "model": "minecraft:block/oak_door_bottom_right", "y": 270 },
-
-    "facing=east,half=upper,hinge=left,open=false": { "model": "minecraft:block/oak_door_top_left" },
-    "facing=south,half=upper,hinge=left,open=false": { "model": "minecraft:block/oak_door_top_left", "y": 90 },
-    "facing=west,half=upper,hinge=left,open=false": { "model": "minecraft:block/oak_door_top_left", "y": 180 },
-    "facing=north,half=upper,hinge=left,open=false": { "model": "minecraft:block/oak_door_top_left", "y": 270 },
-    "facing=east,half=upper,hinge=right,open=false": { "model": "minecraft:block/oak_door_top_right" },
-    "facing=south,half=upper,hinge=right,open=false": { "model": "minecraft:block/oak_door_top_right", "y": 90 },
-    "facing=west,half=upper,hinge=right,open=false": { "model": "minecraft:block/oak_door_top_right", "y": 180 },
-    "facing=north,half=upper,hinge=right,open=false": { "model": "minecraft:block/oak_door_top_right", "y": 270 },
-
-    "facing=east,half=lower,hinge=left,open=true": { "model": "minecraft:block/oak_door_bottom_left_open", "y": 90 },
-    "facing=south,half=lower,hinge=left,open=true": { "model": "minecraft:block/oak_door_bottom_left_open", "y": 180 },
-    "facing=west,half=lower,hinge=left,open=true": { "model": "minecraft:block/oak_door_bottom_left_open", "y": 270 },
-    "facing=north,half=lower,hinge=left,open=true": { "model": "minecraft:block/oak_door_bottom_left_open" },
-    "facing=east,half=lower,hinge=right,open=true": { "model": "minecraft:block/oak_door_bottom_right_open", "y": 270 },
-    "facing=south,half=lower,hinge=right,open=true": { "model": "minecraft:block/oak_door_bottom_right_open" },
-    "facing=west,half=lower,hinge=right,open=true": { "model": "minecraft:block/oak_door_bottom_right_open", "y": 90 },
-    "facing=north,half=lower,hinge=right,open=true": { "model": "minecraft:block/oak_door_bottom_right_open", "y": 180 },
-
-    "facing=east,half=upper,hinge=left,open=true": { "model": "minecraft:block/oak_door_top_left_open", "y": 90 },
-    "facing=south,half=upper,hinge=left,open=true": { "model": "minecraft:block/oak_door_top_left_open", "y": 180 },
-    "facing=west,half=upper,hinge=left,open=true": { "model": "minecraft:block/oak_door_top_left_open", "y": 270 },
-    "facing=north,half=upper,hinge=left,open=true": { "model": "minecraft:block/oak_door_top_left_open" },
-    "facing=east,half=upper,hinge=right,open=true": { "model": "minecraft:block/oak_door_top_right_open", "y": 270 },
-    "facing=south,half=upper,hinge=right,open=true": { "model": "minecraft:block/oak_door_top_right_open" },
-    "facing=west,half=upper,hinge=right,open=true": { "model": "minecraft:block/oak_door_top_right_open", "y": 90 },
-    "facing=north,half=upper,hinge=right,open=true": { "model": "minecraft:block/oak_door_top_right_open", "y": 180 }
+    "clinic=false,facing=south,half=lower,hinge=left,open=false": {
+      "model": "stardewcraft:block/friendship_door/wood_lower_left",
+      "y": 0
+    },
+    "clinic=false,facing=west,half=lower,hinge=left,open=false": {
+      "model": "stardewcraft:block/friendship_door/wood_lower_left",
+      "y": 90
+    },
+    "clinic=false,facing=north,half=lower,hinge=left,open=false": {
+      "model": "stardewcraft:block/friendship_door/wood_lower_left",
+      "y": 180
+    },
+    "clinic=false,facing=east,half=lower,hinge=left,open=false": {
+      "model": "stardewcraft:block/friendship_door/wood_lower_left",
+      "y": 270
+    },
+    "clinic=false,facing=south,half=lower,hinge=left,open=true": {
+      "model": "stardewcraft:block/friendship_door/wood_lower_left_open",
+      "y": 0
+    },
+    "clinic=false,facing=west,half=lower,hinge=left,open=true": {
+      "model": "stardewcraft:block/friendship_door/wood_lower_left_open",
+      "y": 90
+    },
+    "clinic=false,facing=north,half=lower,hinge=left,open=true": {
+      "model": "stardewcraft:block/friendship_door/wood_lower_left_open",
+      "y": 180
+    },
+    "clinic=false,facing=east,half=lower,hinge=left,open=true": {
+      "model": "stardewcraft:block/friendship_door/wood_lower_left_open",
+      "y": 270
+    },
+    "clinic=false,facing=south,half=lower,hinge=right,open=false": {
+      "model": "stardewcraft:block/friendship_door/wood_lower_right",
+      "y": 0
+    },
+    "clinic=false,facing=west,half=lower,hinge=right,open=false": {
+      "model": "stardewcraft:block/friendship_door/wood_lower_right",
+      "y": 90
+    },
+    "clinic=false,facing=north,half=lower,hinge=right,open=false": {
+      "model": "stardewcraft:block/friendship_door/wood_lower_right",
+      "y": 180
+    },
+    "clinic=false,facing=east,half=lower,hinge=right,open=false": {
+      "model": "stardewcraft:block/friendship_door/wood_lower_right",
+      "y": 270
+    },
+    "clinic=false,facing=south,half=lower,hinge=right,open=true": {
+      "model": "stardewcraft:block/friendship_door/wood_lower_right_open",
+      "y": 0
+    },
+    "clinic=false,facing=west,half=lower,hinge=right,open=true": {
+      "model": "stardewcraft:block/friendship_door/wood_lower_right_open",
+      "y": 90
+    },
+    "clinic=false,facing=north,half=lower,hinge=right,open=true": {
+      "model": "stardewcraft:block/friendship_door/wood_lower_right_open",
+      "y": 180
+    },
+    "clinic=false,facing=east,half=lower,hinge=right,open=true": {
+      "model": "stardewcraft:block/friendship_door/wood_lower_right_open",
+      "y": 270
+    },
+    "clinic=false,facing=south,half=upper,hinge=left,open=false": {
+      "model": "stardewcraft:block/friendship_door/wood_upper_left",
+      "y": 0
+    },
+    "clinic=false,facing=west,half=upper,hinge=left,open=false": {
+      "model": "stardewcraft:block/friendship_door/wood_upper_left",
+      "y": 90
+    },
+    "clinic=false,facing=north,half=upper,hinge=left,open=false": {
+      "model": "stardewcraft:block/friendship_door/wood_upper_left",
+      "y": 180
+    },
+    "clinic=false,facing=east,half=upper,hinge=left,open=false": {
+      "model": "stardewcraft:block/friendship_door/wood_upper_left",
+      "y": 270
+    },
+    "clinic=false,facing=south,half=upper,hinge=left,open=true": {
+      "model": "stardewcraft:block/friendship_door/wood_upper_left_open",
+      "y": 0
+    },
+    "clinic=false,facing=west,half=upper,hinge=left,open=true": {
+      "model": "stardewcraft:block/friendship_door/wood_upper_left_open",
+      "y": 90
+    },
+    "clinic=false,facing=north,half=upper,hinge=left,open=true": {
+      "model": "stardewcraft:block/friendship_door/wood_upper_left_open",
+      "y": 180
+    },
+    "clinic=false,facing=east,half=upper,hinge=left,open=true": {
+      "model": "stardewcraft:block/friendship_door/wood_upper_left_open",
+      "y": 270
+    },
+    "clinic=false,facing=south,half=upper,hinge=right,open=false": {
+      "model": "stardewcraft:block/friendship_door/wood_upper_right",
+      "y": 0
+    },
+    "clinic=false,facing=west,half=upper,hinge=right,open=false": {
+      "model": "stardewcraft:block/friendship_door/wood_upper_right",
+      "y": 90
+    },
+    "clinic=false,facing=north,half=upper,hinge=right,open=false": {
+      "model": "stardewcraft:block/friendship_door/wood_upper_right",
+      "y": 180
+    },
+    "clinic=false,facing=east,half=upper,hinge=right,open=false": {
+      "model": "stardewcraft:block/friendship_door/wood_upper_right",
+      "y": 270
+    },
+    "clinic=false,facing=south,half=upper,hinge=right,open=true": {
+      "model": "stardewcraft:block/friendship_door/wood_upper_right_open",
+      "y": 0
+    },
+    "clinic=false,facing=west,half=upper,hinge=right,open=true": {
+      "model": "stardewcraft:block/friendship_door/wood_upper_right_open",
+      "y": 90
+    },
+    "clinic=false,facing=north,half=upper,hinge=right,open=true": {
+      "model": "stardewcraft:block/friendship_door/wood_upper_right_open",
+      "y": 180
+    },
+    "clinic=false,facing=east,half=upper,hinge=right,open=true": {
+      "model": "stardewcraft:block/friendship_door/wood_upper_right_open",
+      "y": 270
+    },
+    "clinic=true,facing=south,half=lower,hinge=left,open=false": {
+      "model": "stardewcraft:block/friendship_door/clinic_lower_left",
+      "y": 0
+    },
+    "clinic=true,facing=west,half=lower,hinge=left,open=false": {
+      "model": "stardewcraft:block/friendship_door/clinic_lower_left",
+      "y": 90
+    },
+    "clinic=true,facing=north,half=lower,hinge=left,open=false": {
+      "model": "stardewcraft:block/friendship_door/clinic_lower_left",
+      "y": 180
+    },
+    "clinic=true,facing=east,half=lower,hinge=left,open=false": {
+      "model": "stardewcraft:block/friendship_door/clinic_lower_left",
+      "y": 270
+    },
+    "clinic=true,facing=south,half=lower,hinge=left,open=true": {
+      "model": "stardewcraft:block/friendship_door/clinic_lower_left_open",
+      "y": 0
+    },
+    "clinic=true,facing=west,half=lower,hinge=left,open=true": {
+      "model": "stardewcraft:block/friendship_door/clinic_lower_left_open",
+      "y": 90
+    },
+    "clinic=true,facing=north,half=lower,hinge=left,open=true": {
+      "model": "stardewcraft:block/friendship_door/clinic_lower_left_open",
+      "y": 180
+    },
+    "clinic=true,facing=east,half=lower,hinge=left,open=true": {
+      "model": "stardewcraft:block/friendship_door/clinic_lower_left_open",
+      "y": 270
+    },
+    "clinic=true,facing=south,half=lower,hinge=right,open=false": {
+      "model": "stardewcraft:block/friendship_door/clinic_lower_right",
+      "y": 0
+    },
+    "clinic=true,facing=west,half=lower,hinge=right,open=false": {
+      "model": "stardewcraft:block/friendship_door/clinic_lower_right",
+      "y": 90
+    },
+    "clinic=true,facing=north,half=lower,hinge=right,open=false": {
+      "model": "stardewcraft:block/friendship_door/clinic_lower_right",
+      "y": 180
+    },
+    "clinic=true,facing=east,half=lower,hinge=right,open=false": {
+      "model": "stardewcraft:block/friendship_door/clinic_lower_right",
+      "y": 270
+    },
+    "clinic=true,facing=south,half=lower,hinge=right,open=true": {
+      "model": "stardewcraft:block/friendship_door/clinic_lower_right_open",
+      "y": 0
+    },
+    "clinic=true,facing=west,half=lower,hinge=right,open=true": {
+      "model": "stardewcraft:block/friendship_door/clinic_lower_right_open",
+      "y": 90
+    },
+    "clinic=true,facing=north,half=lower,hinge=right,open=true": {
+      "model": "stardewcraft:block/friendship_door/clinic_lower_right_open",
+      "y": 180
+    },
+    "clinic=true,facing=east,half=lower,hinge=right,open=true": {
+      "model": "stardewcraft:block/friendship_door/clinic_lower_right_open",
+      "y": 270
+    },
+    "clinic=true,facing=south,half=upper,hinge=left,open=false": {
+      "model": "stardewcraft:block/friendship_door/clinic_upper_left",
+      "y": 0
+    },
+    "clinic=true,facing=west,half=upper,hinge=left,open=false": {
+      "model": "stardewcraft:block/friendship_door/clinic_upper_left",
+      "y": 90
+    },
+    "clinic=true,facing=north,half=upper,hinge=left,open=false": {
+      "model": "stardewcraft:block/friendship_door/clinic_upper_left",
+      "y": 180
+    },
+    "clinic=true,facing=east,half=upper,hinge=left,open=false": {
+      "model": "stardewcraft:block/friendship_door/clinic_upper_left",
+      "y": 270
+    },
+    "clinic=true,facing=south,half=upper,hinge=left,open=true": {
+      "model": "stardewcraft:block/friendship_door/clinic_upper_left_open",
+      "y": 0
+    },
+    "clinic=true,facing=west,half=upper,hinge=left,open=true": {
+      "model": "stardewcraft:block/friendship_door/clinic_upper_left_open",
+      "y": 90
+    },
+    "clinic=true,facing=north,half=upper,hinge=left,open=true": {
+      "model": "stardewcraft:block/friendship_door/clinic_upper_left_open",
+      "y": 180
+    },
+    "clinic=true,facing=east,half=upper,hinge=left,open=true": {
+      "model": "stardewcraft:block/friendship_door/clinic_upper_left_open",
+      "y": 270
+    },
+    "clinic=true,facing=south,half=upper,hinge=right,open=false": {
+      "model": "stardewcraft:block/friendship_door/clinic_upper_right",
+      "y": 0
+    },
+    "clinic=true,facing=west,half=upper,hinge=right,open=false": {
+      "model": "stardewcraft:block/friendship_door/clinic_upper_right",
+      "y": 90
+    },
+    "clinic=true,facing=north,half=upper,hinge=right,open=false": {
+      "model": "stardewcraft:block/friendship_door/clinic_upper_right",
+      "y": 180
+    },
+    "clinic=true,facing=east,half=upper,hinge=right,open=false": {
+      "model": "stardewcraft:block/friendship_door/clinic_upper_right",
+      "y": 270
+    },
+    "clinic=true,facing=south,half=upper,hinge=right,open=true": {
+      "model": "stardewcraft:block/friendship_door/clinic_upper_right_open",
+      "y": 0
+    },
+    "clinic=true,facing=west,half=upper,hinge=right,open=true": {
+      "model": "stardewcraft:block/friendship_door/clinic_upper_right_open",
+      "y": 90
+    },
+    "clinic=true,facing=north,half=upper,hinge=right,open=true": {
+      "model": "stardewcraft:block/friendship_door/clinic_upper_right_open",
+      "y": 180
+    },
+    "clinic=true,facing=east,half=upper,hinge=right,open=true": {
+      "model": "stardewcraft:block/friendship_door/clinic_upper_right_open",
+      "y": 270
+    }
   }
 }

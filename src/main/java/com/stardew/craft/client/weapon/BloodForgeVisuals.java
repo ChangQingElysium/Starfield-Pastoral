@@ -39,6 +39,8 @@ public final class BloodForgeVisuals {
         if(prior!=null && (cast<prior.cast || (cast==prior.cast && (!prior.active || active)))) return;
         if(!active && prior!=null && prior.cast!=cast) return;
         STATES.put(key,new DarkState(cast,level.getGameTime()+Math.clamp(duration,0,101),active));trim(STATES,128);
+        // The dark sword's blood is DarkSkillFx's now
+        DarkSwordVisuals.state(caster,active,duration,moon);
         var mc=Minecraft.getInstance();
         if(mc.player!=null && mc.player.getId()==caster) {
             if(moon) {if(active) DarkSwordBloodMoonClientState.start(level.getGameTime(),duration);else DarkSwordBloodMoonClientState.clear();}
@@ -59,10 +61,15 @@ public final class BloodForgeVisuals {
     public static void effect(BloodForgeEffectPayload p) {
         ensureLevel(); if(level==null) return;
         EffectKey key=new EffectKey(p.casterId(),p.targetId(),p.castTick());
+        // The quench's heat seam is ForgeSkillFx's now
+        if(p.phase()==BloodForgeEffectPayload.HEAT_END||p.phase()==BloodForgeEffectPayload.HEAT_START) {TemperedBroadswordVisuals.heat(p);return;}
         if(p.phase()==BloodForgeEffectPayload.HEAT_END) {HEAT.remove(key);return;}
         var mc=Minecraft.getInstance();Vec3 at=new Vec3(p.x(),p.y(),p.z());
         if(mc.player==null||mc.player.distanceToSqr(at)>48*48||!Config.ENABLE_WEAPON_SPECIAL_EFFECTS.getAsBoolean()) return;
         if(p.phase()==BloodForgeEffectPayload.RECOVERY) {
+            // Lifesteal threads are DarkSkillFx's now
+            DarkSwordVisuals.recovery(p);
+            if(true) return;
             boolean sound=RECOVERY.keySet().stream().noneMatch(k->k.caster==p.casterId()&&k.cast==p.castTick());
             RECOVERY.putIfAbsent(key,new Effect(p,level.getGameTime()));trim(RECOVERY,32);
             if(sound) level.playLocalSound(at.x,at.y,at.z,SoundEvents.AMETHYST_BLOCK_CHIME,SoundSource.PLAYERS,.15f,1.6f,false);

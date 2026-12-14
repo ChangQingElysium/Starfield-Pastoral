@@ -1,3 +1,14 @@
 {
-  "parent": "stardewcraft:block/scarecrow/9"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/scarecrow/9"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:upholstery": 1
+      },
+      "model": "stardewcraft:item/scarecrow_9_painted"
+    }
+  ]
 }

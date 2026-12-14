@@ -23,6 +23,7 @@ import java.util.EnumSet;
 public final class TemporaryGuiVisibility {
     public enum Owner {
         CUTSCENE,
+        BUS_RIDE,
         SCREEN_FADE,
         ANIMAL_PURCHASE,
         ANIMAL_PURCHASE_BUILDING,
@@ -93,6 +94,7 @@ public final class TemporaryGuiVisibility {
 
     private static boolean isStillActive(Owner owner, Minecraft minecraft) {
         return switch (owner) {
+            case BUS_RIDE -> com.stardew.craft.client.render.DesertBusArt.watchingRide();
             case CUTSCENE -> EventPlayer.get().isRunning();
             case SCREEN_FADE -> EventScreenFade.isHidingGui();
             case ANIMAL_PURCHASE -> minecraft.screen instanceof AnimalPurchaseScreen;

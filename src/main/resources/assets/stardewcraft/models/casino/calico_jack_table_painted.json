@@ -1,0 +1,7 @@
+{
+  "parent": "stardewcraft:casino/calico_jack_table",
+  "textures": {
+    "0": "stardewcraft:block/casino/calico_jack_table_painted",
+    "particle": "stardewcraft:block/casino/calico_jack_table_particle"
+  }
+}

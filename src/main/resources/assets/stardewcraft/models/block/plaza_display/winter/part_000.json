@@ -1,5 +1,6 @@
 {
   "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
   "textures": {
     "0": "stardewcraft:block/plaza_display/winter/plaza_display_winter",
     "particle": "stardewcraft:block/plaza_display/winter/plaza_winter_bark_particle"
@@ -7,73 +8,62 @@
   "elements": [
     {
       "from": [
-        6,
-        4,
-        6
+        5,
+        0,
+        5
       ],
       "to": [
-        10,
-        13,
-        10
+        11,
+        25,
+        11
       ],
       "faces": {
         "north": {
           "uv": [
-            0.125,
-            0.125,
-            0.375,
-            0.6875
+            1.0,
+            0.0,
+            1.375,
+            1.5625
           ],
           "texture": "#0"
         },
         "east": {
           "uv": [
-            0.875,
-            0.125,
-            1.125,
-            0.6875
+            1.4375,
+            0.0,
+            1.8125,
+            1.5625
           ],
           "texture": "#0"
         },
         "south": {
           "uv": [
-            0.5,
-            0.125,
-            0.75,
-            0.6875
+            1.875,
+            0.0,
+            2.25,
+            1.5625
           ],
           "texture": "#0"
         },
         "west": {
           "uv": [
-            1.25,
-            0.125,
-            1.5,
-            0.6875
-          ],
-          "texture": "#0"
-        },
-        "up": {
-          "uv": [
-            1.625,
-            0.125,
-            1.875,
-            0.375
+            2.3125,
+            0.0,
+            2.6875,
+            1.5625
           ],
           "texture": "#0"
         },
         "down": {
           "uv": [
-            2.0,
-            0.125,
-            2.25,
-            0.375
+            11.0,
+            13.6875,
+            11.375,
+            14.0625
           ],
           "texture": "#0"
         }
-      },
-      "shade": true
+      }
     }
-  ],
-  "render_type": "minecraft:cutout"
+  ]
 }

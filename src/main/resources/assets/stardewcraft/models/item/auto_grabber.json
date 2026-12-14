@@ -1,6 +1,7 @@
 {
-    "parent":  "stardewcraft:block/utility/auto_grabber",
-    "textures":  {
-                     "particle":  "stardewcraft:block/utility/auto_grabber"
-                 }
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/utility/auto_grabber",
+    "particle": "stardewcraft:block/utility/auto_grabber_particle"
+  }
 }

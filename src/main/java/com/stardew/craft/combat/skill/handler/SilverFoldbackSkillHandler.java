@@ -8,6 +8,8 @@ import com.stardew.craft.combat.skill.runtime.DeferredSkillCooldown;
 import com.stardew.craft.combat.skill.runtime.RuntimeWeaponSkillHandler;
 import com.stardew.craft.combat.skill.runtime.SkillExecutionContext;
 import com.stardew.craft.combat.skill.runtime.SkillInstance;
+import com.stardew.craft.combat.skill.runtime.SkillTickResult;
+import com.stardew.craft.combat.skill.TargetDash;
 import com.stardew.craft.combat.skill.runtime.SkillTargeting;
 import com.stardew.craft.combat.skill.runtime.SkillValidation;
 import com.stardew.craft.combat.skill.runtime.WeaponSkillMovementArbiter;
@@ -46,6 +48,10 @@ public final class SilverFoldbackSkillHandler implements RuntimeWeaponSkillHandl
             return SkillValidation.reject(
                     SkillValidation.RejectionReason.INVALID_STATE
             );
+        }
+        // The targeted cast is still dashing in; its cooldown is deferred, so nothing else stops a second cast
+        if (WeaponSkillRuntime.hasActive(context.player().getUUID(), context.skillId())) {
+            return SkillValidation.reject(SkillValidation.RejectionReason.INVALID_STATE);
         }
         if (WeaponSkillCooldowns.isOnCooldown(
                 context.player(),
@@ -104,6 +110,8 @@ public final class SilverFoldbackSkillHandler implements RuntimeWeaponSkillHandl
                 instance.setTargetEntityIds(
                         List.of(plan.target.getId())
                 );
+                TargetDash dash = new TargetDash(plan.target);
+                instance.initializeExecutionState(dash);
                 Vec3 origin = context.player().position();
                 DeferredSkillCooldown cooldown =
                         WeaponSkillRuntime.deferCooldown(
@@ -121,19 +129,27 @@ public final class SilverFoldbackSkillHandler implements RuntimeWeaponSkillHandl
                                 cooldown
                         );
                         SilverSaberSkillHelper.sendAction(context.player(), weaponId, "silver_foldback");
-                        teleport(context.player(), plan.destination);
-                        com.stardew.craft.combat.network.PirateSilverEffectPayload.send(context.player(),
-                                com.stardew.craft.combat.network.PirateSilverEffectPayload.Phase.BLINK, origin, context.player().position(), 6);
-                        faceTarget(context.player(), plan.target);
-                        SilverSaberSkillHelper.attackWithSkillContext(
-                                context.player(),
-                                plan.target,
-                                context.skillData(),
-                                context.nowTick(),
-                                context.weaponSnapshot()
-                        );
-                        com.stardew.craft.combat.skill.WeaponSkillAnimationLock.setLock(
-                                context.player(), context.nowTick(), SilverSaberSkillHelper.SKILL_ANIM_TICKS);
+                        // A real dash to the target; the blink visuals and the strike on arrival
+                        dash.go(context.player(), context.nowTick(), new TargetDash.Leg(plan.destination, TargetDash.NO_CONTACT, (player, now) -> {
+                            try {
+                                com.stardew.craft.combat.network.PirateSilverEffectPayload.send(player,
+                                        com.stardew.craft.combat.network.PirateSilverEffectPayload.Phase.BLINK, origin, player.position(), 6);
+                                SilverSaberSkillHelper.attackWithSkillContext(
+                                        player,
+                                        plan.target,
+                                        context.skillData(),
+                                        now,
+                                        context.weaponSnapshot()
+                                );
+                                com.stardew.craft.combat.skill.WeaponSkillAnimationLock.setLock(
+                                        player, now, SilverSaberSkillHelper.SKILL_ANIM_TICKS);
+                            } catch (RuntimeException exception) {
+                                SilverSaberSkillHelper.cancelFoldback(context.player(), now);
+                                WeaponSkillRuntime.commitDeferredCooldown(context.player(), cooldown, now);
+                                throw exception;
+                            }
+                            return null;
+                        }));
                     } catch (RuntimeException exception) {
                         SilverSaberSkillHelper.cancelFoldback(
                                 context.player(),
@@ -169,6 +185,26 @@ public final class SilverFoldbackSkillHandler implements RuntimeWeaponSkillHandl
                         )
                 );
             }
+        }
+    }
+
+    @Override
+    public boolean completesImmediately() {
+        return false;
+    }
+
+    @Override
+    public SkillTickResult tick(SkillExecutionContext context, SkillInstance instance) {
+        // Only the targeted cast travels; the return and the free dash are done at once
+        return instance.executionState(TargetDash.class)
+                .map(dash -> dash.tick(context.player(), context.nowTick()))
+                .orElse(SkillTickResult.COMPLETE);
+    }
+
+    @Override
+    public void finish(SkillExecutionContext context, SkillInstance instance, SkillInstance.EndReason reason) {
+        if (reason != SkillInstance.EndReason.COMPLETED) {
+            instance.executionState(TargetDash.class).ifPresent(dash -> dash.abort(context.player()));
         }
     }
 

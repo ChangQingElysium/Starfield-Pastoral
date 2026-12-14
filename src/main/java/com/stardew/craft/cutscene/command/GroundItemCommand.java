@@ -33,12 +33,20 @@ public class GroundItemCommand implements EventCommand {
     private final float scale;
     private final float yaw;
     private final int customModelData;
+    /** Optional: x/y/z are offsets from this cutscene anchor's origin, resolved when the command starts. */
+    private final String anchor;
 
     public GroundItemCommand(String id, String itemId, double x, double y, double z, float scale, float yaw) {
         this(id, itemId, x, y, z, scale, yaw, 0);
     }
 
     public GroundItemCommand(String id, String itemId, double x, double y, double z, float scale, float yaw, int customModelData) {
+        this(id, itemId, x, y, z, scale, yaw, customModelData, null);
+    }
+
+    public GroundItemCommand(String id, String itemId, double x, double y, double z, float scale, float yaw,
+                             int customModelData, String anchor) {
+        this.anchor = anchor;
         this.customModelData = customModelData;
         this.id = id;
         this.itemId = itemId;
@@ -57,8 +65,11 @@ public class GroundItemCommand implements EventCommand {
             return;
         }
 
-        Display.ItemDisplay display = createClientDisplay(
-                level, id, itemId, x, y, z, scale, yaw, customModelData);
+        Display.ItemDisplay display = createClientDisplay(level, id, itemId,
+                x + com.stardew.craft.cutscene.runtime.CutsceneAnchorRegistry.offsetX(anchor),
+                y + com.stardew.craft.cutscene.runtime.CutsceneAnchorRegistry.offsetY(anchor),
+                z + com.stardew.craft.cutscene.runtime.CutsceneAnchorRegistry.offsetZ(anchor),
+                scale, yaw, customModelData);
         if (display != null) {
             ACTIVE_DISPLAYS.add(display);
         }

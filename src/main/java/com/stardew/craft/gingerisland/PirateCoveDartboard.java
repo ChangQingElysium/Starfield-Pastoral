@@ -20,20 +20,26 @@ public final class PirateCoveDartboard extends MapDecorStaticBlock {
     }
 
     void updateBoard(ServerLevel level, boolean show) {
-        var main = level.getBlockState(MOUNT);
+        updateBoard(level, BlockPos.ZERO, show);
+    }
+
+    void updateBoard(ServerLevel level, BlockPos offset, boolean show) {
+        var mount = MOUNT.offset(offset);
+        if (!level.hasChunkAt(mount)) return;
+        var main = level.getBlockState(mount);
         if (!show) {
-            if (main.is(this)) runWithDropsSuppressed(() -> level.removeBlock(MOUNT, false));
+            if (main.is(this)) runWithDropsSuppressed(() -> level.removeBlock(mount, false));
             return;
         }
         if (!main.isAir()) return;
         // The upper mounting point is on the right-hand upright.
-        if (!level.getBlockState(MOUNT.north().above()).isFaceSturdy(level, MOUNT.north().above(), FRONT)) return;
-        for (var cell : placementPositions(MOUNT, FRONT)) {
+        if (!level.getBlockState(mount.north().above()).isFaceSturdy(level, mount.north().above(), FRONT)) return;
+        for (var cell : placementPositions(mount, FRONT)) {
             if (!level.getBlockState(cell).isAir()) return;
         }
         var state = defaultBlockState().setValue(FACING, FRONT);
-        if (level.setBlock(MOUNT, state, Block.UPDATE_CLIENTS) && !placeExtensions(level, MOUNT, state)) {
-            replaceStructureCell(level, MOUNT, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        if (level.setBlock(mount, state, Block.UPDATE_CLIENTS) && !placeExtensions(level, mount, state)) {
+            replaceStructureCell(level, mount, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
         }
     }
 }

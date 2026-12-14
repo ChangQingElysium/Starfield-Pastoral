@@ -1,5 +1,6 @@
 package com.stardew.craft.client.interior;
 
+import com.mojang.blaze3d.platform.GlStateManager.Viewport;
 import com.mojang.blaze3d.shaders.Uniform;
 import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.world.phys.Vec3;
@@ -20,6 +21,7 @@ public final class TownDoorClipping {
     private static final float[] AFTER_MODEL_VIEW = {0, 0, 0, 1};
     private static final Vector4f SCREEN_PLANE = new Vector4f(0, 0, 0, 1);
     private static boolean enabled;
+    private static long planeVersion;
     private static int cachedProgram;
     private static int cachedLocation = -1;
 
@@ -36,6 +38,7 @@ public final class TownDoorClipping {
         AFTER_MODEL_VIEW[2] = after.z;
         AFTER_MODEL_VIEW[3] = after.w;
         new Matrix4f(projection).invert().transpose().transform(after, SCREEN_PLANE);
+        planeVersion++;
         enabled = true;
     }
 
@@ -94,25 +97,45 @@ public final class TownDoorClipping {
         GL20.glUniform4f(location, equation[0], equation[1], equation[2], equation[3]);
     }
 
-    public static int[] findIrisUniforms() {
-        int program = activeProgram();
-        return new int[]{GL20.glGetUniformLocation(program, SCREEN_UNIFORM),
-                GL20.glGetUniformLocation(program, VIEWPORT_UNIFORM)};
-    }
+    /** Per linked program. Outer and shadow programs start with GL's zero uniforms and need no work. */
+    public static final class IrisProgram {
+        private int plane = Integer.MIN_VALUE;
+        private int viewport;
+        private long version;
+        private boolean clipped;
+        private int x, y, width, height;
 
-    public static void uploadIrisUniforms(int[] locations) {
-        setProgramClipping(false);
-        if (locations[0] < 0) return;
-        if (!enabled || TownDoorRenderContext.isShadowPass()) {
-            GL20.glUniform4f(locations[0], 0, 0, 0, 1);
-            if (locations[1] >= 0) GL20.glUniform4f(locations[1], 0, 0, 1, 1);
-            return;
-        }
-        GL20.glUniform4f(locations[0], SCREEN_PLANE.x, SCREEN_PLANE.y, SCREEN_PLANE.z, SCREEN_PLANE.w);
-        if (locations[1] >= 0) {
-            int[] viewport = new int[4];
-            GL11.glGetIntegerv(GL11.GL_VIEWPORT, viewport);
-            GL20.glUniform4f(locations[1], viewport[0], viewport[1], viewport[2], viewport[3]);
+        public void apply() {
+            setProgramClipping(false);
+            if (!enabled || TownDoorRenderContext.isShadowPass()) {
+                if (clipped) {
+                    GL20.glUniform4f(plane, 0, 0, 0, 1);
+                    clipped = false;
+                }
+                return;
+            }
+            if (plane == Integer.MIN_VALUE) {
+                int program = activeProgram();
+                if (program == 0) return;
+                plane = GL20.glGetUniformLocation(program, SCREEN_UNIFORM);
+                viewport = GL20.glGetUniformLocation(program, VIEWPORT_UNIFORM);
+            }
+            if (plane < 0) return;
+            if (!clipped || version != planeVersion) {
+                GL20.glUniform4f(plane, SCREEN_PLANE.x, SCREEN_PLANE.y, SCREEN_PLANE.z, SCREEN_PLANE.w);
+                version = planeVersion;
+            }
+            // Iris changes the viewport through RenderSystem. Its mirror avoids a driver
+            // query and temporary array on every entity, block entity and terrain draw.
+            if (viewport >= 0 && (!clipped || width != Viewport.width() || height != Viewport.height()
+                    || x != Viewport.x() || y != Viewport.y())) {
+                x = Viewport.x();
+                y = Viewport.y();
+                width = Viewport.width();
+                height = Viewport.height();
+                GL20.glUniform4f(viewport, x, y, 2f / Math.max(1, width), 2f / Math.max(1, height));
+            }
+            clipped = true;
         }
     }
 }

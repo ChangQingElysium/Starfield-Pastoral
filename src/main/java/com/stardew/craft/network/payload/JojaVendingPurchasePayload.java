@@ -1,17 +1,20 @@
 package com.stardew.craft.network.payload;
 
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.block.decor.JojaVendingMachineBlock;
+import com.stardew.craft.gingerisland.ParcelOverflowMenu;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.player.PlayerStardewDataAPI;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
-import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
@@ -39,18 +42,25 @@ public record JojaVendingPurchasePayload(BlockPos pos) implements CustomPacketPa
             if (!(context.player() instanceof ServerPlayer player)) {
                 return;
             }
-            // Validate distance
             BlockPos pos = payload.pos();
             if (player.distanceToSqr(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5) > 64.0) {
                 return;
             }
+            var state = player.level().getBlockState(pos);
+            if (!(state.getBlock() instanceof JojaVendingMachineBlock)
+                    || state.getValue(JojaVendingMachineBlock.PART) != JojaVendingMachineBlock.Part.MAIN) {
+                return;
+            }
             if (!PlayerStardewDataAPI.removeMoney(player, PRICE)) {
+                player.displayClientMessage(Component.translatable("stardewcraft.geode.not_enough_money"), true);
                 return;
             }
             ItemStack cola = new ItemStack(ModItems.JOJA_COLA.get());
-            ItemEntity entity = new ItemEntity(player.level(), pos.getX() + 0.5, pos.getY() + 1.0, pos.getZ() + 0.5, cola);
-            entity.setDeltaMovement(0, 0.2, 0);
-            player.level().addFreshEntity(entity);
+            if (!player.getInventory().add(cola)) {
+                var overflow = new SimpleMenuProvider((id, inventory, viewer) ->
+                        new ParcelOverflowMenu(id, inventory, cola), cola.getHoverName());
+                if (player.openMenu(overflow).isEmpty()) player.drop(cola, false);
+            }
             player.level().playSound(null, pos, SoundEvents.DISPENSER_DISPENSE, SoundSource.BLOCKS, 1.0f, 1.0f);
         });
     }

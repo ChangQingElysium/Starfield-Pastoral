@@ -20,13 +20,21 @@ final class CoveBarrelMigration {
             new BlockPos(258,55,1905), new BlockPos(268,54,1908), new BlockPos(262,54,1917));
 
     static void update(ServerLevel level) {
-        if (level.isPositionEntityTicking(BAR.east())) clearSide(level, BAR);
-        for (var foot : FIXED) {
-            if (!level.isPositionEntityTicking(foot) || !level.isPositionEntityTicking(foot.east())) continue;
+        update(level, BlockPos.ZERO);
+    }
+
+    static void update(ServerLevel level, BlockPos offset) {
+        var bar = BAR.offset(offset);
+        var lights = LIGHTS.stream().map(pos -> pos.offset(offset)).toList();
+        if (level.hasChunkAt(bar.east()) && level.isPositionEntityTicking(bar.east())) clearSide(level, bar);
+        for (var authored : FIXED) {
+            var foot = authored.offset(offset);
+            if (!level.hasChunkAt(foot) || !level.hasChunkAt(foot.east())
+                    || !level.isPositionEntityTicking(foot) || !level.isPositionEntityTicking(foot.east())) continue;
             if (!legacy(level.getBlockState(foot), MapDecorStaticBlock.Part.MAIN)) continue;
-            if (LIGHTS.stream().anyMatch(pos -> !level.isPositionEntityTicking(pos))) continue;
+            if (lights.stream().anyMatch(pos -> !level.hasChunkAt(pos) || !level.isPositionEntityTicking(pos))) continue;
             var lamp = Blocks.LANTERN.defaultBlockState().setValue(LanternBlock.HANGING, true);
-            for (var pos : LIGHTS) {
+            for (var pos : lights) {
                 if (level.isEmptyBlock(pos) && lamp.canSurvive(level,pos)) level.setBlockAndUpdate(pos,lamp);
             }
             var barrel = ModBlocks.BARREL.get().defaultBlockState().setValue(MapDecorStaticBlock.FACING, Direction.NORTH);

@@ -11,8 +11,16 @@ final class InfinityDaggerSingularityBackstabExecutionState
     private boolean positiveHitRecorded;
     private boolean controlSettled;
 
-    InfinityDaggerSingularityBackstabExecutionState(UUID targetId) {
+    private final com.stardew.craft.combat.skill.TargetDash dash;
+
+    InfinityDaggerSingularityBackstabExecutionState(UUID targetId, com.stardew.craft.combat.skill.TargetDash dash) {
         this.targetId = Objects.requireNonNull(targetId, "targetId");
+        this.dash = Objects.requireNonNull(dash, "dash");
+    }
+
+    /** The dash to the target's back; the backstab runs when it lands. */
+    com.stardew.craft.combat.skill.TargetDash dash() {
+        return dash;
     }
 
     synchronized boolean recordAppliedHit(UUID appliedTargetId) {

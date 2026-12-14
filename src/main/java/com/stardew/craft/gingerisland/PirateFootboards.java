@@ -93,7 +93,11 @@ public final class PirateFootboards extends Block {
     }
 
     void updateRoom(ServerLevel level, boolean party) {
-        for (var run : ROUTE) reconcile(level, run, party);
+        updateRoom(level, BlockPos.ZERO, party);
+    }
+
+    void updateRoom(ServerLevel level, BlockPos offset, boolean party) {
+        for (var run : ROUTE) reconcile(level, new Run(run.origin().offset(offset), run.pattern()), party);
     }
 
     private void reconcile(ServerLevel level, Run run, boolean party) {
@@ -101,7 +105,7 @@ public final class PirateFootboards extends Block {
         boolean place = party;
         for (int part = 0; part < count; part++) {
             var cell = run.cell(part);
-            if (!level.isPositionEntityTicking(cell)) return;
+            if (!level.hasChunkAt(cell) || !level.isPositionEntityTicking(cell)) return;
             if (place) {
                 var state = level.getBlockState(cell);
                 place = (state.isAir() || state.is(this)) && supported(level, run, part, cell.below());

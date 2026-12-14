@@ -122,8 +122,7 @@ public final class ResidentMapService {
         String room = publicRoomAt(pos);
         Vec3 entrance = switch (room) {
             case "" -> null;
-            case SEWER -> new Vec3(SewerAccessManager.EXIT_DEST_X,
-                    SewerAccessManager.EXIT_DEST_Y, SewerAccessManager.EXIT_DEST_Z);
+            case SEWER -> SewerAccessManager.TOWN_OUTSIDE_LANDING.getBottomCenter();
             case "pam_house" -> Vec3.atBottomCenterOf(PamHouse.STREET_EXIT);
             case "wizard_tower_basement" -> entranceFor(level, "wizard_tower");
             case "casino" -> entranceFor(level, "oasis");

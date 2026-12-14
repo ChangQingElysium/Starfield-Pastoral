@@ -1,5 +1,9 @@
 {
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
   "textures": {
+    "body": "stardewcraft:block/utility/cheese_press",
     "particle": "stardewcraft:block/utility/cheese_press_particle"
   },
   "elements": [],
@@ -8,14 +12,74 @@
     "boxes": [
       {
         "from": [
-          1,
+          4,
           0,
-          2
+          5
         ],
         "to": [
+          12,
+          5,
+          11
+        ]
+      },
+      {
+        "from": [
+          5,
+          0,
+          4
+        ],
+        "to": [
+          11,
+          5,
+          5
+        ]
+      },
+      {
+        "from": [
+          5,
+          0,
+          11
+        ],
+        "to": [
+          11,
+          5,
+          12
+        ]
+      },
+      {
+        "from": [
+          5,
+          5,
+          5
+        ],
+        "to": [
+          11,
+          6,
+          11
+        ]
+      },
+      {
+        "from": [
+          6,
+          6,
+          6
+        ],
+        "to": [
+          10,
+          8,
+          10
+        ]
+      },
+      {
+        "from": [
+          7,
+          8,
+          7
+        ],
+        "to": [
+          9,
           15,
-          15,
-          14
+          9
         ]
       }
     ]
