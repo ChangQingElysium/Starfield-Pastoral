@@ -56,15 +56,20 @@ public final class FlameGuideRenderer {
     }
 
     private static Vec3 riverOffset = Vec3.ZERO;
+    // Island-instance copies are shifted from the authored sites; zero outside that dimension.
+    private static Vec3 islandOffset = Vec3.ZERO;
 
     private static Vec3 position(Site site, double progress) {
         var at = site.feet.lerp(site.end, progress);
-        return site == Site.RIVER ? at.add(riverOffset) : at;
+        return (site == Site.RIVER ? at.add(riverOffset) : at).add(islandOffset);
     }
 
     public static void sync(int visible, int departing) {
         var viewer = Minecraft.getInstance().player;
-        boolean interior = viewer != null && com.stardew.craft.gingerisland.VolcanoPassages.inside(viewer.blockPosition(),
+        var shift = viewer == null ? net.minecraft.core.BlockPos.ZERO
+                : com.stardew.craft.gingerisland.IslandInstanceSlots.translation(viewer.level(), viewer.blockPosition());
+        islandOffset = Vec3.atLowerCornerOf(shift);
+        boolean interior = viewer != null && com.stardew.craft.gingerisland.VolcanoPassages.inside(viewer.blockPosition().subtract(shift),
                 com.stardew.craft.gingerisland.VolcanoPassages.ZERO);
         riverOffset = interior ? Vec3.atLowerCornerOf(com.stardew.craft.gingerisland.VolcanoPassages.WORKSHOP_OFFSET) : Vec3.ZERO;
         var level = Minecraft.getInstance().level;

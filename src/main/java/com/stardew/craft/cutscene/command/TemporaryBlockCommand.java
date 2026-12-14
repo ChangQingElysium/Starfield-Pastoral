@@ -99,7 +99,7 @@ public class TemporaryBlockCommand implements EventCommand {
         return showState(level, pos, state);
     }
 
-    static boolean showState(ClientLevel level, BlockPos pos, BlockState state) {
+    public static boolean showState(ClientLevel level, BlockPos pos, BlockState state) {
         SAVED_BLOCKS.putIfAbsent("scenery/" + pos.asLong(), new SavedBlock(level, pos, level.getBlockState(pos), state));
         return level.setBlock(pos, state, 18);
     }

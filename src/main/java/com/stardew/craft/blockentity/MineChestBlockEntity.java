@@ -138,8 +138,11 @@ public class MineChestBlockEntity extends net.minecraft.world.level.block.entity
     }
 
     public void consumeStoryReward(net.minecraft.server.level.ServerPlayer player) {
-        markRewardClaimed(player.getUUID(),getFloorNumber());
-        playerInventories.remove(player.getUUID());setChanged();
+        markRewardClaimed(player.getUUID(), getFloorNumber());
+        playerInventories.remove(player.getUUID());
+        setChanged();
+        // The Qi scene consumes this player's chest without going through startOpen.
+        MineRewardClaimManager.get(player.serverLevel()).sync(player);
     }
 
     // ── 颜色 ──

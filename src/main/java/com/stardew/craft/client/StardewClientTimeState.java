@@ -49,8 +49,7 @@ public final class StardewClientTimeState {
 
     /** The server clock, including sub-tick motion, independent of cinematic sky overrides. */
     public static double clockDayTime(ClientLevel level, float partialTick) {
-        if (baseDayTime < 0 || !(ModDimensions.STARDEW_VALLEY.equals(level.dimension())
-                || ModMiningDimensions.STARDEW_MINING.equals(level.dimension()))) return level.getDayTime();
+        if (baseDayTime < 0 || !(ModDimensions.isStardewWorld(level.dimension()))) return level.getDayTime();
         return timeFrozen ? baseDayTime : baseDayTime + (level.getGameTime() - baseGameTime + partialTick) * clockSpeed;
     }
 
@@ -69,8 +68,7 @@ public final class StardewClientTimeState {
         Minecraft minecraft = Minecraft.getInstance();
         return timeFrozen
             && minecraft.level != null
-            && (ModDimensions.STARDEW_VALLEY.equals(minecraft.level.dimension())
-                || ModMiningDimensions.STARDEW_MINING.equals(minecraft.level.dimension()));
+            && (ModDimensions.isStardewWorld(minecraft.level.dimension()));
     }
 
     /**
@@ -85,8 +83,7 @@ public final class StardewClientTimeState {
             return;
         }
 
-        boolean inStardew = ModDimensions.STARDEW_VALLEY.equals(level.dimension())
-                || ModMiningDimensions.STARDEW_MINING.equals(level.dimension());
+        boolean inStardew = ModDimensions.isStardewWorld(level.dimension());
         if (!inStardew) {
             if (baseDayTime != -1) {
                 reset();

@@ -88,9 +88,9 @@ public final class DashMovementClientState {
         int windupTicks = Math.max(1, Math.min(2, totalTicks - 1));
         if (!startFxPlayed) {
             startFxPlayed = true;
-            if (!IronWindVisuals.ownsWindDash(player) && !PirateSilverVisuals.ownsDash(player)) player.playSound(SoundEvents.ENCHANTMENT_TABLE_USE, 0.35f, 1.25f);
+            if (!ownFx(player)) player.playSound(SoundEvents.ENCHANTMENT_TABLE_USE, 0.35f, 1.25f);
         }
-        if (elapsed == windupTicks && !IronWindVisuals.ownsWindDash(player) && !PirateSilverVisuals.ownsDash(player)) {
+        if (elapsed == windupTicks && !ownFx(player)) {
             player.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.7f, 1.35f);
             player.playSound(SoundEvents.TRIDENT_THROW, 0.5f, 1.2f);
         }
@@ -102,7 +102,7 @@ public final class DashMovementClientState {
         player.hasImpulse = true;
         // Set next-tick velocity only. Calling move here would integrate a second time per tick.
 
-        if (elapsed >= windupTicks && !IronWindVisuals.ownsWindDash(player) && !PirateSilverVisuals.ownsDash(player)) {
+        if (elapsed >= windupTicks && !ownFx(player)) {
             spawnDashTrail(player, current, endPos);
         }
     }
@@ -120,6 +120,16 @@ public final class DashMovementClientState {
         if (player.level().getRandom().nextFloat() < 0.35f) {
             player.level().addParticle(ParticleTypes.CRIT, x, y + 0.1, z, 0.0, 0.0, 0.0);
         }
+    }
+
+    /** Targeted dash skills that draw their own travel and arrival effects instead of the shared cloud trail. */
+    private static final java.util.Set<String> OWN_FX_WEAPONS = java.util.Set.of(
+            "iron_dirk", "wind_spire", "crystal_dagger", "silver_saber", "galaxy_dagger", "infinity_dagger");
+
+    private static boolean ownFx(Player player) {
+        return IronWindVisuals.ownsWindDash(player) || PirateSilverVisuals.ownsDash(player) || IronDirkVisuals.ownsDash(player)
+                || OWN_FX_WEAPONS.contains(net.minecraft.core.registries.BuiltInRegistries.ITEM
+                        .getKey(player.getMainHandItem().getItem()).getPath());
     }
 
     public static void clearIfNoPlayer() {

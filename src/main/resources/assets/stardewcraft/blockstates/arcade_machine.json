@@ -1,31 +1,79 @@
 {
   "variants": {
-    "part=main,facing=north": {
+    "facing=north,kart=false,part=main,variant=0": {
       "model": "stardewcraft:decor/common/arcade_machine"
     },
-    "part=extension,facing=north": {
-      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    "facing=north,kart=false,part=main,variant=1": {
+      "model": "stardewcraft:decor/common/arcade_machine_charcoal"
     },
-    "part=main,facing=east": {
+    "facing=east,kart=false,part=main,variant=0": {
       "model": "stardewcraft:decor/common/arcade_machine",
       "y": 90
     },
-    "part=extension,facing=east": {
-      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    "facing=east,kart=false,part=main,variant=1": {
+      "model": "stardewcraft:decor/common/arcade_machine_charcoal",
+      "y": 90
     },
-    "part=main,facing=south": {
+    "facing=south,kart=false,part=main,variant=0": {
       "model": "stardewcraft:decor/common/arcade_machine",
       "y": 180
     },
-    "part=extension,facing=south": {
-      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    "facing=south,kart=false,part=main,variant=1": {
+      "model": "stardewcraft:decor/common/arcade_machine_charcoal",
+      "y": 180
     },
-    "part=main,facing=west": {
+    "facing=west,kart=false,part=main,variant=0": {
       "model": "stardewcraft:decor/common/arcade_machine",
       "y": 270
     },
-    "part=extension,facing=west": {
-      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+    "facing=west,kart=false,part=main,variant=1": {
+      "model": "stardewcraft:decor/common/arcade_machine_charcoal",
+      "y": 270
+    },
+    "facing=north,kart=false,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/arcade_machine_extension"
+    },
+    "facing=east,kart=false,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/arcade_machine_extension",
+      "y": 90
+    },
+    "facing=south,kart=false,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/arcade_machine_extension",
+      "y": 180
+    },
+    "facing=west,kart=false,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/arcade_machine_extension",
+      "y": 270
+    },
+    "facing=north,kart=true,part=main": {
+      "model": "stardewcraft:decor/common/arcade_machine_kart"
+    },
+    "facing=east,kart=true,part=main": {
+      "model": "stardewcraft:decor/common/arcade_machine_kart",
+      "y": 90
+    },
+    "facing=south,kart=true,part=main": {
+      "model": "stardewcraft:decor/common/arcade_machine_kart",
+      "y": 180
+    },
+    "facing=west,kart=true,part=main": {
+      "model": "stardewcraft:decor/common/arcade_machine_kart",
+      "y": 270
+    },
+    "facing=north,kart=true,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/arcade_machine_kart_extension"
+    },
+    "facing=east,kart=true,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/arcade_machine_kart_extension",
+      "y": 90
+    },
+    "facing=south,kart=true,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/arcade_machine_kart_extension",
+      "y": 180
+    },
+    "facing=west,kart=true,part=extension": {
+      "model": "stardewcraft:block/decor/extensions/arcade_machine_kart_extension",
+      "y": 270
     }
   }
 }

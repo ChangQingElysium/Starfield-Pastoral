@@ -57,14 +57,18 @@ public final class IslandMermaidRenderer extends EntityRenderer<IslandMermaid> {
 
     @Override public ResourceLocation getTextureLocation(IslandMermaid actor){return TEXTURE;}
     @Override public boolean shouldRender(IslandMermaid actor,Frustum frustum,double x,double y,double z){
-        return super.shouldRender(actor,frustum,x,y,z) || frustum.isVisible(new AABB(MermaidPuzzle.SCORE).expandTowards(10,0,0));
+        return super.shouldRender(actor,frustum,x,y,z) || frustum.isVisible(new AABB(score(actor)).expandTowards(10,0,0));
+    }
+    /** The score painted on the shore of the island copy the performer belongs to. */
+    private static net.minecraft.core.BlockPos score(IslandMermaid actor){
+        return MermaidPuzzle.SCORE.offset(com.stardew.craft.gingerisland.IslandInstanceSlots.translation(actor.level(),actor.blockPosition()));
     }
     @Override public void render(IslandMermaid actor,float yaw,float partial,PoseStack pose,MultiBufferSource buffers,int light){
         if (model==null) return;
         var playback=players.compute(actor,(key,old)->old!=null && old.model()==model?old:new BlockbenchPlayback(model));
         var sample=playback.sample(actor.animation(partial),(actor.level().getGameTime()+partial)/20.0,4);
         geometry.render(actor,pose,buffers,light,model,sample,yaw);
-        var start=MermaidPuzzle.SCORE;
+        var start=score(actor);
         pose.pushPose();
         pose.translate(start.getX()-actor.getX(),start.getY()-actor.getY()+.01,start.getZ()-actor.getZ());
         int sandLight=LevelRenderer.getLightColor(actor.level(),start);

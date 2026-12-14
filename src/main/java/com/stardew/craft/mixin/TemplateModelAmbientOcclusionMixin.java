@@ -16,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
- * PORT(1.20.1): NeoForge 1.21 passes the block's ModelData to {@code useAmbientOcclusion}; Forge 1.20.1 does not.
+ * PORT(1.20.1): MinecraftForge 1.21 passes the block's ModelData to {@code useAmbientOcclusion}; Forge 1.20.1 does not.
  * Template models pick their ambient-occlusion behaviour from the material stored in that data.
  */
 @Mixin(ModelBlockRenderer.class)

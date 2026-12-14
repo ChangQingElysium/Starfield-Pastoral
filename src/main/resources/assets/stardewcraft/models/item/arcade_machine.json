@@ -1,6 +1,15 @@
 {
-  "parent": "stardewcraft:decor/common/arcade_machine",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "particle": "stardewcraft:block/decor/common/arcade_machine"
-  }
+    "layer0": "stardewcraft:item/arcade_machine",
+    "particle": "stardewcraft:block/decor/common/arcade_machine_particle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:furniture_style": 1
+      },
+      "model": "stardewcraft:item/arcade_machine_charcoal"
+    }
+  ]
 }

@@ -7,7 +7,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
- * PORT(1.20.1): NeoForge 21.1 fixes MC-43968 by testing the four adjacent side
+ * PORT(1.20.1): MinecraftForge 21.1 fixes MC-43968 by testing the four adjacent side
  * cells, rather than moving those probes another cell along the face normal.
  * Keep the subsequent four diagonal moves and all AO/light interpolation intact.
  */

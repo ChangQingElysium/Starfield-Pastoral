@@ -1,7 +1,11 @@
 package com.stardew.craft.blockentity;
 
+import com.stardew.craft.block.utility.FriendshipDoorBlock;
 import com.stardew.craft.npc.NpcIds;
 import net.minecraft.core.BlockPos;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
@@ -51,6 +55,23 @@ public class FriendshipDoorBlockEntity extends BlockEntity {
         return Math.max(0, (requiredPoints + 249) / 250);
     }
 
+    public static boolean isClinicBinding(List<String> npcIds) {
+        return npcIds.size() == 1 && com.stardew.craft.port.PortJava.getFirst(npcIds).equals("harvey");
+    }
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        refreshAppearance();
+    }
+
+    private void refreshAppearance() {
+        if (level instanceof ServerLevel server
+                && getBlockState().getBlock() instanceof FriendshipDoorBlock block
+                && getBlockState().getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER)
+            server.scheduleTick(worldPosition, block, 1);
+    }
+
     public boolean isBound() {
         return !npcIds.isEmpty();
     }
@@ -74,8 +95,24 @@ public class FriendshipDoorBlockEntity extends BlockEntity {
     }
 
     public void setBinding(Collection<String> npcIds, int requiredPoints) {
-        this.npcIds = normalizeNpcIds(npcIds);
-        this.requiredPoints = Math.max(0, requiredPoints);
+        var normalized = normalizeNpcIds(npcIds);
+        int points = Math.max(0, requiredPoints);
+        setLocalBinding(normalized, points);
+        if (level == null || !(getBlockState().getBlock() instanceof FriendshipDoorBlock block)) return;
+        boolean lower = getBlockState().getValue(DoorBlock.HALF) == DoubleBlockHalf.LOWER;
+        BlockPos other = lower ? worldPosition.above() : worldPosition.below();
+        if (level.getBlockEntity(other) instanceof FriendshipDoorBlockEntity half
+                && half.getBlockState().getValue(DoorBlock.HALF) != getBlockState().getValue(DoorBlock.HALF)) {
+            half.setLocalBinding(normalized, points);
+            if (level instanceof ServerLevel server)
+                block.syncAppearance(server, lower ? worldPosition : other, isClinicBinding(normalized));
+        }
+    }
+
+    private void setLocalBinding(List<String> ids, int points) {
+        if (npcIds.equals(ids) && requiredPoints == points) return;
+        npcIds = ids;
+        requiredPoints = points;
         setChanged();
         if (level != null) {
             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
@@ -126,6 +163,7 @@ public class FriendshipDoorBlockEntity extends BlockEntity {
         super.load(tag);
         npcIds = readNpcIds(tag);
         requiredPoints = tag.contains(TAG_REQUIRED_POINTS) ? Math.max(0, tag.getInt(TAG_REQUIRED_POINTS)) : DEFAULT_REQUIRED_POINTS;
+        refreshAppearance();
     }
 
     public static List<String> readNpcIds(CompoundTag tag) {

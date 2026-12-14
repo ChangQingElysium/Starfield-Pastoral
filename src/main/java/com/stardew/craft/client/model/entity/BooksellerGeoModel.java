@@ -1,6 +1,7 @@
 package com.stardew.craft.client.model.entity;
 
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.client.npcnative.NativeNpcPose;
 import com.stardew.craft.entity.npc.BooksellerEntity;
 import net.minecraft.resources.ResourceLocation;
 import com.stardew.craft.client.model.nativebb.BlockbenchModel;
@@ -26,5 +27,11 @@ public class BooksellerGeoModel extends BlockbenchModel<BooksellerEntity> {
     @Override
     public ResourceLocation getAnimationResource(BooksellerEntity animatable) {
         return ANIMATION;
+    }
+
+    @Override
+    public void pose(BooksellerEntity entity, NativeNpcPose pose, float partialTick) {
+        // Town draws the eyelids on a separate seven-second clock from the hand taps.
+        pose.apply("blink", (entity.tickCount + partialTick) / 20.0);
     }
 }

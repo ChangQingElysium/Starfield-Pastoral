@@ -126,6 +126,14 @@ public final class ThirdPersonBlade {
             if (last != null && last.busy(now)) continue;
             // swing() resets swingTime to -1; the entity tick that follows brings it to 0.
             if (player.swinging && player.swingTime == 0 && player.swingingArm == InteractionHand.MAIN_HAND) {
+                // The iron edge swings its strike while the steel spine stance is ready
+                String strike = "iron_edge".equals(weapon) ? IronEdgeHands.strike(player) : null;
+                BladeMotion.Clip fury = strike == null ? null : m.skill(strike);
+                if (fury != null) {
+                    track.add(player, m, fury, strike, now, now, 0, 0);
+                    track.combo = -1;
+                    continue;
+                }
                 track.combo = now - track.lastStart < m.comboResetMs ? (track.combo + 1) % m.clips.size() : 0;
                 track.lastStart = now;
                 track.add(player, m, m.clips.get(track.combo), "", now, now, 0, 0);
@@ -175,11 +183,201 @@ public final class ThirdPersonBlade {
                 if (clip == null) return;
                 track.add(player, m, clip, skillId, now, now, 0, 0);
             }
+            case "crystal_dagger" -> {
+                if (!CrystalDaggerHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "wicked_kris" -> {
+                if (!WickedKrisHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "rusty_sword" -> {
+                if (!RustySwordHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "steel_smallsword" -> {
+                if (!SteelSmallswordHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "silver_saber" -> {
+                if (!SilverSaberHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "iron_edge" -> {
+                if (!IronEdgeHands.BRACE.equals(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "iron_dirk" -> {
+                if (!IronDirkHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "dwarf_dagger" -> {
+                if (!DwarfDaggerHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "shadow_dagger" -> {
+                if (!ShadowDaggerHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "burglars_shank" -> {
+                if (!BurglarHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "wind_spire" -> {
+                if (!WindSpireHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "dwarf_sword" -> {
+                if (!DwarfHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "steel_falchion" -> {
+                if (!FalchionHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "insect_head" -> {
+                if (!InsectHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "claymore" -> {
+                if (!ClaymoreHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "bone_sword" -> {
+                if (!BoneSwordHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "meowmere" -> {
+                if (!MeowmereHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "cutlass" -> {
+                if (!CutlassHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "pirate_sword" -> {
+                if (!PirateSwordHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "wooden_blade" -> {
+                if (!WoodenBladeHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "tempered_broadsword" -> {
+                if (!TemperedBroadswordHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "dark_sword" -> {
+                if (!DarkSwordHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "ossified_blade" -> {
+                if (!OssifiedBladeHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "obsidian_edge" -> {
+                if (!ObsidianEdgeHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "templars_blade" -> {
+                if (!TemplarBladeHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "holy_blade" -> {
+                if (!HolyBladeHands.isSkill(skillId)) return;
+                BladeMotion.Clip clip = m.skill(skillId);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "elf_blade" -> {
+                if (!ElfBladeHands.CAST.equals(skillId)) return;
+                BladeMotion.Clip clip = m.skill(ElfBladeHands.CAST_CLIP);
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "forest_sword" -> {
+                // The ready starts the clip; the release three ticks later lands on it.
+                if (!ForestSwordHands.READY.equals(skillId) && !ForestSwordHands.BLESS.equals(skillId)) return;
+                if (ForestSwordHands.BLESS.equals(skillId) && last != null && last.cancelAt < 0
+                        && ForestSwordHands.BLESS_CLIP.equals(last.clip.name()) && last.time(now) < 400) return;
+                BladeMotion.Clip clip = m.skill(ForestSwordHands.BLESS_CLIP);
+                if (clip == null) return;
+                track.add(player, m, clip, ForestSwordHands.BLESS, now, now, 0, 0);
+            }
+            case "neptunes_glaive" -> {
+                BladeMotion.Clip clip = m.skill(NeptuneGlaiveHands.MARK.equals(skillId) ? NeptuneGlaiveHands.MARK_CLIP
+                        : NeptuneGlaiveHands.ANCHOR.equals(skillId) ? NeptuneGlaiveHands.ANCHOR_CLIP : "");
+                if (clip == null) return;
+                track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
             case "infinity_blade" -> {
                 BladeMotion.Clip clip = m.skill(InfinityBladeHands.EVOLVE.equals(skillId) ? InfinityBladeHands.EVOLVE_CLIP
                         : InfinityBladeHands.COLLAPSE.equals(skillId) ? InfinityBladeHands.COLLAPSE_CLIP : "");
                 if (clip == null) return;
                 track.add(player, m, clip, skillId, now, now, 0, 0);
+            }
+            case "broken_trident" -> {
+                // The ready or the first stab starts the three-stab clip; later stabs land on it.
+                if (BrokenTridentHands.REEL.equals(skillId)) {
+                    BladeMotion.Clip clip = m.skill(BrokenTridentHands.REEL_CLIP);
+                    if (clip != null) track.add(player, m, clip, skillId, now, now, 0, 0);
+                    return;
+                }
+                boolean running = last != null && last.cancelAt < 0 && BrokenTridentHands.STAB_CLIP.equals(last.clip.name())
+                        && last.time(now) < last.clip.length() - 60;
+                if (running) return;
+                BladeMotion.Clip clip = m.skill(BrokenTridentHands.STAB_CLIP);
+                if (clip != null) track.add(player, m, clip, BrokenTridentHands.STAB, now, now, 0, 0);
             }
             case "galaxy_dagger" -> {
                 // The ready or the first stab starts the three-stab clip; later stabs land on it.
@@ -326,6 +524,12 @@ public final class ThirdPersonBlade {
         pose.mulPoseMatrix(item);
         var model = mc.getItemRenderer().getModel(stack, entity.level(), entity, entity.getId());
         mc.getItemRenderer().render(stack, ItemDisplayContext.NONE, left, pose, buffers, light, OverlayTexture.NO_OVERLAY, model);
+        if ("pirate_sword".equals(f.track.weapon))
+            com.stardew.craft.client.weapon.PirateSwordVisuals.blade(new Matrix4f(pose.last().pose()), entity, buffers);
+        if ("wooden_blade".equals(f.track.weapon))
+            com.stardew.craft.client.weapon.WoodenBladeVisuals.blade(new Matrix4f(pose.last().pose()), entity, buffers);
+        if ("iron_edge".equals(f.track.weapon))
+            com.stardew.craft.client.weapon.IronEdgeVisuals.blade(new Matrix4f(pose.last().pose()), entity, buffers);
         pose.popPose();
         return true;
     }
@@ -370,6 +574,7 @@ public final class ThirdPersonBlade {
                 if (f != null) drawCharge(pose, buffers, holder, f, now);
                 pose.popPose();
                 if (f != null && "dragontooth_cutlass".equals(track.weapon)) feedCutlass(holder, f, at, turn, now);
+                if (f != null && "broken_trident".equals(track.weapon)) feedTrident(holder, f, at, turn, now);
                 ViewBasis.set(right, up);
                 if (f != null && SLAM.equals(f.state.swing.clip.name()) && f.state.t < 1420 && holder.onGround()) {
                     Vec3 look = Vec3.directionFromRotation(0, holder.getViewYRot(partial));
@@ -384,6 +589,18 @@ public final class ThirdPersonBlade {
         } finally {
             ViewBasis.reset();
         }
+    }
+
+    /** The trident's fish and line live in the world: hand them the three tine points as drawn here. */
+    private static void feedTrident(LivingEntity holder, Frame f, Vec3 at, Quaternionf turn, double now) {
+        Matrix4f item = holder.getMainArm() == HumanoidArm.LEFT ? BladeRig.mirrored(f.rig.item) : f.rig.item;
+        Vec3 base = at.add(0, holder.isCrouching() ? -0.125 : 0, 0);
+        Vec3[] tines = new Vec3[3];
+        for (int i = 0; i < 3; i++) {
+            Vector3f p = turn.transform(BladeRig.point(item, new Vector3f(BrokenTridentHands.TINES[i])));
+            tines[i] = base.add(p.x, p.y, p.z);
+        }
+        com.stardew.craft.client.weapon.glow.TridentSkillFx.feedTines(holder.getId(), tines, now);
     }
 
     /** The cutlass skills' breath and fan live in the world: hand them the blade as drawn here. */
@@ -506,8 +723,38 @@ public final class ThirdPersonBlade {
             case "yeti_tooth" -> YetiToothHands.motion();
             case "dragontooth_shiv" -> DragontoothShivHands.motion();
             case "galaxy_sword" -> GalaxySwordHands.motion();
+            case "broken_trident" -> BrokenTridentHands.motion();
             case "galaxy_dagger" -> GalaxyDaggerHands.motion();
             case "infinity_blade" -> InfinityBladeHands.motion();
+            case "neptunes_glaive" -> NeptuneGlaiveHands.motion();
+            case "forest_sword" -> ForestSwordHands.motion();
+            case "elf_blade" -> ElfBladeHands.motion();
+            case "holy_blade" -> HolyBladeHands.motion();
+            case "templars_blade" -> TemplarBladeHands.motion();
+            case "obsidian_edge" -> ObsidianEdgeHands.motion();
+            case "ossified_blade" -> OssifiedBladeHands.motion();
+            case "dark_sword" -> DarkSwordHands.motion();
+            case "tempered_broadsword" -> TemperedBroadswordHands.motion();
+            case "crystal_dagger" -> CrystalDaggerHands.motion();
+            case "wicked_kris" -> WickedKrisHands.motion();
+            case "rusty_sword" -> RustySwordHands.motion();
+            case "steel_smallsword" -> SteelSmallswordHands.motion();
+            case "wooden_blade" -> WoodenBladeHands.motion();
+            case "pirate_sword" -> PirateSwordHands.motion();
+            case "cutlass" -> CutlassHands.motion();
+            case "meowmere" -> MeowmereHands.motion();
+            case "bone_sword" -> BoneSwordHands.motion();
+            case "claymore" -> ClaymoreHands.motion();
+            case "insect_head" -> InsectHands.motion();
+            case "steel_falchion" -> FalchionHands.motion();
+            case "dwarf_sword" -> DwarfHands.motion();
+            case "iron_dirk" -> IronDirkHands.motion();
+            case "wind_spire" -> WindSpireHands.motion();
+            case "burglars_shank" -> BurglarHands.motion();
+            case "shadow_dagger" -> ShadowDaggerHands.motion();
+            case "dwarf_dagger" -> DwarfDaggerHands.motion();
+            case "iron_edge" -> IronEdgeHands.motion();
+            case "silver_saber" -> SilverSaberHands.motion();
             default -> null;
         };
     }

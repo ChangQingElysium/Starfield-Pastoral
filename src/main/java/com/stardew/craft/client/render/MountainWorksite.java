@@ -259,11 +259,11 @@ public final class MountainWorksite {
 
     static void drawBusCrew(PoseStack stack, MultiBufferSource buffers, Vec3 frontHub, Vec3 rearHub, double time) {
         // At impact the right-hand hammer reaches 0.48 blocks left and 1.04 forward.
-        STRIKER.draw(stack, buffers, frontHub.x + .48, frontHub.y - .5, frontHub.z + 1.24,
+        STRIKER.draw(stack, buffers, frontHub.x + .48, frontHub.y - 11.0 / 16, frontHub.z + 1.24,
                 180, time, true, false, false, 0, 0, 1);
-        STRIKER.draw(stack, buffers, rearHub.x + .48, rearHub.y - .5, rearHub.z + 1.24,
+        STRIKER.draw(stack, buffers, rearHub.x + .48, rearHub.y - 11.0 / 16, rearHub.z + 1.24,
                 180, time + .35, true, false, false, 0, 0, 1);
-        drawMorris(stack, buffers, time, -64.15, 64, -62.95, -94);
+        drawMorris(stack, buffers, time, -63.45, 64, -61.85, -94);
     }
 
     static void drawBridgeCrew(PoseStack stack, MultiBufferSource buffers, double time) {

@@ -92,6 +92,8 @@ public class PlayerStardewData {
     private boolean visitedMasteryCave;            // 是否首次进入过山洞（cutscene 标记）
     private int unlockedTrinketSlots;              // Mastery4 领奖后置 1
     private boolean blessedByStatueToday;          // 今天右键过 Statue of Blessings 拿过 buff（早晨清零）
+    private int statueBlessingDay = -1;
+    private int dwarfStatueDay = -1;
     private int blessingOfWatersRemaining;         // statue_of_blessings_3: 今天剩余的水域祝福次数
     /** 客户端动画用：每次升级 push 一次，UI 消费后清掉。 */
     private final List<Integer> pendingMasteryLevelUps = new ArrayList<>();
@@ -274,6 +276,7 @@ public class PlayerStardewData {
     private CompoundTag guildRewardClaims = new CompoundTag();
     private String toolBeingUpgraded = "";   // item ID e.g. "stardewcraft:copper_axe", empty = none
     private int daysLeftForToolUpgrade;      // 0 = ready for pickup
+    private int toolUpgradeCountedDay;       // absolute day the countdown was last brought up to date; 0 = unknown
     private boolean toolUpgradeNotified;     // true = already notified player this morning
     // SDV parity: Farmer.trashCanLevel. This is a player capability, not an inventory item.
     private int trashCanLevel;
@@ -489,6 +492,8 @@ public class PlayerStardewData {
         data.visitedMasteryCave = tag.getBoolean("VisitedMasteryCave");
         data.unlockedTrinketSlots = tag.contains("UnlockedTrinketSlots") ? tag.getInt("UnlockedTrinketSlots") : 0;
         data.blessedByStatueToday = tag.getBoolean("BlessedByStatueToday");
+        data.statueBlessingDay = tag.contains("StatueBlessingDay") ? tag.getInt("StatueBlessingDay") : -1;
+        data.dwarfStatueDay = tag.contains("DwarfStatueDay") ? tag.getInt("DwarfStatueDay") : -1;
         data.blessingOfWatersRemaining = tag.contains("BlessingOfWatersRemaining") ? Math.max(0, tag.getInt("BlessingOfWatersRemaining")) : 0;
         data.pendingMasteryLevelUps.clear();
         if (tag.contains("PendingMasteryLevelUps")) {
@@ -773,6 +778,7 @@ public class PlayerStardewData {
         data.guildRewardClaims = tag.getCompound("GuildRewardClaims").copy();
         data.toolBeingUpgraded = tag.contains("ToolBeingUpgraded") ? tag.getString("ToolBeingUpgraded") : "";
         data.daysLeftForToolUpgrade = tag.contains("DaysLeftForToolUpgrade") ? tag.getInt("DaysLeftForToolUpgrade") : 0;
+        data.toolUpgradeCountedDay = tag.getInt("ToolUpgradeCountedDay");
         data.toolUpgradeNotified = tag.getBoolean("ToolUpgradeNotified");
         data.backpackTier = com.stardew.craft.port.PortJava.clamp(tag.getInt("BackpackTier"), 0, 3);
         if (tag.contains("StarterChestPos")) data.starterChest = BlockPos.of(tag.getLong("StarterChestPos"));
@@ -970,6 +976,8 @@ public class PlayerStardewData {
         tag.putBoolean("VisitedMasteryCave", visitedMasteryCave);
         tag.putInt("UnlockedTrinketSlots", unlockedTrinketSlots);
         tag.putBoolean("BlessedByStatueToday", blessedByStatueToday);
+        if (blessedByStatueToday) tag.putInt("StatueBlessingDay", statueBlessingDay);
+        if (dwarfStatueDay >= 0) tag.putInt("DwarfStatueDay", dwarfStatueDay);
         tag.putInt("BlessingOfWatersRemaining", blessingOfWatersRemaining);
         if (!pendingMasteryLevelUps.isEmpty()) {
             int[] mlu = new int[pendingMasteryLevelUps.size()];
@@ -1242,6 +1250,7 @@ public class PlayerStardewData {
         tag.put("GuildRewardClaims", guildRewardClaims.copy());
         tag.putString("ToolBeingUpgraded", toolBeingUpgraded != null ? toolBeingUpgraded : "");
         tag.putInt("DaysLeftForToolUpgrade", daysLeftForToolUpgrade);
+        tag.putInt("ToolUpgradeCountedDay", toolUpgradeCountedDay);
         tag.putBoolean("ToolUpgradeNotified", toolUpgradeNotified);
         tag.putInt("BackpackTier", backpackTier);
         if (starterChest != null) tag.putLong("StarterChestPos", starterChest.asLong());
@@ -1365,7 +1374,14 @@ public class PlayerStardewData {
     public int getUnlockedTrinketSlots() { return unlockedTrinketSlots; }
 
     public boolean isBlessedByStatueToday() { return blessedByStatueToday; }
-    public void setBlessedByStatueToday(boolean v) { blessedByStatueToday = v; markDirty(); }
+    public int getDwarfStatueDay() { return dwarfStatueDay; }
+    public void setDwarfStatueDay(int day) { dwarfStatueDay = day; markDirty(); }
+    public int getStatueBlessingDay() { return statueBlessingDay; }
+    public void setBlessedByStatueToday(boolean value) {
+        blessedByStatueToday = value;
+        statueBlessingDay = value ? com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay() : -1;
+        markDirty();
+    }
 
     public int getBlessingOfWatersRemaining() { return Math.max(0, blessingOfWatersRemaining); }
     public void setBlessingOfWatersRemaining(int value) { blessingOfWatersRemaining = Math.max(0, value); markDirty(); }
@@ -1828,6 +1844,8 @@ public class PlayerStardewData {
 
         // 每日重置：Statue of Blessings 祝福标记
         blessedByStatueToday = false;
+        statueBlessingDay = -1;
+        dwarfStatueDay = -1;
         blessingOfWatersRemaining = 0;
 
         float oldEnergy = energy;
@@ -3035,7 +3053,12 @@ public class PlayerStardewData {
         return PortItemStacks.parseOptional(registries, toolUpgradeStack);
     }
     public int getDaysLeftForToolUpgrade() { return daysLeftForToolUpgrade; }
-    public void setDaysLeftForToolUpgrade(int days) { this.daysLeftForToolUpgrade = days; markDirty(); }
+    public void setDaysLeftForToolUpgrade(int days) { setDaysLeftForToolUpgrade(days, com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay()); }
+    /** The countdown is correct as of {@code today}; nights the farmer spends offline are subtracted later. */
+    public void setDaysLeftForToolUpgrade(int days, int today) {
+        this.daysLeftForToolUpgrade = days; this.toolUpgradeCountedDay = today; markDirty();
+    }
+    public int getToolUpgradeCountedDay() { return toolUpgradeCountedDay; }
     public boolean isToolUpgradeNotified() { return toolUpgradeNotified; }
     public void setToolUpgradeNotified(boolean notified) { this.toolUpgradeNotified = notified; markDirty(); }
     public int getBackpackTier() { return backpackTier; }

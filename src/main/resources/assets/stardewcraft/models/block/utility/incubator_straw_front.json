@@ -1,53 +1,53 @@
 {
-  "credit": "Made with Blockbench",
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
   "textures": {
-    "0": "stardewcraft:block/utility/incubator_rework",
-    "particle": "stardewcraft:block/utility/incubator_rework_particle"
+    "body": "stardewcraft:block/utility/incubator_staves",
+    "particle": "stardewcraft:block/utility/incubator_staves_particle"
   },
   "elements": [
     {
-      "name": "草窝前沿",
+      "name": "front_straw",
       "from": [
         3,
-        26,
-        4
+        23.55,
+        2.5999999999999996
       ],
       "to": [
         13,
-        28,
-        4
+        23.55,
+        6.6
       ],
+      "faces": {
+        "up": {
+          "uv": [
+            13.75,
+            6.75,
+            15.0,
+            7.25
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            0.0,
+            10.0,
+            1.25,
+            10.5
+          ],
+          "texture": "#body"
+        }
+      },
       "rotation": {
-        "angle": -45,
         "axis": "x",
+        "angle": 22.5,
         "origin": [
           8,
-          26,
-          4
+          23.55,
+          4.6
         ]
-      },
-      "faces": {
-        "north": {
-          "uv": [
-            10.375,
-            10.75,
-            11.625,
-            11
-          ],
-          "texture": "#0"
-        },
-        "south": {
-          "uv": [
-            11.75,
-            10.75,
-            13,
-            11
-          ],
-          "texture": "#0"
-        }
       }
     }
-  ],
-  "parent": "minecraft:block/block",
-  "render_type": "minecraft:cutout"
+  ]
 }

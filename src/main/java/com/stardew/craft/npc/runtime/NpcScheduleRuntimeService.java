@@ -492,17 +492,23 @@ public final class NpcScheduleRuntimeService {
     }
 
     private static ScheduleNode resortVisit(ServerLevel level, String npcId, ResortGuest profile, int clock) {
-        var npc = NpcSpawnManager.getTrackedNpc(level,npcId);
+        return resortVisit(level, npcId, profile, clock, NpcSpawnManager.getTrackedNpc(level,npcId), null, false);
+    }
+
+    /** {@code host} null is the resort of the valley's island copy; otherwise that farm's island copy. */
+    private static ScheduleNode resortVisit(ServerLevel level, String npcId, ResortGuest profile, int clock,
+                                            com.stardew.craft.entity.npc.StardewNpcEntity npc, com.stardew.craft.farm.FarmInstance host, boolean freshDressed) {
         var roster = clock < profile.departure() ? List.<String>of()
-                : com.stardew.craft.gingerisland.ResortVisitors.roster(level);
+                : com.stardew.craft.gingerisland.ResortVisitors.roster(level, host);
         if (!roster.contains(npcId)) {
             if (npc != null && npc.wearsBeachAttire()) npc.setBeachAttire(false);
             return null;
         }
-        String changingPoint = profile.changingPoint(level, roster, npcId);
+        String changingPoint = profile.changingPoint(level, roster, npcId, host);
         boolean hasChangingRoom = !changingPoint.isEmpty();
         var room = hasChangingRoom ? NpcRoutePlanner.pointFromConfig(level, changingPoint, null) : null;
-        boolean dressed = npc != null && npc.wearsBeachAttire();
+        // A stand-in body first seen mid-afternoon is already changed, as the villager would be.
+        boolean dressed = npc != null ? npc.wearsBeachAttire() : freshDressed && hasChangingRoom;
         if (dressed && !hasChangingRoom) {
             npc.setBeachAttire(false);
             dressed = false;
@@ -526,7 +532,7 @@ public final class NpcScheduleRuntimeService {
                     "",changingPoint,evening ? 4 : 0);
         }
         int slot = clock >= 1600 ? 1600 : clock >= 1400 ? 1400 : 1200;
-        var spot = com.stardew.craft.gingerisland.ResortVisitors.activity(level,npcId,slot);
+        var spot = com.stardew.craft.gingerisland.ResortVisitors.activity(level,host,npcId,slot);
         if (spot.isEmpty()) {
             String waitingPoint = hasChangingRoom ? changingPoint : "ginger_resort_17_33";
             return new ScheduleNode("island",slot,"islandsouth",0,0,2,"",waitingPoint,(slot-1200)/200+1);
@@ -1205,6 +1211,46 @@ public final class NpcScheduleRuntimeService {
         private ScheduleNode withIndex(int nextIndex) {
             return new ScheduleNode(scheduleKey, checkpoint, locationName, tileX, tileY, facing, routeBehaviorToken, namedPointId, nextIndex);
         }
+    }
+
+    /**
+     * The current stop of a villager's stand-in on one farm's island copy, as a detached state in authored
+     * coordinates; null when that villager has no business on that island now. Nothing here is saved.
+     */
+    public static NpcRuntimeState islandStandInState(ServerLevel valley, String npcId, int clock, com.stardew.craft.entity.npc.StardewNpcEntity standIn,
+                                                     com.stardew.craft.farm.FarmInstance host, boolean leoMovedIn,
+                                                     boolean freshDressed) {
+        ScheduleNode node = null;
+        var guest = ResortGuest.of(npcId);
+        if (guest != null) {
+            node = resortVisit(valley, npcId, guest, clock, standIn, host, freshDressed);
+        } else if ("gus".equals(npcId)) {
+            if (clock >= 900 && clock < 1800 && com.stardew.craft.gingerisland.ResortVisitors.visitingToday(valley, host, npcId))
+                node = new ScheduleNode("island", 900, "islandsouth", 14, 21, 2,
+                        "dialogue:stardewcraft.npc.gus.islandsouth_14_21", "ginger_resort_bar", 0);
+        } else if ("leo".equals(npcId)) {
+            var root = NpcDataRegistry.schedules().get(leoMovedIn ? "leo_mainland" : "leo");
+            String weather = com.stardew.craft.gingerisland.IslandWeather.forecast(valley, host.getInstanceId()).rain() ? "rain" : "sun";
+            String key = root == null ? null : selectScheduleKey(valley, npcId, root, StardewTimeManager.get(), weather);
+            var day = key == null ? null : resolveScheduleObjectWithGoto(valley, npcId, root, key, false);
+            if (day != null) for (var stop : NpcSchedulePlans.nodes(day)) {
+                if (node != null && stop.time() > clock) break;
+                node = new ScheduleNode(key, stop.time(), stop.location(), stop.tileX(), stop.tileY(), stop.facing(),
+                        stop.behavior(), stop.point(), stop.index());
+            }
+        }
+        if (node == null || !node.locationName().toLowerCase(Locale.ROOT).startsWith("island")) return null;
+        var state = new NpcRuntimeState(npcId);
+        state.setActiveScheduleKey(node.scheduleKey());
+        state.setScheduleCheckpoint(node.checkpoint());
+        state.setLocationName(node.locationName());
+        state.setTileX(node.tileX());
+        state.setTileY(node.tileY());
+        state.setFacing(node.facing());
+        state.setRouteBehaviorToken(node.routeBehaviorToken());
+        state.setNamedPointId(node.namedPointId());
+        state.setScheduleNodeIndex(node.index());
+        return state;
     }
 
     public record TargetPoint(Vec3 position, boolean useGroundHeight, boolean indoorTarget) {

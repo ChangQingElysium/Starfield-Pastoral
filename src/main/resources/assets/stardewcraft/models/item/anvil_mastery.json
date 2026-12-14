@@ -1,3 +1,18 @@
 {
-  "parent": "stardewcraft:block/mastery/anvil_mastery"
+  "parent": "stardewcraft:block/mastery/anvil_mastery",
+  "loader": "forge:separate_transforms",
+  "base": {
+    "parent": "stardewcraft:block/mastery/anvil_mastery"
+  },
+  "perspectives": {
+    "gui": {
+      "parent": "minecraft:item/generated",
+      "textures": {
+        "layer0": "stardewcraft:item/utility/anvil_mastery"
+      }
+    }
+  },
+  "textures": {
+    "particle": "stardewcraft:block/mastery/anvil_mastery_particle"
+  }
 }

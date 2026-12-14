@@ -1,0 +1,23 @@
+{
+  "parent": "minecraft:adventure/root",
+  "display": {
+    "icon": {
+      "item": "stardewcraft:raccoon_hat"
+    },
+    "title": {
+      "translate": "advancement.stardewcraft.good_neighbors"
+    },
+    "description": {
+      "translate": "advancement.stardewcraft.good_neighbors.description"
+    },
+    "frame": "goal",
+    "show_toast": true,
+    "announce_to_chat": false,
+    "hidden": true
+  },
+  "criteria": {
+    "family": {
+      "trigger": "minecraft:impossible"
+    }
+  }
+}

@@ -81,7 +81,7 @@ public final class DesertFestivalBusGameTests {
                     h.assertTrue("stardewcraft:parked_vehicle".equals(snapshot.blockEntity(x, y, z).getString("Id")), "Bus renderer block entity missing");
                 } else h.assertTrue(snapshot.blockEntity(x, y, z) == null, "Extension contains an extra vehicle renderer");
             }
-        h.assertTrue(cells == 108 && owners == 1, "Festival bus footprint or single renderer contract changed");
+        h.assertTrue(cells == 244 && owners == 1, "Festival bus footprint or single renderer contract changed");
         for (int y = 0; y < legacy.height(); y++) for (int z = 0; z < legacy.length(); z++)
             for (int x = 0; x < legacy.width(); x++) {
                 if (legacy.block(x, y, z).isAir()) continue;
@@ -114,7 +114,7 @@ public final class DesertFestivalBusGameTests {
     @GameTest(templateNamespace = "stardewcraft_desert_festival_bus", template = "ring_utilities", timeoutTicks = 200)
     public static void oldSavedFestivalAndRestoreRecoverWithoutLosingEditsOrFreeReturn(GameTestHelper h) throws Exception {
         var level = h.getLevel();
-        if (level.getGameTime() == 0 || level.getGameTime() == 55 || level.getGameTime() == 60 || level.getGameTime() == 90) {
+        if (level.getGameTime() == 0 || level.getGameTime() == 80 || level.getGameTime() == 85 || level.getGameTime() == 115) {
             // The production ride tag uses zero as "not riding". Avoid a test timestamp collision without changing world time.
             h.runAfterDelay(1, () -> {
                 try { oldSavedFestivalAndRestoreRecoverWithoutLosingEditsOrFreeReturn(h); }
@@ -193,11 +193,11 @@ public final class DesertFestivalBusGameTests {
                 h.assertTrue(PortBlockInteraction.stateUseWithoutItem(state, level, player, hit).consumesAction(), "Bus return interaction missing");
                 h.assertTrue(packets.size() == 1 && com.stardew.craft.port.PortJava.getFirst(packets).price() == 0, "Bus return is not free");
             }
-            h.assertTrue(clicks == 108 && PlayerStardewDataAPI.getMoney(player) == money && !DesertBusService.isRiding(player), "Opening return confirmation charged or started travel");
+            h.assertTrue(clicks == 244 && PlayerStardewDataAPI.getMoney(player) == money && !DesertBusService.isRiding(player), "Opening return confirmation charged or started travel");
             h.assertTrue(!PlayerStardewDataAPI.getData(player).hasMailFlag(CCStoryFlags.CC_VAULT), "Return test unexpectedly has the bus unlock");
             DesertBusService.onPlayerConfirmed(player);
-            h.assertTrue(DesertBusService.isRiding(player) && fades.size() == 1 && com.stardew.craft.port.PortJava.getFirst(fades).phase() == 0,
-                    "Confirmed free return did not start its fade and actual ride");
+            h.assertTrue(DesertBusService.isRiding(player) && fades.size() == 1 && com.stardew.craft.port.PortJava.getFirst(fades).phase() == DesertBusFadePayload.DEPART_DESERT,
+                    "Confirmed free return did not start its boarding sequence");
             // GameTest creates only the overworld. Install this alias for one synchronous warp call only,
             // restoring it before the server can iterate/tick worlds, so no extra world is ticked twice.
             var levelsField = MinecraftServer.class.getDeclaredField("levels");
@@ -207,7 +207,7 @@ public final class DesertFestivalBusGameTests {
             boolean hadValley = levels.containsKey(ModDimensions.STARDEW_VALLEY);
             var previousValley = levels.put(ModDimensions.STARDEW_VALLEY, level);
             try {
-                tickRideAtElapsed(player, 55);
+                tickRideAtElapsed(player, 80);
             } finally {
                 if (hadValley) levels.put(ModDimensions.STARDEW_VALLEY, previousValley);
                 else levels.remove(ModDimensions.STARDEW_VALLEY);
@@ -216,9 +216,9 @@ public final class DesertFestivalBusGameTests {
             h.assertTrue(player.position().distanceToSqr(new Vec3(town.getX() + .5, town.getY(), town.getZ() + .5)) < 1E-8
                     && Math.abs(player.getYRot() - DesertConstants.TOWN_RETURN_YAW) < 1E-5,
                     "Confirmed festival bus failed to return to the real town arrival anchor");
-            tickRideAtElapsed(player, 60);
-            h.assertTrue(fades.size() == 2 && fades.get(1).phase() == 1 && fades.get(1).ticks() == 20, "Return warp left the screen black");
-            tickRideAtElapsed(player, 90);
+            tickRideAtElapsed(player, 85);
+            h.assertTrue(fades.size() == 2 && fades.get(1).phase() == DesertBusFadePayload.ARRIVE && fades.get(1).ticks() == 20, "Return warp left the screen black");
+            tickRideAtElapsed(player, 115);
             h.assertTrue(!DesertBusService.isRiding(player) && PlayerStardewDataAPI.getMoney(player) == money,
                     "Completed return retained ride state or charged a fare");
             installLegacy(level); // An old saved runtime backup restored the pre-migration map.

@@ -6,6 +6,7 @@ import com.stardew.craft.block.decor.PlazaDisplayBlock;
 import com.stardew.craft.blockentity.PlazaDisplayBlockEntity;
 import com.stardew.craft.client.model.PlazaDisplayModels;
 import com.stardew.craft.client.model.terrain.TerrainSeasonTextures;
+import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.texture.TextureAtlas;
@@ -27,7 +28,8 @@ public final class PlazaDisplayBlockEntityRenderer implements LargeDecorBlockEnt
         var consumer = buffer.getBuffer(RenderType.entityCutout(TextureAtlas.LOCATION_BLOCKS));
         for (var part : PlazaDisplayModels.parts(TerrainSeasonTextures.at(entity))) {
             pose.pushPose(); pose.translate(part.x() / 16, part.y() / 16, part.z() / 16);
-            for (var quad : part.quads()) PortVertex.putBulkData(consumer, pose.last(), quad, 1, 1, 1, 1, light, overlay);
+            for (var quad : part.quads()) PortVertex.putBulkData(consumer, pose.last(), quad, 1, 1, 1, 1,
+                    part.emissive() ? LightTexture.FULL_BRIGHT : light, overlay);
             pose.popPose();
         }
         pose.popPose();

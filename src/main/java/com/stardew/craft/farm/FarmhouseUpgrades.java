@@ -38,7 +38,7 @@ import net.minecraft.world.phys.Vec3;
 
 /** Robin upgrades the main house, the purchasing resident's cabin, or the town trailer. */
 public final class FarmhouseUpgrades extends SavedData {
-    private static final int EXTERIOR_REVISION = 2;
+    private static final int EXTERIOR_REVISION = 3;
     private final Map<UUID, Integer> tiers = new LinkedHashMap<>();
     private final Map<UUID, Integer> exteriors = new LinkedHashMap<>();
     private final java.util.Set<UUID> authoredExteriors = new java.util.HashSet<>();
@@ -180,6 +180,10 @@ public final class FarmhouseUpgrades extends SavedData {
 
     int exteriorTier(UUID farmId) {
         return exteriors.getOrDefault(farmId, 0);
+    }
+
+    void recordExteriorForTest(UUID farmId, int tier) {
+        exteriors.put(farmId, tier);
     }
 
     private final Map<UUID,Map<Long,String>> removedFittings = new LinkedHashMap<>();

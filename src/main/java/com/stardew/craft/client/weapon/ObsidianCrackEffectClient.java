@@ -9,6 +9,9 @@ public final class ObsidianCrackEffectClient {
     private static final MineralFieldClient FIELDS = new MineralFieldClient(false);
     private ObsidianCrackEffectClient() {}
     public static void add(ObsidianCrackPayload p) {
+        // Drawn by ObsidianCrackFx now (crack along the ground, spikes on the pulse)
+        ObsidianEdgeVisuals.crack(p);
+        if (true) return;
         FIELDS.accept(p.casterId(), p.castTick(), p.phase(), new Vec3(p.x(), p.y(), p.z()),
                 p.yaw(), p.length(), p.durationTicks());
     }

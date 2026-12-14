@@ -39,29 +39,28 @@ public final class BuildingPlacementPreview {
     private static ResourceLocation upgradeDimension;
     private static java.util.UUID upgradeBuilding;
     public static boolean upgradeVisible(java.util.UUID id) { return upgradePreview!=null && id.equals(upgradeBuilding); }
-    private static List<BlockPos> marked = List.of();
-    private static ResourceLocation markedBlock;
+    private static final java.util.Map<BlockPos, ResourceLocation> marked = new java.util.LinkedHashMap<>();
     private static java.util.UUID heldMove;
 
     public static void closeRanges() {
         upgradePreview = null;
         upgradeBuilding = null;
         managerRange = null;
-        marked = List.of();
-        markedBlock = null;
+        marked.clear();
     }
 
-    public static void locate(net.minecraft.nbt.CompoundTag building, net.minecraft.nbt.CompoundTag row) {
-        var positions = row.getList("Positions", net.minecraft.nbt.Tag.TAG_LONG).stream()
-                .map(t -> BlockPos.of(((net.minecraft.nbt.LongTag) t).getAsLong())).toList();
-        if (positions.isEmpty()) positions = List.of(new BlockPos(row.getInt("X"), row.getInt("Y"), row.getInt("Z")));
-        locate(building, row.getString("Block"), positions);
-    }
-
-    public static void locate(net.minecraft.nbt.CompoundTag building, String block, List<BlockPos> positions) {
+    public static void locate(net.minecraft.nbt.CompoundTag building, net.minecraft.nbt.CompoundTag report) {
         inspectUpgrade(building);
-        markedBlock = ResourceLocation.tryParse(block);
-        marked = positions;
+        var rows = report.getList("Obstacles", net.minecraft.nbt.Tag.TAG_COMPOUND);
+        for (int i = 0; i < rows.size(); i++) {
+            var row = rows.getCompound(i);
+            var id = ResourceLocation.tryParse(row.getString("Block"));
+            var positions = row.getList("Positions", net.minecraft.nbt.Tag.TAG_LONG);
+            for (var pos : positions) marked.put(BlockPos.of(((net.minecraft.nbt.LongTag) pos).getAsLong()), id);
+            if (positions.isEmpty()) marked.put(new BlockPos(row.getInt("X"), row.getInt("Y"), row.getInt("Z")), id);
+        }
+        if (rows.isEmpty() && report.contains("Obstruction"))
+            marked.put(BlockPos.of(report.getLong("Obstruction")), ResourceLocation.tryParse(report.getString("ObstacleBlock")));
     }
     public static void showUpgrade(net.minecraft.nbt.CompoundTag tag) {
         if (upgradeVisible(com.stardew.craft.building.runtime.BuildingRecord.load(tag).id())) {
@@ -238,9 +237,10 @@ public final class BuildingPlacementPreview {
         if(inspecting) {
             drawEdges(pose,buffers,camera,com.stardew.craft.building.runtime.BuildingOutline.edges(
                     box(upgradePreview.structureMin(),upgradePreview.structureMax())),0xFFECC474);
-            for (var pos : marked) {
+            for (var entry : marked.entrySet()) {
+                var pos = entry.getKey();
                 if (mc.level.hasChunkAt(pos) && net.minecraft.core.registries.BuiltInRegistries.BLOCK
-                        .getKey(mc.level.getBlockState(pos).getBlock()).equals(markedBlock))
+                        .getKey(mc.level.getBlockState(pos).getBlock()).equals(entry.getValue()))
                     drawEdges(pose, buffers, camera, com.stardew.craft.building.runtime.BuildingOutline.edges(
                             new AABB(pos).inflate(.012)), 0xFFFF3B30);
             }

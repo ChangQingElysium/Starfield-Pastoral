@@ -45,42 +45,13 @@ public final class TideWeaponVisuals {
                 TIDE_STAB.equals(p.skillId()) ? 1.7f : TIDE_ANCHOR.equals(p.skillId()) ? 0.75f : 1.1f, false);
     }
     public static void phase(TidePhasePayload p) {
-        var mc = Minecraft.getInstance(); ensureLevel(mc.level);
-        if (mc.level == null || mc.player == null || fade(mc.level.getGameTime() - p.tick(), p.duration()) <= 0
-                || Math.min(mc.player.distanceToSqr(p.from()), mc.player.distanceToSqr(p.to())) > 48 * 48
-                || BURSTS.stream().anyMatch(b -> b.event.equals(p))) return;
-        if (BURSTS.size() >= 48) com.stardew.craft.port.PortJava.removeFirst(BURSTS);
-        List<Segment> boundary = new ArrayList<>();
-        // The existing AOE is a box. Trace its actual square footprint instead of promising a circular range.
-        if (p.phase() == Phase.ANCHOR && Config.ENABLE_WEAPON_SPECIAL_EFFECTS.get()) {
-            double radius = com.stardew.craft.entity.projectile.TideAnchorProjectileEntity.AOE_RADIUS;
-            Vec3[] corners = {new Vec3(-radius, 0, -radius), new Vec3(radius, 0, -radius),
-                    new Vec3(radius, 0, radius), new Vec3(-radius, 0, radius)};
-            for (int edge = 0; edge < 4; edge++) {
-                Vec3 previous = null;
-                for (int step = 0; step <= 12; step++) {
-                    Vec3 q = p.to().add(corners[edge].lerp(corners[(edge + 1) % 4], step / 12.0));
-                    var hit = WeaponGroundContact.find(mc.level, mc.player, q);
-                    Vec3 point = hit == null ? null : hit.getLocation().add(0, 0.035, 0);
-                    if (previous != null && point != null && Math.abs(previous.y - point.y) < 0.26)
-                        boundary.add(new Segment(previous, point));
-                    previous = point;
-                }
-            }
+        // The anchor's landing and haul belong to Neptune's glaive; only the trident's reel is drawn here.
+        if (p.phase() != Phase.REEL) {
+            NeptuneGlaiveVisuals.phase(p);
+            return;
         }
-        BURSTS.add(new Burst(p, boundary));
-        Vec3 point = p.to();
-        mc.level.playLocalSound(point.x, point.y, point.z,
-                p.phase() == Phase.ANCHOR ? SoundEvents.TRIDENT_RIPTIDE_1 : SoundEvents.FISHING_BOBBER_RETRIEVE,
-                SoundSource.PLAYERS, p.phase() == Phase.ANCHOR ? 0.65f : 0.4f, p.phase() == Phase.ANCHOR ? 0.8f : 1.0f, false);
-        if (p.phase() == Phase.ANCHOR) mc.level.playLocalSound(point.x, point.y, point.z,
-                SoundEvents.FISHING_BOBBER_SPLASH, SoundSource.PLAYERS, 0.65f, 0.8f, false);
-        if (!Config.ENABLE_WEAPON_SPECIAL_EFFECTS.get()) return;
-        for (int i = 0; i < (p.phase() == Phase.ANCHOR ? 16 : 6); i++) {
-            double angle = i * Math.PI * 2 / 16;
-            mc.level.addParticle(ParticleTypes.SPLASH, point.x, point.y + 0.15, point.z,
-                    Math.cos(angle) * 0.18, 0.10 + i % 3 * 0.04, Math.sin(angle) * 0.18);
-        }
+        // The trident's reel: the line, the streaks and the fish are BrokenTridentVisuals'.
+        BrokenTridentVisuals.reel(p);
     }
     static float fade(float age, int duration) {
         if (duration <= 0 || age < 0 || age >= duration) return 0;

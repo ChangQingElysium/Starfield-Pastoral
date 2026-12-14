@@ -8,7 +8,7 @@
     "maru_green_rain_basement": {"x": 36, "y": 46, "z": -108, "dimension": "stardewcraft:stardew_valley", "note": "SebastianRoom (3,5). Northwest of Sebastian.", "indoor": true},
     "robin_green_rain_basement": {"x": 41, "y": 46, "z": -105, "dimension": "stardewcraft:stardew_valley", "square_area": {"min": [41, 46, -107], "max": [43, 46, -105]}, "note": "SebastianRoom (7,8). Pace on the clear floor east of the stool and north of the bed foot.", "indoor": true},
     "leah_green_rain_door": {"x": -81, "y": 64, "z": 53, "dimension": "stardewcraft:stardew_valley", "note": "Forest (105,33). One step east of the return from the cottage.", "indoor": false},
-    "leah_green_rain_cottage": {"x": -86, "y": 38, "z": 47, "dimension": "stardewcraft:stardew_valley", "note": "LeahHouse (5,4). Inside by the easel.", "indoor": true},
+    "leah_green_rain_cottage": {"x": -86, "y": 38, "z": 46, "dimension": "stardewcraft:stardew_valley", "note": "LeahHouse (5,4). Inside by the easel.", "indoor": true},
     "leo_tree_window": {"x": 34, "y": 71, "z": -165, "dimension": "stardewcraft:stardew_valley", "note": "LeoTreeHouse (2,2)", "indoor": true},
     "leo_tree_perch": {"x": 34, "y": 71, "z": -162, "dimension": "stardewcraft:stardew_valley", "note": "LeoTreeHouse (2,5)", "indoor": true},
     "leo_tree_east": {"x": 36, "y": 71, "z": -165, "dimension": "stardewcraft:stardew_valley", "note": "LeoTreeHouse (4,2)", "indoor": true},
@@ -69,27 +69,27 @@
       "note": "North side of the opening in the bus-stop fence."
     },
     "desert_bus_town_depart": {
-      "x": -66,
+      "x": -63,
       "y": 64,
-      "z": -60,
+      "z": -62,
       "note": "镇上去沙漠的公交传送点",
       "indoor": false
     },
     "desert_bus_town_arrival": {
-      "x": -60,
+      "x": -63,
       "y": 64,
-      "z": -61,
+      "z": -62,
       "note": "沙漠返程后到达镇上的公交点",
       "indoor": false
     },
     "desert_bus_arrival": {
-      "x": -225,
+      "x": -227,
       "y": 64,
       "z": -177,
       "note": "公交到达沙漠的点",
       "indoor": false
     },
-    "desert_bus_return_depart": {"x": -225, "y": 64, "z": -177, "note": "原版 Desert-Festival (18, 27)", "indoor": false},
+    "desert_bus_return_depart": {"x": -227, "y": 64, "z": -177, "note": "原版 Desert-Festival (18, 27)", "indoor": false},
     "_comment_night_market_visitors": "=== Night Market confirmed NPC positions ===",
     "night_market_day1_linus": {
       "x": 43,
@@ -438,14 +438,23 @@
       "note": "Alex JoshHouse 举重区（玩家实测）"
     },
     "alex_haleyhouse_visit": {
-      "x": -4,
+      "x": -2,
       "y": 24,
       "z": 38,
       "indoor": true,
       "furniture": "chair",
-      "origin_offset": [0, 0, 0],
-      "approach_offset": [0, 0, -0.875],
-      "note": "Alex HaleyHouse 拜访停留点（玩家实测）"
+      "origin_offset": [
+        0.5,
+        0,
+        -0.4
+      ],
+      "approach_offset": [
+        0,
+        0,
+        -1.35
+      ],
+      "note": "HaleyHouse. Short sofa facing west. Approach through the aisle.",
+      "seat_yaw": 90
     },
     "alex_town_football": {
       "x": 54,
@@ -1107,8 +1116,12 @@
     },
     "_comment_emily": "=== Emily (HaleyHouse / Saloon / SeedShop / Town / Beach) ===",
     "emily_haleyhouse_room": {
-      "x": 6, "y": 24, "z": 22, "indoor": true,
-      "note": "HaleyHouse (16,5). North side of the bedroom table, facing south."
+      "x": 4.0,
+      "y": 24,
+      "z": 22.5,
+      "indoor": true,
+      "note": "HaleyHouse (16,5). North side of the bedroom table, facing south.",
+      "exact_position": true
     },
     "emily_living_bookshelf": {
       "x": -9, "y": 24, "z": 31, "indoor": true,
@@ -1124,16 +1137,27 @@
     "emily_haleyhouse_kitchen": {
       "x": 11,
       "y": 24,
-      "z": 36,
+      "z": 35,
       "indoor": true,
       "note": "Emily 厨房（朝南）"
     },
     "emily_haleyhouse_sleep": {
-      "x": 9, "y": 24, "z": 22, "indoor": true,
+      "x": 9,
+      "y": 24,
+      "z": 22,
+      "indoor": true,
       "furniture": "bed",
-      "origin_offset": [0.09375, 0, 0.125],
-      "approach_offset": [0.975, 0, -0.0625],
-      "approach_yaw_offset": 180,
+      "origin_offset": [
+        0,
+        0,
+        0
+      ],
+      "approach_offset": [
+        1,
+        0,
+        0
+      ],
+      "approach_yaw_offset": -90,
       "note": "HaleyHouse (21,4). West pillow of the south-facing double bed; approach from its open west side."
     },
     "emily_saloon_work": {
@@ -1431,14 +1455,14 @@
       "note": "Bedside waking point; east of the pillow, looking south."
     },
     "haley_room_dresser": {
-      "x": -5,
+      "x": -6,
       "y": 24,
       "z": 22,
       "indoor": true,
       "note": "North wall dresser, in front of its left drawer."
     },
     "haley_desk": {
-      "x": -5,
+      "x": -6,
       "y": 24,
       "z": 25,
       "indoor": true,
@@ -1464,7 +1488,7 @@
           23
         ],
         "max": [
-          -5,
+          -6,
           24,
           26
         ]
@@ -1480,7 +1504,7 @@
     "haley_coffee_table": {
       "x": -7,
       "y": 24,
-      "z": 36,
+      "z": 35.875,
       "indoor": true,
       "note": "Between the sofa and the coffee table."
     },
@@ -1526,14 +1550,15 @@
     },
     "haley_desert_walk": {"x": -226, "y": 64, "z": -151, "indoor": false, "note": "原版 Desert-Festival (17, 53)", "square_area": {"min": [-228, 64, -152], "max": [-224, 64, -150]}},
     "haley_haleyhouse_mirror": {
-      "x": -4,
+      "x": -4.5,
       "y": 24,
-      "z": 23,
+      "z": 24.0,
       "indoor": true,
-      "note": "Haley 卧室梳妆台前（朝西）"
+      "note": "Haley 卧室梳妆台前（朝西）",
+      "exact_position": true
     },
     "haley_haleyhouse_closet": {
-      "x": -6,
+      "x": -5,
       "y": 24,
       "z": 22,
       "indoor": true,
@@ -1547,18 +1572,29 @@
       "note": "Haley 客厅（朝西）"
     },
     "haley_haleyhouse_kitchen": {
-      "x": 9,
+      "x": 8,
       "y": 24,
       "z": 34,
       "indoor": true,
       "note": "Haley 厨房（朝北）"
     },
     "haley_haleyhouse_sleep": {
-      "x": -10, "y": 24, "z": 23, "indoor": true,
+      "x": -10,
+      "y": 24,
+      "z": 23,
+      "indoor": true,
       "furniture": "bed",
-      "origin_offset": [0, 0, 0.125],
-      "approach_offset": [-1, 0, -0.125],
-      "approach_yaw_offset": 0,
+      "origin_offset": [
+        0.5,
+        0,
+        0.75
+      ],
+      "approach_offset": [
+        -1.5,
+        0,
+        -0.75
+      ],
+      "approach_yaw_offset": 90,
       "note": "HaleyHouse (1,5). South-facing single bed, approach from the east."
     },
     "haley_town_square": {
@@ -2281,17 +2317,17 @@
     "leah_pond_west": {"x": -165, "y": 64, "z": 49, "indoor": false, "note": "Forest (21,29). Western dirt shore, facing the pond to the east."},
     "leah_beach_shore": {"x": 66, "y": 60, "z": 127, "indoor": false, "note": "Beach (38,24). Open sand at the water south of the campfire, before the tidal creek crossing."},
     "leah_tidal_pool": {"x": 118, "y": 60, "z": 110, "indoor": false, "note": "Beach (72,18). Inside the cobbled tidal pools east of the repaired log bridge."},
-    "leah_cottage_shelf": {"x": -83, "y": 38, "z": 47, "indoor": true, "note": "LeahHouse (8,5). North-facing position to the left of the bookcase."},
-    "leah_cottage_table": {"x": -76, "y": 38, "z": 51, "indoor": true, "note": "LeahHouse (13,10). Look south into the cottage dining area from the north side."},
-    "leah_cottage_books": {"x": -82, "y": 38, "z": 47, "indoor": true, "note": "LeahHouse (9,5). Face the bookcase between the easel and the logs."},
+    "leah_cottage_shelf": {"x": -83, "y": 38, "z": 46, "indoor": true, "note": "LeahHouse (8,5). North-facing position to the left of the bookcase."},
+    "leah_cottage_table": {"x": -75.625, "y": 38, "z": 51.5, "indoor": true, "note": "LeahHouse (13,10). Look south into the cottage dining area from the north side."},
+    "leah_cottage_books": {"x": -82, "y": 38, "z": 46, "indoor": true, "note": "LeahHouse (9,5). Face the bookcase between the easel and the logs."},
     "leah_saloon_round_table": {"x": 16, "y": 36, "z": 14, "indoor": true, "note": "Saloon (2,20). Stand west of the southwest round table facing east; leave the northern and southern seats free."},
-    "leah_cottage_sculpt": {"x": -84.77, "y": 38, "z": 50.64, "indoor": true, "note": "LeahHouse (3,7), facing west at the wood sculpture."},
+    "leah_cottage_sculpt": {"x": -85.5, "y": 38, "z": 50.625, "indoor": true, "note": "LeahHouse (3,7), facing west at the wood sculpture."},
     "leah_house_easel": {
       "x": -85,
       "y": 38,
-      "z": 47,
+      "z": 46,
       "indoor": true,
-      "note": "Leah 画架前创作（朝东）"
+      "note": "LeahHouse (6,5). Stand south of the canvas, facing north."
     },
     "leah_house_kitchen": {
       "x": -76,
@@ -2301,9 +2337,9 @@
       "note": "Leah 厨房（朝西）"
     },
     "leah_house_sleep": {
-      "x": -89, "y": 38, "z": 47, "indoor": true,
+      "x": -89, "y": 38, "z": 46, "indoor": true,
       "furniture": "bed", "origin_offset": [0, 0, 0],
-      "approach_offset": [-1, 0, 0], "approach_yaw_offset": 90,
+      "approach_offset": [-1, 0, -0.125], "approach_yaw_offset": 90,
       "note": "LeahHouse (2,4). Approach the single bed from the east aisle, facing west. The pillow is north."
     },
     "leah_forest_forage": {
@@ -3349,18 +3385,20 @@
       "indoor": false
     },
     "shane_saloon_drink": {
-      "x": 21,
+      "x": 34,
       "y": 36,
-      "z": 11,
+      "z": 10,
       "indoor": true,
-      "note": "Shane 酒吧喝酒位"
+      "arrival": "exact_work",
+      "note": "Shane 酒吧吧台东端喝酒位（Saloon 21,17）"
     },
     "shane_saloon_seat": {
-      "x": 21,
+      "x": 23,
       "y": 36,
-      "z": 11,
+      "z": 13,
       "indoor": true,
-      "note": "Shane 酒吧座位"
+      "arrival": "exact_work",
+      "note": "Shane 酒吧吧台前停留位（Saloon 11,20）"
     },
     "shane_seedshop_browse": {
       "x": 19,
@@ -3879,7 +3917,7 @@
       "indoor": true
     },
     "saloon_indoor_exit": {
-      "x": 25,
+      "x": 26,
       "y": 36,
       "z": 19,
       "indoor": true
@@ -3951,10 +3989,11 @@
       "indoor": true
     },
     "haleyhouse_indoor_exit": {
-      "x": -11,
+      "x": -10,
       "y": 24,
       "z": 41,
-      "indoor": true
+      "indoor": true,
+      "note": "Just inside the double doors at 2 Willow Lane."
     },
     "animalshop_indoor_entry": {
       "x": -86,
@@ -3975,7 +4014,7 @@
       "indoor": true
     },
     "leahhouse_indoor_exit": {
-      "x": -84,
+      "x": -83,
       "y": 38,
       "z": 52,
       "indoor": true

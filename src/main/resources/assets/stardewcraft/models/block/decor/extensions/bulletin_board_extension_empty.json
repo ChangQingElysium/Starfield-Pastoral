@@ -1,9 +1,7 @@
 {
-    "parent": "minecraft:block/block",
-    "textures": {
-        "particle": "stardewcraft:block/decor/bulletin_board"
-    },
-    "elements": [
-
-    ]
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "stardewcraft:block/decor/bulletin_board_particle"
+  },
+  "elements": []
 }

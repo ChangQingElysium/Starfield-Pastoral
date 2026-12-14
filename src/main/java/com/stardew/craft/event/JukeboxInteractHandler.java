@@ -2,6 +2,7 @@ package com.stardew.craft.event;
 
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
+import com.stardew.craft.block.utility.MiniJukeboxBlock;
 import com.stardew.craft.api.v1.world.StardewLocations;
 import com.stardew.craft.api.v1.world.StardewLocation;
 import com.stardew.craft.core.FarmAreaResolver;
@@ -46,16 +47,18 @@ public final class JukeboxInteractHandler {
         if (!state.is(ModBlocks.JUKEBOX.get())) return;
 
         ServerLevel level = player.serverLevel();
-        String reason = selectionBlocked(level, event.getPos());
+        var root = ((MiniJukeboxBlock) state.getBlock()).findMainPos(level, event.getPos(), state);
+        if (root == null) return;
+        String reason = selectionBlocked(level, root);
         if (reason != null) {
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable(reason), true);
             event.setCanceled(true);
             event.setCancellationResult(InteractionResult.SUCCESS);
             return;
         }
-        String currentTrack = JukeboxData.get(level).getTrack(event.getPos());
+        String currentTrack = JukeboxData.get(level).getTrack(root);
 
-        PacketDistributor.sendToPlayer(player, new OpenJukeboxPayload(event.getPos(), currentTrack,
+        PacketDistributor.sendToPlayer(player, new OpenJukeboxPayload(root, currentTrack,
                 com.stardew.craft.sound.JukeboxTrackRegistry.availableIds(
                         com.stardew.craft.player.PlayerDataManager.getPlayerData(player).getSongsHeard())));
         event.setCanceled(true);
@@ -64,15 +67,41 @@ public final class JukeboxInteractHandler {
 
     @javax.annotation.Nullable
     public static String selectionBlocked(ServerLevel level, BlockPos pos) {
+        if (MiniJukeboxBlock.isSaloonSite(level, pos) || com.stardew.craft.farm.FarmhouseInterior.isCellar(level, pos)) return null;
         boolean farm = FarmInstanceAllocator.isInFarmInstanceRegion(pos) && FarmAreaResolver.isInAnyFarm(level, pos);
         boolean greenhouse = GreenhouseManager.isInGreenhouseInterior(level, pos);
         var locations = StardewLocations.hierarchy(level.dimension().location(), pos);
         if (!farm && !greenhouse && locations.stream().noneMatch(IslandStoneRewards::isWest))
             return "message.stardewcraft.jukebox.not_farm_play";
-        boolean underFarmRoof = farm && pos.getY() + 1 < level.getHeight(
+        // The upper cell of the machine contributes to the motion-blocking heightmap.
+        boolean underFarmRoof = farm && pos.above(2).getY() < level.getHeight(
                 net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, pos.getX(), pos.getZ());
         boolean indoors = underFarmRoof || greenhouse || locations.stream().anyMatch(StardewLocation::indoor);
         return !indoors && WeatherManager.isRaining(level, pos) ? "message.stardewcraft.jukebox.outdoor_rainy" : null;
+    }
+
+    /** Weather suppresses the bright face without forgetting a saved selection. Also migrate old upper-cell selections. */
+    @SubscribeEvent public static void refreshMachines(com.stardew.craft.port.net.neoforged.neoforge.event.tick.LevelTickEvent.Post event) {
+        if (!(event.getLevel() instanceof ServerLevel level) || level.getGameTime() % 20 != 0) return;
+        var data = JukeboxData.get(level);
+        if (data.selections().isEmpty()) return;
+        var valley = level.getServer().getLevel(ModDimensions.STARDEW_VALLEY);
+        boolean greenRain = valley != null && "GreenRain".equals(WeatherManager.getCurrentWeather(valley));
+        for (var pos : java.util.List.copyOf(data.selections().keySet())) {
+            if (!level.hasChunkAt(pos)) continue;
+            var state = level.getBlockState(pos);
+            if (!(state.getBlock() instanceof MiniJukeboxBlock machine)) continue;
+            var root = machine.findMainPos(level, pos, state);
+            if (root == null || MiniJukeboxBlock.isSaloonSite(level, root)) {
+                data.setTrack(pos, "");
+                continue;
+            }
+            if (!root.equals(pos)) {
+                if (data.getTrack(root).isEmpty()) data.setTrack(root, data.getTrack(pos));
+                data.setTrack(pos, "");
+            }
+            MiniJukeboxBlock.showPlaying(level, root, !greenRain && selectionBlocked(level, root) == null);
+        }
     }
 
     private record Listener(ServerLevel level, Map<BlockPos, String> tracks) {}
@@ -93,9 +122,12 @@ public final class JukeboxInteractHandler {
         var valley = level.getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         if (!saved.isEmpty() && valley != null && !"GreenRain".equals(WeatherManager.getCurrentWeather(valley))) {
             saved.forEach((pos, track) -> {
-                if (pos.distToCenterSqr(player.position()) <= 4096 && level.isLoaded(pos)
-                        && level.getBlockState(pos).is(ModBlocks.JUKEBOX.get()) && selectionBlocked(level, pos) == null)
-                    next.put(pos, track);
+                if (pos.distToCenterSqr(player.position()) > 4096 || !level.isLoaded(pos)) return;
+                var state = level.getBlockState(pos);
+                if (!(state.getBlock() instanceof MiniJukeboxBlock machine)) return;
+                var root = machine.findMainPos(level, pos, state);
+                if (root != null && !MiniJukeboxBlock.isSaloonSite(level, root) && selectionBlocked(level, root) == null)
+                    next.put(root, saved.getOrDefault(root, track));
             });
         }
         if (previous != null) previous.tracks().keySet().forEach(pos -> {

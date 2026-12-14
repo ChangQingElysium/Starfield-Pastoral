@@ -57,7 +57,7 @@ import net.minecraftforge.gametest.PrefixGameTestTemplate;
 
 /**
  * Port verification only (never shipped from main): StardewCraft classes must observe the 1.21.1 bodies of the
- * vanilla/NeoForge methods they inherit (see {@code PortInheritance} and bulk-port-gaps.md "继承的原版默认实现").
+ * vanilla/MinecraftForge methods they inherit (see {@code PortInheritance} and bulk-port-gaps.md "继承的原版默认实现").
  * Each expected value is the 1.21.1 result read from the 1.21.1 sources; the 1.20.1 inherited body gives a different
  * value in every case below.
  */
@@ -79,7 +79,7 @@ public final class PortInheritanceParityGameTests {
     }
 
     /**
-     * 1.21.1 {@code IBlockExtension#onDestroyedByPlayer} does not call {@code playerWillDestroy} (1.20.1's default
+     * 1.21.1 {@code IForgeBlock#onDestroyedByPlayer} does not call {@code playerWillDestroy} (1.20.1's default
      * does); {@code ServerPlayerGameMode#destroyBlock} calls it exactly once. A forage block harvests in
      * {@code playerWillDestroy}, so the drop count tells which body ran.
      */
@@ -282,7 +282,7 @@ public final class PortInheritanceParityGameTests {
         helper.succeed();
     }
 
-    /** NeoForge fake players do not construct menus or become passengers through the mod's interactions. */
+    /** MinecraftForge fake players do not construct menus or become passengers through the mod's interactions. */
     @GameTest(templateNamespace = "stardewcraft_port_dump", template = "empty")
     public static void fakePlayerRefusesModMenuAndRiding(GameTestHelper helper) {
         ServerLevel level = helper.getLevel();

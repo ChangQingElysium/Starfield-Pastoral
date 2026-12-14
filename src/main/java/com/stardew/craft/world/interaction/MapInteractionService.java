@@ -33,9 +33,14 @@ public final class MapInteractionService {
             if (!definition.matches(player.serverLevel(), pos)) continue;
             for (var branch : definition.branches()) {
                 if (!conditionsMatch(branch, player)) continue;
+                // Locked-room text also applies when the player is holding an item.
+                if (!branch.messages().isEmpty() && player.serverLevel().getBlockState(pos).is(
+                        com.stardew.craft.block.ModBlocks.FRIENDSHIP_DOOR.get())) return true;
                 return branch.action() != null && (branch.action().type().equals(
                         new ResourceLocation(StardewCraft.MODID, "mr_qi_anchor"))
-                        || branch.action().type().equals(new ResourceLocation(StardewCraft.MODID, "guild_board")));
+                        || branch.action().type().equals(new ResourceLocation(StardewCraft.MODID, "guild_board"))
+                        || branch.action().type().equals(new ResourceLocation(StardewCraft.MODID, "bookseller_counter"))
+                        || branch.action().type().equals(new ResourceLocation(StardewCraft.MODID, "town_pickup_truck")));
             }
         }
         return false;
@@ -67,6 +72,12 @@ public final class MapInteractionService {
                     player.serverLevel(), hit.getBlockPos())) {
                 continue;
             }
+            // The darkroom's map text only describes the locked state. Let the actual
+            // door handle the ten-heart check and persist the unlock on a successful use.
+            if (definition.id().getPath().equals("haley_house_1")
+                    && player.serverLevel().getBlockState(hit.getBlockPos()).getBlock()
+                    instanceof com.stardew.craft.block.utility.FriendshipDoorBlock door
+                    && door.canOpen(player, hit.getBlockPos())) continue;
             InteractionResult result = executeDefinition(
                     definition, base.withDefinition(definition.id()));
             if (result != InteractionResult.PASS) {

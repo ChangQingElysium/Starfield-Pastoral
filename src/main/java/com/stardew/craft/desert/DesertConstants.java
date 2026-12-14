@@ -13,7 +13,7 @@ public final class DesertConstants {
     public static final BlockPos DESERT_ORIGIN = BlockPos.ZERO;
 
     // ── 玩家到达点（公交站到达）──
-    public static final BlockPos ARRIVAL_OFFSET = new BlockPos(-225, 64, -177);
+    public static final BlockPos ARRIVAL_OFFSET = BlockPos.containing(BusLayout.curb(BusLayout.DESERT));
 
     // ── 骷髅矿出口到达点 ──
     public static final BlockPos SKULL_CAVERN_EXIT_OFFSET = new BlockPos(-246, 64, -213);
@@ -46,7 +46,7 @@ public final class DesertConstants {
     public static final String TAG_BUS_RETURN_PORTAL_MARKER = "sdv_portal_marker:desert_bus_return";
     public static final String TAG_BUS_RETURN_PORTAL_TARGET = "sdv_portal_target:desert_bus_return";
     /** 返程到达点。 */
-    public static final BlockPos TOWN_RETURN_ARRIVAL = new BlockPos(-60, 64, -61);
+    public static final BlockPos TOWN_RETURN_ARRIVAL = BlockPos.containing(BusLayout.curb(BusLayout.TOWN));
     public static final float TOWN_RETURN_YAW = 0.0F;
 
     // ── 公交票价 ──

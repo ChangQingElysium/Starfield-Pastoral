@@ -42,13 +42,16 @@ public final class IslandFluteBlock extends MapDecorStaticBlock {
     }
 
     static boolean beach(ServerLevel level, BlockPos pos) {
-        return level.dimension() == ModDimensions.STARDEW_VALLEY && SoutheastBeachPassage.onSoutheastShore(pos);
+        return (level.dimension() == ModDimensions.STARDEW_VALLEY || level.dimension() == IslandInstanceSlots.DIMENSION)
+                && SoutheastBeachPassage.onSoutheastShore(pos.subtract(IslandInstanceSlots.translation(level, pos)));
     }
 
     public static boolean beachAccess(ServerPlayer player, BlockPos pos) {
         var level = player.serverLevel();
         return beach(level, pos) && level.getBlockState(pos.below()).is(net.minecraft.tags.BlockTags.SAND)
-                && IslandParrotWorks.RESORT.farm(level).filter(IslandParrotWorks.RESORT::completed)
+                && (level.dimension() == IslandInstanceSlots.DIMENSION ? IslandContext.farm(level,
+                        IslandParrotWorks.RESORT.perch.offset(IslandInstanceSlots.translation(level, pos))) : IslandParrotWorks.RESORT.farm(level))
+                .filter(IslandParrotWorks.RESORT::completed)
                 .filter(farm -> IslandContext.canModify(player, farm.getInstanceId())).isPresent();
     }
 
@@ -56,7 +59,7 @@ public final class IslandFluteBlock extends MapDecorStaticBlock {
         if (player instanceof ServerPlayer serverPlayer) {
             var server = serverPlayer.serverLevel();
             if (beach(server,pos) ? !beachAccess(serverPlayer,pos) :
-                    server.dimension() == ModDimensions.STARDEW_VALLEY && !serverPlayer.isCreative()
+                    (server.dimension() == ModDimensions.STARDEW_VALLEY || server.dimension() == IslandInstanceSlots.DIMENSION) && !serverPlayer.isCreative()
                     && !FarmAreaProtectionEvents.canModifyAt(serverPlayer,pos)) return InteractionResult.FAIL;
             var tuned = state.cycle(NOTE);
             server.setBlock(pos, tuned, Block.UPDATE_CLIENTS);

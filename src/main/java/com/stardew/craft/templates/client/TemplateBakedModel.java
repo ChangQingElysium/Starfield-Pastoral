@@ -487,7 +487,7 @@ final class TemplateBakedModel extends BakedModelWrapper<BakedModel> implements 
 
     private static BakedQuad bakeFallback(TemplateMesh.MeshQuad quad, TextureAtlasSprite sprite, int tintIndex,
                                           boolean shade, boolean ambientOcclusion) {
-        // PORT(1.20.1): Forge's Buffered baker emits the quad on the fourth endVertex() (NeoForge: bakeQuad()).
+        // PORT(1.20.1): Forge's Buffered baker emits the quad on the fourth endVertex() (MinecraftForge: bakeQuad()).
         QuadBakingVertexConsumer.Buffered baker = new QuadBakingVertexConsumer.Buffered();
         Vector3f normal = normal(quad);
         baker.setDirection(Direction.getNearest(normal.x, normal.y, normal.z));

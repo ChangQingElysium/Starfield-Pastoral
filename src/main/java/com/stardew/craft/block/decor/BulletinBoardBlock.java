@@ -6,6 +6,10 @@ import com.stardew.craft.quest.QuestManager;
 import com.stardew.craft.quest.network.DailyQuestSyncPayload;
 import com.stardew.craft.quest.network.QuestLogSyncPayload;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.storage.loot.LootParams;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -15,6 +19,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor;
 
 import javax.annotation.Nonnull;
+import java.util.List;
+import java.util.Set;
 
 /**
  * 公告栏方块 — 右键打开 Billboard UI（日历 + 每日任务）
@@ -27,16 +33,25 @@ public class BulletinBoardBlock extends MapDecorWallStaticBlock {
         super(properties, modelId);
     }
 
-    /**
-     * 模型 X 范围 -13.52~13.52 跨越 2 格，但 VoxelShape 不支持负坐标，
-     * 导致自动检测失败。手动指定 MAIN(0,0,0) + EXTENSION(-1,0,0)。
-     */
+    // The original town save places the calendar at the root and Help Wanted one cell to its right.
     @Override
-    protected java.util.Set<CellOffset> localOccupiedOffsets() {
-        java.util.Set<CellOffset> offsets = new java.util.LinkedHashSet<>();
-        offsets.add(CellOffset.ZERO);
-        offsets.add(new CellOffset(-1, 0, 0));
-        return offsets;
+    protected Set<CellOffset> localOccupiedOffsets() {
+        return Set.of(CellOffset.ZERO, new CellOffset(-1, 0, 0));
+    }
+
+    @Override
+    protected VoxelShape shapeForPart(Direction facing, CellOffset part) {
+        return clippedPartShape(facing, part);
+    }
+
+    @Override
+    public List<ItemStack> getDrops(BlockState state, LootParams.Builder loot) {
+        return List.of();
+    }
+
+    @Override
+    protected ItemStack extensionRemovalDrop(Level level, BlockPos mainPos) {
+        return ItemStack.EMPTY;
     }
 
     @Override

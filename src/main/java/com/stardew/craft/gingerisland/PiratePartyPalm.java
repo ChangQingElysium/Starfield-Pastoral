@@ -68,9 +68,13 @@ public final class PiratePartyPalm extends Block {
     }
 
     void updateRoom(ServerLevel level, boolean show) {
+        updateRoom(level, BlockPos.ZERO, show);
+    }
+
+    void updateRoom(ServerLevel level, BlockPos offset, boolean show) {
         for (var site : SITES) {
-            var floor = site.floor();
-            if (!level.isPositionEntityTicking(floor)) continue;
+            var floor = site.floor().offset(offset);
+            if (!level.hasChunkAt(floor) || !level.isPositionEntityTicking(floor)) continue;
             var support = floor.below();
             boolean display = show && level.getBlockState(support).isFaceSturdy(level, support, Direction.UP);
             for (int dy = 0; display && dy < site.height(); dy++) {

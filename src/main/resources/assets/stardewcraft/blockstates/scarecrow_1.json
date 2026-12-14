@@ -4,28 +4,28 @@
       "model": "stardewcraft:block/scarecrow/1"
     },
     "part=extension,facing=north": {
-      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+      "model": "stardewcraft:block/scarecrow/1_extension"
     },
     "part=main,facing=east": {
       "model": "stardewcraft:block/scarecrow/1",
       "y": 90
     },
     "part=extension,facing=east": {
-      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+      "model": "stardewcraft:block/scarecrow/1_extension"
     },
     "part=main,facing=south": {
       "model": "stardewcraft:block/scarecrow/1",
       "y": 180
     },
     "part=extension,facing=south": {
-      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+      "model": "stardewcraft:block/scarecrow/1_extension"
     },
     "part=main,facing=west": {
       "model": "stardewcraft:block/scarecrow/1",
       "y": 270
     },
     "part=extension,facing=west": {
-      "model": "stardewcraft:block/decor/extensions/furniture_extension_empty"
+      "model": "stardewcraft:block/scarecrow/1_extension"
     }
   }
 }

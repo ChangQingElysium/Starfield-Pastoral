@@ -1,34 +1,51 @@
 {
   "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
   "textures": {
     "0": "stardewcraft:block/plaza_display/spring/plaza_display_spring",
-    "particle": "stardewcraft:block/plaza_display/spring/plaza_soil_particle"
+    "particle": "stardewcraft:block/plaza_display/spring/plaza_spring_orchid_particle"
   },
   "elements": [
     {
       "from": [
-        3,
-        0,
-        1
+        19.0,
+        21.5,
+        15.5
       ],
       "to": [
-        17,
-        0,
-        15
+        19.0,
+        28.5,
+        22.5
       ],
+      "rotation": {
+        "axis": "z",
+        "angle": -22.5,
+        "origin": [
+          19.0,
+          21.5,
+          19
+        ]
+      },
       "faces": {
-        "up": {
+        "east": {
           "uv": [
-            8.0,
-            2.5625,
-            8.875,
-            3.4375
+            4.6875,
+            3.6875,
+            5.125,
+            4.125
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            5.1875,
+            3.6875,
+            5.625,
+            4.125
           ],
           "texture": "#0"
         }
-      },
-      "shade": true
+      }
     }
-  ],
-  "render_type": "minecraft:cutout"
+  ]
 }

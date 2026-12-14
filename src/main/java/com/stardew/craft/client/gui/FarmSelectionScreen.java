@@ -228,7 +228,16 @@ public class FarmSelectionScreen extends Screen implements com.stardew.craft.por
             Component join = Component.translatable("gui.stardewcraft.farm_selection.join_farm");
             int jw = Math.min(contentW - 24, font.width(join) + 26);
             addRenderableWidget(new IconButton(bx + SIDE, footY - 2, jw, 16, join, () -> {
-                if (!submitted) PacketDistributor.sendToServer(new FarmJoinListRequestPayload());
+                if (submitted) return;
+                // Joining skips the farm fields only; the farmer's own name and favorite thing are still required.
+                String missing = draft.missingField(true);
+                if (!missing.isEmpty()) {
+                    error = tr("required", fields.containsKey(missing) ? fields.get(missing).getMessage() : Component.literal(missing));
+                    if (fields.containsKey(missing)) setFocused(fields.get(missing));
+                    return;
+                }
+                PacketDistributor.sendToServer(new PlayerProfileSubmitPayload(draft.preferredName.trim(), draft.favoriteThing.trim(), draft.male));
+                PacketDistributor.sendToServer(new FarmJoinListRequestPayload());
             }, (g, b) -> {
                 FarmSetupArt.sprite(g, "envelope", b.getX(), b.getY(), 20, 16);
                 Component shown = GuiText.ellipsize(font, join, b.getWidth() - 26);

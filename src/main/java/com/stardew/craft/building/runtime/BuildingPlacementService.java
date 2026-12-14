@@ -233,6 +233,7 @@ public final class BuildingPlacementService {
     }
 
     public static void scaffold(ServerLevel level, BuildingRecord record) {
+        BuildingGround.remember(level, record);
         var tier = PrefabDefinitions.get(record.family()).tier(1);
         var rotation = PrefabDefinitions.rotation(record.facing());
         // Perimeter follows the current-tier footprint; reservation remains the whole family envelope.
@@ -305,6 +306,7 @@ public final class BuildingPlacementService {
         var data = BuildingWorldData.get(level.getServer());
         var order = data.order(record.id());
         if (order == null || order.remainingDays() != 0) return;
+        BuildingGround.remember(level, record);
         var tier = PrefabDefinitions.get(record.family()).tier(1);
         var template = PrefabDefinitions.template(level, tier);
         var rotation = PrefabDefinitions.rotation(record.facing());
@@ -376,6 +378,7 @@ public final class BuildingPlacementService {
                 || record.phase() != BuildingRecord.Phase.READY) {
             throw new IllegalArgumentException("Building is not a completed prefab");
         }
+        BuildingGround.remember(level, record);
         var tier = PrefabDefinitions.get(record.family()).tier(record.tier());
         var template = PrefabDefinitions.template(level, tier);
         var rotation = PrefabDefinitions.rotation(record.facing());

@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/scarecrow/5",
+  "textures": {
+    "apron": "stardewcraft:block/scarecrow/5_apron"
+  }
+}

@@ -1,12 +1,31 @@
 {
   "variants": {
-    "facing=south,part=main": { "model": "stardewcraft:block/mastery/statue_of_dwarf_king", "y": 90 },
-    "facing=west,part=main": { "model": "stardewcraft:block/mastery/statue_of_dwarf_king", "y": 180 },
-    "facing=north,part=main": { "model": "stardewcraft:block/mastery/statue_of_dwarf_king", "y": 270 },
-    "facing=east,part=main": { "model": "stardewcraft:block/mastery/statue_of_dwarf_king", "y": 0 },
-    "facing=south,part=extension": { "model": "stardewcraft:block/mastery/statue_of_dwarf_king_extension" },
-    "facing=west,part=extension": { "model": "stardewcraft:block/mastery/statue_of_dwarf_king_extension" },
-    "facing=north,part=extension": { "model": "stardewcraft:block/mastery/statue_of_dwarf_king_extension" },
-    "facing=east,part=extension": { "model": "stardewcraft:block/mastery/statue_of_dwarf_king_extension" }
+    "facing=north,part=main": {
+      "model": "stardewcraft:block/mastery/statue_of_dwarf_king"
+    },
+    "facing=north,part=extension": {
+      "model": "stardewcraft:block/mastery/statue_of_dwarf_king_extension"
+    },
+    "facing=east,part=main": {
+      "model": "stardewcraft:block/mastery/statue_of_dwarf_king",
+      "y": 90
+    },
+    "facing=east,part=extension": {
+      "model": "stardewcraft:block/mastery/statue_of_dwarf_king_extension"
+    },
+    "facing=south,part=main": {
+      "model": "stardewcraft:block/mastery/statue_of_dwarf_king",
+      "y": 180
+    },
+    "facing=south,part=extension": {
+      "model": "stardewcraft:block/mastery/statue_of_dwarf_king_extension"
+    },
+    "facing=west,part=main": {
+      "model": "stardewcraft:block/mastery/statue_of_dwarf_king",
+      "y": 270
+    },
+    "facing=west,part=extension": {
+      "model": "stardewcraft:block/mastery/statue_of_dwarf_king_extension"
+    }
   }
 }

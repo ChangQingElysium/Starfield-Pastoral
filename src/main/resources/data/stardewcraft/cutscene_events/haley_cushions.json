@@ -5,7 +5,7 @@
     "type": "enter_area",
     "location": "haleyhouse",
     "area_min": [-11, 23, 16],
-    "area_max": [14, 29, 42],
+    "area_max": [14, 29, 44],
     "on_entry": true
   },
   "preconditions": [
@@ -15,13 +15,13 @@
       "type": "npc_present",
       "npc": "haley",
       "area_min": [-11, 23, 16],
-      "area_max": [14, 29, 42]
+      "area_max": [14, 29, 44]
     },
     {
       "type": "npc_present",
       "npc": "emily",
       "area_min": [-11, 23, 16],
-      "area_max": [14, 29, 42]
+      "area_max": [14, 29, 44]
     }
   ],
   "skippable": true,
@@ -31,7 +31,7 @@
     {"cmd": "hide_npc", "npc_id": "*"},
     {"cmd": "spawn_actor", "actor": "haley", "npc_id": "haley", "x": -6.42, "y": 24, "z": 32.45, "facing": -90, "relative": false},
     {"cmd": "spawn_actor", "actor": "emily", "npc_id": "emily", "x": -3.49, "y": 24, "z": 32.45, "facing": 90, "relative": false},
-    {"cmd": "camera", "x": -4.02, "y": 24.73, "z": 37.72, "yaw": 168.11, "pitch": 12.86, "ticks": 0, "relative": false},
+    {"cmd": "camera", "x": -5.18, "y": 25.22, "z": 35.82, "yaw": -176.1, "pitch": 26.4, "ticks": 0, "relative": false},
     {"cmd": "music", "track": "MUSIC_50S"},
     {"cmd": "fade", "mode": "in", "ticks": 14},
     {"cmd": "pause", "ticks": 20},
@@ -50,11 +50,11 @@
     {"cmd": "speak", "npc_id": "emily", "text": "event.haley_cushions.has_name"},
     {"cmd": "move_actor", "actor": "fake_player", "x": -9.68, "y": 24, "z": 35.65, "relative": false},
     {"cmd": "move_actor", "actor": "fake_player", "x": -8.48, "y": 24, "z": 35.65, "relative": false},
-    {"cmd": "move_actor", "actor": "fake_player", "x": -8.48, "y": 24, "z": 33.53, "relative": false},
+    {"cmd": "move_actor", "actor": "fake_player", "x": -8.48, "y": 24, "z": 33.30, "relative": false},
     {"cmd": "face_actor", "actor": "fake_player", "yaw": -90},
-    {"cmd": "move_actor", "actor": "fake_player", "x": -6.42, "y": 24, "z": 33.53, "relative": false},
+    {"cmd": "move_actor", "actor": "fake_player", "x": -6.42, "y": 24, "z": 33.30, "relative": false},
     {"cmd": "face_actor", "actor": "fake_player", "yaw": 180},
-    {"cmd": "simultaneous", "commands": [{"cmd": "face_actor", "actor": "emily", "face_actor": "fake_player"}, {"cmd": "face_actor", "actor": "haley", "face_actor": "fake_player"}, {"cmd": "camera", "x": -3.02, "y": 24.62, "z": 36.85, "yaw": 139.79, "pitch": 14.97, "ticks": 12, "relative": false}]},
+    {"cmd": "simultaneous", "commands": [{"cmd": "face_actor", "actor": "emily", "face_actor": "fake_player"}, {"cmd": "face_actor", "actor": "haley", "face_actor": "fake_player"}, {"cmd": "camera", "x": -3.32, "y": 25.35, "z": 36.53, "yaw": 152.2, "pitch": 23.9, "ticks": 12, "relative": false}]},
     {"cmd": "speak", "npc_id": "haley", "text": "event.haley_cushions.my_side"},
     {"cmd": "emote", "actor": "fake_player", "emote": "question"},
     {"cmd": "speak", "npc_id": "emily", "text": "event.haley_cushions.cushions"},
@@ -71,7 +71,7 @@
             {"cmd": "add_friendship", "npc": "haley", "points": -50},
             {"cmd": "speak", "npc_id": "haley", "text": "stardewcraft.npc.haley.event_clean2"},
             {"cmd": "move_actor", "actor": "haley", "x": -8.42, "y": 24, "z": 32.45, "relative": false},
-            {"cmd": "move_actor", "actor": "haley", "x": -8.42, "y": 24, "z": 31.08, "relative": false},
+            {"cmd": "move_actor", "actor": "haley", "x": -8.42, "y": 24, "z": 31.40, "relative": false},
             {"cmd": "face_actor", "actor": "haley", "yaw": 180},
             {"cmd": "emote", "actor": "haley", "emote": "angry"},
             {"cmd": "face_actor", "actor": "emily", "yaw": -90},
@@ -102,7 +102,7 @@
             {"cmd": "add_friendship", "npc": "haley", "points": -30},
             {"cmd": "speak", "npc_id": "haley", "text": "stardewcraft.npc.haley.event_clean3"},
             {"cmd": "move_actor", "actor": "haley", "x": -8.42, "y": 24, "z": 32.45, "relative": false},
-            {"cmd": "move_actor", "actor": "haley", "x": -8.42, "y": 24, "z": 31.08, "relative": false},
+            {"cmd": "move_actor", "actor": "haley", "x": -8.42, "y": 24, "z": 31.40, "relative": false},
             {"cmd": "face_actor", "actor": "haley", "yaw": 180},
             {"cmd": "emote", "actor": "haley", "emote": "angry"},
             {"cmd": "face_actor", "actor": "emily", "yaw": -90},

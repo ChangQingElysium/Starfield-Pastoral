@@ -17,6 +17,7 @@ public final class OssifiedMarkClientState {
     public static void apply(int entityId, int durationTicks) {
         Minecraft mc = Minecraft.getInstance();
         ensureLevel(mc.level);
+        OssifiedBladeVisuals.mark(entityId, durationTicks);
         if (mc.level == null) {
             return;
         }

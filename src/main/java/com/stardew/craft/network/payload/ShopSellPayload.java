@@ -54,6 +54,10 @@ public record ShopSellPayload(
 
     private static void handleServer(ShopSellPayload payload, net.minecraft.server.level.ServerPlayer player) {
         int slot = payload.inventorySlot();
+        if (!com.stardew.craft.shop.BooksellerService.shopAvailable(player, payload.shopId())) {
+            sendResult(player, false, slot, 0, 0);
+            return;
+        }
 
         com.stardew.craft.shop.ShopRegistry.ShopDefinition shop =
             com.stardew.craft.shop.ShopRegistry.get(payload.shopId());

@@ -20,6 +20,10 @@
       "price": 1000
     },
     {
+      "item": "stardewcraft:scarecrow_6",
+      "price": 2500
+    },
+    {
       "item": "stardewcraft:life_elixir",
       "price": 2000
     },

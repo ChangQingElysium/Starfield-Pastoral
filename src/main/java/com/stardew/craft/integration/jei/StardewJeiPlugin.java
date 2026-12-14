@@ -114,6 +114,10 @@ public class StardewJeiPlugin implements IModPlugin {
         registerExtraAreas(registration, BundleRewardScreen.class, BundleRewardScreen::jeiGuiExtraAreas);
         registerExtraAreas(registration, com.stardew.craft.client.gui.GilRewardScreen.class,
                 com.stardew.craft.client.gui.GilRewardScreen::jeiGuiExtraAreas);
+        registration.addGuiScreenHandler(com.stardew.craft.forest.RaccoonRequestScreen.class, screen ->
+                screen.showsInventory()
+                        ? canvasProperties(screen, screen.getGuiLeft(), screen.getGuiTop(), screen.getXSize(), screen.getYSize())
+                        : fullScreenProperties(screen));
         registration.addGuiScreenHandler(BundleScreen.class, screen -> {
             if (screen.width <= 1 || screen.height <= 1) return null;
             if (!screen.showsDonationInventory()) return fullScreenProperties(screen);

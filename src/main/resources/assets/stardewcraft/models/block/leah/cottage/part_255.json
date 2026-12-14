@@ -1,0 +1,263 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "surface": "stardewcraft:block/leah/cottage",
+    "particle": "stardewcraft:block/ginger_island/basic_window_particle",
+    "porch": "stardewcraft:block/decor/small_window/small_window"
+  },
+  "elements": [
+    {
+      "from": [
+        1,
+        4,
+        2
+      ],
+      "to": [
+        13,
+        11,
+        3
+      ],
+      "faces": {
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            8.1796875,
+            0.3046875,
+            8.2734375,
+            0.359375
+          ],
+          "forge_data": {
+            "block_light": 15,
+            "sky_light": 15,
+            "ambient_occlusion": false
+          }
+        }
+      },
+      "shade": false
+    },
+    {
+      "from": [
+        0,
+        0,
+        0
+      ],
+      "to": [
+        16,
+        4,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            0.3515625,
+            1.7890625,
+            0.4765625,
+            1.8203125
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            0.4765625,
+            1.7890625,
+            0.6015625,
+            1.8203125
+          ]
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            0.75,
+            1.7890625,
+            0.875,
+            1.8359375
+          ]
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            1.0234375,
+            1.7890625,
+            1.1484375,
+            1.8359375
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        0,
+        11,
+        0
+      ],
+      "to": [
+        16,
+        16,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            1.171875,
+            1.7890625,
+            1.296875,
+            1.828125
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            1.296875,
+            1.7890625,
+            1.421875,
+            1.828125
+          ]
+        },
+        "up": {
+          "texture": "#surface",
+          "uv": [
+            0.75,
+            1.7890625,
+            0.875,
+            1.8359375
+          ]
+        },
+        "down": {
+          "texture": "#surface",
+          "uv": [
+            1.0234375,
+            1.7890625,
+            1.1484375,
+            1.8359375
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        13,
+        4,
+        0
+      ],
+      "to": [
+        16,
+        11,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            1.4453125,
+            1.7890625,
+            1.46875,
+            1.84375
+          ]
+        },
+        "east": {
+          "texture": "#surface",
+          "uv": [
+            1.4921875,
+            1.7890625,
+            1.5390625,
+            1.84375
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            1.4453125,
+            1.7890625,
+            1.46875,
+            1.84375
+          ]
+        },
+        "west": {
+          "texture": "#surface",
+          "uv": [
+            1.4921875,
+            1.7890625,
+            1.5390625,
+            1.84375
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        -1,
+        4,
+        0
+      ],
+      "to": [
+        1,
+        11,
+        6
+      ],
+      "faces": {
+        "north": {
+          "texture": "#surface",
+          "uv": [
+            1.5625,
+            1.7890625,
+            1.578125,
+            1.84375
+          ]
+        },
+        "east": {
+          "texture": "#surface",
+          "uv": [
+            1.4921875,
+            1.7890625,
+            1.5390625,
+            1.84375
+          ]
+        },
+        "south": {
+          "texture": "#surface",
+          "uv": [
+            1.5625,
+            1.7890625,
+            1.578125,
+            1.84375
+          ]
+        },
+        "west": {
+          "texture": "#surface",
+          "uv": [
+            1.4921875,
+            1.7890625,
+            1.5390625,
+            1.84375
+          ]
+        }
+      }
+    },
+    {
+      "from": [
+        1,
+        4,
+        2
+      ],
+      "to": [
+        13,
+        11,
+        3
+      ],
+      "faces": {
+        "south": {
+          "texture": "#porch",
+          "uv": [
+            1.875,
+            3.25,
+            3.375,
+            4.125
+          ]
+        }
+      }
+    }
+  ]
+}

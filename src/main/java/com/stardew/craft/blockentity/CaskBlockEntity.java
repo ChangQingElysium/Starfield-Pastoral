@@ -61,7 +61,12 @@ public class CaskBlockEntity extends BlockEntity implements UtilityAutomationAcc
         be.tickServer(level, pos, state);
     }
 
+    private boolean footprintChecked;
+
     private void tickServer(Level level, BlockPos pos, BlockState state) {
+        if (!footprintChecked) {
+            footprintChecked = com.stardew.craft.block.utility.MachineModelFootprint.repair(level, pos, state);
+        }
         int currentDay = getCurrentDayIndex();
         if (lastCheckDay < 0) {
             lastCheckDay = currentDay;

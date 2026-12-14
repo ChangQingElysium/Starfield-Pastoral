@@ -191,6 +191,9 @@ public final class FarmJoinManager {
                         CrossDimensionTeleporter.wizardInteriorToStardewOutdoor(requester, true);
             // A player whose gift box came with an earlier farm still needs a bed of their own here.
             FarmhandBed.giveMissed(requester);
+            // A farmhand is a farmer too: villagers need the name, gender and favorite thing the form asks for.
+            if (!data.isProfileComplete()) com.stardew.craft.port.net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(requester,
+                    new com.stardew.craft.network.payload.OpenPlayerProfileSetupPayload());
         }
 
         StardewCraft.LOGGER.info("[FARM_JOIN] {} accepted {}'s join request -> farm '{}'",

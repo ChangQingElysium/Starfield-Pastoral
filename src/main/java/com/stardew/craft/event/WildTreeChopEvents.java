@@ -1,5 +1,6 @@
 package com.stardew.craft.event;
 
+import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.enchantment.StardewEnchantments;
 import com.stardew.craft.item.tool.StardewAxeItem;
@@ -115,6 +116,7 @@ public final class WildTreeChopEvents {
 	}
 
 	private static WildTrees.Def findChoppableTreeDef(BlockState state) {
+		if (state.is(ModBlocks.GREEN_RAIN_TREE_12_STUMP_CROWN.get())) return WildTrees.GREEN_12;
 		for (WildTrees.Def candidate : WildTrees.ALL) {
 			if (isModernWood(candidate, state)) {
 				return candidate;
@@ -155,7 +157,7 @@ public final class WildTreeChopEvents {
 
 	private static int computeModernBlockHealth(BlockState state, WildTrees.Def def) {
 		int health;
-		if (def.isModernRoot(state)) {
+		if (def == WildTrees.GREEN_12 || def.isModernRoot(state)) {
 			health = MODERN_ROOT_HEALTH;
 		} else if (def.isModernBranch(state)) {
 			health = MODERN_BRANCH_HEALTH;
@@ -202,7 +204,7 @@ public final class WildTreeChopEvents {
 
 	@SuppressWarnings({ "null", "deprecation" })
 	// PORT(1.20.1): vanilla enchantments are code-registered singletons (no data-driven ResourceKey lookup);
-	// EnchantmentHelper.getItemEnchantmentLevel goes through Forge's ItemStack#getEnchantmentLevel like NeoForge's.
+	// EnchantmentHelper.getItemEnchantmentLevel goes through Forge's ItemStack#getEnchantmentLevel like MinecraftForge's.
 	private static int getItemEnchantmentLevel(Player player, ItemStack stack, Enchantment enchantment) {
 		return EnchantmentHelper.getItemEnchantmentLevel(enchantment, stack);
 	}

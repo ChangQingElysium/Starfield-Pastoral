@@ -65,7 +65,167 @@ public final class BladeMotion {
      * the short streaks that cross it.
      */
     public record SlashStyle(String style, float width, int seed, float life, float peak, float linger, int embers,
-            @Nullable float[] tear, int tracks, int meteors) {
+            @Nullable float[] tear, int tracks, int meteors, float spray) {
+        /** Neptune's glaive: a breaking wave; {@code spray} scales the drops thrown off its back. */
+        public boolean wave() {
+            return "wave".equals(style);
+        }
+
+        /** The forest sword's cut: half of a long leaf that yellows and falls apart. */
+        public boolean leaf() {
+            return "leaf".equals(style);
+        }
+
+        /** The dark sword: a band of ghostly jade steel that dims into wisps. */
+        public boolean dark() {
+            return "dark".equals(style);
+        }
+
+        /** The crystal dagger: a sliver of crystal that breaks along cleavage lines. */
+        public boolean crystal() {
+            return "crystal".equals(style);
+        }
+
+        /** The wooden blade: a band of planed wood with the grain along it, peeling off in shavings. */
+        public boolean timber() {
+            return "timber".equals(style);
+        }
+
+        /** The pirate sword: a copper-gold rope-twisted band, broad at the waist, falling apart like gold leaf. */
+        public boolean plunder() {
+            return "plunder".equals(style);
+        }
+
+        /** The iron edge: a broad band of hammered iron that cools facet by facet; red-hot for the fury strike. */
+        public boolean forged() {
+            return "forged".equals(style);
+        }
+
+        /** The meowmere: a band of pastel crystal, pink and cyan facets with sparkles inside. */
+        public boolean rainbow() {
+            return "rainbow".equals(style);
+        }
+
+        /** The iron dirk: a narrow band of cold iron with forge scale on the back. */
+        public boolean coldiron() {
+            return "coldiron".equals(style);
+        }
+
+        /** The wind spire: a cyan-white band with two thin streams peeling off it and curling at the tail. */
+        public boolean wind() {
+            return "wind".equals(style);
+        }
+
+        /** The burglar's shank: a steel band with a seam of red stitches that are cut from the tail forwards. */
+        public boolean purse() {
+            return "purse".equals(style);
+        }
+
+        /** The shadow dagger: the lit limb of a dark moon, light only on the edge, beads near the tail. */
+        public boolean eclipse() {
+            return "eclipse".equals(style);
+        }
+
+        /** The dwarf dagger: a band of hammered copper that oxidizes from the tail instead of fading. */
+        public boolean copper() {
+            return "copper".equals(style);
+        }
+
+        /** The dwarf sword: a thick bronze band with a row of molten-gold runes. */
+        public boolean rune() {
+            return "rune".equals(style);
+        }
+
+        /** The steel falchion: mirror steel with a temper line and the temper colours behind it. */
+        public boolean temper() {
+            return "temper".equals(style);
+        }
+
+        /** The insect head: a band of overlapping chitin plates in structural colour. */
+        public boolean chitin() {
+            return "chitin".equals(style);
+        }
+
+        /** The claymore: a band of folded steel, wavy layers with dark seams between them. */
+        public boolean folded() {
+            return "folded".equals(style);
+        }
+
+        /** The bone sword: a crescent of cold bone with dimpled pores that breaks along hairline cracks. */
+        public boolean bonesaw() {
+            return "bonesaw".equals(style);
+        }
+
+        /** The cutlass: a moonlit steel band whose dark side sweeps over it as it wanes. */
+        public boolean wane() {
+            return "wane".equals(style);
+        }
+
+        /** The silver saber: a slim engraved silver band that draws in to a thread. */
+        public boolean filigree() {
+            return "filigree".equals(style);
+        }
+
+        /** The steel smallsword: a thin polished band with a gleam running down its edge. */
+        public boolean smallsword() {
+            return "smallsword".equals(style);
+        }
+
+        /** The rusty sword: a notched steel edge with rust blooms behind it, flaking away. */
+        public boolean rust() {
+            return "rust".equals(style);
+        }
+
+        /** The wicked kris: a serpent of dark scales with a venom edge, shedding as it goes. */
+        public boolean venom() {
+            return "venom".equals(style);
+        }
+
+        /** The tempered broadsword: a band of hot steel that cools through temper colours, throwing sparks. */
+        public boolean forge() {
+            return "forge".equals(style);
+        }
+
+        /** The ossified blade: a band of bone that weathers into dust. */
+        public boolean ossified() {
+            return "ossified".equals(style);
+        }
+
+        /** The obsidian edge: a band of volcanic glass that fractures. */
+        public boolean obsidian() {
+            return "obsidian".equals(style);
+        }
+
+        /** The templar's blade: a band of steel ({@code templar}) or the twin counter arc ({@code templar_strike}). */
+        public boolean templar() {
+            return "templar".equals(style) || "templar_strike".equals(style);
+        }
+
+        /** The holy blade's cut: a band of dawn light crossed by sunrays. */
+        public boolean holy() {
+            return "holy".equals(style);
+        }
+
+        /** The elf blade's thrust: a moonlight needle and a dew point. */
+        public boolean dew() {
+            return "dew".equals(style);
+        }
+
+        /** The elf blade's flick: a thin crescent of moonlight dropping dew. */
+        public boolean crescent() {
+            return "crescent".equals(style);
+        }
+
+        /** The broken trident's thrust: three tine lines and a tine-hole ripple. */
+        public boolean tine() {
+            return "tine".equals(style);
+        }
+
+        /** The broken trident's swing: three raked lanes. */
+        public boolean rake() {
+            return "rake".equals(style);
+        }
+
         /** The infinity blade's cut: the galaxy rift in the void palette, with a gold glint. */
         public boolean infinity() {
             return "infinity".equals(style);
@@ -257,7 +417,8 @@ public final class BladeMotion {
                 slash.has("tear") ? new float[] {slash.getAsJsonArray("tear").get(0).getAsFloat(),
                         slash.getAsJsonArray("tear").get(1).getAsFloat()} : null,
                 slash.has("tracks") ? slash.get("tracks").getAsInt() : 2,
-                slash.has("meteors") ? slash.get("meteors").getAsInt() : 1);
+                slash.has("meteors") ? slash.get("meteors").getAsInt() : 1,
+                slash.has("spray") ? slash.get("spray").getAsFloat() : 1);
     }
 
     private static float[] floats(JsonArray array) {

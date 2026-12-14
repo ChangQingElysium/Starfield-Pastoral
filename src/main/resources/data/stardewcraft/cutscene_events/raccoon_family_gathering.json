@@ -1,0 +1,22 @@
+{
+  "id": "raccoon_family_gathering",
+  "skippable": true,
+  "trigger": {"type": "enter_area", "location": "forest", "on_entry": true, "area_min": [-194, 50, -12], "area_max": [-47, 74, 138]},
+  "preconditions": [
+    {"type": "not_mail", "id": "seenRaccoonFinishEvent"},
+    {"type": "raccoon_family_gathered"}
+  ],
+  "commands": [
+    {"cmd": "lock_player"},
+    {"cmd": "fade", "mode": "out", "ticks": 12},
+    {"cmd": "camera", "x": -126.5, "y": 66, "z": 26, "yaw": 180, "pitch": 9},
+    {"cmd": "scene_location", "x": -126.5, "y": 64, "z": 18.5, "visible_blocks": [[-127, 63, 16], [-127, 69, 10]]},
+    {"cmd": "fade", "mode": "in", "ticks": 12},
+    {"cmd": "raccoon_family_song"},
+    {"cmd": "fade", "mode": "out", "ticks": 40},
+    {"cmd": "object_dialogue", "text": "stardewcraft.raccoon.finale"},
+    {"cmd": "pause", "ticks": 10},
+    {"cmd": "unlock_player"},
+    {"cmd": "end"}
+  ]
+}

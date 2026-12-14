@@ -29,8 +29,8 @@ public final class MapInteractionEvents {
                 || !(event.getEntity() instanceof ServerPlayer player)) {
             return;
         }
-        // Readable decorations leave held items to block behavior; item-delivery
-        // quest actions must inspect the offered item; the guild board also remains readable while armed.
+        // Most decorations leave held items to block behavior. Some map inspections
+        // also work with tools in hand, and delivery quests inspect the offered item.
         if ((!player.getMainHandItem().isEmpty() || !player.getOffhandItem().isEmpty())
                 && !MapInteractionService.acceptsHeldItems(player, event.getPos())) {
             return;

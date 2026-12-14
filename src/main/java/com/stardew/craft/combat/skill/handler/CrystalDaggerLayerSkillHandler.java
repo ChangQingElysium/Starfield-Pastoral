@@ -3,6 +3,7 @@ package com.stardew.craft.combat.skill.handler;
 import com.stardew.craft.combat.skill.CrystalDaggerLayerTracker;
 import com.stardew.craft.combat.skill.DashMovementTracker;
 import com.stardew.craft.combat.skill.SkillContext;
+import com.stardew.craft.combat.skill.TargetDash;
 import com.stardew.craft.combat.skill.WeaponSkillAnimationDispatcher;
 import com.stardew.craft.combat.skill.WeaponSkillAnimationLock;
 import com.stardew.craft.combat.skill.WeaponSkillCooldowns;
@@ -10,6 +11,7 @@ import com.stardew.craft.combat.skill.WeaponSkillDamage;
 import com.stardew.craft.combat.skill.runtime.RuntimeWeaponSkillHandler;
 import com.stardew.craft.combat.skill.runtime.SkillExecutionContext;
 import com.stardew.craft.combat.skill.runtime.SkillInstance;
+import com.stardew.craft.combat.skill.runtime.SkillTickResult;
 import com.stardew.craft.combat.skill.runtime.SkillTargeting;
 import com.stardew.craft.combat.skill.runtime.SkillValidation;
 import com.stardew.craft.combat.skill.runtime.WeaponSkillMovementArbiter;
@@ -79,8 +81,10 @@ public final class CrystalDaggerLayerSkillHandler implements RuntimeWeaponSkillH
                 context.player(),
                 TARGET_RANGE
         );
+        TargetDash dash = target == null ? null : new TargetDash(target);
         if (target != null) {
             instance.setTargetEntityIds(List.of(target.getId()));
+            instance.initializeExecutionState(dash);
         }
         WeaponSkillAnimationDispatcher.sendSkillAnim(
                 context.player(),
@@ -101,17 +105,19 @@ public final class CrystalDaggerLayerSkillHandler implements RuntimeWeaponSkillH
                         DASH_DURATION_TICKS
                 );
             } else {
-                teleportToTargetFront(context.player(), target);
-                faceTarget(context.player(), target);
-                WeaponSkillDamage.apply(
-                        context.player(),
-                        target,
-                        createHitContext(context.skillData()),
-                        context.weaponSnapshot(),
-                        context.nowTick() + HIT_CONTEXT_LIFETIME_TICKS,
-                        WeaponSkillDamage.AttackGatePolicy.RESPECT_AT_IMPACT,
-                        WeaponSkillDamage.HitCooldownPolicy.RESPECT_VANILLA
-                );
+                // A real dash in; the stab on contact
+                dash.go(context.player(), context.nowTick(), new TargetDash.Leg(frontOf(context.player(), target), 1.2, (player, now) -> {
+                    WeaponSkillDamage.apply(
+                            player,
+                            target,
+                            createHitContext(context.skillData()),
+                            context.weaponSnapshot(),
+                            now + HIT_CONTEXT_LIFETIME_TICKS,
+                            WeaponSkillDamage.AttackGatePolicy.RESPECT_AT_IMPACT,
+                            WeaponSkillDamage.HitCooldownPolicy.RESPECT_VANILLA
+                    );
+                    return null;
+                }));
             }
             CrystalDaggerLayerTracker.addStack(
                     context.player(),
@@ -126,6 +132,26 @@ public final class CrystalDaggerLayerSkillHandler implements RuntimeWeaponSkillH
         );
     }
 
+    @Override
+    public boolean completesImmediately() {
+        return false;
+    }
+
+    @Override
+    public SkillTickResult tick(SkillExecutionContext context, SkillInstance instance) {
+        // Without a target the dash is the shared free dash and the skill is already done
+        return instance.executionState(TargetDash.class)
+                .map(dash -> dash.tick(context.player(), context.nowTick()))
+                .orElse(SkillTickResult.COMPLETE);
+    }
+
+    @Override
+    public void finish(SkillExecutionContext context, SkillInstance instance, SkillInstance.EndReason reason) {
+        if (reason != SkillInstance.EndReason.COMPLETED) {
+            instance.executionState(TargetDash.class).ifPresent(dash -> dash.abort(context.player()));
+        }
+    }
+
     static SkillContext createHitContext(WeaponSkillData skillData) {
         return SkillContext.builder()
                 .skillId(skillData.getId())
@@ -134,7 +160,8 @@ public final class CrystalDaggerLayerSkillHandler implements RuntimeWeaponSkillH
                 .build();
     }
 
-    private static void teleportToTargetFront(Player player, LivingEntity target) {
+    /** Where the dash stops: in front of the target, on the caster's side, on clear ground. */
+    private static Vec3 frontOf(Player player, LivingEntity target) {
         Vec3 targetPosition = target.position();
         Vec3 direction = player.position().subtract(targetPosition);
         if (direction.horizontalDistanceSqr() < 0.5) {
@@ -167,12 +194,7 @@ public final class CrystalDaggerLayerSkillHandler implements RuntimeWeaponSkillH
             }
         }
 
-        Vec3 destination = safe != null ? safe : desired;
-        if (player instanceof ServerPlayer serverPlayer) {
-            WeaponSkillMovementArbiter.revokeCurrent(serverPlayer);
-        }
-        player.teleportTo(destination.x, destination.y, destination.z);
-        player.setDeltaMovement(0.0, player.getDeltaMovement().y, 0.0);
+        return safe != null ? safe : desired;
     }
 
     private static Vec3 targetOffsetPosition(LivingEntity target, Vec3 offset) {

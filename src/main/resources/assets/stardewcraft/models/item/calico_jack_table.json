@@ -1,3 +1,28 @@
 {
-  "parent": "stardewcraft:casino/calico_jack_table"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/calico_jack_table",
+    "particle": "stardewcraft:block/casino/calico_jack_table_particle"
+  },
+  "overrides": [
+    {
+      "predicate": {
+        "stardewcraft:furniture_style": 1
+      },
+      "model": "stardewcraft:item/calico_jack_table_painted"
+    },
+    {
+      "predicate": {
+        "stardewcraft:high_stakes": 1
+      },
+      "model": "stardewcraft:item/calico_jack_table_high_stakes"
+    },
+    {
+      "predicate": {
+        "stardewcraft:high_stakes": 1,
+        "stardewcraft:furniture_style": 1
+      },
+      "model": "stardewcraft:item/calico_jack_table_high_stakes_painted"
+    }
+  ]
 }

@@ -17,8 +17,7 @@ public final class StardewMobSpawnEvents {
     private StardewMobSpawnEvents() {}
 
     static boolean blocksSpawn(ResourceKey<Level> dimension, MobSpawnType reason) {
-        if (!ModDimensions.STARDEW_VALLEY.equals(dimension)
-                && !ModMiningDimensions.STARDEW_MINING.equals(dimension)) return false;
+        if (!ModDimensions.isStardewWorld(dimension)) return false;
         return switch (reason) {
             case NATURAL, CHUNK_GENERATION, STRUCTURE, PATROL, EVENT -> true;
             default -> false;

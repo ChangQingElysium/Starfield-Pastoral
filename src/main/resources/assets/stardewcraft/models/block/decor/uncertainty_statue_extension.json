@@ -1,6 +1,6 @@
 {
   "textures": {
-    "particle": "stardewcraft:block/decor/uncertainty_statue"
+    "particle": "stardewcraft:block/decor/uncertainty_statue_particle"
   },
   "elements": []
 }

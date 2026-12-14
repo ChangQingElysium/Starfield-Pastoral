@@ -1,0 +1,70 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "0": "stardewcraft:block/decor/blacksmith_ventilator/summer/ventilator_summer",
+    "particle": "stardewcraft:block/decor/blacksmith_ventilator/summer/iron_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        7,
+        8,
+        4
+      ],
+      "to": [
+        9,
+        9,
+        12
+      ],
+      "faces": {
+        "north": {
+          "texture": "#0",
+          "uv": [
+            12.75,
+            7.8125,
+            12.875,
+            7.875
+          ]
+        },
+        "south": {
+          "texture": "#0",
+          "uv": [
+            12.9375,
+            7.8125,
+            13.0625,
+            7.875
+          ]
+        },
+        "east": {
+          "texture": "#0",
+          "uv": [
+            13.125,
+            7.8125,
+            13.625,
+            7.875
+          ]
+        },
+        "west": {
+          "texture": "#0",
+          "uv": [
+            13.6875,
+            7.8125,
+            14.1875,
+            7.875
+          ]
+        },
+        "up": {
+          "texture": "#0",
+          "uv": [
+            14.25,
+            7.8125,
+            14.375,
+            8.3125
+          ]
+        }
+      },
+      "shade": true
+    }
+  ]
+}

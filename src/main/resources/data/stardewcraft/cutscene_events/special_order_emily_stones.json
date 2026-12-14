@@ -5,7 +5,7 @@
     "type": "enter_area",
     "location": "haleyhouse",
     "area_min": [-11, 23, 16],
-    "area_max": [14, 29, 42]
+    "area_max": [14, 29, 44]
   },
   "preconditions": [
     { "type": "not_saw_event", "id": "special_order_emily_stones" },

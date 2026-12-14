@@ -23,7 +23,7 @@ public abstract class PortJsonFaceBakeryMixin {
             TextureAtlasSprite sprite, Direction facing, ModelState state, BlockElementRotation rotation,
             boolean shade, ResourceLocation modelLocation, CallbackInfoReturnable<BakedQuad> cir) {
         if (modelLocation != null && "stardewcraft".equals(modelLocation.getNamespace())) {
-            // PORT(1.20.1): no extra 0.1% UV inset; geometric normals and NeoForge winding rules.
+            // PORT(1.20.1): no extra 0.1% UV inset; geometric normals and MinecraftForge winding rules.
             cir.setReturnValue(PortFaceBakery.bakeQuad(from, to, face, sprite, facing, state, rotation, shade));
         }
     }

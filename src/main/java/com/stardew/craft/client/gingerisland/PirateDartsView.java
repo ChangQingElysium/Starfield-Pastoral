@@ -40,8 +40,20 @@ public final class PirateDartsView {
     private static final ModelResourceLocation DART=new ModelResourceLocation(
             new ResourceLocation("stardewcraft","block/ginger_island/pirate_dart"), "standalone");
     private static final ResourceLocation RING=new ResourceLocation("stardewcraft","textures/gui/pirate_darts_ring.png");
-    private static final AABB BOARD_VIEW = new AABB(PirateDarts.CENTER.add(-1, -1, 0),
-            PirateDarts.CENTER.add(1, 1, 0)).minmax(AABB.ofSize(PirateDarts.THROW_EYE, .2, .2, .2));
+    /** Translation of the island copy the local player is playing on (zero outside the instance dimension). */
+    private static Vec3 shift() {
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null) return Vec3.ZERO;
+        return Vec3.atLowerCornerOf(com.stardew.craft.gingerisland.IslandInstanceSlots.translation(mc.level, mc.player.blockPosition()));
+    }
+    /** The board centre of the local player's island copy. */
+    public static Vec3 center() { return PirateDarts.CENTER.add(shift()); }
+    /** The shared sighting eye of the local player's island copy. */
+    public static Vec3 throwEye() { return PirateDarts.THROW_EYE.add(shift()); }
+    private static AABB boardView() {
+        var center = center();
+        return new AABB(center.add(-1, -1, 0), center.add(1, 1, 0)).minmax(AABB.ofSize(throwEye(), .2, .2, .2));
+    }
     private static PirateDarts.State state;
     private static ClientLevel world;
     private static boolean pressed;
@@ -82,14 +94,14 @@ public final class PirateDartsView {
             var forward = mc.player.getViewVector(partial);
             var right = forward.cross(new Vec3(0, 1, 0)).normalize();
             var up = right.cross(forward);
-            launchHand = handPosition(PirateDarts.THROW_EYE, forward, right, up);
+            launchHand = handPosition(throwEye(), forward, right, up);
             launchDirection = heldDirection(forward, right, up);
             castPlayed = false;
             cue(ModSounds.FISH_HIT.get());
         } else if (next.phase() == Phase.SHOW_HIT) {
             playCast();
             cue(ModSounds.COWBOY_GUNSHOT.get());
-            var offset = next.mark().subtract(PirateDarts.CENTER).scale(PirateDarts.PIXELS_PER_BLOCK);
+            var offset = next.mark().subtract(center()).scale(PirateDarts.PIXELS_PER_BLOCK);
             double radius = Math.hypot(offset.x, offset.y);
             if (next.hitRemaining() == 0) cue(ModSounds.FISH_ESCAPE.get());
             else if (radius < 12 || radius >= 79 || radius >= 46 && radius < 55) cue(ModSounds.PARROT_SQUAWK.get());
@@ -131,7 +143,7 @@ public final class PirateDartsView {
         return playing() && observer == Minecraft.getInstance().player;
     }
     static boolean obscuresBoard(Entity entity) {
-        return playing() && BOARD_VIEW.intersects(entity.getBoundingBox());
+        return playing() && boardView().intersects(entity.getBoundingBox());
     }
     @SubscribeEvent(priority = net.minecraftforge.eventbus.api.EventPriority.HIGHEST)
     public static void clearSightline(RenderPlayerEvent.Pre event) {
@@ -212,11 +224,11 @@ public final class PirateDartsView {
         g.pose().popPose();
     }
     private static int hitPoints() {
-        var offset = state.mark().subtract(PirateDarts.CENTER).scale(PirateDarts.PIXELS_PER_BLOCK);
+        var offset = state.mark().subtract(center()).scale(PirateDarts.PIXELS_PER_BLOCK);
         return PirateDarts.score(offset.x, offset.y);
     }
     private static Component hitLabel() {
-        var offset = state.mark().subtract(PirateDarts.CENTER).scale(PirateDarts.PIXELS_PER_BLOCK);
+        var offset = state.mark().subtract(center()).scale(PirateDarts.PIXELS_PER_BLOCK);
         double radius = Math.hypot(offset.x, offset.y);
         int hit = state.hitRemaining();
         if (radius < 5) return Component.translatable("ginger.cove.darts_bullseye");
@@ -273,7 +285,7 @@ public final class PirateDartsView {
         double age = now - releaseTime;
         boolean throwing=state.phase() != Phase.AIM;
         Vec3 target=state.charge()>=0 || throwing ? state.mark() : PirateDarts.aim(camera,
-                mc.player.getViewVector(partial),now);
+                mc.player.getViewVector(partial),now,center().z);
         if(target==null) return;
         Vec3 forward = mc.player.getViewVector(partial);
         Vec3 right = forward.cross(new Vec3(0, 1, 0)).normalize();

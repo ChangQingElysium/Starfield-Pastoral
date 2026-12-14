@@ -30,13 +30,37 @@ import java.util.UUID;
 public final class RaccoonStumpGameTests {
     static final class Visitor extends FakePlayer {
         UUID repair;
+        UUID dialogue;
+        RaccoonStumpLayout layout;
+        boolean receivedBuildingSection;
+        // PORT(1.20.1): NeoForge-only ServerPlayer#openMenu(provider, writer); unused on Forge.
+        public java.util.OptionalInt openMenu(net.minecraft.world.MenuProvider provider,
+                java.util.function.Consumer<com.stardew.craft.port.net.minecraft.network.RegistryFriendlyByteBuf> writer) {
+            var buffer = new com.stardew.craft.port.net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), level().registryAccess());
+            try {
+                writer.accept(buffer);
+                var view = RaccoonMenu.fromNetwork(1, getInventory(), buffer);
+                containerMenu = provider.createMenu(1, getInventory(), this);
+                if (!(containerMenu instanceof RaccoonMenu menu) || view.kind != menu.kind || !view.request.equals(menu.request))
+                    throw new AssertionError("Client request differs from server");
+            } finally { buffer.release(); }
+            return java.util.OptionalInt.of(1);
+        }
         Visitor(ServerLevel level, String name) {
             super(level, new GameProfile(UUID.randomUUID(), name));
             connection = new ServerGamePacketListenerImpl(level.getServer(), new Connection(PacketFlow.SERVERBOUND),
                     this) {
                 @Override public void send(Packet<?> packet) {
+                    if (ClientboundCustomPayloadPacket.unwrap(packet) instanceof ClientboundCustomPayloadPacket response
+                            && response.payload() instanceof RaccoonDialogue.Open open) dialogue = open.id();
                     if (ClientboundCustomPayloadPacket.unwrap(packet) instanceof ClientboundCustomPayloadPacket message
                             && message.payload() instanceof RaccoonStumpConfirmation.Open open) repair = open.id();
+                    if (ClientboundCustomPayloadPacket.unwrap(packet) instanceof ClientboundCustomPayloadPacket message
+                            && message.payload() instanceof RaccoonStumpViewPayload view) layout = view.layout();
+                    if (packet instanceof net.minecraft.network.protocol.game.ClientboundSectionBlocksUpdatePacket update)
+                        update.runUpdates((pos, state) -> {
+                            if (pos.equals(new net.minecraft.core.BlockPos(-125, 72, 10))) receivedBuildingSection = true;
+                        });
                 }
             };
         }
@@ -65,11 +89,49 @@ public final class RaccoonStumpGameTests {
             while (!RaccoonStump.treeFalls(server.overworld().getSeed(), day)) day++;
             RaccoonStump.onNewDay(level, day);
             h.assertTrue(!RaccoonStump.interact(first, post), "Stump opened before the pantry was repaired");
-            PlayerDataManager.getPlayerData(first).addMailFlag("ccPantry");
+            var smoke = new net.minecraft.core.BlockPos(-125, 72, 10);
+            var highBranch = new net.minecraft.core.BlockPos(-126, 87, 6);
+            h.assertTrue(RaccoonStumpView.within(highBranch), "Canopy extends outside the view hook");
+            var dormant = RaccoonStumpLayout.STANDING_WINTER.project(highBranch, Blocks.AIR.defaultBlockState());
+            h.assertTrue(dormant.getOptionalValue(com.stardew.craft.block.tree.StardewLeavesBlock.DORMANT).orElse(false),
+                    "Winter tree retained its summer canopy");
+            var chimney = Blocks.CAMPFIRE.defaultBlockState();
+            h.assertTrue(RaccoonStumpView.resolve(first).project(highBranch, Blocks.AIR.defaultBlockState())
+                    .is(net.minecraft.tags.BlockTags.LEAVES), "Unfallen tree lost its crown");
+            PlayerDataManager.getPlayerData(stranger).addMailFlag("ccPantry");
+            var town = com.stardew.craft.communitycenter.state.CommunityCenterSavedData.get(level);
+            com.stardew.craft.communitycenter.state.FarmTownHistory.record(town, second.getUUID(), "ccPantry", day + 1);
+            h.assertTrue(!RaccoonStump.settleNight(level, farms.getFarm(key), day), "Tomorrow's pantry triggered a storm early");
+            com.stardew.craft.communitycenter.state.FarmTownHistory.record(town, second.getUUID(), "ccPantry", day);
             RaccoonStump.onNewDay(level,day);
+            h.assertTrue(!RaccoonStump.family(server,stranger.getUUID()).contains("FallenDay"), "A stale personal pantry letter unlocked another farm");
             h.assertTrue(!RaccoonStump.interact(stranger,post), "Another farm inherited the windstorm");
+            var chunk = level.getChunkAt(post);
+            RaccoonStumpView.watch(new net.minecraftforge.event.level.ChunkWatchEvent.Watch(second, chunk, level));
+            h.assertTrue(second.layout == RaccoonStumpLayout.FALLEN && second.receivedBuildingSection,
+                    "Tracking the stump did not send the farm stage and block changes");
+            h.assertTrue(RaccoonStumpView.collision(second, smoke, chimney).isAir()
+                    && RaccoonStumpView.resolve(second).project(highBranch, Blocks.AIR.defaultBlockState()).isAir(),
+                    "Fallen stump retained the chimney or treetop");
+            h.assertTrue(RaccoonStumpView.resolve(second).project(smoke, Blocks.GOLD_BLOCK.defaultBlockState()).is(Blocks.GOLD_BLOCK),
+                    "The stump replaced a builder edit");
             h.assertTrue(RaccoonStump.interact(first,post) && QuestManager.of(first).hasQuest("134"), "Missing giant stump journal entry");
-            first.getInventory().setItem(0, new ItemStack(ModItems.WOOD_HARD.get(), 70));
+            var extra = farms.createDebugFarm(first.getUUID(), "StumpOwner", "Other Town", FarmType.STANDARD);
+            h.assertTrue(!QuestManager.of(first).hasQuest("134")
+                    && !PlayerDataManager.getPlayerData(first).hasMailFlag("checkedRaccoonStump")
+                    && RaccoonStumpView.resolve(first) != RaccoonStumpLayout.FALLEN, "New town inherited the repair journal or stump");
+            h.assertTrue(farms.selectFarm(key, farms.getFarm(key).getInstanceId()), "Could not return to original farm");
+            RaccoonStump.login(new net.minecraftforge.event.entity.player.PlayerEvent.PlayerLoggedInEvent(first));
+            h.assertTrue(QuestManager.of(first).hasQuest("134")
+                    && PlayerDataManager.getPlayerData(first).hasMailFlag("checkedRaccoonStump"), "Returning farmer lost their original journal");
+            farms.deleteDebugFarm(key, extra.getInstanceId());
+            first.getInventory().setItem(0, new ItemStack(ModItems.WOOD_HARD.get(), 60));
+            first.getInventory().setItem(35, new ItemStack(ModItems.WOOD_HARD.get(), 40));
+            RaccoonStump.interact(first, post);
+            h.assertTrue(first.repair == null && first.getInventory().getItem(35).getCount() == 40,
+                    "Sealed backpack slots were accepted for repairs");
+            first.getInventory().setItem(35, ItemStack.EMPTY);
+            first.getInventory().setItem(1, new ItemStack(ModItems.WOOD_HARD.get(), 10));
             first.getInventory().offhand.set(0, new ItemStack(ModItems.WOOD_HARD.get(), 30));
             second.getInventory().setItem(0, new ItemStack(ModItems.WOOD_HARD.get(), 100));
             RaccoonStump.interact(first,post);
@@ -83,10 +145,18 @@ public final class RaccoonStumpGameTests {
                     && second.getInventory().countItem(ModItems.WOOD_HARD.get())==100, "Repair charged the wrong farm member or charged twice");
             h.assertTrue(!QuestManager.of(first).hasQuest("134") && RaccoonStump.family(server,key).contains("RepairDay"),
                     "Repair did not persist or close the quest");
+            h.assertTrue(RaccoonStumpView.resolve(second).project(smoke, chimney) == chimney
+                    && RaccoonStumpView.resolve(stranger).project(smoke, chimney).is(Blocks.STRIPPED_SPRUCE_WOOD),
+                    "Repair did not restore the original building exclusively for its farm");
             h.assertTrue(!RaccoonStump.family(server,stranger.getUUID()).contains("RepairDay"), "Unrelated farm repaired");
+            h.assertTrue(farms.transferFarm(key, second.getUUID(), "StumpHelper"), "Could not transfer the farm");
+            h.assertTrue(RaccoonStump.family(server, second.getUUID()).contains("RepairDay")
+                    && com.stardew.craft.communitycenter.state.FarmTownHistory.pantryEffective(level, farms.getFarm(second.getUUID()), day)
+                    && RaccoonStumpView.resolve(first) == RaccoonStumpLayout.REPAIRED, "Succession lost the house or pantry");
         } finally {
             level.setBlockAndUpdate(post, previous);
             farms.deleteFarm(key);
+            farms.deleteFarm(second.getUUID());
             farms.deleteFarm(stranger.getUUID());
         }
         h.succeed();

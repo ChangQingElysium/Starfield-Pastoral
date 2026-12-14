@@ -37,7 +37,7 @@ public final class ModMobEffects {
         private SpeedEffect(int color) {
             super(MobEffectCategory.BENEFICIAL, color);
             // 与原版 Speed 类似：每级 +20% 移速（乘算，随 amplifier 递增）。
-            // PORT(1.20.1): NeoForge curve amplifier -> 0.2 * (amplifier + 1) is exactly the 1.20.1 linear scaling
+            // PORT(1.20.1): MinecraftForge curve amplifier -> 0.2 * (amplifier + 1) is exactly the 1.20.1 linear scaling
             // (MobEffect#getAttributeModifierValue = amount * (amplifier + 1)) with amount 0.2.
             this.addAttributeModifier(
                 Attributes.MOVEMENT_SPEED,
@@ -67,7 +67,7 @@ public final class ModMobEffects {
         private static final ResourceLocation STATUE_SPEED_ID =
                 new ResourceLocation(StardewCraft.MODID, "effect.statue_of_blessings_0");
 
-        // PORT(1.20.1): NeoForge curve amplifier -> 0.10 (constant). 1.20.1 has no curve; the amount for every
+        // PORT(1.20.1): MinecraftForge curve amplifier -> 0.10 (constant). 1.20.1 has no curve; the amount for every
         // amplifier comes from getAttributeModifierValue (also used by the potion tooltip).
         @Override
         public double getAttributeModifierValue(int amplifier, AttributeModifier modifier) {

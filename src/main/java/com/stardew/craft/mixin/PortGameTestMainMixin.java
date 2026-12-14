@@ -19,7 +19,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * PORT(1.20.1): NeoForge 21.1 {@code Main} starts the game test server through
+ * PORT(1.20.1): MinecraftForge 21.1 {@code Main} starts the game test server through
  * {@code GameTestServer.create(...)} right after creating the pack repository and returns: a superflat world
  * ({@code WorldPresets.FLAT}, only the preset's declared stems, no standalone datapack {@code dimension/} stems),
  * creative mode, NORMAL difficulty, {@code TEST_GAME_RULES}, seed 0 without structures, every available pack enabled

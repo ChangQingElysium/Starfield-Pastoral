@@ -90,6 +90,7 @@ final class TownDoorShaderView implements AutoCloseable {
         ViewKey key = new ViewKey(doorId, entering);
         View view = views.get(key);
         if (view != null) {
+            area = view.history.fit(area);
             if (view.target.width != area.width() || view.target.height != area.height()) {
                 view.target.resize(area.width(), area.height(), Minecraft.ON_OSX);
             }
@@ -110,7 +111,8 @@ final class TownDoorShaderView implements AutoCloseable {
             child = constructor.newInstance(programs);
             // Oculus initializes material IDs in the constructor, not beginLevelRendering.
             // Restoring WorldRenderingSettings below also restores its reload flag.
-            view = new View(target, child);
+            view = new View(target, child, new TownDoorViewArea.History());
+            view.history.fit(area);
             views.put(key, view);
             return view;
         } catch (ReflectiveOperationException | RuntimeException error) {
@@ -204,6 +206,10 @@ final class TownDoorShaderView implements AutoCloseable {
         if (failure != null) throw failure;
     }
 
-    record View(RenderTarget target, Object pipeline) {}
+    record View(RenderTarget target, Object pipeline, TownDoorViewArea.History history) {
+        TownDoorViewArea area() {
+            return history.current();
+        }
+    }
     private record ViewKey(int doorId, boolean entering) {}
 }

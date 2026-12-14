@@ -322,6 +322,7 @@ public final class OvernightSettlementTracker extends SavedData {
         contextTag.putString("MinecartScene", context.minecartScene());
         contextTag.putString("BusScene", context.busScene());
         contextTag.putString("CinemaScene", context.cinemaScene());
+        if (context.windstorm()) contextTag.putBoolean("RaccoonWindstorm", true);
         if (!context.lostAnimal().isEmpty()) contextTag.putString("LostAnimal", context.lostAnimal());
         if (context.witchFarm() != null) contextTag.putUUID("WitchFarm", context.witchFarm());
         contextTag.putBoolean("AbandonedStrike", context.abandonedStrike());
@@ -374,7 +375,7 @@ public final class OvernightSettlementTracker extends SavedData {
                         rawContext.getInt("NewDay"),
                         rawContext.getInt("NewSeason"),
                         rawContext.getInt("NewYear"),
-                        rawContext.getString("PreviousWeather"), rawContext.getBoolean("BoatRepair"), rawContext.getBoolean("LeoTreehouse"), rawContext.getInt("GoldenParrotBags"), rawContext.getString("BoulderScene"), rawContext.getString("BridgeScene"), rawContext.getString("MinecartScene"), rawContext.getString("BusScene"), rawContext.getString("GreenhouseScene"), rawContext.getBoolean("AbandonedStrike"), rawContext.getString("CinemaScene"), rawContext.hasUUID("WitchFarm") ? rawContext.getUUID("WitchFarm") : null, rawContext.getString("LostAnimal")
+                        rawContext.getString("PreviousWeather"), rawContext.getBoolean("BoatRepair"), rawContext.getBoolean("LeoTreehouse"), rawContext.getInt("GoldenParrotBags"), rawContext.getString("BoulderScene"), rawContext.getString("BridgeScene"), rawContext.getString("MinecartScene"), rawContext.getString("BusScene"), rawContext.getString("GreenhouseScene"), rawContext.getBoolean("AbandonedStrike"), rawContext.getString("CinemaScene"), rawContext.hasUUID("WitchFarm") ? rawContext.getUUID("WitchFarm") : null, rawContext.getString("LostAnimal"), rawContext.getBoolean("RaccoonWindstorm")
                 );
         return new OvernightSettlementPayload(
                 List.copyOf(shipped),

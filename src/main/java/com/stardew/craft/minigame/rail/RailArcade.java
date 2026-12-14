@@ -2,6 +2,7 @@ package com.stardew.craft.minigame.rail;
 
 import com.stardew.craft.port.PortEntities;
 import com.stardew.craft.block.ModBlocks;
+import com.stardew.craft.block.decor.ArcadeMachineBlock;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
 import com.stardew.craft.client.gui.arcade.RailArcadeScreen;
 import com.stardew.craft.communitycenter.state.CCStoryFlags;
@@ -94,13 +95,18 @@ public final class RailArcade {
     public static void install(ServerLevel level) {
         if (level.dimension() != ModDimensions.STARDEW_VALLEY
                 || !level.getBlockState(CABINET.below()).is(ModBlocks.FLOORING_BLOCK.get())) return;
-        if (!(ModBlocks.ARCADE_MACHINE.get() instanceof MapDecorStaticBlock cabinet)) return;
-        for (var pos : cabinet.placementPositions(CABINET, Direction.SOUTH)) {
-            if (!level.isEmptyBlock(pos)) return;
-        }
-        var state = cabinet.defaultBlockState().setValue(MapDecorStaticBlock.FACING, Direction.SOUTH);
-        if (level.setBlock(CABINET, state, Block.UPDATE_CLIENTS) && !cabinet.placeExtensions(level, CABINET, state)) {
-            MapDecorStaticBlock.runWithDropsSuppressed(() -> level.removeBlock(CABINET, false));
+        var cabinet = (ArcadeMachineBlock) ModBlocks.ARCADE_MACHINE.get();
+        var original = level.getBlockState(CABINET);
+        var base = cabinet.defaultBlockState().setValue(MapDecorStaticBlock.FACING, Direction.SOUTH);
+        var installed = base.setValue(ArcadeMachineBlock.KART, true);
+        if (!original.isAir() && original != base && original != installed) return;
+        var top = level.getBlockState(CABINET.above());
+        var extension = installed.setValue(MapDecorStaticBlock.PART, MapDecorStaticBlock.Part.EXTENSION);
+        if (top == extension && original == installed) return;
+        if (!top.isAir() && top != extension) return;
+        if (original != installed && !level.setBlock(CABINET, installed, Block.UPDATE_CLIENTS)) return;
+        if (!cabinet.placeExtensions(level, CABINET, installed) && original != installed) {
+            MapDecorStaticBlock.runWithDropsSuppressed(() -> level.setBlock(CABINET, original, Block.UPDATE_CLIENTS));
         }
     }
 
@@ -112,6 +118,7 @@ public final class RailArcade {
         event.setCancellationResult(InteractionResult.SUCCESS);
         event.setCanceled(true);
         if (!(event.getEntity() instanceof ServerPlayer player) || !atCabinet(player)) return;
+        install(player.serverLevel());
         if (!hasKey(player)) {
             player.displayClientMessage(Component.translatable("stardewcraft.rail_arcade.locked"), true);
             return;

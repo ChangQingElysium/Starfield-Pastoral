@@ -130,8 +130,7 @@ public final class StardewTimePauseService {
     }
 
     public static boolean isStardewTimeDimension(ServerLevel level) {
-        return level != null && (ModDimensions.STARDEW_VALLEY.equals(level.dimension())
-            || ModMiningDimensions.STARDEW_MINING.equals(level.dimension()));
+        return level != null && (ModDimensions.isStardewWorld(level.dimension()));
     }
 
     public static long getStardewSimulationGameTime(ServerLevel level) {

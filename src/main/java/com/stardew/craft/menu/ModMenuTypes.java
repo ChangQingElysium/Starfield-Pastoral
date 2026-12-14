@@ -22,6 +22,10 @@ public class ModMenuTypes {
             () -> new MenuType<>(StardewGameMenu::new, FeatureFlags.DEFAULT_FLAGS));
     
 
+    public static final DeferredHolder<MenuType<?>, MenuType<com.stardew.craft.forest.RaccoonMenu>> RACCOON_REQUEST =
+            MENU_TYPES.register("raccoon_request", () -> net.minecraftforge.common.extensions.IForgeMenuType.create(
+                    com.stardew.craft.forest.RaccoonMenu::fromNetwork));
+
     public static final DeferredHolder<MenuType<?>, MenuType<DyePotsMenu>> DYE_POTS =
         MENU_TYPES.register("dye_pots", () -> new MenuType<>(DyePotsMenu::new, FeatureFlags.DEFAULT_FLAGS));
 

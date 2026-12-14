@@ -23,6 +23,7 @@ public record OpenUncertaintyStatuePayload(BlockPos statuePos, int mode, List<In
         implements CustomPacketPayload {
     public static final int MODE_CONFIRM = 0;
     public static final int MODE_SKILL_SELECT = 1;
+    public static final int MODE_EXAMINE = 2;
 
     public static final Type<OpenUncertaintyStatuePayload> TYPE =
         new Type<>(new ResourceLocation(StardewCraft.MODID, "open_uncertainty_statue"));
@@ -74,6 +75,14 @@ public record OpenUncertaintyStatuePayload(BlockPos statuePos, int mode, List<In
             return;
         }
 
+        if (payload.mode() == MODE_EXAMINE) {
+            // GameLocation.DogStatue removes the final offer from the same localized inscription.
+            String inscription = Component.translatable("stardewcraft.uncertainty_statue.confirm").getString();
+            int offer = inscription.lastIndexOf('\n');
+            mc.setScreen(new com.stardew.craft.client.gui.common.StardewObjectDialogueScreen(
+                    List.of(Component.literal(offer < 0 ? inscription : inscription.substring(0, offer)))));
+            return;
+        }
         if (payload.mode() == MODE_CONFIRM) {
             mc.setScreen(com.stardew.craft.client.gui.common.StardewConfirmDialogScreen.createQuestionDialog(
                 com.stardew.craft.client.gui.common.StardewQuestionDialogSpec.of(

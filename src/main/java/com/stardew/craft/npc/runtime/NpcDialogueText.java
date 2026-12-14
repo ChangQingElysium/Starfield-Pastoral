@@ -35,7 +35,8 @@ final class NpcDialogueText {
     }
 
     static String resolveScheduleDialogue(ServerPlayer player, ServerLevel level, StardewNpcEntity npc, String npcId) {
-        NpcRuntimeState runtimeState = NpcRuntimeDataManager.get(level).states().get(npcId);
+        NpcRuntimeState runtimeState = npc.isIslandStandIn() ? IslandStandIns.state(npc)
+                : NpcRuntimeDataManager.get(level).states().get(npcId);
         if (runtimeState == null || SpousePatio.POINT.equals(runtimeState.namedPointId())) {
             return "";
         }
@@ -49,7 +50,7 @@ final class NpcDialogueText {
         if (onHoliday) {
             int minutes = com.stardew.craft.time.StardewTimeManager.get().getCurrentTime();
             if (minutes >= 1080 && resortEntries.has("Resort_Leaving")) return resortEntries.get("Resort_Leaving").getAsString();
-            if (minutes < 720 || resortGuest.hasIslandAttire(level, npcId) && !npc.wearsBeachAttire() && minutes < 1050)
+            if (minutes < 720 || resortGuest.hasIslandAttire(level, npcId, IslandStandIns.farm(npc)) && !npc.wearsBeachAttire() && minutes < 1050)
                 return resortEntries.has("Resort_Entering") ? resortEntries.get("Resort_Entering").getAsString() : beachGreeting;
         }
         String behavior = runtimeState.routeBehaviorToken();
@@ -95,11 +96,11 @@ final class NpcDialogueText {
             String key = findKeyCaseInsensitive(sequences, line.substring(prefix.length()));
             if (key == null) return line;
             first = new NpcDialoguePart(line, 0, sequences.getAsJsonObject(key).get("count").getAsInt());
-            var state = NpcRuntimeDataManager.get(player.serverLevel()).states().get(npcId);
+            var state = IslandStandIns.runtimeState(player, npcId);
             if (state != null) checkpoint = "/" + state.scheduleCheckpoint();
         }
         if (first == null) return line;
-        var runtime = NpcRuntimeDataManager.get(player.serverLevel()).states().get(npcId);
+        var runtime = IslandStandIns.runtimeState(player, npcId);
         if (runtime != null && runtime.activeScheduleKey().startsWith("marriage")) {
             // The same line can start a fresh conversation at several stops on a single outing.
             checkpoint = "/" + runtime.scheduleNodeIndex();
@@ -227,8 +228,7 @@ final class NpcDialogueText {
             return "...";
         }
         int hearts = Math.max(0, Math.min(14, state.points() / POINTS_PER_HEART));
-        NpcRuntimeState runtimeState = NpcRuntimeDataManager.get(player.serverLevel())
-                .states().get(npcId);
+        NpcRuntimeState runtimeState = IslandStandIns.runtimeState(player, npcId);
         String locationName = runtimeState == null ? "" : runtimeState.locationName();
         int tileX = runtimeState == null ? 0 : runtimeState.tileX();
         int tileY = runtimeState == null ? 0 : runtimeState.tileY();

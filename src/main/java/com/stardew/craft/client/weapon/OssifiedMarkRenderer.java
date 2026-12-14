@@ -26,6 +26,8 @@ public final class OssifiedMarkRenderer {
 
     @SuppressWarnings("null")
     public static void onRenderLevel(RenderLevelStageEvent event) {
+        // The notches are OssifiedSkillFx's now
+        if (true) return;
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) {
             return;
         }

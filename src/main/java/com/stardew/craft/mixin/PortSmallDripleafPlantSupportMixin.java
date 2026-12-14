@@ -15,7 +15,7 @@ import net.minecraft.world.level.block.SmallDripleafBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 
-/** PORT(1.20.1): NeoForge 1.21.1 asks the soil's TriState hook before the vanilla dripleaf soil rules. */
+/** PORT(1.20.1): MinecraftForge 1.21.1 asks the soil's TriState hook before the vanilla dripleaf soil rules. */
 @Mixin(SmallDripleafBlock.class)
 public abstract class PortSmallDripleafPlantSupportMixin {
     @Inject(method = "canSurvive", at = @At("HEAD"), cancellable = true)

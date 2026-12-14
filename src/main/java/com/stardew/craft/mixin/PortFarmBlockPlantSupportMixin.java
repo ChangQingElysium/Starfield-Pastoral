@@ -12,7 +12,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * PORT(1.20.1): NeoForge 1.21.1 farmland rules: {@code isFertile} is true for any moist vanilla/StardewCraft FarmBlock
+ * PORT(1.20.1): MinecraftForge 1.21.1 farmland rules: {@code isFertile} is true for any moist vanilla/StardewCraft FarmBlock
  * (Forge 1.20.1: only {@code Blocks.FARMLAND}), and dry farmland is kept only under {@code #maintains_farmland}
  * (Forge 1.20.1: under any IPlantable the soil sustains). Third-party farmland (and vanilla farmland under a
  * third-party plant) keeps the Forge 1.20.1 rules ({@code PortPlantSupport#portRules}); the 1.21.1 fertility of a

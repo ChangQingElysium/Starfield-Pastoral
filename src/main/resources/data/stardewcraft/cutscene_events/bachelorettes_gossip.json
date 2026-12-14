@@ -14,7 +14,7 @@
     "area_max": [
       14,
       29,
-      42
+      44
     ],
     "on_entry": true
   },
@@ -58,8 +58,8 @@
     {"cmd": "spawn_actor", "actor": "penny", "npc_id": "penny", "x": -5.95, "y": 24, "z": 31.55, "facing": 5, "relative": false},
     {"cmd": "spawn_actor", "actor": "maru", "npc_id": "maru", "x": -4.6, "y": 24, "z": 31.55, "facing": 5, "relative": false},
     {"cmd": "spawn_actor", "actor": "leah", "npc_id": "leah", "x": -3.45, "y": 24, "z": 33.1, "facing": 5, "relative": false},
-    {"cmd": "spawn_actor", "actor": "abigail", "npc_id": "abigail", "x": -5.65, "y": 24, "z": 34.25, "facing": 5, "relative": false},
-    {"cmd": "camera", "x": -8.1, "y": 24.83, "z": 38.4, "yaw": -159.44, "pitch": 13.45, "ticks": 0, "relative": false},
+    {"cmd": "spawn_actor", "actor": "abigail", "npc_id": "abigail", "x": -5.65, "y": 24, "z": 33.25, "facing": 5, "relative": false},
+    {"cmd": "camera", "x": -8.1, "y": 25.54, "z": 37.64, "yaw": -159.44, "pitch": 20.7, "ticks": 0, "relative": false},
     {"cmd": "music", "track": "MUSIC_PLAYFUL"},
     {"cmd": "fade", "mode": "in", "ticks": 12},
     {"cmd": "pause", "ticks": 20},
@@ -88,13 +88,13 @@
     {"cmd": "face_actor", "actor": "farmer", "face_actor": "haley"},
     {"cmd": "emote", "actor": "farmer", "emote": "happy"},
     {"cmd": "pause", "ticks": 10},
-    {"cmd": "camera", "x": -8.1, "y": 24.83, "z": 38.4, "yaw": -159.44, "pitch": 13.45, "ticks": 0, "relative": false},
+    {"cmd": "camera", "x": -8.1, "y": 25.54, "z": 37.64, "yaw": -159.44, "pitch": 20.7, "ticks": 0, "relative": false},
     {"cmd": "speak", "npc_id": "abigail", "text": "event.bachelorettes.gossip.24"},
     {"cmd": "pause", "ticks": 10},
-    {"cmd": "camera", "x": -7.75, "y": 24.06, "z": 35.92, "yaw": -147.52, "pitch": 6.51, "ticks": 0, "relative": false},
+    {"cmd": "camera", "x": -7.75, "y": 25.02, "z": 35.92, "yaw": -147.52, "pitch": 21.5, "ticks": 0, "relative": false},
     {"cmd": "speak", "npc_id": "penny", "text": "event.bachelorettes.gossip.26"},
     {"cmd": "pause", "ticks": 10},
-    {"cmd": "camera", "x": -8.1, "y": 24.83, "z": 38.4, "yaw": -159.44, "pitch": 13.45, "ticks": 0, "relative": false},
+    {"cmd": "camera", "x": -8.1, "y": 25.54, "z": 37.64, "yaw": -159.44, "pitch": 20.7, "ticks": 0, "relative": false},
     {"cmd": "speak", "npc_id": "haley", "text": "event.bachelorettes.gossip.28"},
     {"cmd": "jump", "actor": "penny", "strength": 0.39, "sound": false},
     {"cmd": "emote", "actor": "penny", "emote": "angry"},

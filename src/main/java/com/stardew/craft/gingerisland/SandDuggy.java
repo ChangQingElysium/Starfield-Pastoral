@@ -53,7 +53,16 @@ public final class SandDuggy extends Entity {
     @Override protected void readAdditionalSaveData(CompoundTag tag) {}
     @Override protected void addAdditionalSaveData(CompoundTag tag) {}
     public Motion motion() { return Motion.values()[entityData.get(PHASE)]; }
-    public BlockPos hole() { return HOLES.get(entityData.get(INDEX)); }
+    public BlockPos hole() { return HOLES.get(entityData.get(INDEX)).offset(site()); }
+    /** Offset of the island copy this actor belongs to (always ZERO in the valley). */
+    private BlockPos site() { return IslandInstanceSlots.translation(level(), blockPosition()); }
+    private static boolean island(Level level) {
+        return level.dimension() == ModDimensions.STARDEW_VALLEY || level.dimension() == IslandInstanceSlots.DIMENSION;
+    }
+    private static UUID actor(Level level, BlockPos offset) {
+        return level.dimension() != IslandInstanceSlots.DIMENSION ? ACTOR : UUID.nameUUIDFromBytes(("stardewcraft:IslandWest.SandDuggy:instance:" + offset.asLong())
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
     public float lead() { return entityData.get(LEAD); }
     public double age(float partial) { return Math.max(0, level().getGameTime() - entityData.get(START) + partial) / 20.; }
 
@@ -71,67 +80,102 @@ public final class SandDuggy extends Entity {
 
     private static Block holeBlock() { return GingerIslandBlocks.get("ginger_sand_duggy_hole"); }
     public static boolean isHole(Level level, BlockPos pos) {
-        return level.dimension() == ModDimensions.STARDEW_VALLEY && HOLES.contains(pos) && level.getBlockState(pos).is(holeBlock());
+        return island(level) && HOLES.contains(pos.subtract(IslandInstanceSlots.translation(level, pos)))
+                && level.getBlockState(pos).is(holeBlock());
     }
     /** Sand within spraying distance of the four holes can receive water without editing terrain. */
     public static boolean isWateringSurface(Level level, BlockPos pos) {
-        return level.dimension() == ModDimensions.STARDEW_VALLEY && pos.getY() == com.stardew.craft.port.PortJava.getFirst(HOLES).getY()
-                && pos.getX() >= 88 && pos.getX() <= 111 && pos.getZ() >= 1918 && pos.getZ() <= 1931
+        if (!island(level)) return false;
+        var local = pos.subtract(IslandInstanceSlots.translation(level, pos));
+        return local.getY() == com.stardew.craft.port.PortJava.getFirst(HOLES).getY()
+                && local.getX() >= 88 && local.getX() <= 111 && local.getZ() >= 1918 && local.getZ() <= 1931
                 && (level.getBlockState(pos).is(ModBlocks.SAND.get()) || isHole(level, pos));
     }
     private static boolean open(Level level, BlockPos pos) { return isHole(level, pos) && level.isEmptyBlock(pos.above()); }
 
     /** Only the observed three-hole draft (or an interrupted move of it) is eligible. */
     static void install(ServerLevel level) {
+        install(level, BlockPos.ZERO, LAYOUT);
+    }
+
+    private static ResourceLocation layout(ServerLevel level, BlockPos offset) {
+        if (level.dimension() != IslandInstanceSlots.DIMENSION) return LAYOUT;
+        return IslandContext.farmInstance(level, HOLES.get(2).offset(offset)).map(id -> LAYOUT.withSuffix("/" + id)).orElse(null);
+    }
+
+    private static void install(ServerLevel level, BlockPos offset, ResourceLocation key) {
         var storage = level.getServer().getCommandStorage();
-        if (storage.get(LAYOUT).getBoolean("Installed")) return;
+        if (storage.get(key).getBoolean("Installed")) return;
         var sand = ModBlocks.SAND.get().defaultBlockState();
         var hole = holeBlock().defaultBlockState().setValue(MapDecorStaticBlock.FACING, Direction.EAST);
-        if (!level.getBlockState(HOLES.get(2)).equals(hole)) return;
-        var changed = java.util.stream.Stream.concat(OLD.stream(), HOLES.stream()).distinct().toList();
+        if (!level.getBlockState(HOLES.get(2).offset(offset)).equals(hole)) return;
+        var changed = java.util.stream.Stream.concat(OLD.stream(), HOLES.stream()).distinct().map(pos -> pos.offset(offset)).toList();
+        var holes = HOLES.stream().map(pos -> pos.offset(offset)).toList();
         for (BlockPos pos : changed) {
             var state = level.getBlockState(pos);
             if ((!state.equals(sand) && !state.equals(hole)) || level.getBlockEntity(pos) != null) return;
         }
         for (BlockPos pos : changed) {
-            var target = HOLES.contains(pos) ? hole : sand;
+            var target = holes.contains(pos) ? hole : sand;
             if (!level.getBlockState(pos).equals(target) && !level.setBlock(pos, target, Block.UPDATE_ALL)) return;
         }
         CompoundTag done = new CompoundTag();
         done.putBoolean("Installed", true);
-        storage.set(LAYOUT, done);
+        storage.set(key, done);
     }
 
-    private static Optional<UUID> owner(ServerLevel level) {
-        return IslandParrotWorks.WEST.farm(level).filter(IslandParrotWorks.WEST::completed).map(FarmInstance::getInstanceId);
+    private static Optional<UUID> owner(ServerLevel level, BlockPos at) {
+        var farm = level.dimension() == IslandInstanceSlots.DIMENSION ? IslandContext.farm(level, at) : IslandParrotWorks.WEST.farm(level);
+        return farm.filter(IslandParrotWorks.WEST::completed).map(FarmInstance::getInstanceId);
     }
     public static boolean canUse(ServerPlayer player) {
-        return !player.isSpectator() && owner(player.serverLevel()).filter(id -> IslandContext.canModify(player, id)).isPresent();
+        return !player.isSpectator() && owner(player.serverLevel(), player.blockPosition())
+                .filter(id -> IslandContext.canModify(player, id)).isPresent();
     }
 
     @SubscribeEvent public static void visit(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ModDimensions.STARDEW_VALLEY
-                || level.getGameTime() % 20 != 0 || !level.isPositionEntityTicking(HOLES.get(0))
-                || !level.isPositionEntityTicking(HOLES.get(3))) return;
-        var actor = level.getEntity(ACTOR);
+        if (!(event.getLevel() instanceof ServerLevel level) || level.getGameTime() % 20 != 0) return;
+        if (level.dimension() == ModDimensions.STARDEW_VALLEY) {
+            visit(level, BlockPos.ZERO);
+        } else if (level.dimension() == IslandInstanceSlots.DIMENSION) {
+            var seen = new java.util.HashSet<BlockPos>();
+            for (var player : level.players()) {
+                var offset = IslandInstanceSlots.translation(level, player.blockPosition());
+                if (IslandInstanceSlots.get(level.getServer()).owner(player.blockPosition()).isPresent() && seen.add(offset)) visit(level, offset);
+            }
+        }
+    }
+
+    private static void visit(ServerLevel level, BlockPos offset) {
+        var first = HOLES.get(0).offset(offset);
+        var last = HOLES.get(3).offset(offset);
+        if (!level.hasChunkAt(first) || !level.hasChunkAt(last)
+                || !level.isPositionEntityTicking(first) || !level.isPositionEntityTicking(last)) return;
+        var actor = level.getEntity(actor(level, offset));
         if (actor instanceof SandDuggy duggy && duggy.motion() == Motion.HIT) return;
-        if (actor == null && !level.hasNearbyAlivePlayer(100, 60, 1924, 48)) return;
-        var owner = owner(level);
+        if (actor == null && !level.hasNearbyAlivePlayer(100 + offset.getX(), 60 + offset.getY(), 1924 + offset.getZ(), 48)) return;
+        var owner = owner(level, first);
         if (owner.isEmpty()) { if (actor != null) actor.discard(); return; }
-        install(level);
-        if (!level.getServer().getCommandStorage().get(LAYOUT).getBoolean("Installed")) return;
+        var key = layout(level, offset);
+        if (key == null) return;
+        install(level, offset, key);
+        if (!level.getServer().getCommandStorage().get(key).getBoolean("Installed")) return;
         if (GoldenWalnutData.get(level.getServer(), owner.get()).isCollected(KEY)) {
             if (actor != null) actor.discard();
         } else if (actor == null) {
-            spawn(level);
+            spawn(level, offset);
         }
     }
 
     static SandDuggy spawn(ServerLevel level) {
+        return spawn(level, BlockPos.ZERO);
+    }
+
+    private static SandDuggy spawn(ServerLevel level, BlockPos offset) {
         var actor = ModEntities.SAND_DUGGY.get().create(level);
         if (actor == null) return null;
-        actor.setUUID(ACTOR);
-        actor.moveTo(100.5, 60, 1924.5, 0, 0);
+        actor.setUUID(actor(level, offset));
+        actor.moveTo(100.5 + offset.getX(), 60 + offset.getY(), 1924.5 + offset.getZ(), 0, 0);
         return level.addFreshEntity(actor) ? actor : null;
     }
 
@@ -142,8 +186,9 @@ public final class SandDuggy extends Entity {
     }
     private int choose(List<? extends Player> players) {
         List<Integer> free = new ArrayList<>(4);
-        for (int i=0; i<HOLES.size(); i++) if (open(level(), HOLES.get(i))) free.add(i);
-        if (free.size() != 1) free.removeIf(i -> near(HOLES.get(i), players));
+        var site = site();
+        for (int i=0; i<HOLES.size(); i++) if (open(level(), HOLES.get(i).offset(site))) free.add(i);
+        if (free.size() != 1) free.removeIf(i -> near(HOLES.get(i).offset(site), players));
         return free.isEmpty() ? -1 : free.get(random.nextInt(free.size()));
     }
     @Override public void tick() {
@@ -178,17 +223,18 @@ public final class SandDuggy extends Entity {
     }
 
     public static boolean ready(ServerPlayer player, BlockPos pos) {
-        return isHole(player.level(), pos) && player.serverLevel().getEntity(ACTOR) instanceof SandDuggy actor
+        return isHole(player.level(), pos)
+                && player.serverLevel().getEntity(actor(player.level(), IslandInstanceSlots.translation(player.level(), pos))) instanceof SandDuggy actor
                 && actor.motion() == Motion.IDLE && actor.hole().equals(pos) && open(player.level(), pos) && canUse(player);
     }
     public static boolean hit(ServerPlayer player, BlockPos pos) {
         if (!ready(player, pos)) return false;
         var level = player.serverLevel();
-        var farm = owner(level);
+        var farm = owner(level, pos);
         var ledger = GoldenWalnutData.get(player.server, farm.orElseThrow());
         if (ledger.isCollected(KEY) || !WalnutDebris.tryReward(level, pos.above(), 1, farm)) return false;
         ledger.markCollectedNut(KEY);
-        ((SandDuggy)level.getEntity(ACTOR)).enter(Motion.HIT);
+        ((SandDuggy)level.getEntity(actor(level, IslandInstanceSlots.translation(level, pos)))).enter(Motion.HIT);
         level.playSound(null, pos, ModSounds.AXCHOP.get(), SoundSource.NEUTRAL, 1, 1);
         level.playSound(null, pos, ModSounds.ROCK_GOLEM_HIT.get(), SoundSource.NEUTRAL, 1, 1);
         return true;

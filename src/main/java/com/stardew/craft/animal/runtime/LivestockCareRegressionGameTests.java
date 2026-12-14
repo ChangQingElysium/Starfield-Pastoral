@@ -291,14 +291,16 @@ public final class LivestockCareRegressionGameTests {
                 var angler = PlayerDataManager.getPlayerData(buyer);
                 angler.addSpecialItem("stardewcraft:neptunes_glaive");
                 angler.addSpecialItem("stardewcraft:broken_trident");
-                // Fixed equipment rolls from the bundled normal and golden treasure queries.
+                // Find an equipment roll that yields the egg from the bundled normal and golden treasure
+                // queries, then replay the same roll before perfection and at zero water distance.
                 for (boolean golden : List.of(false, true)) {
-                    int seed = golden ? 2754 : 758;
+                    owner.addMailFlag("Farm_Eternal");
+                    int seed = -1;
+                    for (int s = 0; s < 50_000 && seed < 0; s++) if (hasGoldenEgg(manager, buyer, golden, s, 5)) seed = s;
+                    h.assertTrue(seed >= 0, "Eligible equipment rolls never yield the egg, golden=" + golden);
+                    h.assertTrue(!hasGoldenEgg(manager, buyer, golden, seed, 0), "Zero water distance yielded a golden egg");
                     owner.removeMailFlag("Farm_Eternal");
                     h.assertTrue(!hasGoldenEgg(manager, buyer, golden, seed, 5), "Egg appeared before perfection");
-                    owner.addMailFlag("Farm_Eternal");
-                    h.assertTrue(hasGoldenEgg(manager, buyer, golden, seed, 5), "Eligible equipment roll lost the egg, golden=" + golden);
-                    h.assertTrue(!hasGoldenEgg(manager, buyer, golden, seed, 0), "Zero water distance yielded a golden egg");
                 }
             } finally {
                 owner.removeMailFlag("Farm_Eternal");

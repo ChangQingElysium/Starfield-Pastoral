@@ -131,7 +131,8 @@ public class FarmAreaProtectionEvents {
             }
             return;
         }
-        if (isCoalForestChopExempt(event.getPos(), event.getState())) {
+        if (isCoalForestChopExempt(event.getPos(), event.getState())
+                || com.stardew.craft.weather.ecology.GreenRainTreeSites.isPublicFern(level, event.getPos(), event.getState())) {
             return;
         }
         if (com.stardew.craft.communitycenter.quarry.QuarryAccessManager.isInQuarryArea(event.getPos())
@@ -246,9 +247,12 @@ public class FarmAreaProtectionEvents {
                     && (player.isCreative() || canModifyGreenhouseAt(player, player.serverLevel(), pos));
         if (IslandInstanceSlots.deniesModification(player,pos)) return false;
         if (com.stardew.craft.mining.MountainLandslide.occupies(player.level(), pos)) return false;
-        if (player.serverLevel().dimension()==ModDimensions.STARDEW_VALLEY) {
-            if (IslandFarmhouse.exteriorShell(pos)) return false;
-            if (IslandFarmhouse.roomBounds(pos)) return IslandFarmhouse.mayFurnish(player,pos);
+        if (player.serverLevel().dimension()==ModDimensions.STARDEW_VALLEY
+                || player.serverLevel().dimension()==IslandInstanceSlots.DIMENSION) {
+            // Island instances hold shifted copies of the farmhouse; compare in authored coordinates.
+            var local = pos.subtract(IslandInstanceSlots.translation(player.level(), pos));
+            if (IslandFarmhouse.exteriorShell(local)) return false;
+            if (IslandFarmhouse.roomBounds(local)) return IslandFarmhouse.mayFurnish(player,pos);
         }
         if(com.stardew.craft.interior.FarmCaveRuntime.fixed(player.serverLevel(),pos))return false;
         var obstruction = com.stardew.craft.building.runtime.BuildingProtection.upgradeObstruction(player.serverLevel(), pos);
@@ -557,7 +561,8 @@ public class FarmAreaProtectionEvents {
         // The farm-instance region is coordinate-defined and therefore safe to
         // check on the client without relying on the server-only farm registry.
         if (event.getLevel().getBlockState(event.getPos()).getBlock() instanceof FlowerPotBlock
-                && !IslandFarmhouse.roomBounds(event.getPos())
+                && !IslandFarmhouse.roomBounds(event.getPos().subtract(
+                        IslandInstanceSlots.translation(event.getLevel(), event.getPos())))
                 && !event.getLevel().getGameRules().getBoolean(ModGameRules.RULE_STARDEW_ALLOW_PUBLIC_BUILDING)
                 && !com.stardew.craft.farm.FarmInstanceAllocator.isInFarmInstanceRegion(event.getPos())
                 && !com.stardew.craft.greenhouse.GreenhouseManager.isInGreenhouseInterior(
@@ -725,7 +730,7 @@ public class FarmAreaProtectionEvents {
                 && replacedState.canBeReplaced() && com.stardew.craft.gingerisland.IslandFluteBlock.beachAccess(player,pos)) return true;
         if (player != null && replacedState.isAir() && level.getBlockState(pos).is(ModBlocks.TENT_KIT.get())
                 && isKnownPublicPlacementTarget(level,pos) && !IslandFarmField.cultivation(level,pos)
-                && !IslandFarmhouse.exteriorShell(pos)
+                && !IslandFarmhouse.exteriorShell(pos.subtract(IslandInstanceSlots.translation(level, pos)))
                 && com.stardew.craft.block.utility.TentKitBlock.mayManageSite(player,pos)) return true;
         if (isPublicWaterCrabPot(level, pos)) {
             return true;

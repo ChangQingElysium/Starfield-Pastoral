@@ -87,7 +87,9 @@ public class CameraCommand implements EventCommand {
         shot = null;
         shotWait = builtWait = 0;
         heldFade = -1;
-        if (!relative && anchor == null && targetAnchor == null && !withinView(mc, px, pz)) {
+        // Island-origin shots resolve on the server from the event's island copy (zero on the authored island).
+        if (!relative && (anchor == null || "ginger_island_origin".equals(anchor)) && targetAnchor == null
+                && !withinView(mc, px, pz)) {
             shot = new net.minecraft.world.phys.Vec3(px, py, pz);
             // The client only keeps and builds chunks around the real (spectating) player. A shot
             // outside that range films missing terrain, so move the viewer there and wait for it.

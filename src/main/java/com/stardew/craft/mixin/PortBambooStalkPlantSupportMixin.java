@@ -21,7 +21,7 @@ import net.minecraft.world.level.block.BambooStalkBlock;
 import net.minecraft.world.level.block.Block;
 
 /**
- * PORT(1.20.1): NeoForge 1.21.1 asks the soil's TriState hook before the {@code #bamboo_plantable_on} tag (survival and
+ * PORT(1.20.1): MinecraftForge 1.21.1 asks the soil's TriState hook before the {@code #bamboo_plantable_on} tag (survival and
  * stalk placement). 1.20.1 only checked the tag. Only mod {@link PortPlantSupport.Soil} blocks answer non-DEFAULT.
  */
 @Mixin(BambooStalkBlock.class)

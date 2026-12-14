@@ -36,6 +36,12 @@ public final class BuiltinMapInteractionActions {
         if (bootstrapped) {
             return;
         }
+        StardewMapInteractionActions.register(id("bookseller_counter"), Codec.unit("bookseller_counter"),
+                (context, data) -> com.stardew.craft.shop.BooksellerService.handleInteraction(context.player())
+                        ? InteractionResult.SUCCESS : InteractionResult.PASS);
+        StardewMapInteractionActions.register(id("town_pickup_truck"), Codec.unit("town_pickup_truck"),
+                (context, data) -> context.player().getVehicle() instanceof net.minecraft.world.entity.animal.horse.AbstractHorse
+                        ? InteractionResult.FAIL : InteractionResult.SUCCESS);
         StardewMapInteractionActions.register(id("guild_board"), Codec.unit("guild_board"), (context, data) -> {
             com.stardew.craft.shop.MarlonService.openGilGoals(context.player());
             return InteractionResult.SUCCESS;

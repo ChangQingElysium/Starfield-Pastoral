@@ -23,12 +23,26 @@ public final class LeoMainlandArrival {
         return moved(level, false);
     }
 
+    /** For one farm's own island copy. */
+    public static boolean hasDeparted(ServerLevel level, java.util.UUID farm) {
+        return moved(level, java.util.Optional.of(farm), true);
+    }
+
+    public static boolean hasMovedIn(ServerLevel level, java.util.UUID farm) {
+        return moved(level, java.util.Optional.of(farm), false);
+    }
+
     private static boolean moved(ServerLevel level, boolean includeTomorrow) {
         var valley = level.getServer().getLevel(ModDimensions.STARDEW_VALLEY);
         if (valley == null) return false;
-        return IslandWeather.host(valley, WillyDockLanding.FEET)
+        return moved(level, IslandWeather.host(valley, WillyDockLanding.FEET), includeTomorrow);
+    }
+
+    private static boolean moved(ServerLevel level, java.util.Optional<java.util.UUID> farm, boolean includeTomorrow) {
+        return farm
                 .map(id -> FarmInstanceRegistry.get(level.getServer()).getFarmByInstanceId(id))
-                .map(farm -> PlayerDataManager.getPlayerData(farm.getOwnerUUID()))
+                .filter(java.util.Objects::nonNull)
+                .map(host -> PlayerDataManager.getPlayerData(host.getOwnerUUID()))
                 .map(data -> data.hasMailFlag(MOVED) || (includeTomorrow ? data.hasMailFlagForTomorrow(MOVED)
                         : data.isQueuedMailFlagDue(MOVED, StardewTimeManager.get().getAbsoluteDay()))).orElse(false);
     }

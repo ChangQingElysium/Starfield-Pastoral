@@ -1,8 +1,27 @@
 {
-  "ambientocclusion": false,
   "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
   "textures": {
-    "particle": "stardewcraft:block/utility/bone_mill"
+    "body": "stardewcraft:block/utility/bone_mill",
+    "particle": "stardewcraft:block/utility/bone_mill_particle"
   },
-  "elements": []
+  "elements": [],
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "boxes": [
+      {
+        "from": [
+          0,
+          0,
+          1
+        ],
+        "to": [
+          16,
+          9,
+          15
+        ]
+      }
+    ]
+  }
 }

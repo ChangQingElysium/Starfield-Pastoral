@@ -1,24 +1,6 @@
 {
-  "parent": "stardewcraft:block/decor/uncertainty_statue",
-  "transform": {
-    "translation": [
-      0,
-      -0.40625,
-      -0.46875
-    ]
-  },
-  "display": {
-    "gui": {
-      "rotation": [
-        30,
-        225,
-        0
-      ],
-      "scale": [
-        0.45,
-        0.45,
-        0.45
-      ]
-    }
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/uncertainty_statue"
   }
 }

@@ -36,6 +36,7 @@ public final class WillyDockLanding extends SavedData {
     }
 
     static void recordArrival(ServerPlayer player, GingerIslandArrivalService.Destination destination) {
+        GingerIslandArrivalService.recordVisit(player, destination);
         MailService.addMailFlagForTomorrow(player, JOURNEY_FLAG);
         IslandWeather.arrived(destination.level(player.server), destination.farmId());
         if (!ID.equals(destination.locationId())) return;

@@ -1,6 +1,6 @@
 {
-  "parent": "stardewcraft:decor/common/jukebox",
+  "parent": "minecraft:item/generated",
   "textures": {
-    "particle": "stardewcraft:block/decor/common/jukebox"
+    "layer0": "stardewcraft:item/jukebox"
   }
 }

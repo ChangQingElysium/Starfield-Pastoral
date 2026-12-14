@@ -21,6 +21,7 @@ public class FlowerDanceDecorBlockEntityRenderer extends StardewGeoBlockRenderer
     @Override
     public void render(FlowerDanceDecorBlockEntity animatable, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
         BlockState state = animatable.getBlockState();
+        if (state.getBlock() instanceof com.stardew.craft.block.decor.SeasonalDecorBlock) return;
         Direction facing = state.hasProperty(FlowerDanceDecorBlock.FACING)
             ? state.getValue(FlowerDanceDecorBlock.FACING)
             : Direction.NORTH;

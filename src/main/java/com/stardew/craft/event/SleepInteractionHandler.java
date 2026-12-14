@@ -59,7 +59,7 @@ public final class SleepInteractionHandler {
     @SubscribeEvent
     public static void onCanContinueSleeping(CanContinueSleepingEvent event) {
         var dim = event.getEntity().level().dimension();
-        if (dim == ModDimensions.STARDEW_VALLEY || dim == ModMiningDimensions.STARDEW_MINING) {
+        if (ModDimensions.isStardewWorld(dim)) {
             event.setContinueSleeping(true);
         }
     }
@@ -68,7 +68,7 @@ public final class SleepInteractionHandler {
     @SubscribeEvent
     public static void onCanPlayerSleep(CanPlayerSleepEvent event) {
         var dim = event.getEntity().level().dimension();
-        if ((dim == ModDimensions.STARDEW_VALLEY || dim == ModMiningDimensions.STARDEW_MINING)
+        if ((ModDimensions.isStardewWorld(dim))
                 && isSleepAnchorState(event.getState())) {
             event.setProblem(null);
         }
@@ -97,7 +97,9 @@ public final class SleepInteractionHandler {
         if (event.getHand() != InteractionHand.MAIN_HAND) {
             return;
         }
-        if (player.level().dimension() != ModDimensions.STARDEW_VALLEY) {
+        // The island farmhouse bed also exists in every farm's island instance.
+        if (player.level().dimension() != ModDimensions.STARDEW_VALLEY
+                && player.level().dimension() != ModDimensions.GINGER_ISLAND) {
             return;
         }
         var state = player.level().getBlockState(event.getPos());

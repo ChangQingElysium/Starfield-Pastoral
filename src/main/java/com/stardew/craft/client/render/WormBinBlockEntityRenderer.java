@@ -16,6 +16,7 @@ import net.minecraft.client.renderer.ItemBlockRenderTypes;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.block.utility.WormBinBlock;
 import com.stardew.craft.blockentity.BubbleItemCountProvider;
 import com.stardew.craft.blockentity.WormBinBlockEntity;
 import net.minecraft.client.Minecraft;
@@ -80,7 +81,9 @@ public class WormBinBlockEntityRenderer implements ProductionMachineBlockEntityR
         if (!ready || product.isEmpty() || level == null) return;
 
         poseStack.pushPose();
-        poseStack.translate(0.5f, BubbleYHelper.get(be.getBlockState(), be.getLevel(), be.getBlockPos()), 0.5f);
+        BlockState lid = state.setValue(WormBinBlock.PART, WormBinBlock.Part.EXTENSION);
+        float bubbleY = 1.0f + BubbleYHelper.get(lid, level, be.getBlockPos().above());
+        poseStack.translate(0.5f, bubbleY, 0.5f);
         poseStack.mulPose(PortCamera.cameraOrientation(Minecraft.getInstance().getEntityRenderDispatcher()));
 
         float w = 20 * PX;

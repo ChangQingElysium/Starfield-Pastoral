@@ -52,6 +52,8 @@ public class PaintbrushItem extends Item implements IStardewItem {
                 return InteractionResult.sidedSuccess(level.isClientSide);
             }
         }
+        if (state.getBlock() instanceof com.stardew.craft.block.decor.BirdSpringRiderBlock bird && context.getPlayer() != null)
+            return bird.brush(level, pos, state, context.getPlayer());
         if (state.getBlock() instanceof OakTableBlock table && context.getPlayer() != null)
             return table.brushWood(level, pos, state, context.getPlayer());
         if (state.getBlock() instanceof ChairBlock chair && context.getPlayer() != null) {

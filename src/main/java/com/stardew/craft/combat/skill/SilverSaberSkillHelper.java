@@ -193,7 +193,9 @@ public final class SilverSaberSkillHelper {
             ItemStack weapon,
             long nowTick
     ) {
+        // A skill's own hit (the out-stroke lands just after the window opens) is not the player's stay strike.
         if (!SilverSaberFoldbackState.isActive(player, nowTick)
+                || WeaponSkillContextStore.hasPending(player, nowTick)
                 || !(weapon.getItem() instanceof IStardewWeapon weaponItem)) {
             return false;
         }

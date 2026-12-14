@@ -154,10 +154,10 @@
           "cmd": "spawn_actor",
           "actor": "shane",
           "npc_id": "shane",
-          "x": -66.625,
+          "x": -65.8,
           "y": 64,
-          "z": -64.625,
-          "facing": 180
+          "z": -61.5,
+          "facing": -90
         },
         {
           "cmd": "spawn_actor",
@@ -208,10 +208,10 @@
           "cmd": "spawn_actor",
           "actor": "linus",
           "npc_id": "linus",
-          "x": -56.5,
+          "x": -57.5,
           "y": 64,
-          "z": -67.5,
-          "facing": 0
+          "z": -60.5,
+          "facing": 90
         },
         {
           "cmd": "spawn_actor",
@@ -270,23 +270,28 @@
             {
               "cmd": "move_actor",
               "actor": "shane",
-              "x": 0,
-              "z": -2,
-              "ticks": 21
-            },
-            {
-              "cmd": "move_actor",
-              "actor": "shane",
-              "x": 4,
-              "z": 0,
-              "ticks": 43
+              "x": -62.8125,
+              "y": 64,
+              "z": -61.875,
+              "ticks": 30,
+              "relative": false
             },
             {
               "cmd": "enter_concert_bus",
               "actor": "shane",
-              "slot": 12
+              "slot": 0
             }
           ]
+        },
+        {
+          "cmd": "camera",
+          "x": -60.8,
+          "y": 65.72,
+          "z": -51.8,
+          "yaw": 153,
+          "pitch": 14,
+          "ticks": 85,
+          "relative": false
         }
       ]
     },
@@ -377,102 +382,41 @@
       "ticks": 12
     },
     {
-      "cmd": "simultaneous",
-      "commands": [
-        {
-          "cmd": "scene_sequence",
-          "commands": [
-            {
-              "cmd": "move_actor",
-              "actor": "abigail",
-              "x": -1,
-              "z": 0,
-              "ticks": 11
-            },
-            {
-              "cmd": "face_actor",
-              "actor": "abigail",
-              "yaw": 180
-            }
-          ]
-        },
-        {
-          "cmd": "scene_sequence",
-          "commands": [
-            {
-              "cmd": "move_actor",
-              "actor": "emily",
-              "x": 1,
-              "z": 0,
-              "ticks": 11
-            },
-            {
-              "cmd": "face_actor",
-              "actor": "emily",
-              "yaw": -90
-            }
-          ]
-        },
-        {
-          "cmd": "face_actor",
-          "actor": "maru",
-          "yaw": -90
-        }
-      ]
+      "cmd": "camera",
+      "x": -58.7,
+      "y": 65.4,
+      "z": -55.7,
+      "yaw": 148,
+      "pitch": 10,
+      "ticks": 19,
+      "relative": false
     },
     {
       "cmd": "simultaneous",
       "commands": [
-        {
-          "cmd": "scene_sequence",
-          "commands": [
-            {
-              "cmd": "move_actor",
-              "actor": "abigail",
-              "x": 0,
-              "z": -2,
-              "ticks": 21
-            },
-            {
-              "cmd": "face_actor",
-              "actor": "abigail",
-              "yaw": 0
-            }
-          ]
-        },
-        {
-          "cmd": "move_actor",
-          "actor": "sebastian",
-          "x": -3,
-          "z": 0,
-          "ticks": 32
-        },
-        {
-          "cmd": "actor_async",
-          "motion": {
-            "cmd": "move_actor",
-            "actor": "elliott",
-            "x": -5,
-            "z": 0,
-            "ticks": 53
-          }
-        },
-        {
-          "cmd": "actor_async",
-          "motion": {
-            "cmd": "move_actor",
-            "actor": "leah",
-            "x": -5,
-            "z": 0,
-            "ticks": 53
-          }
-        },
-        {
-          "cmd": "fade",
-          "mode": "out",
-          "ticks": 48
-        }
+        {"cmd": "scene_sequence", "commands": [{"cmd": "pause", "ticks": 3}, {"cmd": "move_actor", "actor": "linus", "x": -62.8125, "y": 64, "z": -61.875, "ticks": 47, "relative": false}, {"cmd": "enter_concert_bus", "actor": "linus", "slot": 1}]},
+        {"cmd": "scene_sequence", "commands": [{"cmd": "pause", "ticks": 24}, {"cmd": "move_actor", "actor": "penny", "x": -62.8125, "y": 64, "z": -61.875, "ticks": 42, "relative": false}, {"cmd": "enter_concert_bus", "actor": "penny", "slot": 2}]},
+        {"cmd": "scene_sequence", "commands": [{"cmd": "pause", "ticks": 42}, {"cmd": "move_actor", "actor": "abigail", "x": -62.8125, "y": 64, "z": -61.875, "ticks": 40, "relative": false}, {"cmd": "enter_concert_bus", "actor": "abigail", "slot": 3}]},
+        {"cmd": "scene_sequence", "commands": [{"cmd": "pause", "ticks": 52}, {"cmd": "move_actor", "actor": "sebastian", "x": -62.8125, "y": 64, "z": -61.875, "ticks": 46, "relative": false}, {"cmd": "enter_concert_bus", "actor": "sebastian", "slot": 4}]},
+        {"cmd": "scene_sequence", "commands": [{"cmd": "pause", "ticks": 58}, {"cmd": "move_actor", "actor": "emily", "x": -62.8125, "y": 64, "z": -61.875, "ticks": 56, "relative": false}, {"cmd": "enter_concert_bus", "actor": "emily", "slot": 5}]},
+        {"cmd": "scene_sequence", "commands": [{"cmd": "pause", "ticks": 65}, {"cmd": "move_actor", "actor": "maru", "x": -62.8125, "y": 64, "z": -61.875, "ticks": 65, "relative": false}, {"cmd": "enter_concert_bus", "actor": "maru", "slot": 6}]},
+        {"cmd": "scene_sequence", "commands": [{"cmd": "pause", "ticks": 68}, {"cmd": "move_actor", "actor": "harvey", "x": -62.8125, "y": 64, "z": -61.875, "ticks": 78, "relative": false}, {"cmd": "enter_concert_bus", "actor": "harvey", "slot": 7}]},
+        {"cmd": "scene_sequence", "commands": [{"cmd": "pause", "ticks": 94}, {"cmd": "move_actor", "actor": "elliott", "x": -62.8125, "y": 64, "z": -61.875, "ticks": 68, "relative": false}, {"cmd": "enter_concert_bus", "actor": "elliott", "slot": 8}]},
+        {"cmd": "scene_sequence", "commands": [{"cmd": "pause", "ticks": 106}, {"cmd": "move_actor", "actor": "leah", "x": -62.8125, "y": 64, "z": -61.875, "ticks": 72, "relative": false}, {"cmd": "enter_concert_bus", "actor": "leah", "slot": 9}]},
+        {"cmd": "scene_sequence", "commands": [{"cmd": "pause", "ticks": 95}, {"cmd": "move_actor", "actor": "jodi", "x": -62.8125, "y": 64, "z": -61.875, "ticks": 99, "relative": false}, {"cmd": "enter_concert_bus", "actor": "jodi", "slot": 10}]},
+        {"cmd": "scene_sequence", "commands": [{"cmd": "pause", "ticks": 102}, {"cmd": "move_actor", "actor": "vincent", "x": -62.8125, "y": 64, "z": -61.875, "ticks": 108, "relative": false}, {"cmd": "enter_concert_bus", "actor": "vincent", "slot": 11}]},
+        {"cmd": "scene_sequence", "commands": [{"cmd": "pause", "ticks": 184}, {"cmd": "move_actor", "actor": "sam", "x": -62.8125, "y": 64, "z": -61.875, "ticks": 42, "relative": false}, {"cmd": "enter_concert_bus", "actor": "sam", "slot": 12}]},
+        {"cmd": "scene_sequence", "commands": [{"cmd": "pause", "ticks": 188}, {"cmd": "move_actor", "actor": "farmer", "x": -62.8125, "y": 64, "z": -61.875, "ticks": 54, "relative": false}, {"cmd": "enter_concert_bus", "actor": "farmer", "slot": 13}]}
       ]
+    },
+    {
+      "cmd": "concert_bus_doors",
+      "open": false
+    },
+    {
+      "cmd": "fade",
+      "mode": "out",
+      "ticks": 13
     },
     {
       "cmd": "simultaneous",
@@ -536,10 +480,6 @@
         {
           "cmd": "pause",
           "ticks": 60
-        },
-        {
-          "cmd": "concert_bus_doors",
-          "open": false
         }
       ]
     },

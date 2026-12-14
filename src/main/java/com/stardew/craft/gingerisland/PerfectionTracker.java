@@ -37,43 +37,44 @@ public final class PerfectionTracker {
     static void read(ServerPlayer player, BlockPos terminal) {
         if (!atTerminal(player, terminal)) return;
         var level = player.serverLevel();
-        var farm = QiWalnutRoom.host(level).orElse(null);
-        if (farm == null || READING.containsKey(player)) return;
+        var farm = QiWalnutRoom.host(level, terminal).orElse(null);
+        // The farm itself (buildings, friendships) is always surveyed in the valley, also from an island instance.
+        var valley = level.dimension() == ModDimensions.STARDEW_VALLEY ? level : player.server.getLevel(ModDimensions.STARDEW_VALLEY);
+        if (farm == null || valley == null || READING.containsKey(player)) return;
         Object request = new Object();
         READING.put(player, request);
-        PerfectionBuildings.survey(level, farm).whenComplete((buildings, failure) -> {
+        PerfectionBuildings.survey(valley, farm).whenComplete((buildings, failure) -> {
             if (!READING.remove(player, request)) return;
             if (player.hasDisconnected() || player.serverLevel() != level || !atTerminal(player, terminal)
-                    || QiWalnutRoom.host(level).filter(host -> host.getInstanceId().equals(farm.getInstanceId())).isEmpty()) return;
+                    || QiWalnutRoom.host(level, terminal).filter(host -> host.getInstanceId().equals(farm.getInstanceId())).isEmpty()) return;
             if (failure != null) {
                 StardewCraft.LOGGER.error("Could not read placed buildings for {}", farm.getInstanceId(), failure);
                 ObjectDialogueService.showWithoutTyping(player, KEY + "read_error");
                 return;
             }
             if (farm.isFarmer(player.getUUID())) scheduleIntroduction(player, farm);
-            show(player, PerfectionProgress.read(level, farm, buildings, player.getUUID()), waivers(player.server, farm));
+            show(player, PerfectionProgress.read(valley, farm, buildings, player.getUUID()), waivers(player.server, farm));
         });
     }
 
     static void cancel(ServerPlayer player) { READING.remove(player); }
 
     private static boolean atTerminal(ServerPlayer player, BlockPos pos) {
-        return player.isAlive() && !player.isSpectator() && player.serverLevel().dimension() == ModDimensions.STARDEW_VALLEY
+        return player.isAlive() && !player.isSpectator() && QiWalnutRoom.island(player.serverLevel())
                 && PortEntities.canInteractWithBlock(player, pos, .75)
                 && isTerminal(player, pos)
-                && StardewLocations.find(player.serverLevel(), pos)
-                        .filter(location -> location.ledgerId().equals("QiNutRoom")).isPresent()
-                && StardewLocations.find(player.serverLevel(), player.blockPosition())
-                        .filter(location -> location.ledgerId().equals("QiNutRoom")).isPresent()
-                && QiWalnutRoom.closedReason(player.serverLevel()) == null;
+                && QiWalnutRoom.inRoom(player.serverLevel(), pos)
+                && QiWalnutRoom.inRoom(player.serverLevel(), player.blockPosition())
+                && QiWalnutRoom.closedReason(player.serverLevel(), pos) == null;
     }
 
     private static boolean isTerminal(ServerPlayer player, BlockPos pos) {
         var level = player.serverLevel();
         var state = level.getBlockState(pos);
         if (state.getBlock() instanceof PerfectionTrackerBlock) return true;
-        return state.getBlock() instanceof QiRoomPropBlock prop
-                && QiWalnutRoom.COMPUTER.equals(prop.findMainPos(level, pos, state));
+        if (!(state.getBlock() instanceof QiRoomPropBlock prop)) return false;
+        var main = prop.findMainPos(level, pos, state);
+        return main != null && QiWalnutRoom.COMPUTER.equals(main.subtract(IslandInstanceSlots.translation(level, main)));
     }
 
     private static void show(ServerPlayer player, PerfectionProgress.Report report, int waivers) {

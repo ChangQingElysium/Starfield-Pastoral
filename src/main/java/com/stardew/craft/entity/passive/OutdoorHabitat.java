@@ -42,7 +42,11 @@ record OutdoorHabitat(StardewLocation place, FarmInstance farm) {
     static boolean aboveCritterLimit(ServerLevel world, AABB bounds, Predicate<BlockPos> area, int season) {
         int count = world.getEntitiesOfClass(GroundBirdEntity.class, bounds, b -> area.test(b.blockPosition())).size();
         count += world.getEntitiesOfClass(WoodpeckerEntity.class, bounds, b -> area.test(b.blockPosition())).size();
-        count += world.getEntitiesOfClass(WildRabbit.class, bounds, r -> area.test(r.blockPosition())).size();
+        count += world.getEntitiesOfClass(BushRunner.class, bounds, r -> area.test(r.blockPosition())).size();
+        count += world.getEntitiesOfClass(WoodlandSquirrel.class, bounds, squirrel -> area.test(squirrel.blockPosition())).size();
+        count += world.getEntitiesOfClass(WildFrog.class, bounds, frog -> area.test(frog.blockPosition())).size();
+        count += world.getEntitiesOfClass(FieldButterfly.class, bounds, butterfly -> area.test(butterfly.blockPosition())).size();
+        count += world.getEntitiesOfClass(AmbientFirefly.class, bounds, light -> area.test(light.blockPosition())).size();
         var sky = new AABB(bounds.minX, world.getMinBuildHeight(), bounds.minZ, bounds.maxX, world.getMaxBuildHeight(), bounds.maxZ);
         count += world.getEntitiesOfClass(NightOwl.class, sky, owl -> owl.mapAnchor() != null && area.test(owl.mapAnchor())).size();
         return count > (season == 1 ? 20 : 10);

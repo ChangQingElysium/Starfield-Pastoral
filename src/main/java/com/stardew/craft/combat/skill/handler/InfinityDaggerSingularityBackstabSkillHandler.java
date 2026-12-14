@@ -10,6 +10,8 @@ import com.stardew.craft.combat.skill.YetiFreezeTracker;
 import com.stardew.craft.combat.skill.runtime.RuntimeWeaponSkillHandler;
 import com.stardew.craft.combat.skill.runtime.SkillExecutionContext;
 import com.stardew.craft.combat.skill.runtime.SkillInstance;
+import com.stardew.craft.combat.skill.runtime.SkillTickResult;
+import com.stardew.craft.combat.skill.TargetDash;
 import com.stardew.craft.combat.skill.runtime.SkillTargeting;
 import com.stardew.craft.combat.skill.runtime.SkillValidation;
 import com.stardew.craft.combat.skill.runtime.WeaponSkillMovementArbiter;
@@ -136,24 +138,27 @@ public final class InfinityDaggerSingularityBackstabSkillHandler
         }
         InfinityDaggerSingularityBackstabExecutionState executionState =
                 new InfinityDaggerSingularityBackstabExecutionState(
-                        target.getUUID()
+                        target.getUUID(),
+                        new TargetDash(target)
                 );
         instance.initializeExecutionState(executionState);
         instance.registerCommittedEffect(() -> {
             Vec3 departure = context.player().position();
-            teleportPlayer(context.player(), plan.destination());
-            faceTarget(context.player(), target);
+            // A real dash through to the target's back; the backstab sequence runs on arrival
+            executionState.dash().go(context.player(), context.nowTick(),
+                    new TargetDash.Leg(plan.destination(), TargetDash.NO_CONTACT, (player, now) -> {
             WeaponSkillAnimationDispatcher.sendSkillAnim(
                     context.player(),
                     weaponId,
                     skillId,
                     FINAL_ANIMATION_TICKS
             );
-            com.stardew.craft.combat.network.InfinityPhasePayload.send(context.player(), context.nowTick(),
+            com.stardew.craft.combat.network.InfinityPhasePayload.send(context.player(), now,
                     com.stardew.craft.combat.network.InfinityPhasePayload.Phase.LEAP, departure, context.player().position(), 8, marked);
 
             attack(
                     context,
+                    now,
                     target,
                     createHitContext(
                             context.skillData(),
@@ -167,16 +172,17 @@ public final class InfinityDaggerSingularityBackstabSkillHandler
                             && !context.player().isRemoved(),
                     target.level() == context.player().level()
             )) {
-                return;
+                return null;
             }
             if (shouldStrikeSecond(target.isAlive())) {
                 WeaponSkillAnimationLock.setLock(
                         context.player(),
-                        context.nowTick(),
+                        now,
                         SECOND_HIT_ANIMATION_TICKS
                 );
                 attack(
                         context,
+                        now,
                         target,
                         createHitContext(
                             context.skillData(),
@@ -190,12 +196,14 @@ public final class InfinityDaggerSingularityBackstabSkillHandler
             if (executionState.settleControl()) {
                 YetiFreezeTracker.applyWithEquipmentProtection(
                         target,
-                        context.nowTick(),
+                        now,
                         FREEZE_DURATION_TICKS,
                         YetiFreezeTracker.PresentationPolicy
                                 .SYNC_FREEZE_OVERLAY
                 );
             }
+            return null;
+            }));
         });
 
         WeaponSkillAnimationLock.setLock(
@@ -203,6 +211,26 @@ public final class InfinityDaggerSingularityBackstabSkillHandler
                 context.nowTick(),
                 FINAL_ANIMATION_TICKS
         );
+    }
+
+
+    @Override
+    public boolean completesImmediately() {
+        return false;
+    }
+
+    @Override
+    public SkillTickResult tick(SkillExecutionContext context, SkillInstance instance) {
+        return instance.executionState(InfinityDaggerSingularityBackstabExecutionState.class)
+                .map(state -> state.dash().tick(context.player(), context.nowTick()))
+                .orElse(SkillTickResult.COMPLETE);
+    }
+
+    @Override
+    public void finish(SkillExecutionContext context, SkillInstance instance, SkillInstance.EndReason reason) {
+        if (reason != SkillInstance.EndReason.COMPLETED) {
+            instance.executionState(InfinityDaggerSingularityBackstabExecutionState.class).ifPresent(state -> state.dash().abort(context.player()));
+        }
     }
 
     /** Records one exact positive hit for the active backstab execution. */
@@ -483,6 +511,7 @@ public final class InfinityDaggerSingularityBackstabSkillHandler
 
     private static void attack(
             SkillExecutionContext context,
+            long now,
             LivingEntity target,
             SkillContext hitContext,
             WeaponSkillDamage.HitCooldownPolicy hitCooldownPolicy
@@ -492,7 +521,7 @@ public final class InfinityDaggerSingularityBackstabSkillHandler
                 target,
                 hitContext,
                 context.weaponSnapshot(),
-                context.nowTick() + HIT_CONTEXT_LIFETIME_TICKS,
+                now + HIT_CONTEXT_LIFETIME_TICKS,
                 WeaponSkillDamage.AttackGatePolicy.RESPECT_AT_IMPACT,
                 hitCooldownPolicy
         );

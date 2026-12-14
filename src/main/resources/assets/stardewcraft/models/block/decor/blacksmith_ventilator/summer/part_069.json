@@ -1,0 +1,44 @@
+{
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "0": "stardewcraft:block/decor/blacksmith_ventilator/summer/ventilator_summer",
+    "particle": "stardewcraft:block/decor/blacksmith_ventilator/summer/iron_particle"
+  },
+  "elements": [
+    {
+      "from": [
+        7.0,
+        8.5,
+        6.378679656440357
+      ],
+      "to": [
+        9.0,
+        8.5,
+        10.621320343559642
+      ],
+      "faces": {
+        "up": {
+          "texture": "#0",
+          "uv": [
+            12.1875,
+            7.8125,
+            12.3125,
+            8.077665042944956
+          ]
+        }
+      },
+      "rotation": {
+        "origin": [
+          8.0,
+          8.5,
+          8.5
+        ],
+        "axis": "x",
+        "angle": -45,
+        "rescale": false
+      },
+      "shade": true
+    }
+  ]
+}

@@ -42,7 +42,7 @@ public final class StardewHotbarHud {
     private static boolean enabled(Minecraft minecraft) {
         if (minecraft.player == null || minecraft.player.isSpectator() || minecraft.options.hideGui) return false;
         var dimension = minecraft.player.level().dimension();
-        return dimension == ModDimensions.STARDEW_VALLEY || dimension == ModMiningDimensions.STARDEW_MINING;
+        return ModDimensions.isStardewWorld(dimension);
     }
 
     public static boolean isSeasonalThemeEnabled() {

@@ -17,7 +17,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * PORT(1.20.1): NeoForge 1.21.1 {@code CropBlock} soil, light and growth-speed rules (see {@link PortPlantSupport});
+ * PORT(1.20.1): MinecraftForge 1.21.1 {@code CropBlock} soil, light and growth-speed rules (see {@link PortPlantSupport});
  * other mods' crops on non-StardewCraft soils keep the Forge 1.20.1 rules ({@link PortPlantSupport#portRules}).
  */
 @Mixin(CropBlock.class)

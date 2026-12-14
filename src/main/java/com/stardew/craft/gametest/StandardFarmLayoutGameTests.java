@@ -743,6 +743,54 @@ public final class StandardFarmLayoutGameTests {
     }
 
     @GameTest(templateNamespace = "stardewcraft_farm_debris", template = "ring_utilities")
+    public static void meadowlandsStarterChickensEatHayTheOwnerPutsInTheirTroughs(GameTestHelper helper) {
+        var level = helper.getLevel();
+        var clock = com.stardew.craft.time.StardewTimeManager.get();
+        int day = clock.getCurrentDay(), minute = clock.getCurrentTime();
+        UUID owner = UUID.randomUUID();
+        FarmInstance farm = FarmInstanceRegistry.get(level.getServer())
+                .createFarm(owner, "Starter meal test", "Starter meal test", FarmType.MEADOWLANDS);
+        for (int x = 132; x <= 164; x++) for (int z = 69; z <= 101; z++)
+            level.setBlock(farm.getOrigin().offset(x, 24, z), ModBlocks.GRASS_BLOCK.get().defaultBlockState(), 2);
+        com.stardew.craft.farm.MeadowlandsStarterService.ensureCurrent(level, owner);
+        var home = com.stardew.craft.building.runtime.BuildingWorldData.get(level.getServer()).all().stream()
+                .filter(record -> record.farmId().equals(farm.getInstanceId())
+                        && record.family().equals(com.stardew.craft.building.runtime.PrefabDefinitions.COOP))
+                .findFirst().orElseThrow();
+        var bounds = com.stardew.craft.animal.runtime.LivestockHomes.bounds(home);
+        var troughs = new java.util.ArrayList<BlockPos>();
+        for (var pos : BlockPos.betweenClosed(bounds.min(), bounds.maxInclusive()))
+            if (level.getBlockState(pos).is(ModBlocks.FEED_TROUGH.get())) troughs.add(pos.immutable());
+        helper.assertTrue(troughs.size() == 4, "Starter coop room holds " + troughs.size() + " troughs");
+        var farmer = net.minecraftforge.common.util.FakePlayerFactory.get(level,
+                new com.mojang.authlib.GameProfile(owner, "StarterMeal"));
+        try {
+            clock.setCurrentTime(1000);
+            for (var trough : troughs.subList(0, 2)) {
+                farmer.setPos(net.minecraft.world.phys.Vec3.atBottomCenterOf(trough.south(2)));
+                farmer.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.item.ItemStack(com.stardew.craft.item.ModItems.HAY.get(), 4));
+                farmer.gameMode.useItemOn(farmer, level, farmer.getMainHandItem(), net.minecraft.world.InteractionHand.MAIN_HAND,
+                        new net.minecraft.world.phys.BlockHitResult(trough.getCenter(), Direction.UP, trough, false));
+                helper.assertTrue(com.stardew.craft.animal.runtime.LivestockService.hasHay(level, trough, false),
+                        "The owner could not put hay in the starter trough at " + trough);
+            }
+            // Arrivals start full (FarmAnimal fullness 255) and only eat from their second night.
+            for (int night = 0; night < 2; night++) {
+                clock.setCurrentDay(clock.getCurrentDay() + 1);
+                com.stardew.craft.animal.runtime.LivestockService.onNewDay(level);
+            }
+            helper.assertTrue(troughs.subList(0, 2).stream().noneMatch(trough ->
+                            com.stardew.craft.animal.runtime.LivestockService.hasHay(level, trough, false)),
+                    "The starter chickens did not eat the hay in their troughs");
+        } finally {
+            clock.setCurrentDay(day);
+            clock.setCurrentTime(minute);
+        }
+        helper.succeed();
+    }
+
+    @GameTest(templateNamespace = "stardewcraft_farm_debris", template = "ring_utilities")
     public static void exitProtectionFollowsTerrainWithoutDeletingIt(GameTestHelper helper)
             throws ReflectiveOperationException {
         BlockPos origin = helper.absolutePos(new BlockPos(8, 2, 8));

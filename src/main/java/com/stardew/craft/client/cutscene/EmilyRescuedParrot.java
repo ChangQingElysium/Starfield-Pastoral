@@ -49,8 +49,11 @@ import com.stardew.craft.port.PortVertex;
 @EventBusSubscriber(modid=StardewCraft.MODID,value=Dist.CLIENT)
 public final class EmilyRescuedParrot {
     private static final String EVENT = "emily_four_hearts_parrot";
-    // Beside the head of Emily's bed, against the inside face of her east wall.
-    private static final BlockPos ROOM = new BlockPos(12,24,22);
+    // The radio and rescued bird share a footprint. Retain the east-wall spot on protected old saves.
+    private static BlockPos roomOrigin(ClientLevel level) {
+        return level.getBlockState(new BlockPos(3,23,21)).is(com.stardew.craft.block.ModBlocks.HALEY_HOUSE.get())
+                ? new BlockPos(3,24,21) : new BlockPos(12,24,22);
+    }
     private static final ModelResourceLocation STAND = model("event/emily_parrot/perch");
     private static final ModelResourceLocation RADIO = model("decor/common/radio_1");
     private static final Vec3 WINDOW = new Vec3(-5.46,66.02,38.12);
@@ -106,7 +109,7 @@ public final class EmilyRescuedParrot {
         var story=EventPlayer.get();
         boolean showing=story.isRunning() && EVENT.equals(story.currentEvent().id());
         boolean visiting=story.isRunning() && EmilyDancePerformance.ID.equals(story.currentEvent().id());
-        if (!showing && eye.distanceToSqr(Vec3.atCenterOf(ROOM))>14*14) return;
+        if (!showing && eye.distanceToSqr(Vec3.atCenterOf(roomOrigin(mc.level)))>14*14) return;
         var stack=e.getPoseStack(); var buffers=mc.renderBuffers().bufferSource();
         stack.pushPose();
         stack.translate(-eye.x,-eye.y,-eye.z);
@@ -246,14 +249,15 @@ public final class EmilyRescuedParrot {
     private static void room(PoseStack stack,MultiBufferSource buffers,ClientLevel level,float partial) {
         if (!ClientEventSeenCache.isSynced()) return;
         boolean rescued=ClientEventSeenCache.hasSeen("463391");
-        stack.pushPose();stack.translate(ROOM.getX(),ROOM.getY(),ROOM.getZ());
+        var origin=roomOrigin(level);
+        stack.pushPose();stack.translate(origin.getX(),origin.getY(),origin.getZ());
         var mc=Minecraft.getInstance();var object=rescued?STAND:RADIO;
-        int light=LevelRenderer.getLightColor(level,ROOM.above());
+        int light=LevelRenderer.getLightColor(level,origin.above());
         mc.getBlockRenderer().getModelRenderer().renderModel(stack.last(),buffers.getBuffer(Sheets.cutoutBlockSheet()),
                 Blocks.AIR.defaultBlockState(),mc.getModelManager().getModel(object),1,1,1,light,OverlayTexture.NO_OVERLAY,ModelData.EMPTY,RenderType.cutout());
         stack.popPose();
         if (!rescued) return;
-        perched(stack,buffers,level,partial,Vec3.atBottomCenterOf(ROOM).add(0,1.375,0),171,reacted);
+        perched(stack,buffers,level,partial,Vec3.atBottomCenterOf(origin).add(0,1.375,0),171,reacted);
     }
 
     public static final class FarmhouseRenderer implements net.minecraft.client.renderer.blockentity.BlockEntityRenderer<com.stardew.craft.blockentity.EmilyPerchBlockEntity> , com.stardew.craft.port.net.neoforged.neoforge.client.extensions.IBlockEntityRendererExtension<com.stardew.craft.blockentity.EmilyPerchBlockEntity> {
@@ -332,8 +336,9 @@ public final class EmilyRescuedParrot {
         if (!ClientEventSeenCache.isSynced()) return;
         boolean rescued=ClientEventSeenCache.hasSeen("463391");
         var eye=mc.player.getEyePosition();
-        if (eye.distanceToSqr(Vec3.atCenterOf(ROOM))>36) return;
-        var box=new AABB(12.13,24,22.18,12.87,rescued?26.19:24.82,22.82);
+        var origin=roomOrigin(mc.level);
+        if (eye.distanceToSqr(Vec3.atCenterOf(origin))>36) return;
+        var box=new AABB(.13,0,.18,.87,rescued?2.19:.82,.82).move(origin);
         var hit=box.clip(eye,eye.add(mc.player.getLookAngle().scale(mc.player.getBlockReach())));
         if (hit.isEmpty() || mc.hitResult!=null && eye.distanceToSqr(mc.hitResult.getLocation())+.01<eye.distanceToSqr(hit.get())) return;
         e.setCanceled(true);e.setSwingHand(false);

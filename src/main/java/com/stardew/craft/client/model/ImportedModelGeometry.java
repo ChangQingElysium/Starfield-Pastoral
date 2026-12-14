@@ -85,7 +85,7 @@ public final class ImportedModelGeometry extends SimpleUnbakedGeometry<ImportedM
             var transformer = QuadTransformers.applying(new Transformation(new Matrix4f(outer).mul(part.transform())));
             for (var entry : part.element().faces.entrySet()) {
                 var face = entry.getValue();
-                // PORT(1.20.1): 1.21/NeoForge face baking (no UV inset, NeoForge winding and geometric normals).
+                // PORT(1.20.1): 1.21/MinecraftForge face baking (no UV inset, MinecraftForge winding and geometric normals).
                 BakedQuad quad = com.stardew.craft.port.PortFaceBakery.bakeFace(part.element(), face,
                     sprites.apply(context.getMaterial(face.texture)), entry.getKey(),
                     new SimpleModelState(Transformation.identity()));

@@ -5,21 +5,30 @@ import com.stardew.craft.blockentity.FriendshipDoorBlockEntity;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
 import com.stardew.craft.interior.SunroomService;
 import com.stardew.craft.network.ObjectDialogueService;
+import com.stardew.craft.item.FriendshipDoorItem;
 import com.stardew.craft.time.StardewTimeManager;
 import com.stardew.craft.weather.WeatherManager;
 import com.stardew.craft.npc.runtime.NpcFriendshipDataManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.LevelReader;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.EntityBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.pathfinder.PathComputationType;
@@ -35,9 +44,52 @@ import com.stardew.craft.port.PortBlockInteraction;
 
 @SuppressWarnings("null")
 public class FriendshipDoorBlock extends DoorBlock implements EntityBlock, PortBlockInteraction {
+    public static final BooleanProperty CLINIC = BooleanProperty.create("clinic");
 
     public FriendshipDoorBlock(Properties properties) {
         super(properties, BlockSetType.OAK); // PORT(1.20.1): 1.20.1 constructor takes Properties first
+        registerDefaultState(defaultBlockState().setValue(CLINIC, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        super.createBlockStateDefinition(builder);
+        builder.add(CLINIC);
+    }
+
+    @Override
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
+        var state = super.getStateForPlacement(context);
+        return state == null ? null : state.setValue(CLINIC,
+                FriendshipDoorBlockEntity.isClinicBinding(FriendshipDoorItem.getNpcIds(context.getItemInHand())));
+    }
+
+    @Override
+    public void tick(BlockState state, ServerLevel level, BlockPos pos, RandomSource random) {
+        BlockPos lower = mainPos(state, pos);
+        if (!(level.getBlockEntity(lower) instanceof FriendshipDoorBlockEntity door)) return;
+        syncAppearance(level, lower, FriendshipDoorBlockEntity.isClinicBinding(door.getNpcIds()));
+    }
+
+    public void syncAppearance(ServerLevel level, BlockPos lower, boolean clinic) {
+        var lowerState = level.getBlockState(lower);
+        var upper = lower.above();
+        var upperState = level.getBlockState(upper);
+        if (!lowerState.is(this) || lowerState.getValue(HALF) != DoubleBlockHalf.LOWER
+                || !upperState.is(this) || upperState.getValue(HALF) != DoubleBlockHalf.UPPER) return;
+        if (lowerState.getValue(CLINIC) != clinic) {
+            // DoorBlock.updateShape carries the complete lower state to its upper half.
+            level.setBlock(lower, lowerState.setValue(CLINIC, clinic), Block.UPDATE_ALL);
+        } else if (upperState.getValue(CLINIC) != clinic) {
+            level.setBlock(upper, upperState.setValue(CLINIC, clinic), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Override
+    public ItemStack getCloneItemStack(BlockGetter level, BlockPos pos, BlockState state) {
+        var door = getDoorData(level, state, pos);
+        return door != null && door.isBound() ? FriendshipDoorItem.create(door.getNpcIds(), door.getRequiredPoints())
+                : super.getCloneItemStack(level, pos, state);
     }
 
     @Override
@@ -54,7 +106,7 @@ public class FriendshipDoorBlock extends DoorBlock implements EntityBlock, PortB
 
     @Override
     public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
-        if (!canPlayerUseDoor(level, state, pos, player)) {
+        if (!canPlayerUseDoor(level, state, pos, player, true)) {
             if (!level.isClientSide) {
                 if (SunroomService.isEntrance(level, mainPos(state, pos))) {
                     ObjectDialogueService.show((ServerPlayer) player, "message.stardewcraft.sunroom.locked");
@@ -77,7 +129,7 @@ public class FriendshipDoorBlock extends DoorBlock implements EntityBlock, PortB
             if (entity instanceof StardewNpcEntity) {
                 return Shapes.empty();
             }
-            if (entity instanceof ServerPlayer player && !canPlayerUseDoor(level, state, pos, player)) {
+            if (entity instanceof ServerPlayer player && !canPlayerUseDoor(level, state, pos, player, false)) {
                 return super.getCollisionShape(state.setValue(OPEN, false), level, pos, context);
             }
         }
@@ -85,11 +137,25 @@ public class FriendshipDoorBlock extends DoorBlock implements EntityBlock, PortB
     }
 
     @Override
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        super.entityInside(state, level, pos, entity);
+        if (state.getValue(OPEN) && state.getValue(HALF) == DoubleBlockHalf.LOWER
+                && entity instanceof ServerPlayer player) {
+            canPlayerUseDoor(level, state, pos, player, true);
+        }
+    }
+
+    @Override
     public boolean isPathfindable(BlockState state, BlockGetter level, BlockPos pos, PathComputationType type) {
         return type == PathComputationType.LAND || super.isPathfindable(state, level, pos, type);
     }
 
-    private boolean canPlayerUseDoor(BlockGetter level, BlockState state, BlockPos pos, Player player) {
+    public boolean canOpen(ServerPlayer player, BlockPos pos) {
+        var level = player.serverLevel();
+        return canPlayerUseDoor(level, level.getBlockState(pos), pos, player, false);
+    }
+
+    private boolean canPlayerUseDoor(BlockGetter level, BlockState state, BlockPos pos, Player player, boolean remember) {
         if (!(player instanceof ServerPlayer serverPlayer)) {
             return true;
         }
@@ -108,9 +174,12 @@ public class FriendshipDoorBlock extends DoorBlock implements EntityBlock, PortB
         for (String npcId : door.getNpcIds()) {
             // GameLocation.performAction "Door": once opened, mail doorUnlock<NPC> keeps it open for good.
             String mailKey = "doorUnlock" + (npcId.isEmpty() ? npcId : Character.toUpperCase(npcId.charAt(0)) + npcId.substring(1));
+            if (door.getRequiredPoints() != FriendshipDoorBlockEntity.DEFAULT_REQUIRED_POINTS) {
+                mailKey += "_" + door.getRequiredPoints();
+            }
             int points = friendship.getPointsForNpc(serverPlayer.getUUID(), npcId);
             if (points >= door.getRequiredPoints()) {
-                playerData.addMailFlag(mailKey);
+                if (remember) playerData.addMailFlag(mailKey);
                 return true;
             }
             if (playerData.hasMailFlag(mailKey)

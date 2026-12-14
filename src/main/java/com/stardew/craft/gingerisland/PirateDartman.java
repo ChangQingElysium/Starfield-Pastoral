@@ -15,8 +15,12 @@ public final class PirateDartman extends PirateGuest {
     public PirateDartman(EntityType<? extends PirateDartman> type, Level level) { super(type, level); }
 
     static void update(ServerLevel level, boolean party) {
-        populate(level, party && level.getBlockState(PirateCoveDartboard.MOUNT).is(ModBlocks.PIRATE_COVE_DARTBOARD.get()),
-                ModEntities.PIRATE_DARTMAN.get(), STAND);
+        update(level, net.minecraft.core.BlockPos.ZERO, party);
+    }
+
+    static void update(ServerLevel level, net.minecraft.core.BlockPos offset, boolean party) {
+        populate(level, party && level.getBlockState(PirateCoveDartboard.MOUNT.offset(offset)).is(ModBlocks.PIRATE_COVE_DARTBOARD.get()),
+                ModEntities.PIRATE_DARTMAN.get(), STAND.add(Vec3.atLowerCornerOf(offset)));
     }
 
     @Override protected void talk(ServerPlayer player) { PirateDarts.offer(player, this); }

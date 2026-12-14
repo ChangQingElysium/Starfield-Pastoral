@@ -911,8 +911,19 @@ public final class PassOutService {
         var stardewLevel = server.getLevel(ModDimensions.STARDEW_VALLEY);
         if (stardewLevel == null) return;
 
-        var previousBed = PlayerDataManager.getPlayerData(player).getLastSleepPoint();
-        var islandWake = previousBed.flatMap(bed ->
+        var data = PlayerDataManager.getPlayerData(player);
+        // A farm's own island copy lives in the instance dimension; the authored copy in the valley.
+        var instance = server.getLevel(ModDimensions.GINGER_ISLAND);
+        if (instance != null) {
+            var instanceWake = data.getLastSleepPointIn(ModDimensions.GINGER_ISLAND).flatMap(bed ->
+                    com.stardew.craft.gingerisland.IslandFarmhouse.wakeBesideBed(player, instance, bed));
+            if (instanceWake.isPresent()) {
+                var pos = instanceWake.get();
+                ModTeleport.to(player, instance, pos.x, pos.y, pos.z, player.getYRot(), 0);
+                return;
+            }
+        }
+        var islandWake = data.getLastSleepPointIn(ModDimensions.STARDEW_VALLEY).flatMap(bed ->
                 com.stardew.craft.gingerisland.IslandFarmhouse.wakeBesideBed(player, stardewLevel, bed));
         if (islandWake.isPresent()) {
             var pos = islandWake.get();

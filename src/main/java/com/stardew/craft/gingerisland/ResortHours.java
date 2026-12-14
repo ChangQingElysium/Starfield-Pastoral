@@ -95,21 +95,56 @@ public final class ResortHours {
 
     @SubscribeEvent
     public static void tickFront(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ModDimensions.STARDEW_VALLEY
-                || level.getGameTime() % 20 != 0 || !level.isPositionEntityTicking(NOTICE)) return;
-        IslandParrotWorks.RESORT.farm(level).filter(IslandParrotWorks.RESORT::completed).ifPresent(farm ->
-                refreshFront(level, schedule(level, farm.getInstanceId(), StardewTimeManager.get().getAbsoluteDay()).closed()));
+        if (!(event.getLevel() instanceof ServerLevel level) || level.getGameTime() % 20 != 0) return;
+        if (level.dimension() == ModDimensions.STARDEW_VALLEY) {
+            if (level.isPositionEntityTicking(NOTICE)) tickFront(level, BlockPos.ZERO);
+        } else if (level.dimension() == IslandInstanceSlots.DIMENSION) {
+            for (var offset : sites(level))
+                if (level.hasChunkAt(NOTICE.offset(offset)) && level.isPositionEntityTicking(NOTICE.offset(offset)))
+                    tickFront(level, offset);
+        }
+    }
+
+    private static void tickFront(ServerLevel level, BlockPos offset) {
+        host(level, offset).filter(IslandParrotWorks.RESORT::completed).ifPresent(farm -> refreshFront(level, offset,
+                schedule(level, farm.getInstanceId(), StardewTimeManager.get().getAbsoluteDay()).closed()));
+    }
+
+    /** Distinct reserved island instance sites with a player on them. */
+    private static java.util.Set<BlockPos> sites(ServerLevel level) {
+        var sites = new java.util.LinkedHashSet<BlockPos>();
+        for (var player : level.players()) {
+            var offset = IslandInstanceSlots.translation(level, player.blockPosition());
+            if (IslandInstanceSlots.get(level.getServer()).owner(player.blockPosition()).isPresent()) sites.add(offset);
+        }
+        return sites;
+    }
+
+    private static boolean island(ServerLevel level) {
+        return level.dimension() == ModDimensions.STARDEW_VALLEY || level.dimension() == IslandInstanceSlots.DIMENSION;
+    }
+
+    /** The farm owning the resort of the island copy at this offset. */
+    private static java.util.Optional<FarmInstance> host(ServerLevel level, BlockPos offset) {
+        return level.dimension() == IslandInstanceSlots.DIMENSION
+                ? IslandContext.farm(level, IslandParrotWorks.RESORT.perch.offset(offset))
+                : IslandParrotWorks.RESORT.farm(level);
     }
 
     private static void refreshFront(ServerLevel level, boolean closed) {
-        if (!level.hasChunkAt(NOTICE)) return;
-        if (level.isEmptyBlock(NOTICE) && level.getBlockState(NOTICE.north()).is(Blocks.STRIPPED_SPRUCE_WOOD)) {
+        refreshFront(level, BlockPos.ZERO, closed);
+    }
+
+    private static void refreshFront(ServerLevel level, BlockPos offset, boolean closed) {
+        var noticePos = NOTICE.offset(offset);
+        if (!level.hasChunkAt(noticePos)) return;
+        if (level.isEmptyBlock(noticePos) && level.getBlockState(noticePos.north()).is(Blocks.STRIPPED_SPRUCE_WOOD)) {
             var notice = GingerIslandBlocks.get("ginger_resort_opening_notice").defaultBlockState()
                     .setValue(MapDecorStaticBlock.FACING, Direction.SOUTH);
-            level.setBlockAndUpdate(NOTICE, notice);
+            level.setBlockAndUpdate(noticePos, notice);
         }
-        refreshDoor(level, WEST_DOOR, closed);
-        refreshDoor(level, EAST_DOOR, closed);
+        refreshDoor(level, WEST_DOOR.offset(offset), closed);
+        refreshDoor(level, EAST_DOOR.offset(offset), closed);
     }
 
     private static void refreshDoor(ServerLevel level, BlockPos foot, boolean closed) {
@@ -140,11 +175,12 @@ public final class ResortHours {
 
     private static boolean atNotice(ServerPlayer player, BlockPos pos) {
         var level = player.serverLevel();
-        return level.dimension() == ModDimensions.STARDEW_VALLEY && player.isAlive() && !player.isSpectator()
-                && pos.equals(NOTICE)
+        var offset = IslandInstanceSlots.translation(level, pos);
+        return island(level) && player.isAlive() && !player.isSpectator()
+                && pos.subtract(offset).equals(NOTICE)
                 && PortEntities.canInteractWithBlock(player, pos, 0)
                 && level.getBlockState(pos).is(GingerIslandBlocks.get("ginger_resort_opening_notice"))
-                && IslandParrotWorks.RESORT.completed(level);
+                && host(level, offset).map(IslandParrotWorks.RESORT::completed).orElse(false);
     }
 
     @SubscribeEvent
@@ -153,7 +189,8 @@ public final class ResortHours {
                 || !event.getLevel().getBlockState(event.getPos()).is(GingerIslandBlocks.get("ginger_resort_opening_notice"))
                 || !atNotice(player, event.getPos())) return;
         var level = player.serverLevel();
-        var farm = IslandParrotWorks.RESORT.farm(level).map(FarmInstance::getInstanceId).orElse(null);
+        var farm = host(level, IslandInstanceSlots.translation(level, event.getPos()))
+                .map(FarmInstance::getInstanceId).orElse(null);
         if (farm == null || !IslandContext.canModify(player, farm)) return;
         int day = StardewTimeManager.get().getAbsoluteDay();
         var schedule = schedule(level, farm, day);
@@ -172,7 +209,8 @@ public final class ResortHours {
         int day = StardewTimeManager.get().getAbsoluteDay();
         if (day != offer.day() || level.getGameTime() > offer.expires() || !atNotice(player, offer.sign())
                 || !IslandContext.canModify(player, offer.farm())
-                || IslandParrotWorks.RESORT.farm(level).filter(f -> f.getInstanceId().equals(offer.farm())).isEmpty()
+                || host(level, IslandInstanceSlots.translation(level, offer.sign()))
+                        .filter(f -> f.getInstanceId().equals(offer.farm())).isEmpty()
                 || !schedule(level, offer.farm(), day).equals(offer.shown())) return true;
         var next = offer.shown().toggleTomorrow(day);
         write(level, offer.farm(), next);

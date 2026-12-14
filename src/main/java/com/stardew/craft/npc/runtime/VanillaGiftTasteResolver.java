@@ -53,6 +53,19 @@ public final class VanillaGiftTasteResolver {
         return new Result(decision.taste(), decision.source());
     }
 
+    /** NPC.getFavoriteItem traverses the personal loved list in source order, skipping category tokens. */
+    public static ItemStack firstLovedItem(String npcId) {
+        var table = data().npcTables().get(NpcIds.canonical(npcId));
+        if (table != null) {
+            for (String token : table.loved()) {
+                var entry = com.stardew.craft.data.VanillaObjectCatalog.entryByKey(token);
+                var item = com.stardew.craft.data.VanillaObjectCatalog.stackFor(entry);
+                if (!item.isEmpty()) return item;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
     public static String objectToken(ItemStack held) {
         VanillaData data = data();
         if (data != VanillaData.EMPTY && held != null && !held.isEmpty()) {

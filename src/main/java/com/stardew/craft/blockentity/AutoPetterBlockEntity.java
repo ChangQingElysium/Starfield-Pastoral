@@ -3,6 +3,7 @@ package com.stardew.craft.blockentity;
 import com.stardew.craft.animal.runtime.FarmFeed;
 import com.stardew.craft.animal.runtime.LivestockHomes;
 import com.stardew.craft.building.runtime.BuildingRecord;
+import com.stardew.craft.building.runtime.BuildingProtection;
 import com.stardew.craft.building.runtime.BuildingWorldData;
 import com.stardew.craft.model.AnimatedModel;
 import com.stardew.craft.model.ModelAnimation;
@@ -20,6 +21,7 @@ public class AutoPetterBlockEntity extends net.minecraft.world.level.block.entit
 
     private String buildingId = "";
     private boolean working;
+    private boolean hasUpperCell;
 
     public AutoPetterBlockEntity(BlockPos pos, BlockState state) {
         super(ModBlockEntities.AUTO_PETTER.get(), pos, state);
@@ -29,6 +31,18 @@ public class AutoPetterBlockEntity extends net.minecraft.world.level.block.entit
     public static void serverTick(Level level, BlockPos pos, BlockState state, AutoPetterBlockEntity be) {
         if (!(level instanceof ServerLevel serverLevel) || serverLevel.getGameTime() % CHECK_INTERVAL_TICKS != 0) {
             return;
+        }
+        if (!be.hasUpperCell) {
+            // Legacy single-cell saves may have a player-built ceiling. Wait for real air.
+            var upper = pos.above();
+            var above = level.getBlockState(upper);
+            var block = (AutoPetterBlock) state.getBlock();
+            be.hasUpperCell = above.is(block) && above.getValue(AutoPetterBlock.PART) == AutoPetterBlock.Part.EXTENSION
+                    && above.getValue(AutoPetterBlock.FACING) == state.getValue(AutoPetterBlock.FACING);
+            if (above.isAir() && !level.isOutsideBuildHeight(upper) && level.getWorldBorder().isWithinBounds(upper)
+                    && !BuildingProtection.deniesReplacement(serverLevel, upper, state)) {
+                be.hasUpperCell = block.placeExtensions(level, pos, state);
+            }
         }
         be.refreshWorkingState(serverLevel, pos, state);
     }
@@ -77,11 +91,12 @@ public class AutoPetterBlockEntity extends net.minecraft.world.level.block.entit
     @SuppressWarnings("null")
     @Override
     public ModelAnimation modelAnimation(boolean moving, float partialTick) {
-        return getBlockState().hasProperty(AutoPetterBlock.WORKING) && getBlockState().getValue(AutoPetterBlock.WORKING) ? ModelAnimation.loop("idle") : null;
+        if (level == null || !getBlockState().getValue(AutoPetterBlock.WORKING)) return null;
+        return ModelAnimation.loop("turn").withTime((level.getGameTime() + (double) partialTick) / 20.0);
     }
 
     @SuppressWarnings("null")
     public AABB getRenderBoundingBox() {
-        return new AABB(worldPosition).inflate(1.0);
+        return new AABB(worldPosition).expandTowards(0, 0.5, 0).inflate(0.02);
     }
 }

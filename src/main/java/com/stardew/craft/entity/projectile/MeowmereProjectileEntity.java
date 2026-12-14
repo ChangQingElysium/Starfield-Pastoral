@@ -161,6 +161,11 @@ public class MeowmereProjectileEntity extends ThrowableProjectile {
         while (trailPoints.size() > TRAIL_MAX_POINTS) trailPoints.removeFirst();
     }
 
+    /** Bounces taken so far, as synced to clients; the client draws a rainbow where each one landed. */
+    public int getBounceCount() {
+        return this.entityData.get(BOUNCES);
+    }
+
     public Deque<TrailPoint> getTrailPoints() {
         return trailPoints;
     }

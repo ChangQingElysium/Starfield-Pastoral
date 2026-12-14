@@ -52,6 +52,14 @@ public final class BuildingWorldData extends SavedData {
     private final Set<UUID> unfinishedCabins = new java.util.HashSet<>();
     private final Map<UUID, SlimeHutchRoom> hutches = new LinkedHashMap<>();
     private int nextHutchSlot;
+    private final Map<UUID, CompoundTag> coveredGround = new HashMap<>();
+
+    CompoundTag ground(UUID id) { return coveredGround.get(id); }
+
+    void rememberGround(UUID id, CompoundTag ground) {
+        coveredGround.put(id, ground);
+        setDirty();
+    }
 
     public SlimeHutchRoom hutch(UUID id) { return hutches.get(id); }
 
@@ -592,6 +600,8 @@ public final class BuildingWorldData extends SavedData {
     public synchronized void finishTransfer(UUID id) {
         BuildingTransfer transfer = transfers.get(id);
         if (transfer == null) throw new IllegalStateException("Missing transfer");
+        if (transfer.extras().contains("NextGround"))
+            rememberGround(id, transfer.extras().getCompound("NextGround").copy());
         remove(id); insert(transfer.after()); BuildingProtection.clearMasks(); setDirty();
     }
 
@@ -698,7 +708,7 @@ public final class BuildingWorldData extends SavedData {
                 old.residence() == BuildingRecord.Residence.UNCHECKED || UtilityBuildings.supported(old.family()) ? BuildingRecord.Phase.WAITING : BuildingRecord.Phase.READY, old.tier(), BuildingRecord.Residence.INVALID, old.revision() + 1, old.displayName());
         remove(old.id()); insert(restored); setDirty(); return Result.SUCCESS;
     }
-    public synchronized void demolish(UUID id) { if (buildings.containsKey(id)) { hutches.remove(id); unfinishedCabins.remove(id); oldNurseryBeds.remove(id); oldDiningFixtures.remove(id); cabinUpgrades.remove(id); var room=cabinRooms.remove(id); if (room!=null) cabinDecor.remove(room.slot()); cabinResidents.remove(id); remove(id); setDirty(); } }
+    public synchronized void demolish(UUID id) { if (buildings.containsKey(id)) { coveredGround.remove(id); hutches.remove(id); unfinishedCabins.remove(id); oldNurseryBeds.remove(id); oldDiningFixtures.remove(id); cabinUpgrades.remove(id); var room=cabinRooms.remove(id); if (room!=null) cabinDecor.remove(room.slot()); cabinResidents.remove(id); remove(id); setDirty(); } }
 
     private Result update(UUID id, long expectedRevision, UnaryOperator<BuildingRecord> update) {
         BuildingRecord before = buildings.get(id);
@@ -789,6 +799,7 @@ public final class BuildingWorldData extends SavedData {
         ListTag list = new ListTag();
         buildings.values().forEach(record -> {
             var row = record.save();
+            if (coveredGround.containsKey(record.id())) row.put("CoveredGround", coveredGround.get(record.id()).copy());
             var hutch = hutches.get(record.id());
             if (hutch != null) {
                 row.putInt("HutchSlot", hutch.slot());
@@ -862,6 +873,8 @@ public final class BuildingWorldData extends SavedData {
                 throw new IllegalArgumentException("Duplicate or overlapping saved building: " + record.id());
             }
             data.insert(record);
+            if (list.getCompound(i).contains("CoveredGround"))
+                data.coveredGround.put(record.id(), list.getCompound(i).getCompound("CoveredGround").copy());
             if (UtilityBuildings.isCabin(record.family()) && list.getCompound(i).hasUUID("CabinResident"))
                 data.cabinResidents.put(record.id(), list.getCompound(i).getUUID("CabinResident"));
         }

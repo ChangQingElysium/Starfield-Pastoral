@@ -269,24 +269,7 @@ public class HoeItem extends Item implements IStardewItem {
             && !sp.isCreative()
             && level.dimension() == ModDimensions.STARDEW_VALLEY) {
             int before = targets.size();
-            targets.removeIf(pos -> {
-                // 温室内部按 owner/farm 权限放行，不再一刀切豁免。
-                if (level instanceof ServerLevel sl
-                        && com.stardew.craft.greenhouse.GreenhouseManager.isInGreenhouseInterior(sl, pos)) {
-                    return !com.stardew.craft.event.FarmAreaProtectionEvents.canTillGround(sp, pos);
-                }
-                // 远古斑点（含沙漠变体）：在小镇/沙漠等公共区域也允许锄取古物
-                BlockState stateHere = level.getBlockState(pos);
-                if (SandDuggy.isHole(level, pos)) return !SandDuggy.ready(sp, pos);
-                if (IslandBuriedTreasure.isSite(level, pos, stateHere)) return !IslandBuriedTreasure.canDig(sp, pos);
-                if (CoveBuriedWalnut.isSite(level, pos, stateHere)) {
-                    return !CoveBuriedWalnut.canDig(sp);
-                }
-                if (com.stardew.craft.manager.ArtifactSpotDigService.isSpot(stateHere)) {
-                    return !com.stardew.craft.manager.ArtifactSpotDigService.allowed(sp, pos);
-                }
-                return !com.stardew.craft.event.FarmAreaProtectionEvents.canModifyAt(sp, pos);
-            });
+            targets.removeIf(pos -> deniedOutsideFarm(sp, pos));
             if (targets.isEmpty() && before > 0) {
                 com.stardew.craft.network.payload.HudHintPayload.send(
                         sp, "stardewcraft.farm.build_farm_only");
@@ -344,8 +327,7 @@ public class HoeItem extends Item implements IStardewItem {
     private boolean payStamina(Player player, ItemStack stack, int chargeLevel) {
         if (player.isCreative()
                 || !(player instanceof ServerPlayer serverPlayer)
-                || (player.level().dimension() != ModDimensions.STARDEW_VALLEY
-                    && player.level().dimension() != com.stardew.craft.core.ModMiningDimensions.STARDEW_MINING)
+                || (!ModDimensions.isStardewWorld(player.level().dimension()))
                 || StardewEnchantments.has(stack, StardewEnchantments.EFFICIENT)) {
             return true;
         }
@@ -516,6 +498,29 @@ public class HoeItem extends Item implements IStardewItem {
         BlockState modified = state.getToolModifiedState(ctx, ToolActions.HOE_TILL, false);
         return modified != null && modified != state && (!(player instanceof ServerPlayer sp)
                 || com.stardew.craft.event.FarmAreaProtectionEvents.canTillGround(sp, pos));
+    }
+
+    /** Charged swings bypass RightClickBlock, so public dig sites are re-allowed here one by one. */
+    public static boolean deniedOutsideFarm(ServerPlayer sp, BlockPos pos) {
+        var level = sp.serverLevel();
+        // 温室内部按 owner/farm 权限放行，不再一刀切豁免。
+        if (com.stardew.craft.greenhouse.GreenhouseManager.isInGreenhouseInterior(level, pos)) {
+            return !com.stardew.craft.event.FarmAreaProtectionEvents.canTillGround(sp, pos);
+        }
+        // 远古斑点（含沙漠变体）、秘密纸条宝藏点：在小镇/沙漠等公共区域也允许挖
+        BlockState stateHere = level.getBlockState(pos);
+        if (SandDuggy.isHole(level, pos)) return !SandDuggy.ready(sp, pos);
+        if (IslandBuriedTreasure.isSite(level, pos, stateHere)) return !IslandBuriedTreasure.canDig(sp, pos);
+        if (CoveBuriedWalnut.isSite(level, pos, stateHere)) {
+            return !CoveBuriedWalnut.canDig(sp);
+        }
+        if (com.stardew.craft.manager.ArtifactSpotDigService.isSpot(stateHere)) {
+            return !com.stardew.craft.manager.ArtifactSpotDigService.allowed(sp, pos);
+        }
+        if (SecretNoteBuriedTreasureService.isConfiguredDigSurface(level, pos, stateHere)) {
+            return !SecretNoteBuriedTreasureService.canDig(sp, pos, stateHere);
+        }
+        return !com.stardew.craft.event.FarmAreaProtectionEvents.canModifyAt(sp, pos);
     }
 
     private static boolean hasClearHoeSpace(Level level, BlockPos pos) {

@@ -441,6 +441,11 @@ public final class InteractionHintService {
                     : null);
         }
 
+        if (block instanceof com.stardew.craft.block.utility.DailyStatueBlock statue) {
+            BlockPos root = statue.findMainPos(level, pos, state);
+            if (root == null) return Probe.handled(null);
+            pos = root;
+        }
         BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity instanceof AnimalProduceSpotBlockEntity produce) {
             boolean ready = !produce.getProduceStack().isEmpty()

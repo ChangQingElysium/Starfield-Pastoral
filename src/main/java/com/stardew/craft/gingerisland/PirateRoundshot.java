@@ -41,9 +41,13 @@ public final class PirateRoundshot extends Block {
     }
 
     void updateRoom(ServerLevel level, boolean party) {
+        updateRoom(level, BlockPos.ZERO, party);
+    }
+
+    void updateRoom(ServerLevel level, BlockPos offset, boolean party) {
         for (var site : SITES) {
-            var pos = site.pos();
-            if (!level.isPositionEntityTicking(pos)) continue;
+            var pos = site.pos().offset(offset);
+            if (!level.hasChunkAt(pos) || !level.isPositionEntityTicking(pos)) continue;
             var current = level.getBlockState(pos);
             if (!current.isAir() && !current.is(this)) continue;
             var floor = pos.below();

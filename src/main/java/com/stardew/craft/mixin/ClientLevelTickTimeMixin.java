@@ -25,8 +25,7 @@ public class ClientLevelTickTimeMixin {
     @Inject(method = "tickTime", at = @At("HEAD"), cancellable = true)
     private void stardewcraft$skipTickTimeInStardew(CallbackInfo ci) {
         ClientLevel self = (ClientLevel) (Object) this;
-        if (self.dimension() == ModDimensions.STARDEW_VALLEY
-                || self.dimension() == ModMiningDimensions.STARDEW_MINING) {
+        if (ModDimensions.isStardewWorld(self.dimension())) {
             // 保留 gameTime 递增（冷却计时、动画进度等都依赖它）
             self.setGameTime(self.getLevelData().getGameTime() + 1L);
             // 跳过 dayTime 递增（由 StardewClientTimeState 独占控制）

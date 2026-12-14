@@ -261,6 +261,9 @@ public class ModItems {
         public static final DeferredItem<Item> PLAZA_DISPLAY = ITEMS.register("plaza_display",
                         () -> new StardewBlockItem(ModBlocks.PLAZA_DISPLAY.get(), "stardewcraft.type.building", -1,
                                         new Item.Properties().stacksTo(999)));
+        public static final DeferredItem<Item> BLACKSMITH_VENTILATOR = ITEMS.register("blacksmith_ventilator",
+                        () -> new StardewBlockItem(ModBlocks.BLACKSMITH_VENTILATOR.get(), "stardewcraft.type.building", -1,
+                                        new Item.Properties().stacksTo(999)));
         public static final DeferredItem<Item> BUS = ITEMS.register("bus",
                         () -> new StardewBlockItem(ModBlocks.BUS.get(), "stardewcraft.type.building", -1,
                                         new Item.Properties().stacksTo(999)));

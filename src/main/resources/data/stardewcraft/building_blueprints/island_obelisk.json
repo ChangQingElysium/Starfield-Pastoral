@@ -14,8 +14,8 @@
   "magical_construction": true,
   "available_when": [
     {
-      "type": "stardewcraft:flag",
-      "data": { "id": "Visited_Island" }
+      "type": "stardewcraft:farm_visited_ginger_island",
+      "data": {}
     }
   ]
 }

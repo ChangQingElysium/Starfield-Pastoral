@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/scarecrow/8_fixed",
+    "layer1": "stardewcraft:item/scarecrow/8_lacquer"
+  }
+}

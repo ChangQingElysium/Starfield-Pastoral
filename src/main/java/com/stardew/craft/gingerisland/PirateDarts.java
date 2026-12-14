@@ -40,6 +40,9 @@ public final class PirateDarts {
     private static final class Round {
         final Invitation invitation;
         final int stage;
+        // Translation of the island copy whose board is in play (always ZERO in the valley).
+        final BlockPos offset;
+        final Vec3 center, eye;
         final Vec3 start;
         final float startYaw;
         final float startPitch;
@@ -49,9 +52,12 @@ public final class PirateDarts {
         Phase phase = Phase.AIM;
         int hitRemaining, beforeThrow;
         Vec3 aim;
-        Round(Invitation invitation, ServerPlayer player, int stage) {
+        Round(Invitation invitation, ServerPlayer player, int stage, BlockPos offset) {
             this.invitation = invitation;
             this.stage = stage;
+            this.offset = offset;
+            center = CENTER.add(Vec3.atLowerCornerOf(offset));
+            eye = THROW_EYE.add(Vec3.atLowerCornerOf(offset));
             start = player.position();
             startYaw = player.getYRot();
             startPitch = player.getXRot();
@@ -88,16 +94,16 @@ public final class PirateDarts {
                 }));
         registrar.playToClient(State.TYPE,StreamCodec.of((b,p)->{
             b.writeUUID(p.nonce); b.writeInt(p.points); b.writeByte(p.remaining); b.writeLong(p.charge);
-            b.writeDouble(p.mark.x); b.writeDouble(p.mark.y); b.writeEnum(p.phase); b.writeByte(p.hitRemaining); b.writeByte(p.resultThrows);
-        },b->new State(b.readUUID(),b.readInt(),b.readByte(),b.readLong(),new Vec3(b.readDouble(),b.readDouble(),CENTER.z),b.readEnum(Phase.class),b.readByte(),b.readByte())),
+            b.writeDouble(p.mark.x); b.writeDouble(p.mark.y); b.writeDouble(p.mark.z); b.writeEnum(p.phase); b.writeByte(p.hitRemaining); b.writeByte(p.resultThrows);
+        },b->new State(b.readUUID(),b.readInt(),b.readByte(),b.readLong(),new Vec3(b.readDouble(),b.readDouble(),b.readDouble()),b.readEnum(Phase.class),b.readByte(),b.readByte())),
                 (p,c)->c.enqueueWork(()->PirateDartsView.sync(p)));
     }
 
     static boolean isPlaying(ServerPlayer player) { return rounds.containsKey(player); }
 
     static void offer(ServerPlayer player, PirateDartman host) {
-        if (rounds.containsKey(player) || !PirateCoveParty.isPirateNight(player.serverLevel())) return;
-        var farm = IslandParrotWorks.RESORT.farm(player.serverLevel()).orElseThrow().getInstanceId();
+        if (rounds.containsKey(player) || !PirateCoveParty.isPirateNight(player.serverLevel(), host.blockPosition())) return;
+        var farm = PirateCoveParty.resortFarm(player.serverLevel(), host.blockPosition()).orElseThrow().getInstanceId();
         var data = GoldenWalnutData.get(player.server,farm);
         var pending = data.pendingDartsPrize(player.getUUID());
         if (pending != null && IslandContext.canModify(player, farm)) {
@@ -114,22 +120,28 @@ public final class PirateDarts {
         if (invite == null || !invite.nonce.equals(nonce)) return false;
         invitations.remove(p);
         var level = p.serverLevel();
-        if (!p.isAlive() || p.isSpectator() || level.getGameTime() > invite.expires || !PirateCoveParty.isPirateNight(level)
-                || !(level.getEntity(invite.host) instanceof PirateDartman host) || !PortEntities.canInteractWithEntity(p, host, 0)
-                || !level.getBlockState(BOARD).is(ModBlocks.PIRATE_COVE_DARTBOARD.get())
-                || IslandParrotWorks.RESORT.farm(level).filter(f->f.getInstanceId().equals(invite.farm)).isEmpty()) return true;
-        var r = new Round(invite, p, GoldenWalnutData.get(p.server, invite.farm).dartsStage());
+        if (!p.isAlive() || p.isSpectator() || level.getGameTime() > invite.expires
+                || !(level.getEntity(invite.host) instanceof PirateDartman host) || !PirateCoveParty.isPirateNight(level, host.blockPosition())
+                || !PortEntities.canInteractWithEntity(p, host, 0)) return true;
+        var offset = IslandInstanceSlots.translation(level, host.blockPosition());
+        if (!level.getBlockState(BOARD.offset(offset)).is(ModBlocks.PIRATE_COVE_DARTBOARD.get())
+                || PirateCoveParty.resortFarm(level, host.blockPosition()).filter(f->f.getInstanceId().equals(invite.farm)).isEmpty()) return true;
+        var r = new Round(invite, p, GoldenWalnutData.get(p.server, invite.farm).dartsStage(), offset);
         rounds.put(p,r);
-        var sight = CENTER.subtract(THROW_EYE);
+        var sight = r.center.subtract(r.eye);
         float yaw = (float) Math.toDegrees(Math.atan2(-sight.x, sight.z));
         float pitch = (float) -Math.toDegrees(Math.atan2(sight.y, sight.horizontalDistance()));
         p.connection.teleport(p.getX(), p.getY(), p.getZ(), yaw, pitch);
-        send(p,r,CENTER);
+        send(p,r,r.center);
         return true;
     }
     public static Vec3 aim(Vec3 eye,Vec3 direction,double ticks) {
+        return aim(eye, direction, ticks, CENTER.z);
+    }
+    /** {@code boardZ} is the face plane of the board in play (its site's shifted CENTER.z). */
+    public static Vec3 aim(Vec3 eye,Vec3 direction,double ticks,double boardZ) {
         if (direction.z >= -.001) return null;
-        var intersection = eye.add(direction.scale((CENTER.z-eye.z)/direction.z));
+        var intersection = eye.add(direction.scale((boardZ-eye.z)/direction.z));
         double seconds=ticks/20;
         return intersection.add(Math.sin(seconds*.75) * 32 / PIXELS_PER_BLOCK,-Math.sin(seconds*1.5) * 32 / PIXELS_PER_BLOCK,0);
     }
@@ -145,18 +157,20 @@ public final class PirateDarts {
     }
     private static boolean valid(ServerPlayer p,Round r) {
         return p.isAlive() && !p.isSpectator() && p.position().distanceToSqr(r.start)<2.25
-                && PirateCoveParty.isPirateNight(p.serverLevel()) && p.serverLevel().getBlockState(BOARD).is(ModBlocks.PIRATE_COVE_DARTBOARD.get());
+                && PirateCoveParty.isPirateNight(p.serverLevel(), BOARD.offset(r.offset))
+                && p.serverLevel().getBlockState(BOARD.offset(r.offset)).is(ModBlocks.PIRATE_COVE_DARTBOARD.get());
     }
     private static void send(ServerPlayer p,Round r,Vec3 target) {
         PacketDistributor.sendToPlayer(p,new State(r.invitation.nonce,r.points,r.remaining,r.charge,target,r.phase,r.hitRemaining,r.resultUntil < 0 ? 0 : r.thrown));
     }
     private static void close(ServerPlayer p, Round r) {
         rounds.remove(p);
-        if (p.isAlive() && p.level().dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
+        if (p.isAlive() && (p.level().dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
+                        || p.level().dimension() == IslandInstanceSlots.DIMENSION)
                 && p.position().distanceToSqr(r.start) < 2.25) {
             p.connection.teleport(p.getX(), p.getY(), p.getZ(), r.startYaw, r.startPitch);
         }
-        PacketDistributor.sendToPlayer(p,new State(r.invitation.nonce,-1,0,-1,CENTER,Phase.CLOSED,0,0));
+        PacketDistributor.sendToPlayer(p,new State(r.invitation.nonce,-1,0,-1,r.center,Phase.CLOSED,0,0));
     }
     private static void input(ServerPlayer p,Input request) {
         var r=rounds.get(p);
@@ -170,19 +184,19 @@ public final class PirateDarts {
         long now = p.level().getGameTime();
         if (r.phase != Phase.AIM || r.points==0 || r.remaining==0) return;
         if (request.action==0 && r.charge<0) {
-            var target=aim(THROW_EYE,p.getLookAngle(),now);
-            if (target==null || Math.abs(target.x-CENTER.x)>1.43 || Math.abs(target.y-CENTER.y)>1.43) return;
+            var target=aim(r.eye,p.getLookAngle(),now,r.center.z);
+            if (target==null || Math.abs(target.x-r.center.x)>1.43 || Math.abs(target.y-r.center.y)>1.43) return;
             r.aim=target;
             r.charge=now;
             send(p,r,target);
         } else if (request.action==1 && r.charge>=0) {
             long held=now-r.charge;
             r.charge=-1;
-            if (held<4) { send(p,r,CENTER); return; }
+            if (held<4) { send(p,r,r.center); return; }
             double angle=p.getRandom().nextDouble()*2*Math.PI;
             double distance=p.getRandom().nextDouble()*spread(held);
             var hit=r.aim.add(Math.sin(angle)*distance,Math.cos(angle)*distance,0);
-            int hitPoints=score((hit.x-CENTER.x) * PIXELS_PER_BLOCK,(hit.y-CENTER.y) * PIXELS_PER_BLOCK);
+            int hitPoints=score((hit.x-r.center.x) * PIXELS_PER_BLOCK,(hit.y-r.center.y) * PIXELS_PER_BLOCK);
             r.aim = hit;
             r.beforeThrow = r.points;
             r.hitRemaining = hitPoints;
@@ -273,10 +287,12 @@ public final class PirateDarts {
 
     private static void collectPrize(ServerPlayer player, UUID ticket) {
         var level = player.serverLevel();
-        if (level.dimension() != com.stardew.craft.core.ModDimensions.STARDEW_VALLEY || !player.isAlive()
-                || player.isSpectator() || !PortEntities.canInteractWithBlock(player, PRIZE_DROP, 2)) return;
-        IslandParrotWorks.RESORT.farm(level).filter(farm -> IslandContext.canModify(player, farm.getInstanceId()))
+        if (level.dimension() != com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
+                && level.dimension() != IslandInstanceSlots.DIMENSION) return;
+        var drop = PRIZE_DROP.offset(IslandInstanceSlots.translation(level, player.blockPosition()));
+        if (!player.isAlive() || player.isSpectator() || !PortEntities.canInteractWithBlock(player, drop, 2)) return;
+        PirateCoveParty.resortFarm(level, drop).filter(farm -> IslandContext.canModify(player, farm.getInstanceId()))
                 .ifPresent(farm -> GoldenWalnutData.get(player.server, farm.getInstanceId()).deliverDartsPrize(
-                        player.getUUID(), ticket, () -> WalnutDebris.tryReward(level, PRIZE_DROP, 1, Optional.of(farm.getInstanceId()))));
+                        player.getUUID(), ticket, () -> WalnutDebris.tryReward(level, drop, 1, Optional.of(farm.getInstanceId()))));
     }
 }

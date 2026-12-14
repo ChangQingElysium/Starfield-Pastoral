@@ -31,8 +31,13 @@ public final class IslandFarmServices {
     }
 
     static boolean ready(ServerLevel level, boolean mail) {
+        return ready(level, BlockPos.ZERO, mail);
+    }
+
+    /** {@code offset} is the island instance site translation (zero for the authored copy). */
+    static boolean ready(ServerLevel level, BlockPos offset, boolean mail) {
         var block = block(mail);
-        var base = mail ? MAILBOX : OBELISK;
+        var base = (mail ? MAILBOX : OBELISK).offset(offset);
         if (!level.getBlockState(base.below()).is(ModBlocks.GRASS_BLOCK.get())) return false;
         if (mail && level.getBlockEntity(base) instanceof MailboxBlockEntity box) {
             return level.getBlockState(base).is(block)
@@ -48,28 +53,41 @@ public final class IslandFarmServices {
     }
 
     static void stowAuthoredMailbox(ServerLevel level) {
-        if (!level.hasChunkAt(MAILBOX) || !(level.getBlockEntity(MAILBOX) instanceof MailboxBlockEntity box)) return;
-        var state = level.getBlockState(MAILBOX);
+        stowAuthoredMailbox(level, BlockPos.ZERO);
+    }
+
+    static void stowAuthoredMailbox(ServerLevel level, BlockPos offset) {
+        var mailbox = MAILBOX.offset(offset);
+        if (!level.hasChunkAt(mailbox) || !(level.getBlockEntity(mailbox) instanceof MailboxBlockEntity box)) return;
+        var state = level.getBlockState(mailbox);
         if (state.is(block(true)) && state.getValue(MapDecorStaticBlock.FACING) == Direction.SOUTH
                 && BUILDER_MAILBOX.equals(box.getOwnerUUID()) && !box.isSystemBlock()) {
-            MapDecorStaticBlock.runWithDropsSuppressed(() -> level.removeBlock(MAILBOX, false));
+            MapDecorStaticBlock.runWithDropsSuppressed(() -> level.removeBlock(mailbox, false));
         }
     }
 
     static boolean finish(ServerLevel level, FarmInstance host, boolean mail) {
-        if (!ready(level, mail) || !install(level, host, mail)) return false;
-        if (!mail) Block.popResource(level, OBELISK.south(2), new ItemStack(ModItems.WARP_TOTEM_ISLAND.get()));
+        return finish(level, BlockPos.ZERO, host, mail);
+    }
+
+    static boolean finish(ServerLevel level, BlockPos offset, FarmInstance host, boolean mail) {
+        if (!ready(level, offset, mail) || !install(level, offset, host, mail)) return false;
+        if (!mail) Block.popResource(level, OBELISK.offset(offset).south(2), new ItemStack(ModItems.WARP_TOTEM_ISLAND.get()));
         return true;
     }
 
     /** Restore a facility from an older progress flag without repeating its purchase reward. */
     static boolean install(ServerLevel level, FarmInstance host, boolean mail) {
+        return install(level, BlockPos.ZERO, host, mail);
+    }
+
+    static boolean install(ServerLevel level, BlockPos offset, FarmInstance host, boolean mail) {
         var block = block(mail);
-        var base = mail ? MAILBOX : OBELISK;
+        var base = (mail ? MAILBOX : OBELISK).offset(offset);
         var facing = mail ? Direction.SOUTH : Direction.NORTH;
         var existing = level.getBlockState(base);
         boolean newRoot = !existing.is(block);
-        if (newRoot && !ready(level, mail)) return false;
+        if (newRoot && !ready(level, offset, mail)) return false;
         if (!newRoot && (existing.getValue(MapDecorStaticBlock.PART) != MapDecorStaticBlock.Part.MAIN
                 || existing.getValue(MapDecorStaticBlock.FACING) != facing)) return false;
         if (mail && !newRoot && !(level.getBlockEntity(base) instanceof MailboxBlockEntity box
@@ -101,14 +119,14 @@ public final class IslandFarmServices {
 
     static boolean use(ServerPlayer player, BlockPos clicked) {
         ServerLevel level = player.serverLevel();
-        if (level.dimension() != ModDimensions.STARDEW_VALLEY) return false;
+        if (level.dimension() != ModDimensions.STARDEW_VALLEY && level.dimension() != IslandInstanceSlots.DIMENSION) return false;
         var state = level.getBlockState(clicked);
         boolean mail = state.is(block(true));
         if (!mail && !state.is(block(false))) return false;
-        var base = mail ? MAILBOX : OBELISK;
+        var base = (mail ? MAILBOX : OBELISK).offset(IslandInstanceSlots.translation(level, clicked));
         if (!base.equals(block(mail).findMainPos(level, clicked, state))) return false;
         var service = mail ? IslandParrotWorks.MAILBOX : IslandParrotWorks.OBELISK;
-        var farm = service.farm(level).orElse(null);
+        var farm = service.farmAt(level, base).orElse(null);
         if (mail) {
             if (!(level.getBlockEntity(base) instanceof MailboxBlockEntity box)) return false;
             boolean placeholder = !box.isSystemBlock() && BUILDER_MAILBOX.equals(box.getOwnerUUID());

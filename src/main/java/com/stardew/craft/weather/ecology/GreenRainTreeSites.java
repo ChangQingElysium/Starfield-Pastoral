@@ -1,6 +1,7 @@
 package com.stardew.craft.weather.ecology;
 
 import com.google.gson.JsonParser;
+import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.terrain.TerrainSoils;
 import com.stardew.craft.building.runtime.BuildingProtection;
 import com.stardew.craft.time.StardewTimeManager;
@@ -12,6 +13,7 @@ import com.stardew.craft.weather.WeatherManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.block.state.BlockState;
 
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -40,6 +42,14 @@ public final class GreenRainTreeSites {
             throw new IllegalStateException("Cannot load green rain tree positions", e);
         }
         return List.copyOf(records);
+    }
+
+    public static boolean isPublicFern(ServerLevel level, BlockPos pos, BlockState state) {
+        if (!state.is(ModBlocks.GREEN_RAIN_TREE_12_ROOT.get()) && !state.is(ModBlocks.GREEN_RAIN_TREE_12_CROWN.get())
+                && !state.is(ModBlocks.GREEN_RAIN_TREE_12_STUMP_CROWN.get())) return false;
+        var tree = PrefabTreeRegistry.get(level).getByMember(pos);
+        return tree != null && tree.isTemporaryGreenRainTree() && WildTrees.GREEN_12.id().equals(tree.species())
+                && SITES.stream().anyMatch(site -> site.root().equals(tree.root()));
     }
 
     public static void bloom(ServerLevel level, ChunkPos arriving) {

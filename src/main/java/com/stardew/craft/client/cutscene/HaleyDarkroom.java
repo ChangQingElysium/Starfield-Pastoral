@@ -15,6 +15,8 @@ import net.minecraft.client.renderer.*;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.client.resources.model.ModelResourceLocation;
 import net.minecraft.core.BlockPos;
+import com.stardew.craft.block.decor.HaleyHouseBlock;
+import com.stardew.craft.block.decor.InteriorCellBlock;
 import net.minecraft.core.Direction;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.Mth;
@@ -55,7 +57,10 @@ public final class HaleyDarkroom {
                 case FIRST_KISS, SECOND_KISS -> animate(scene,"darkroom_kiss");
                 case DISAPPOINTED -> animate(scene,"darkroom_downcast");
                 case SWITCH -> animate(scene,"darkroom_switch");
-                case LIGHT_OFF -> lampOff = true;
+                case LIGHT_OFF -> {
+                    lampOff = true;
+                    extinguishLamp();
+                }
                 default -> {}
             }
         }
@@ -73,7 +78,26 @@ public final class HaleyDarkroom {
         new TemporaryBlockCommand("haley_darkroom_"+x+"_"+y+"_"+z,replacement,x,y,z,Direction.NORTH,old).start(scene);
     }
 
+    private static final int[][] SAFELIGHT = InteriorCellBlock.load("haley_safelight", int[][].class);
+
+    private static void extinguishLamp() {
+        var level = Minecraft.getInstance().level;
+        if (level == null || !builtInRoom()) return;
+        for (int[] part : SAFELIGHT) {
+            var pos = new BlockPos(part[0], part[1], part[2]);
+            var state = level.getBlockState(pos);
+            if (state.getBlock() instanceof HaleyHouseBlock && state.getValue(HaleyHouseBlock.PIECE) == part[3])
+                TemporaryBlockCommand.showState(level, pos, state.setValue(HaleyHouseBlock.PIECE, part[4]));
+        }
+    }
+
+    private static boolean builtInRoom() {
+        var level = Minecraft.getInstance().level;
+        return level != null && level.getBlockState(new BlockPos(-8,23,18)).is(com.stardew.craft.block.ModBlocks.HALEY_HOUSE.get());
+    }
+
     private static void prepareRoom(EventPlayer scene) {
+        if (builtInRoom()) return;
         // The TMX has dark wood panels. Retain the actual doorway, cabinet and worktops.
         for (int y=24;y<=26;y++) {
             for (int x=-10;x<=-6;x++) replace(scene,x,y,15,"stardewcraft:wallpaper_50","minecraft:stripped_dark_oak_log");
@@ -136,7 +160,7 @@ public final class HaleyDarkroom {
     }
 
     @SubscribeEvent public static void bench(RenderLevelStageEvent event) {
-        if (!inside() || event.getStage()!=RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
+        if (!inside() || event.getStage()!=RenderLevelStageEvent.Stage.AFTER_ENTITIES || builtInRoom()) return;
         var mc=Minecraft.getInstance();
         var buffers=mc.renderBuffers().bufferSource();
         var camera=event.getCamera().getPosition();

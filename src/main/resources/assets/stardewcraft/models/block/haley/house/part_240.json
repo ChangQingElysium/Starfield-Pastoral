@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","render_type":"minecraft:cutout","textures":{"surface":"stardewcraft:block/haley/house","particle":"minecraft:block/birch_planks"},"elements":[{"from":[0,0,0],"to":[16,16,0],"faces":{"north":{"texture":"#surface","uv":[6.2421875,5.75,6.3671875,5.875]}}}]}

@@ -1,78 +1,80 @@
 {
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
   "textures": {
-    "0": "stardewcraft:block/utility/wood_chipper",
-    "1": "stardewcraft:block/utility/wood_chipper_mechanism",
+    "body": "stardewcraft:block/utility/wood_chipper",
     "particle": "stardewcraft:block/utility/wood_chipper_particle"
   },
   "elements": [
     {
+      "name": "apron",
       "from": [
         3,
-        22,
-        2
+        21,
+        0.875
       ],
       "to": [
         13,
         25,
-        4
+        1.875
       ],
       "faces": {
         "north": {
           "uv": [
-            5.5,
-            3.875,
-            6.75,
-            4.25
+            2.0,
+            6.375,
+            3.25,
+            6.875
           ],
-          "texture": "#0"
+          "texture": "#body"
         },
         "east": {
           "uv": [
-            9.5,
-            3.875,
-            9.75,
-            4.25
+            3.375,
+            6.375,
+            3.5,
+            6.875
           ],
-          "texture": "#0"
+          "texture": "#body"
         },
         "south": {
           "uv": [
-            6.875,
-            3.875,
-            8.125,
-            4.25
+            3.625,
+            6.375,
+            4.875,
+            6.875
           ],
-          "texture": "#0"
+          "texture": "#body"
         },
         "west": {
           "uv": [
-            9.875,
-            3.875,
-            10.125,
-            4.25
+            5.0,
+            6.375,
+            5.125,
+            6.875
           ],
-          "texture": "#0"
+          "texture": "#body"
         },
         "up": {
           "uv": [
-            14.5,
-            4.625,
-            15.75,
-            4.875
+            5.25,
+            6.375,
+            6.5,
+            6.5
           ],
-          "texture": "#0"
+          "texture": "#body"
         },
         "down": {
           "uv": [
-            0.125,
-            5.0,
-            1.375,
-            5.25
+            6.625,
+            6.375,
+            7.875,
+            6.5
           ],
-          "texture": "#0"
+          "texture": "#body"
         }
       }
     }
-  ],
-  "ambientocclusion": false
+  ]
 }

@@ -54,6 +54,10 @@ public final class EmilyDyePotsBlock extends Block implements PortBlockInteracti
         return SHAPES[state.getValue(PART)];
     }
 
+    private static boolean isFloor(BlockState state) {
+        return state.is(ModBlocks.FLOORING_BLOCK.get()) || state.is(ModBlocks.HALEY_HOUSE.get());
+    }
+
     @SubscribeEvent
     public static void installInTown(LevelTickEvent.Post event) {
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ModDimensions.STARDEW_VALLEY
@@ -63,8 +67,8 @@ public final class EmilyDyePotsBlock extends Block implements PortBlockInteracti
             var state = level.getBlockState(POSITIONS[i]);
             if (!state.isAir() && (!state.is(block) || state.getValue(PART) != i)) return;
         }
-        if (!level.getBlockState(CABINET.below()).is(ModBlocks.FLOORING_BLOCK.get())
-                || !level.getBlockState(CABINET.south().below()).is(ModBlocks.FLOORING_BLOCK.get())) return;
+        if (!isFloor(level.getBlockState(CABINET.below()))
+                || !isFloor(level.getBlockState(CABINET.south().below()))) return;
         for (int i = 0; i < POSITIONS.length; i++) {
             if (level.isEmptyBlock(POSITIONS[i])) level.setBlockAndUpdate(POSITIONS[i], block.defaultBlockState().setValue(PART, i));
         }

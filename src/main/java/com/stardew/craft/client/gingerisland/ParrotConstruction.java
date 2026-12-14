@@ -204,14 +204,16 @@ public final class ParrotConstruction {
         double time=level.getGameTime()+event.getPartialTick();
         if (finished>=0 && time-finished>=120) return;
         boolean idle=start<0;
-        boolean west=perch.equals(IslandParrotWorks.WEST.perch);
-        boolean house = perch.equals(IslandParrotWorks.HOUSE.perch);
-        boolean post = perch.equals(IslandParrotWorks.MAILBOX.perch);
-        boolean tower = perch.equals(IslandParrotWorks.OBELISK.perch);
-        boolean shop = perch.equals(IslandParrotWorks.TRADER.perch);
-        boolean dig = perch.equals(IslandParrotWorks.DIG_SITE.perch);
-        boolean station = perch.equals(IslandParrotWorks.EXPRESS.perch);
-        boolean beach = station || dig || shop || post || tower || house || perch.equals(IslandParrotWorks.RESORT.perch);
+        // Island instance perches are shifted by their site; identify the work in authored coordinates.
+        var site=perch.subtract(com.stardew.craft.gingerisland.IslandInstanceSlots.translation(level, perch));
+        boolean west=site.equals(IslandParrotWorks.WEST.perch);
+        boolean house = site.equals(IslandParrotWorks.HOUSE.perch);
+        boolean post = site.equals(IslandParrotWorks.MAILBOX.perch);
+        boolean tower = site.equals(IslandParrotWorks.OBELISK.perch);
+        boolean shop = site.equals(IslandParrotWorks.TRADER.perch);
+        boolean dig = site.equals(IslandParrotWorks.DIG_SITE.perch);
+        boolean station = site.equals(IslandParrotWorks.EXPRESS.perch);
+        boolean beach = station || dig || shop || post || tower || house || site.equals(IslandParrotWorks.RESORT.perch);
         if (idle && !level.getBlockState(perch).is(GingerIslandBlocks.get(west || beach ?"ginger_parrot_perch":"ginger_volcano_parrot_perch"))) return;
         boolean shortcut=perch.subtract(com.stardew.craft.gingerisland.IslandInstanceSlots.translation(level, perch)).equals(IslandParrotWorks.EXIT.perch);
         Scene scene=station ? express : dig ? digBridge : shop ? trader : post ? mailbox : tower ? obelisk : house ? farmhouse : beach ? resort : west ? turtle : shortcut ? exit : bridge;
@@ -316,7 +318,7 @@ public final class ParrotConstruction {
             Vec3 before = flightPoint(leg, index, u - .035, fromHeight, toHeight, previousYaw);
             Vec3 at = flightPoint(leg, index, u, fromHeight, toHeight, previousYaw);
             Vec3 after = flightPoint(leg, index, u + .035, fromHeight, toHeight, previousYaw);
-            if (perch.equals(IslandParrotWorks.WEST.perch)) {
+            if (perch.subtract(com.stardew.craft.gingerisland.IslandInstanceSlots.translation(level, perch)).equals(IslandParrotWorks.WEST.perch)) {
                 double centerX = -3 - Math.max(0,t-8)*1.875;
                 double sx = (at.x-centerX)/1.8, sz = (at.z-3)/1.5;
                 double shell = 1.54*Math.sqrt(Math.max(0,1-sx*sx-sz*sz));
@@ -366,6 +368,9 @@ public final class ParrotConstruction {
     // In the last stroke the birds lift to the incoming roof. Interpolate the
     // landing endpoints across the span; a column beneath a path cannot jerk a bird up.
     private static double workHeight(BlockPos perch, int[] tile, double time) {
+        // Compare in authored coordinates: island instance perches are shifted by their site.
+        var level = net.minecraft.client.Minecraft.getInstance().level;
+        if (level != null) perch = perch.subtract(com.stardew.craft.gingerisland.IslandInstanceSlots.translation(level, perch));
         int x = perch.getX() + tile[0], z = perch.getZ() + tile[1];
         if (perch.equals(IslandParrotWorks.EXPRESS.perch)) return tile[0]>=1 && tile[0]<=3 && tile[1]>=-1 && tile[1]<=0 ? 3.6875 : 0;
         if (perch.equals(IslandParrotWorks.DIG_SITE.perch)) return tile[1] == 1 && tile[0] >= -4 && tile[0] <= -1 ? .5 : 0;

@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/bookseller/bookseller_balloon/empty",
+  "textures": {
+    "particle": "stardewcraft:block/decor/bookseller/bookseller_basket_particle"
+  }
+}

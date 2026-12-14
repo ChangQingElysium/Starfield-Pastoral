@@ -31,7 +31,7 @@ public final class PlazaDisplayModels {
     private static final String[] SEASONS = {"spring", "summer", "fall", "winter"};
     private static volatile List<List<Part>> seasons = List.of();
     private PlazaDisplayModels() {}
-    public record Part(double x, double y, double z, List<BakedQuad> quads) {}
+    public record Part(double x, double y, double z, boolean emissive, List<BakedQuad> quads) {}
     public static List<Part> parts(int season) { return seasons.isEmpty() ? List.of() : seasons.get(com.stardew.craft.port.PortJava.clamp(season, 0, 3)); }
     private static JsonObject description(String season) {
         var id = new ResourceLocation(StardewCraft.MODID, "plaza_display/" + season + ".json");
@@ -54,7 +54,9 @@ public final class PlazaDisplayModels {
             for (var entry : description(SEASONS[s]).getAsJsonArray("parts")) {
                 var part = entry.getAsJsonObject(); var offset = part.getAsJsonArray("scene_offset");
                 var model = Objects.requireNonNull(event.getModels().get(id(part.get("model").getAsString())));
-                parts.add(new Part(offset.get(0).getAsDouble(), offset.get(1).getAsDouble(), offset.get(2).getAsDouble(),
+                String material = part.get("material").getAsString();
+                boolean emissive = material.equals("lamp") || material.equals("star");
+                parts.add(new Part(offset.get(0).getAsDouble(), offset.get(1).getAsDouble(), offset.get(2).getAsDouble(), emissive,
                         List.copyOf(model.getQuads(null, null, RandomSource.create(0)))));
             }
             result.add(List.copyOf(parts));

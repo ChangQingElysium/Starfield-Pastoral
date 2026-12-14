@@ -3,7 +3,7 @@
     "id": "level_0_spring",
     "level": 0,
     "available_when": [
-      { "type": "stardewcraft:season", "data": { "seasons": ["spring"] } }
+      { "type": "stardewcraft:raccoon_seed_season", "data": 0 }
     ],
     "reward": { "type": "stardewcraft:item", "data": { "item": "stardewcraft:carrot_seeds", "count": 12 } }
   },
@@ -11,7 +11,7 @@
     "id": "level_0_summer",
     "level": 0,
     "available_when": [
-      { "type": "stardewcraft:season", "data": { "seasons": ["summer"] } }
+      { "type": "stardewcraft:raccoon_seed_season", "data": 1 }
     ],
     "reward": { "type": "stardewcraft:item", "data": { "item": "stardewcraft:summer_squash_seeds", "count": 12 } }
   },
@@ -19,7 +19,7 @@
     "id": "level_0_fall",
     "level": 0,
     "available_when": [
-      { "type": "stardewcraft:season", "data": { "seasons": ["fall"] } }
+      { "type": "stardewcraft:raccoon_seed_season", "data": 2 }
     ],
     "reward": { "type": "stardewcraft:item", "data": { "item": "stardewcraft:broccoli_seeds", "count": 12 } }
   },
@@ -27,7 +27,7 @@
     "id": "level_0_winter",
     "level": 0,
     "available_when": [
-      { "type": "stardewcraft:season", "data": { "seasons": ["winter"] } }
+      { "type": "stardewcraft:raccoon_seed_season", "data": 3 }
     ],
     "reward": { "type": "stardewcraft:item", "data": { "item": "stardewcraft:powder_melon_seeds", "count": 12 } }
   },

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/fridge_fittings",
+    "layer1": "stardewcraft:item/fridge_enamel"
+  }
+}

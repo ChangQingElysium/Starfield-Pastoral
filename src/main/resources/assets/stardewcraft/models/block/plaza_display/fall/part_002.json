@@ -1,79 +1,256 @@
 {
   "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
   "textures": {
     "0": "stardewcraft:block/plaza_display/fall/plaza_display_fall",
-    "particle": "stardewcraft:block/plaza_display/fall/plaza_fall_hay_particle"
+    "particle": "stardewcraft:block/plaza_display/fall/plaza_fall_straw_particle"
   },
   "elements": [
     {
       "from": [
-        5,
-        7,
-        0
+        20.5,
+        12.3,
+        -12.5
       ],
       "to": [
-        11,
-        9,
-        16
+        20.5,
+        17.3,
+        -5.5
       ],
+      "rotation": {
+        "axis": "z",
+        "angle": 22.5,
+        "origin": [
+          20.5,
+          12.3,
+          -9
+        ]
+      },
       "faces": {
-        "north": {
-          "uv": [
-            8.875,
-            0.125,
-            9.25,
-            0.25
-          ],
-          "texture": "#0"
-        },
         "east": {
           "uv": [
-            9.875,
-            0.125,
-            10.875,
-            0.25
-          ],
-          "texture": "#0"
-        },
-        "south": {
-          "uv": [
-            9.375,
-            0.125,
-            9.75,
-            0.25
+            14.8125,
+            2.875,
+            15.25,
+            3.1875
           ],
           "texture": "#0"
         },
         "west": {
           "uv": [
-            11.0,
-            0.125,
-            12.0,
-            0.25
-          ],
-          "texture": "#0"
-        },
-        "up": {
-          "uv": [
-            12.125,
-            0.125,
-            12.5,
-            1.125
-          ],
-          "texture": "#0"
-        },
-        "down": {
-          "uv": [
-            12.625,
-            0.125,
-            13.0,
-            1.125
+            15.3125,
+            2.875,
+            15.75,
+            3.1875
           ],
           "texture": "#0"
         }
+      }
+    },
+    {
+      "from": [
+        27.5,
+        13.3,
+        0.5
+      ],
+      "to": [
+        27.5,
+        18.3,
+        7.5
+      ],
+      "rotation": {
+        "axis": "z",
+        "angle": -22.5,
+        "origin": [
+          27.5,
+          13.3,
+          4
+        ]
       },
-      "shade": true
+      "faces": {
+        "east": {
+          "uv": [
+            0.0,
+            3.3125,
+            0.4375,
+            3.625
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            0.5,
+            3.3125,
+            0.9375,
+            3.625
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        23.5,
+        12.3,
+        8.5
+      ],
+      "to": [
+        23.5,
+        17.3,
+        15.5
+      ],
+      "rotation": {
+        "axis": "z",
+        "angle": 45,
+        "origin": [
+          23.5,
+          12.3,
+          12
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            1.0,
+            3.3125,
+            1.4375,
+            3.625
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            1.5,
+            3.3125,
+            1.9375,
+            3.625
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        4.5,
+        12.3,
+        1.5
+      ],
+      "to": [
+        4.5,
+        17.3,
+        8.5
+      ],
+      "rotation": {
+        "axis": "z",
+        "angle": 22.5,
+        "origin": [
+          4.5,
+          12.3,
+          5
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            4.3125,
+            3.3125,
+            4.75,
+            3.625
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            4.8125,
+            3.3125,
+            5.25,
+            3.625
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        11.5,
+        13.3,
+        14.5
+      ],
+      "to": [
+        11.5,
+        18.3,
+        21.5
+      ],
+      "rotation": {
+        "axis": "z",
+        "angle": -22.5,
+        "origin": [
+          11.5,
+          13.3,
+          18
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            5.3125,
+            3.3125,
+            5.75,
+            3.625
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            5.8125,
+            3.3125,
+            6.25,
+            3.625
+          ],
+          "texture": "#0"
+        }
+      }
+    },
+    {
+      "from": [
+        7.5,
+        12.3,
+        22.5
+      ],
+      "to": [
+        7.5,
+        17.3,
+        29.5
+      ],
+      "rotation": {
+        "axis": "z",
+        "angle": 45,
+        "origin": [
+          7.5,
+          12.3,
+          26
+        ]
+      },
+      "faces": {
+        "east": {
+          "uv": [
+            6.3125,
+            3.3125,
+            6.75,
+            3.625
+          ],
+          "texture": "#0"
+        },
+        "west": {
+          "uv": [
+            6.8125,
+            3.3125,
+            7.25,
+            3.625
+          ],
+          "texture": "#0"
+        }
+      }
     }
-  ],
-  "render_type": "minecraft:cutout"
+  ]
 }

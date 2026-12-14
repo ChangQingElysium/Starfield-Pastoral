@@ -21,6 +21,7 @@
     },
     {
       "cmd": "spawn_actor",
+      "anchor": "ginger_island_origin",
       "actor": "farmer",
       "npc_id": "player",
       "x": 83.5,
@@ -30,6 +31,7 @@
     },
     {
       "cmd": "spawn_actor",
+      "anchor": "ginger_island_origin",
       "actor": "qi",
       "npc_id": "mister_qi",
       "x": 83.5,
@@ -39,6 +41,7 @@
     },
     {
       "cmd": "camera",
+      "anchor": "ginger_island_origin",
       "x": 85.5,
       "y": 54,
       "z": 1870.55,
@@ -53,6 +56,7 @@
     },
     {
       "cmd": "move_actor",
+      "anchor": "ginger_island_origin",
       "actor": "farmer",
       "x": 83.5,
       "y": 53,

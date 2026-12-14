@@ -1,7 +1,7 @@
 {
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "stardewcraft:block/decor/manhole/manhole_particle"
+    "particle": "stardewcraft:block/decor/manhole/spring/manhole_spring_particle"
   },
   "elements": []
 }

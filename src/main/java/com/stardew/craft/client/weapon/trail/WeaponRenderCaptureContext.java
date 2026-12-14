@@ -65,6 +65,8 @@ public final class WeaponRenderCaptureContext {
                     new org.joml.Vector3f(blade.tip.x, blade.tip.y, blade.tip.z), holder, buffers);
         }
 
+        if ("iron_edge".equals(weapon.getWeaponId())) com.stardew.craft.client.weapon.IronEdgeVisuals.blade(itemTransform, capture.entity, buffers);
+
         // The sample weapons draw their own pixel trails; the old smooth ribbons are gone.
         if (com.stardew.craft.combat.WeaponMeleeProfile.isSample(weapon.getWeaponId())) return;
 
@@ -140,7 +142,7 @@ public final class WeaponRenderCaptureContext {
             }
         }
 
-        if (("dwarf_sword".equals(weapon.getWeaponId()) || "dwarf_dagger".equals(weapon.getWeaponId()))
+        if (("dwarf_dagger".equals(weapon.getWeaponId()))
                 && capture.entity == Minecraft.getInstance().player && com.stardew.craft.Config.ENABLE_WEAPON_SPECIAL_EFFECTS.get()) {
             com.stardew.craft.client.weapon.DwarfWeaponVisuals.ensureLevel();
             var player = Minecraft.getInstance().player;
@@ -173,7 +175,8 @@ public final class WeaponRenderCaptureContext {
                     com.stardew.craft.client.weapon.NeedleBurglarVisuals.lootAge(partial));
         }
 
-        if ("insect_head".equals(weapon.getWeaponId()) && capture.entity == Minecraft.getInstance().player
+        // The insect head's eye stance is InsectHitBurst's compound eye at the blade tip now
+        if (Boolean.FALSE.booleanValue() && "insect_head".equals(weapon.getWeaponId()) && capture.entity == Minecraft.getInstance().player
                 && com.stardew.craft.Config.ENABLE_WEAPON_SPECIAL_EFFECTS.get()) {
             com.stardew.craft.client.weapon.ShadowInsectVisuals.ensureLevel();
             var player = Minecraft.getInstance().player;
@@ -188,7 +191,8 @@ public final class WeaponRenderCaptureContext {
             }
         }
 
-        if("crystal_dagger".equals(weapon.getWeaponId()) && capture.entity==Minecraft.getInstance().player
+        // The crystal layers are CrystalSkillFx's now (round the hand) and CrystalDaggerHands' (on the blade)
+        if(Boolean.FALSE.booleanValue() && "crystal_dagger".equals(weapon.getWeaponId()) && capture.entity==Minecraft.getInstance().player
                 && com.stardew.craft.Config.ENABLE_WEAPON_SPECIAL_EFFECTS.get()) {
             com.stardew.craft.client.weapon.CrystalVenomVisuals.ensureLevel();
             BladeAnchors blade=SPRITE_ANCHORS.computeIfAbsent(model.getParticleIcon(),WeaponRenderCaptureContext::findAnchors);

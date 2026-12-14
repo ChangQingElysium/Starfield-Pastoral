@@ -82,7 +82,8 @@ public final class FurnitureModelPreview {
     public static BlockState selectedState(BlockState source, int selection) {
         BlockState state = source;
         if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING))
-            state = state.setValue(BlockStateProperties.HORIZONTAL_FACING, Direction.NORTH);
+            state = state.setValue(BlockStateProperties.HORIZONTAL_FACING,
+                    state.getBlock() instanceof SodaMachineBlock ? Direction.SOUTH : Direction.NORTH);
         if (state.hasProperty(MapDecorStaticBlock.PART))
             state = state.setValue(MapDecorStaticBlock.PART, MapDecorStaticBlock.Part.MAIN);
         int color = selection < 0 ? WoodenChestColorPalette.defaultColorIndex() : WoodenChestColorPalette.clampIndex(selection);
@@ -195,6 +196,12 @@ public final class FurnitureModelPreview {
                         (rgb >> 16 & 255) / 255F, (rgb >> 8 & 255) / 255F, (rgb & 255) / 255F,
                         1, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
                 pose.popPose();
+            }
+            if (source.getBlock() instanceof FridgeBlock) {
+                BlockState fridge = selectedState(source, color);
+                int tint = Minecraft.getInstance().getBlockColors().getColor(fridge, view, BlockPos.ZERO, 1);
+                com.stardew.craft.client.render.FridgeBlockEntityRenderer.renderDoor(
+                        fridge, tint, 0, pose, buffers, LightTexture.FULL_BRIGHT, OverlayTexture.NO_OVERLAY);
             }
             buffers.endBatch();
         } finally {

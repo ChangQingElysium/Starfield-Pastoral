@@ -38,6 +38,8 @@ public final class CollisionStateOverrides {
         if (context instanceof EntityCollisionContext actor && actor.getEntity() instanceof ServerPlayer player) {
             if (state.is(com.stardew.craft.block.ModBlocks.SHOP_GLASS_DOOR.get()) && pos.getY() < 0)
                 return com.stardew.craft.communitycenter.CinemaAdmission.lobbyCollision(player, pos, state);
+            if (com.stardew.craft.forest.RaccoonStumpView.within(pos))
+                return com.stardew.craft.forest.RaccoonStumpView.collision(player, pos, state);
             if (com.stardew.craft.communitycenter.TownExterior.contains(pos))
                 return com.stardew.craft.communitycenter.CinemaBoxOfficeView.collision(player, pos, state);
         }

@@ -55,10 +55,10 @@ final class VolcanoEntranceInstallation {
         var resources = level.getServer().getResourceManager();
         source = CompletableFuture.supplyAsync(() -> {
             try {
-                var next = VolcanoRoomTemplates.readFloor(resources, template, switches);
+                var next = VolcanoRoomTemplates.readSavedFloor(resources, template, switches);
                 VolcanoMinerals.populate(next, VolcanoDailyPieces.plan(template), minerals);
                 if (previous == null) return next;
-                var old = VolcanoRoomTemplates.readFloor(resources, previous, previousSwitches);
+                var old = VolcanoRoomTemplates.readSavedFloor(resources, previous, previousSwitches);
                 VolcanoMinerals.populate(old, VolcanoDailyPieces.plan(previous), previousMinerals);
                 return VolcanoRoomTemplates.renewal(old, next);
             } catch (java.io.IOException e) {

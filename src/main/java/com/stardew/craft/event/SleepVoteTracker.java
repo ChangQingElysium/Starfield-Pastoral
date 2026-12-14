@@ -271,15 +271,19 @@ public final class SleepVoteTracker {
         return Math.max(1, (int) Math.ceil(activeCount * sleepPercentage / 100.0));
     }
 
+    /** Spectators watch the night; only farmers in a Stardew dimension decide when it ends. */
+    static boolean votesCount(ServerPlayer player) {
+        return isInStardewDimension(player) && !player.isSpectator();
+    }
+
     public static boolean isInStardewDimension(ServerPlayer player) {
-        return player.level().dimension() == ModDimensions.STARDEW_VALLEY
-                || player.level().dimension() == ModMiningDimensions.STARDEW_MINING;
+        return ModDimensions.isStardewWorld(player.level().dimension());
     }
 
     private static int countStardewPlayers(MinecraftServer server) {
         int count = 0;
         for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
-            if (isInStardewDimension(sp)) count++;
+            if (votesCount(sp)) count++;
         }
         return count;
     }
@@ -287,7 +291,7 @@ public final class SleepVoteTracker {
     private static int countStardewPlayersExcluding(MinecraftServer server, UUID exclude) {
         int count = 0;
         for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
-            if (!sp.getUUID().equals(exclude) && isInStardewDimension(sp)) count++;
+            if (!sp.getUUID().equals(exclude) && votesCount(sp)) count++;
         }
         return count;
     }
@@ -295,7 +299,7 @@ public final class SleepVoteTracker {
     private static int countActiveStardewPlayers(MinecraftServer server, int afkTimeoutSeconds) {
         int count = 0;
         for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
-            if (isInStardewDimension(sp) && !isAfk(sp, afkTimeoutSeconds)) count++;
+            if (votesCount(sp) && !isAfk(sp, afkTimeoutSeconds)) count++;
         }
         return count;
     }
@@ -303,7 +307,7 @@ public final class SleepVoteTracker {
     private static int countActiveStardewPlayersExcluding(MinecraftServer server, int afkTimeoutSeconds, UUID exclude) {
         int count = 0;
         for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
-            if (!sp.getUUID().equals(exclude) && isInStardewDimension(sp) && !isAfk(sp, afkTimeoutSeconds)) count++;
+            if (!sp.getUUID().equals(exclude) && votesCount(sp) && !isAfk(sp, afkTimeoutSeconds)) count++;
         }
         return count;
     }
@@ -311,7 +315,7 @@ public final class SleepVoteTracker {
     private static int countCurrentVotes(MinecraftServer server) {
         int count = 0;
         for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
-            if (isInStardewDimension(sp) && votes.containsKey(sp.getUUID())) {
+            if (votesCount(sp) && votes.containsKey(sp.getUUID())) {
                 count++;
             }
         }

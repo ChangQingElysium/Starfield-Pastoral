@@ -72,7 +72,8 @@ public enum TownExterior {
             var building = building(p);
             var t = building.template();
             var block = t.cells[t.index(p)];
-            if (building == STORE_RUINS && struck && shopDoor(p)) return Blocks.AIR.defaultBlockState();
+            if (building == STORE_RUINS && struck && (shopDoor(p)
+                    || block.is(Blocks.SPRUCE_WALL_SIGN) && shopDoor(p.north()))) return Blocks.AIR.defaultBlockState();
             if (building == STORE && shopDoor(p)) return block.setValue(BlockStateProperties.OPEN, shopOpen);
             if ((building == CENTER_CINEMA && CinemaBoxOfficeSite.COMMUNITY_CENTER.isDoor(p))
                     || (building == STORE_CINEMA && CinemaBoxOfficeSite.STORE.isDoor(p)))

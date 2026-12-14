@@ -304,7 +304,7 @@ public final class InteriorSubspaceManager {
     private static final String LEAH_COTTAGE_STRUCTURE_PATH = "data/stardewcraft/structures/interior/leah_cottage.schem";
     private static final BlockPos LEAH_COTTAGE_ORIGIN = BlockPos.ZERO;
     private static final BlockPos LEAH_COTTAGE_INDOOR_SPAWN_OFFSET = new BlockPos(-83, 38, 51);
-    private static final BlockPos LEAH_COTTAGE_INDOOR_EXIT_PORTAL_OFFSET = new BlockPos(-84, 38, 52);
+    private static final BlockPos LEAH_COTTAGE_INDOOR_EXIT_PORTAL_OFFSET = new BlockPos(-83, 38, 52);
     private static final BlockPos LEAH_COTTAGE_OUTDOOR_ENTRY_POS = new BlockPos(-83, 64, 52);
     private static final BlockPos LEAH_COTTAGE_OUTDOOR_EXIT_POS = new BlockPos(-83, 64, 53);
 
@@ -1155,7 +1155,7 @@ public final class InteriorSubspaceManager {
             restoreMuseumExhibitStands(level);
 
             InteriorSubspaceSavedData data = InteriorSubspaceSavedData.get(level);
-            installLeahTelephone(level, data);
+            installTownInteriors(level, data);
             migrateGreenhouseSoil(level, data);
             data.layoutVersion = LAYOUT_VERSION;
             data.portalTriggerVersion = PORTAL_TRIGGER_VERSION;
@@ -1257,16 +1257,16 @@ public final class InteriorSubspaceManager {
         chunkWaitTicks = 0;
     }
 
-    private static void installLeahTelephone(ServerLevel level, InteriorSubspaceSavedData data) {
-        if (data.leahTelephoneChecked) return;
-        var pos = new BlockPos(-75, 39, 50);
-        if (level.getBlockState(pos).is(ModBlocks.TV_1.get())
-                && level.getBlockState(pos.below()).is(ModBlocks.DRESSER_1.get())
-                && level.getBlockEntity(pos) == null) {
-            level.setBlockAndUpdate(pos, ModBlocks.LEAH_TELEPHONE.get().defaultBlockState());
+    private static void installTownInteriors(ServerLevel level, InteriorSubspaceSavedData data) {
+        if (data.haleyHouseVersion < TownInterior.HALEY.version && TownInterior.HALEY.install(level, data.haleyHouseVersion)) {
+            data.haleyHouseVersion = TownInterior.HALEY.version;
+            data.setDirty();
         }
-        data.leahTelephoneChecked = true;
-        data.setDirty();
+        if (data.leahCottageVersion >= TownInterior.LEAH.version) return;
+        if (TownInterior.LEAH.install(level, data.leahCottageVersion)) {
+            data.leahCottageVersion = TownInterior.LEAH.version;
+            data.setDirty();
+        }
     }
 
     /** A separate soil upgrade must never trigger a layout/schematic replay in an old save. */
@@ -1302,7 +1302,7 @@ public final class InteriorSubspaceManager {
             data.setDirty();
         }
         if (data.layoutVersion == LAYOUT_VERSION && data.initialized) {
-            installLeahTelephone(level, data);
+            installTownInteriors(level, data);
             migrateGreenhouseSoil(level, data);
             if (data.portalTriggerVersion < PORTAL_TRIGGER_VERSION) {
                 ensurePortalInteractions(level);
@@ -1318,7 +1318,7 @@ public final class InteriorSubspaceManager {
             ensurePortalInteractions(level);
             migrateFarmAndGreenhousePortals(level);
             restoreMuseumExhibitStands(level);
-            installLeahTelephone(level, data);
+            installTownInteriors(level, data);
             migrateGreenhouseSoil(level, data);
             data.layoutVersion = LAYOUT_VERSION;
             data.portalTriggerVersion = PORTAL_TRIGGER_VERSION;
@@ -1375,6 +1375,8 @@ public final class InteriorSubspaceManager {
         InteriorSubspaceSavedData data = InteriorSubspaceSavedData.get(level);
         data.initialized = false;
         data.layoutVersion = 0;
+        data.leahCottageVersion = 0;
+        data.haleyHouseVersion = 0;
         data.portalTriggerVersion = 0;
         data.setDirty();
         ensureLoaded(level, reason);
@@ -1473,6 +1475,7 @@ public final class InteriorSubspaceManager {
         placePortalTriggerArea(level, saloonIndoorExitPortal, 3, 3, 1,
             TAG_PORTAL_MARKER_SALOON_INSIDE, "sdv_portal_target:saloon_exit");
         com.stardew.craft.minigame.rail.RailArcade.install(level);
+        com.stardew.craft.block.utility.MiniJukeboxBlock.restoreSaloon(level);
 
         // 市长家室外入口：2 高 x 2 宽。
         placePortalTriggerArea(level, MAYOR_HOUSE_OUTDOOR_ENTRY_POS, 2, 2, 1,
@@ -1547,7 +1550,7 @@ public final class InteriorSubspaceManager {
             TAG_PORTAL_MARKER_LEAH_COTTAGE_OUTSIDE, "sdv_portal_target:leah_cottage_enter");
 
         // 莉亚小屋室内出口：2高 x 1宽。
-        placePortalTriggerArea(level, leahCottageIndoorExitPortal, 3, 3, 1,
+        placePortalTriggerArea(level, leahCottageIndoorExitPortal, 2, 2, 1,
             TAG_PORTAL_MARKER_LEAH_COTTAGE_INSIDE, "sdv_portal_target:leah_cottage_exit");
 
         BlockPos adventurerGuildIndoorExitPortal = ADVENTURER_GUILD_ORIGIN.offset(ADVENTURER_GUILD_INDOOR_EXIT_PORTAL_OFFSET);
@@ -1925,7 +1928,8 @@ public final class InteriorSubspaceManager {
         private int layoutVersion = 0;
         private int portalTriggerVersion = 0;
         private int greenhouseSoilVersion = 0;
-        private boolean leahTelephoneChecked;
+        private int leahCottageVersion;
+        private int haleyHouseVersion;
         private boolean willyDockInstalled;
         private boolean initialized = false;
 
@@ -1946,7 +1950,8 @@ public final class InteriorSubspaceManager {
             InteriorSubspaceSavedData data = new InteriorSubspaceSavedData();
             data.layoutVersion = tag.getInt("layoutVersion");
             data.portalTriggerVersion = tag.getInt("portalTriggerVersion");
-            data.leahTelephoneChecked = tag.getBoolean("leahTelephoneChecked");
+            data.leahCottageVersion = tag.getInt("leahCottageVersion");
+            data.haleyHouseVersion = tag.getInt("haleyHouseVersion");
             data.willyDockInstalled = tag.getBoolean("willyDockInstalled");
             data.greenhouseSoilVersion = tag.getInt("greenhouseSoilVersion");
             data.initialized = tag.getBoolean("initialized");
@@ -1957,7 +1962,8 @@ public final class InteriorSubspaceManager {
         public @Nonnull net.minecraft.nbt.CompoundTag save(@Nonnull net.minecraft.nbt.CompoundTag tag) { net.minecraft.core.HolderLookup.Provider provider = com.stardew.craft.port.PortRegistries.lookup();
             tag.putInt("layoutVersion", layoutVersion);
             tag.putInt("portalTriggerVersion", portalTriggerVersion);
-            tag.putBoolean("leahTelephoneChecked", leahTelephoneChecked);
+            tag.putInt("leahCottageVersion", leahCottageVersion);
+            tag.putInt("haleyHouseVersion", haleyHouseVersion);
             tag.putBoolean("willyDockInstalled", willyDockInstalled);
             tag.putInt("greenhouseSoilVersion", greenhouseSoilVersion);
             tag.putBoolean("initialized", initialized);

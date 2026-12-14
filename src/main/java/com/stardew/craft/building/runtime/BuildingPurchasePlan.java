@@ -41,6 +41,7 @@ public record BuildingPurchasePlan(Map<Integer, ItemStack> slots) {
             }
             if (remaining != 0) return null;
         }
+        if (delivery.isEmpty()) return new BuildingPurchasePlan(after);
         // Fill existing stacks before empty main-inventory slots; never deliver into armor/offhand.
         int remaining=delivery.getCount();
         for(int pass=0;pass<2;pass++)for(int slot=0;slot<capacity;slot++) {

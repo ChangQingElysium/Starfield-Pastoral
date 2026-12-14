@@ -31,7 +31,9 @@ public final class NpcScheduleActivity {
         if (com.stardew.craft.festival.FestivalNpcController.controlsNpc(npc.getNpcId())) {
             cancel(); return;
         }
-        var state = NpcRuntimeDataManager.get(level).states().get(npc.getNpcId());
+        boolean standIn = npc.isIslandStandIn();
+        var state = standIn ? com.stardew.craft.npc.runtime.IslandStandIns.state(npc)
+                : NpcRuntimeDataManager.get(level).states().get(npc.getNpcId());
         var wanted = state == null || state.pathingSuppressed() ? null : com.stardew.craft.npc.data.NpcActivityCatalog.find(npc.getNpcId(),state.routeBehaviorToken());
         String point = state == null ? "" : state.namedPointId();
         var event = npc.getScheduleActivityEvent();
@@ -72,7 +74,8 @@ public final class NpcScheduleActivity {
         boolean available = now >= retryAt && wanted != null && !state.bedRouteDeferred() && npc.onGround() && npc.getNavigation().isDone()
                 && !npc.isFacingOverrideActive() && !npc.isAttentionActive()
                 && !NpcInteractionService.isDialogueMovementLocked(npc.getNpcId()) && !npc.isPassenger() && !npc.isInWaterOrBubble();
-        var target = available ? NpcScheduleRuntimeService.resolveWorldTarget(level,state,null) : null;
+        var target = !available ? null : standIn ? com.stardew.craft.npc.runtime.IslandStandIns.target(npc)
+                : NpcScheduleRuntimeService.resolveWorldTarget(level,state,null);
         var furniture = com.stardew.craft.npc.data.NpcRoutePoints.view(point);
         var support = wanted != null && wanted.supported() && furniture!=null
                 && furniture.has("furniture") && wanted.support().equals(furniture.get("furniture").getAsString())
@@ -92,7 +95,7 @@ public final class NpcScheduleActivity {
             if (wanted != null && wanted.supported() && now >= retryAt && npc.getNavigation().isDone() && !npc.isFacingOverrideActive()
                     && !NpcCentralMovementService.isScheduleTravelling(npc)
                     && !NpcInteractionService.isDialogueMovementLocked(npc.getNpcId())) {
-                NpcCentralMovementService.resetMovementPlan(npc.getNpcId()); retryAt = now+100;
+                if (!standIn) NpcCentralMovementService.resetMovementPlan(npc.getNpcId()); retryAt = now+100;
             }
             return;
         }
@@ -101,7 +104,7 @@ public final class NpcScheduleActivity {
         }
         if (++alignmentTicks > 80) {
             candidate = ""; settled = 0; retryAt = now+100;
-            NpcCentralMovementService.resetMovementPlan(npc.getNpcId()); return;
+            if (!standIn) NpcCentralMovementService.resetMovementPlan(npc.getNpcId()); return;
         }
         // Finish the final few centimetres and facing before handing the whole pose to the clip.
         Vec3 delta = target.position().subtract(npc.position());

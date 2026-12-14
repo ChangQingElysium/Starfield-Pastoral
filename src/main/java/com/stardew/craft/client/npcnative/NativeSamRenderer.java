@@ -368,13 +368,17 @@ public final class NativeSamRenderer<T extends Mob> extends EntityRenderer<T> {
             // Feet stay at the forward edge. The hips travel back to the cushion as the knees fold.
             stack.pushPose();
             double toCushion = .5 - com.stardew.craft.communitycenter.CinemaAuditorium.GUEST_STANDING_Z;
-            // The seat cushion ends at 9/16 above the floor. Small patrons climb up onto it.
+            int busSeat = entity instanceof EventActorEntity guest ? guest.busCushionHeight() : 0;
+            if (busSeat > 0) toCushion = (busSeat == 11 ? 8 : 10) / 16.0;
+            // Seat heights are measured from the footwell. Small patrons climb up onto the cushion.
             float hips = pose.hasBone("leg_left")
                     ? pose.pointOnBone("leg_left", 0, 0, 0).y + model.profile().groundOffset() : 12;
-            double rise = (9 - hips) / 16.0;
+            double rise = ((busSeat > 0 ? busSeat : 9) - hips) / 16.0;
             double height = rise > 0 ? rise * seat * (2 - seat) : rise * seat;
             double slide = rise > 0 ? seat * seat * (2 - seat) : seat;
-            stack.translate(0, height, toCushion * slide);
+            // The cinema faces north and the parked coach faces west. This stack is still world-aligned.
+            if (busSeat > 0) stack.translate(toCushion * slide, height, 0);
+            else stack.translate(0, height, toCushion * slide);
             double transfer = 4*seat*(1-seat);
             if (pose.hasBone("body")) pose.addRotation("body", -12*transfer, 0, 0);
             for (String side : new String[]{"left","right"}) {

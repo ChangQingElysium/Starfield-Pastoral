@@ -26,13 +26,19 @@ public final class PirateStandLamp extends MapDecorStaticBlock {
     @Override public String getDescriptionId() { return ModBlocks.FLOOR_LAMP.get().getDescriptionId(); }
 
     void updateRoom(ServerLevel level, boolean party) {
-        for (var foot : RETIRED) {
-            if (!level.isPositionEntityTicking(foot)) continue;
+        updateRoom(level, BlockPos.ZERO, party);
+    }
+
+    void updateRoom(ServerLevel level, BlockPos offset, boolean party) {
+        for (var authored : RETIRED) {
+            var foot = authored.offset(offset);
+            if (!level.hasChunkAt(foot) || !level.isPositionEntityTicking(foot)) continue;
             if (level.getBlockState(foot).is(this)) level.removeBlock(foot, false);
             if (level.getBlockState(foot.above()).is(this)) level.removeBlock(foot.above(), false);
         }
-        for (var foot : FEET) {
-            if (!level.isPositionEntityTicking(foot)) continue;
+        for (var authored : FEET) {
+            var foot = authored.offset(offset);
+            if (!level.hasChunkAt(foot) || !level.isPositionEntityTicking(foot)) continue;
             var head = foot.above();
             var ground = foot.below();
             if (!party || !level.getBlockState(ground).isFaceSturdy(level, ground, Direction.UP)) {

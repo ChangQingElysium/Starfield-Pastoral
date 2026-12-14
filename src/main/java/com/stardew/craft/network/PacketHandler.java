@@ -92,7 +92,7 @@ public class PacketHandler {
         // Adds per-player daily-info and Robin construction snapshots for HUD addons.
         // Fishing now carries use identities and complete catch stacks plus their world origins.
         // Pet selection now carries namespaced breed IDs and validates the addon catalog before login.
-        final PayloadRegistrar registrar = event.registrar("40");
+        final PayloadRegistrar registrar = event.registrar("42");
         com.stardew.craft.minigame.rail.RailArcade.register(registrar);
 
         registrar.configurationToClient(com.stardew.craft.pet.PetCatalogHandshake.Offer.TYPE, com.stardew.craft.pet.PetCatalogHandshake.Offer.CODEC, com.stardew.craft.pet.PetCatalogHandshake.Offer::handle);
@@ -365,6 +365,7 @@ public class PacketHandler {
         com.stardew.craft.network.payload.LavaOfferingVisual.register(registrar);
         com.stardew.craft.network.payload.NightShrineConfirmation.register(registrar);
         com.stardew.craft.forest.RaccoonStumpConfirmation.register(registrar);
+        com.stardew.craft.forest.RaccoonDialogue.register(registrar);
         com.stardew.craft.telephone.GuildPhoneMenu.register(registrar);
 
         registrar.playToClient(
@@ -1567,7 +1568,7 @@ public class PacketHandler {
             com.stardew.craft.network.overnight.OvernightCollapseCancelPayload::handle
         );
 
-        registrar.playToClient(
+        registrar.versioned("overnight_windstorm_1").playToClient(
             com.stardew.craft.network.overnight.OvernightSettlementPayload.TYPE,
             com.stardew.craft.network.overnight.OvernightSettlementPayload.STREAM_CODEC,
             com.stardew.craft.network.overnight.OvernightSettlementPayload::handle

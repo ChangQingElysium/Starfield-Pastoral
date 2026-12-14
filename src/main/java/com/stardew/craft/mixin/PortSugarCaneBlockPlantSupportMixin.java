@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** PORT(1.20.1): NeoForge 1.21.1 lets a non-DEFAULT soil decide sugar cane survival (no water check). */
+/** PORT(1.20.1): MinecraftForge 1.21.1 lets a non-DEFAULT soil decide sugar cane survival (no water check). */
 @Mixin(SugarCaneBlock.class)
 public abstract class PortSugarCaneBlockPlantSupportMixin {
     @Inject(method = "canSurvive", at = @At("HEAD"), cancellable = true)

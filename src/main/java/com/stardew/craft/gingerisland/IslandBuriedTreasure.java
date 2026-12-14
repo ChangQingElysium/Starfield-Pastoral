@@ -78,11 +78,20 @@ public final class IslandBuriedTreasure {
             Map.entry(new BlockPos(226,59,1890), new Site("Buried_IslandSouthEast_25_17", null, Route.RESORT)));
 
     /** The two flat clue models cover the exact ground tile that the hoe must hit. */
+    private static boolean island(Level level) {
+        return level.dimension() == ModDimensions.STARDEW_VALLEY || level.dimension() == IslandInstanceSlots.DIMENSION;
+    }
+
+    /** Authored coordinates of a position on any island copy. */
+    private static BlockPos local(Level level, BlockPos pos) {
+        return pos.subtract(IslandInstanceSlots.translation(level, pos));
+    }
+
     public static BlockPos target(Level level, BlockPos hit) {
-        if (level.dimension() != ModDimensions.STARDEW_VALLEY) return hit;
-        var soil = hit.below();
+        if (!island(level)) return hit;
+        var soil = local(level, hit.below());
         if (soil.equals(DOTS) && level.getBlockState(hit).is(GingerIslandBlocks.get("ginger_island_sand_dots"))
-                || soil.equals(PEBBLES) && level.getBlockState(hit).is(GingerIslandBlocks.get("ginger_buried_pebble_ring"))) return soil;
+                || soil.equals(PEBBLES) && level.getBlockState(hit).is(GingerIslandBlocks.get("ginger_buried_pebble_ring"))) return hit.below();
         return hit;
     }
 
@@ -113,26 +122,28 @@ public final class IslandBuriedTreasure {
     }
 
     public static boolean isSite(Level level, BlockPos pos, BlockState state) {
-        if (level.dimension() != ModDimensions.STARDEW_VALLEY || !SITES.containsKey(pos)) return false;
+        if (!island(level)) return false;
+        pos = local(level, pos);
+        if (!SITES.containsKey(pos)) return false;
         if (pos.equals(GROVE)) return state.is(ModBlocks.GRASS_BLOCK.get());
         if (pos.equals(FLOWERS) || pos.equals(DOTS) || pos.equals(PEBBLES) || pos.equals(NORTH_FLOWERS)) return state.is(ModBlocks.DIRT.get());
         return state.is(Blocks.SUSPICIOUS_SAND) || state.is(Blocks.SAND) || state.is(ModBlocks.SAND.get());
     }
 
     private static Optional<java.util.UUID> unlockedFarm(ServerLevel level, BlockPos pos) {
-        var route = SITES.get(pos).route();
+        var route = SITES.get(local(level, pos)).route();
         if (route == Route.NORTH || route == Route.DIG_SITE) {
             return IslandWeather.host(level, pos).filter(id ->
                     NorthTurtlePassage.open(GoldenWalnutData.get(level.getServer(), id), level.getGameTime())
-                    && (route != Route.DIG_SITE || IslandParrotWorks.DIG_SITE.completed(level)));
+                    && (route != Route.DIG_SITE || IslandParrotWorks.DIG_SITE.completedAt(level, pos)));
         }
         var work = route == Route.RESORT ? IslandParrotWorks.RESORT : IslandParrotWorks.WEST;
-        return work.farm(level).filter(work::completed).map(com.stardew.craft.farm.FarmInstance::getInstanceId);
+        return work.farmAt(level, pos).filter(work::completed).map(com.stardew.craft.farm.FarmInstance::getInstanceId);
     }
 
     public static boolean canDig(ServerPlayer player, BlockPos pos) {
         var level = player.serverLevel();
-        var site = SITES.get(pos);
+        var site = island(level) ? SITES.get(local(level, pos)) : null;
         if (player.isSpectator() || site == null || !isSite(level,pos,level.getBlockState(pos))
                 || !target(level, pos.above()).equals(pos) && !level.getBlockState(pos.above()).getCollisionShape(level,pos.above()).isEmpty()) return false;
         var host = unlockedFarm(level, pos);
@@ -147,7 +158,7 @@ public final class IslandBuriedTreasure {
     public static boolean dig(ServerPlayer player, BlockPos pos) {
         if (!canDig(player,pos)) return false;
         var level = player.serverLevel();
-        var site = SITES.get(pos);
+        var site = SITES.get(local(level, pos));
         var farm = unlockedFarm(level, pos).orElseThrow();
         var nuts = GoldenWalnutData.get(player.server, farm);
         var journal = site.journal;
@@ -155,7 +166,7 @@ public final class IslandBuriedTreasure {
         if (site.hasNut(nuts) && WalnutDebris.tryReward(level,pos.above(),1,Optional.of(farm))) {
             if (journal == null) nuts.markCollectedNut(site.key);
             else nuts.reserveLimitedDrop(site.key,1);
-            if (pos.equals(NorthMarsupial.DIG)) NorthMarsupial.startled(level, farm);
+            if (local(level, pos).equals(NorthMarsupial.DIG)) NorthMarsupial.startled(level, farm);
             produced = true;
         }
         var data = PlayerDataManager.getPlayerData(player);

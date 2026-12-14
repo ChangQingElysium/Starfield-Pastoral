@@ -15,6 +15,7 @@ public final class ShopService {
     public static boolean open(ServerPlayer player, String shopId) {
         ShopRegistry.ShopDefinition shop = ShopRegistry.get(shopId);
         if (shop == null || (HatMouseShop.ID.equals(shop.shopId()) && !HatMouseShop.canTrade(player))) return false;
+        if ("Raccoon".equals(shop.shopId()) && !com.stardew.craft.forest.ForestRaccoon.canTrade(player)) return false;
         var festivalCounter = com.stardew.craft.festival.ActiveFestivalShop.forShop(shop.shopId());
         if (festivalCounter != null) return festivalCounter.open(player);
         PacketDistributor.sendToPlayer(player, new OpenShopScreenPayload(

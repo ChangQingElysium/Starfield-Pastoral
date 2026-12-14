@@ -1,5 +1,8 @@
 package com.stardew.craft.shop;
 
+import com.stardew.craft.port.PortEntities;
+import com.stardew.craft.book.BooksellerSchedule;
+import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.network.payload.OpenBooksellerMenuPayload;
 import com.stardew.craft.network.payload.OpenShopScreenPayload;
 import com.stardew.craft.player.PlayerDataManager;
@@ -17,13 +20,30 @@ public final class BooksellerService {
     private BooksellerService() {
     }
 
-    public static void handleInteraction(ServerPlayer player) {
+    private static boolean isVisiting(ServerPlayer player) {
+        return player.level().dimension() == ModDimensions.STARDEW_VALLEY
+                && PortEntities.canInteractWithBlock(player, BooksellerEvents.POS, 2.0)
+                && BooksellerSchedule.isToday(player.serverLevel());
+    }
+
+    public static boolean shopAvailable(ServerPlayer player, String shopId) {
+        return switch (shopId) {
+            case "Bookseller" -> isVisiting(player);
+            case "BooksellerTrade" -> isVisiting(player)
+                    && PlayerDataManager.getPlayerData(player).hasMailFlag(READ_A_BOOK_FLAG);
+            default -> true;
+        };
+    }
+
+    public static boolean handleInteraction(ServerPlayer player) {
+        if (!isVisiting(player)) return false;
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
         if (!data.hasMailFlag(READ_A_BOOK_FLAG)) {
             openShop(player, "Bookseller");
-            return;
+            return true;
         }
         PacketDistributor.sendToPlayer(player, new OpenBooksellerMenuPayload());
+        return true;
     }
 
     public static void handleMenuChoice(ServerPlayer player, int choice) {
@@ -36,6 +56,7 @@ public final class BooksellerService {
     }
 
     private static void openShop(ServerPlayer player, String shopId) {
+        if (!shopAvailable(player, shopId)) return;
         ShopRegistry.ShopDefinition shop = ShopRegistry.get(shopId);
         if (shop == null) {
             return;

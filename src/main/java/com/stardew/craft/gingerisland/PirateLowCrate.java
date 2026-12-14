@@ -38,17 +38,22 @@ public final class PirateLowCrate extends MapDecorStaticBlock {
     }
 
     void updateRoom(ServerLevel level, boolean party) {
+        updateRoom(level, BlockPos.ZERO, party);
+    }
+
+    void updateRoom(ServerLevel level, BlockPos offset, boolean party) {
         // This permanent crate identifies a template with the two authored sites. Older coves retain their layout.
-        if (!level.isPositionEntityTicking(SOUTH_CRATE) || !level.getBlockState(SOUTH_CRATE).is(this)) return;
+        var southCrate = SOUTH_CRATE.offset(offset);
+        if (!level.hasChunkAt(southCrate) || !level.isPositionEntityTicking(southCrate) || !level.getBlockState(southCrate).is(this)) return;
         var crate = defaultBlockState().setValue(FACING, Direction.EAST);
         var stool = ModBlocks.PIRATE_BANK_STOOL.get().defaultBlockState().setValue(FACING, Direction.EAST);
         var air = Blocks.AIR.defaultBlockState();
-        swap(level, SWAP_SITE, party ? stool : crate, party ? crate : stool);
-        swap(level, QUIET_SITE, party ? crate : air, party ? air : crate);
+        swap(level, SWAP_SITE.offset(offset), party ? stool : crate, party ? crate : stool);
+        swap(level, QUIET_SITE.offset(offset), party ? crate : air, party ? air : crate);
     }
 
     private static void swap(ServerLevel level, BlockPos pos, BlockState expected, BlockState next) {
-        if (!level.isPositionEntityTicking(pos) || level.getBlockState(pos) != expected) return;
+        if (!level.hasChunkAt(pos) || !level.isPositionEntityTicking(pos) || level.getBlockState(pos) != expected) return;
         if (!next.isAir() && (!level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP)
                 || !level.isUnobstructed(next, pos, CollisionContext.empty()))) return;
         if (expected.is(ModBlocks.PIRATE_BANK_STOOL.get()) && !level.getEntitiesOfClass(SofaSeatEntity.class,

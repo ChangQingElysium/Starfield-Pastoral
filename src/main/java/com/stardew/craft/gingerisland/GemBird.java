@@ -76,24 +76,44 @@ public final class GemBird extends Entity {
         return order[index];
     }
 
+    /** The authored copy keeps its original actor; each instance site gets its own. */
+    private static UUID actor(ServerLevel level, BlockPos offset) {
+        return level.dimension() != IslandInstanceSlots.DIMENSION ? ACTOR : UUID.nameUUIDFromBytes(("stardewcraft:gem_bird:instance:" + offset.asLong())
+                .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+    }
+
     @SubscribeEvent public static void visit(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ModDimensions.STARDEW_VALLEY
-                || level.getGameTime() % 20 != 0 || level.players().isEmpty()) return;
-        var host = WillyDockLanding.recordedOwner(level);
+        if (!(event.getLevel() instanceof ServerLevel level) || level.getGameTime() % 20 != 0 || level.players().isEmpty()) return;
+        if (level.dimension() == ModDimensions.STARDEW_VALLEY) {
+            visit(level, BlockPos.ZERO, WillyDockLanding.recordedOwner(level));
+        } else if (level.dimension() == IslandInstanceSlots.DIMENSION) {
+            var seen = new java.util.HashSet<BlockPos>();
+            for (var player : level.players()) {
+                var offset = IslandInstanceSlots.translation(level, player.blockPosition());
+                if (IslandInstanceSlots.get(level.getServer()).owner(player.blockPosition()).isEmpty() || !seen.add(offset)) continue;
+                visit(level, offset, IslandContext.farmInstance(level, WillyDockLanding.FEET.offset(offset)));
+            }
+        }
+    }
+
+    private static void visit(ServerLevel level, BlockPos offset, java.util.Optional<UUID> host) {
         if (host.isEmpty()) return;
         int day = StardewTimeManager.get().getAbsoluteDay();
         int index = IslandWeather.birdIndex(level, host.get(), day);
-        if (index < 0 || level.getEntity(ACTOR) != null) return;
+        var actor = actor(level, offset);
+        if (index < 0 || level.getEntity(actor) != null) return;
         long seed = level.getServer().overworld().getSeed();
         var side = coast(seed, index);
-        var feet = side.feet;
-        if (!level.isPositionEntityTicking(feet) || !level.hasNearbyAlivePlayer(feet.getX()+.5, feet.getY(), feet.getZ()+.5, 64)
+        var feet = side.feet.offset(offset);
+        if (!level.hasChunkAt(feet) || !level.isPositionEntityTicking(feet) || !level.hasNearbyAlivePlayer(feet.getX()+.5, feet.getY(), feet.getZ()+.5, 64)
                 || !IslandWeather.host(level, feet).equals(host)) return;
-        if (side == Coast.WEST && !IslandParrotWorks.WEST.completed(level)
+        boolean westOpen = level.dimension() != IslandInstanceSlots.DIMENSION ? IslandParrotWorks.WEST.completed(level)
+                : IslandContext.farm(level, feet).map(IslandParrotWorks.WEST::completed).orElse(false);
+        if (side == Coast.WEST && !westOpen
                 || side == Coast.NORTH && !NorthTurtlePassage.open(GoldenWalnutData.get(level.getServer(), host.get()), level.getGameTime())) return;
         var bird = ModEntities.GEM_BIRD.get().create(level);
         if (bird == null) return;
-        bird.setUUID(ACTOR);
+        bird.setUUID(actor);
         bird.farm = host.get();
         bird.day = day;
         bird.entityData.set(GEM, GemBirdShrine.combination(seed)[side.gemIndex].ordinal());

@@ -60,7 +60,9 @@ public final class QiRoomFixtures {
 
         @Override public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                             Player player, BlockHitResult hit) {
-            if (!SHOP.equals(findMainPos(level, pos, state))) return InteractionResult.PASS;
+            var main = findMainPos(level, pos, state);
+            if (main == null || !QiWalnutRoom.island(level)
+                    || !SHOP.equals(main.subtract(IslandInstanceSlots.translation(level, main)))) return InteractionResult.PASS;
             if (player instanceof ServerPlayer server) QiGemShop.open(server);
             return InteractionResult.sidedSuccess(level.isClientSide);
         }
@@ -71,17 +73,27 @@ public final class QiRoomFixtures {
     }
 
     @SubscribeEvent public static void install(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ModDimensions.STARDEW_VALLEY
-                || level.getGameTime() % 20 != 0 || !level.isPositionEntityTicking(QiWalnutRoom.INSIDE_DOOR)
-                || level.players().stream().noneMatch(p -> p.distanceToSqr(83.5, 57, 1871.5) < 32 * 32)) return;
+        if (!(event.getLevel() instanceof ServerLevel level) || !QiWalnutRoom.island(level)
+                || level.getGameTime() % 20 != 0) return;
+        // Each island copy with a player near its room is fitted with that site's offset.
+        var seen = new java.util.HashSet<BlockPos>();
+        for (var player : level.players()) {
+            var offset = IslandInstanceSlots.translation(level, player.blockPosition());
+            if (player.distanceToSqr(83.5 + offset.getX(), 57, 1871.5 + offset.getZ()) < 32 * 32 && seen.add(offset))
+                install(level, offset);
+        }
+    }
+
+    private static void install(ServerLevel level, BlockPos offset) {
+        if (!level.isPositionEntityTicking(QiWalnutRoom.INSIDE_DOOR.offset(offset))) return;
         // Only adapt the authored room with its two original pieces in place.
-        if (!level.getBlockState(QiWalnutRoom.COMPUTER).is(GingerIslandBlocks.get("ginger_qi_computer_desk"))
-                || !level.getBlockState(QiWalnutRoom.CHALLENGE_BOARD).is(GingerIslandBlocks.get("ginger_qi_challenge_board"))) return;
-        fitDoor(level, QiWalnutRoom.OUTSIDE_DOOR);
-        fitDoor(level, QiWalnutRoom.INSIDE_DOOR);
-        fit(level, SHOP, ModBlocks.QI_GEM_SHOP.get(), Direction.SOUTH);
-        fit(level, CAT, (MapDecorStaticBlock) GingerIslandBlocks.get(PerfectionTracker.CAT), Direction.SOUTH);
-        fit(level, BOX, (MapDecorStaticBlock) GingerIslandBlocks.get("ginger_qi_dropbox"), Direction.SOUTH);
+        if (!level.getBlockState(QiWalnutRoom.COMPUTER.offset(offset)).is(GingerIslandBlocks.get("ginger_qi_computer_desk"))
+                || !level.getBlockState(QiWalnutRoom.CHALLENGE_BOARD.offset(offset)).is(GingerIslandBlocks.get("ginger_qi_challenge_board"))) return;
+        fitDoor(level, QiWalnutRoom.OUTSIDE_DOOR.offset(offset));
+        fitDoor(level, QiWalnutRoom.INSIDE_DOOR.offset(offset));
+        fit(level, SHOP.offset(offset), ModBlocks.QI_GEM_SHOP.get(), Direction.SOUTH);
+        fit(level, CAT.offset(offset), (MapDecorStaticBlock) GingerIslandBlocks.get(PerfectionTracker.CAT), Direction.SOUTH);
+        fit(level, BOX.offset(offset), (MapDecorStaticBlock) GingerIslandBlocks.get("ginger_qi_dropbox"), Direction.SOUTH);
     }
 
     private static void fitDoor(ServerLevel level, BlockPos pos) {

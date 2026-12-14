@@ -24,12 +24,20 @@ public final class PirateBartender extends PirateGuest {
     }
 
     static void update(ServerLevel level, boolean party) {
-        populate(level, party && isCounter(level.getBlockState(COUNTER)),
-                ModEntities.PIRATE_BARTENDER.get(), STAND);
+        update(level, BlockPos.ZERO, party);
+    }
+
+    static void update(ServerLevel level, BlockPos offset, boolean party) {
+        populate(level, party && isCounter(level.getBlockState(COUNTER.offset(offset))),
+                ModEntities.PIRATE_BARTENDER.get(), STAND.add(Vec3.atLowerCornerOf(offset)));
     }
 
     static PirateBartender atCounter(ServerLevel level) {
-        return level.getEntities(ModEntities.PIRATE_BARTENDER.get(), STATION, PirateBartender::isAlive)
+        return atCounter(level, BlockPos.ZERO);
+    }
+
+    static PirateBartender atCounter(ServerLevel level, BlockPos offset) {
+        return level.getEntities(ModEntities.PIRATE_BARTENDER.get(), STATION.move(Vec3.atLowerCornerOf(offset)), PirateBartender::isAlive)
                 .stream().findFirst().orElse(null);
     }
 

@@ -132,6 +132,7 @@ public final class StardewValleyPrebuiltRegionInstaller {
                 targetRegionDir, entries, replaceAllManagedFiles);
             try {
                 stageManifestEntries(stagingDir, entriesToCopy);
+                // PORT(1.20.1): chunk and island patches are baked into the bundled regions (bake_fresh_pregen.py).
             } catch (Exception e) {
                 cleanupStagingDirectory(stagingDir);
                 StardewCraft.LOGGER.error("[VALLEY_PREGEN] Failed staging prebuilt regions: {}", e.getMessage(), e);

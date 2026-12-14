@@ -27,6 +27,7 @@ import com.stardew.craft.qi.MrQiQuestInteractionService;
 import com.stardew.craft.qi.MrQiQuestRules;
 import com.stardew.craft.quest.network.ClientQuestData;
 import com.stardew.craft.secretnote.SecretNote20Service;
+import com.stardew.craft.sewer.SewerAccessManager;
 import com.stardew.craft.world.OldMasterCannoliService;
 import net.minecraft.Util;
 import net.minecraft.client.Minecraft;
@@ -165,7 +166,7 @@ public final class PortalHintRenderer {
         }
 
         // Only in Stardew Valley, Overworld (wizard tower), or Mining dimension
-        boolean inStardew = ModDimensions.STARDEW_VALLEY.equals(mc.level.dimension());
+        boolean inStardew = ModDimensions.isStardewWorld(mc.level.dimension());
         boolean inOverworld = Level.OVERWORLD.equals(mc.level.dimension());
         boolean inMine = ModMiningDimensions.STARDEW_MINING.equals(mc.level.dimension());
 
@@ -191,6 +192,7 @@ public final class PortalHintRenderer {
         ps.translate(-cam.x, -cam.y, -cam.z);
 
         for (PortalHint hint : hints) {
+            if (!hint.drawOutline) continue;
             float alpha = calcFadeAlpha(player, hint);
             if (alpha < 0.01F) continue;
             renderGlowOutline(buf, ps, cam, hint, alpha);
@@ -295,6 +297,17 @@ public final class PortalHintRenderer {
         Vec3 playerPos = player.position();
 
         findPortalBlockHints(player, playerPos, result);
+
+        // The physical hatch already marks the entrance. Its nine clickable cells share a HUD hint.
+        BlockPos cover = SewerAccessManager.TOWN_COVER;
+        Vec3 coverMin = Vec3.atBottomCenterOf(cover.north().west());
+        if (ModDimensions.STARDEW_VALLEY.equals(player.level().dimension())
+                && distSqToHintArea(playerPos, coverMin, 3, 1, 3) <= HINT_RANGE_SQ
+                && player.level().getBlockState(cover).is(ModBlocks.MANHOLE.get())) {
+            String target = SewerAccessManager.TOWN_ENTRY_TARGET;
+            result.add(new PortalHint(coverMin, true, 3, 1, 3, styleForTarget(target, true),
+                    destinationKeyForTarget(target), target, false));
+        }
 
         if (com.stardew.craft.client.ClientPlayerDataCache.hasSeenSecretNote(SecretNote20Service.NOTE_ID)
                 && !com.stardew.craft.client.ClientPlayerDataCache.hasMailFlag(SecretNote20Service.DONE_FLAG)
@@ -484,11 +497,15 @@ public final class PortalHintRenderer {
                     ? HintStyle.ENTER
                     : HintStyle.LOCKED;
         }
-        if ("sewer_enter".equals(targetId)) {
-            return com.stardew.craft.client.ClientPlayerDataCache.hasMailFlag(
+        if (com.stardew.craft.sewer.SewerAccessManager.TOWN_ENTRY_TARGET.equals(targetId)
+                || com.stardew.craft.sewer.SewerAccessManager.FOREST_ENTRY_TARGET.equals(targetId)) {
+            boolean hasKey = com.stardew.craft.client.ClientPlayerDataCache.hasMailFlag(
                     com.stardew.craft.sewer.SewerStoryFlags.HAS_RUSTY_KEY)
-                    ? HintStyle.ENTER
-                    : HintStyle.LOCKED;
+                    || com.stardew.craft.client.ClientPlayerDataCache.hasSpecialItem(
+                    com.stardew.craft.sewer.SewerStoryFlags.RUSTY_KEY_SPECIAL_ITEM);
+            boolean townUnlocked = com.stardew.craft.sewer.SewerAccessManager.TOWN_ENTRY_TARGET.equals(targetId)
+                    && com.stardew.craft.client.ClientPlayerDataCache.hasMailFlag(com.stardew.craft.sewer.SewerStoryFlags.OPENED_SEWER);
+            return hasKey || townUnlocked ? HintStyle.ENTER : HintStyle.LOCKED;
         }
         if (DesertFestivalService.EGG_SHOP_TARGET_ID.equals(targetId)) {
             return HintStyle.SHOP;
@@ -558,10 +575,12 @@ public final class PortalHintRenderer {
             case NightMarketShopService.MAGIC_BOAT_TARGET_ID -> "night_market_magic_boat";
             case NightMarketSubmarineService.ENTRANCE_TARGET_ID -> "night_market_submarine";
             case NightMarketSubmarineService.EXIT_TARGET_ID -> "night_market_submarine_exit";
-            case "sewer_enter" -> "sewer";
+            case com.stardew.craft.sewer.SewerAccessManager.TOWN_ENTRY_TARGET,
+                 com.stardew.craft.sewer.SewerAccessManager.FOREST_ENTRY_TARGET -> "sewer";
             case "mutant_bug_lair_enter", "mutant_bug_lair_exit" -> "mutant_bug_lair";
             case "witch_hut_enter", "witch_hut_exit" -> "witch_hut";
-            case "sewer_exit" -> "pelican_town";
+            case com.stardew.craft.sewer.SewerAccessManager.TOWN_EXIT_TARGET -> "pelican_town";
+            case com.stardew.craft.sewer.SewerAccessManager.FOREST_EXIT_TARGET -> "forest";
             case "greenhouse_enter", "greenhouse_exit" -> "greenhouse";
             case "farm_cave_enter", "farm_cave_exit" -> "farm_cave";
             case "lewis_basement_exit" -> "lewis_basement";
@@ -889,7 +908,12 @@ public final class PortalHintRenderer {
     }
 
     private record PortalHint(Vec3 pos, boolean isEnter, int xBlocks, int heightBlocks, int zBlocks,
-                               HintStyle hintStyle, String destinationKey, String targetId) {}
+                               HintStyle hintStyle, String destinationKey, String targetId, boolean drawOutline) {
+        PortalHint(Vec3 pos, boolean isEnter, int xBlocks, int heightBlocks, int zBlocks,
+                   HintStyle hintStyle, String destinationKey, String targetId) {
+            this(pos, isEnter, xBlocks, heightBlocks, zBlocks, hintStyle, destinationKey, targetId, true);
+        }
+    }
 
     private record PortalBounds(int minX, int minY, int minZ, int maxX, int maxY, int maxZ) {}
 }

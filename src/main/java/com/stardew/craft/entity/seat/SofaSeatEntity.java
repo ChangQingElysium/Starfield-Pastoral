@@ -2,6 +2,8 @@ package com.stardew.craft.entity.seat;
 
 import com.stardew.craft.block.utility.SofaBlock;
 import com.stardew.craft.block.decor.FixedSeatFurnitureBlock;
+import com.stardew.craft.block.decor.InteriorCellBlock;
+import com.stardew.craft.block.decor.HaleyHouseBlock;
 import com.stardew.craft.block.decor.UprightPianoBlock;
 import com.stardew.craft.block.utility.ChairBlock;
 import com.stardew.craft.block.utility.CushionBlock;
@@ -66,6 +68,8 @@ public class SofaSeatEntity extends Entity {
     private void updateSeatPosition(BlockState state) {
         Vec3 offset = state.getBlock() instanceof FixedSeatFurnitureBlock furniture ? furniture.riderOffset(state)
                 : state.getBlock() instanceof UprightPianoBlock piano ? piano.riderOffset(state) : Vec3.ZERO;
+        if (state.getBlock() instanceof HaleyHouseBlock && HaleyHouseBlock.seat(sofaPos) != null)
+            offset = HaleyHouseBlock.seat(sofaPos).offset();
         setPos(sofaPos.getX()+.5+offset.x, sofaPos.getY()+seatYOffset, sofaPos.getZ()+.5+offset.z);
     }
 
@@ -135,7 +139,9 @@ public class SofaSeatEntity extends Entity {
         BlockState state = level().getBlockState(sofaPos);
         Direction front = state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)
                 ? state.getValue(BlockStateProperties.HORIZONTAL_FACING) : Direction.NORTH;
-        if (state.getBlock() instanceof ChairBlock chair) front = chair.seatDirection(state);
+        if (state.getBlock() instanceof HaleyHouseBlock && HaleyHouseBlock.seat(sofaPos) != null)
+            front = HaleyHouseBlock.seat(sofaPos).facing();
+        else if (state.getBlock() instanceof ChairBlock chair) front = chair.seatDirection(state);
         else if (state.getBlock() instanceof DyeableChairBlock chair) front = chair.seatDirection(state);
         else if (!(state.getBlock() instanceof SofaBlock) && !(state.getBlock() instanceof UprightPianoBlock) && !(state.getBlock() instanceof FixedSeatFurnitureBlock) && !(state.getBlock() instanceof com.stardew.craft.block.decor.ParkBenchBlock)
                 && !(state.getBlock() instanceof com.stardew.craft.block.decor.DesertPrizeFurniture furniture && furniture.isChair()))
@@ -148,6 +154,14 @@ public class SofaSeatEntity extends Entity {
                     BlockPos target = sofaPos.relative(direction, radius).offset(0, height, 0);
                     if (!level().hasChunkAt(target)) continue;
                     Vec3 safe = DismountHelper.findSafeDismountLocation(passenger.getType(), level(), target, true);
+                    // The cottage rail reaches the top of its cell but occupies only the outermost pixel.
+                    // Test the actual standing box over the solid floor before considering the tabletop.
+                    if (safe == null && height == 0 && radius == 1
+                            && level().getBlockState(target).getBlock() instanceof InteriorCellBlock
+                            && level().getBlockState(target.below()).getBlock() instanceof InteriorCellBlock
+                            && level().getBlockState(target.below()).isCollisionShapeFullBlock(level(), target.below())) {
+                        safe = Vec3.atBottomCenterOf(target);
+                    }
                     if (safe != null && level().noCollision(passenger,
                             passenger.getDimensions(passenger.getPose()).makeBoundingBox(safe))) return safe;
                 }
@@ -206,7 +220,7 @@ public class SofaSeatEntity extends Entity {
     }
 
     private static boolean isSupportedSeatBlock(net.minecraft.world.level.block.Block block) {
-        return block instanceof SofaBlock || block instanceof UprightPianoBlock || block instanceof FixedSeatFurnitureBlock
+        return block instanceof HaleyHouseBlock || block instanceof SofaBlock || block instanceof UprightPianoBlock || block instanceof FixedSeatFurnitureBlock
             || block instanceof com.stardew.craft.block.decor.DesertPrizeFurniture furniture && furniture.isChair()
             || block instanceof com.stardew.craft.block.decor.ParkBenchBlock
             || block instanceof ChairBlock
