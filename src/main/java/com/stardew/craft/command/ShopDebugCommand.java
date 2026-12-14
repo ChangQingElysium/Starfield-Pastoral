@@ -27,8 +27,8 @@ public class ShopDebugCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("stardew")
-                .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("shop")
+                    .requires(source -> source.hasPermission(2))
                     .then(Commands.argument("shopId", StringArgumentType.word())
                         .suggests((ctx, builder) ->
                             SharedSuggestionProvider.suggest(ShopRegistry.allShopIds(), builder))

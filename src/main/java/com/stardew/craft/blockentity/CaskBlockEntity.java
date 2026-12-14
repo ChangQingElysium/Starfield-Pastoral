@@ -177,7 +177,7 @@ public class CaskBlockEntity extends BlockEntity implements UtilityAutomationAcc
         QualityHelper.ensureQualityModelData(output);
 
         product = output;
-        ready = quality >= QualityHelper.SILVER;
+        ready = quality >= QualityHelper.IRIDIUM;
         agingRate = (float) (rate / MachineProductionData.profile("cask").multiplier());
         daysToMature = getDaysForQuality(quality);
         lastCheckDay = getCurrentDayIndex();
@@ -241,7 +241,7 @@ public class CaskBlockEntity extends BlockEntity implements UtilityAutomationAcc
         QualityHelper.setQuality(output, quality);
         QualityHelper.ensureQualityModelData(output);
         product = output;
-        ready = quality >= QualityHelper.SILVER;
+        ready = quality >= QualityHelper.IRIDIUM;
         agingRate = (float) (rate / MachineProductionData.profile("cask").multiplier());
         daysToMature = getDaysForQuality(quality);
         lastCheckDay = getCurrentDayIndex();
@@ -334,7 +334,7 @@ public class CaskBlockEntity extends BlockEntity implements UtilityAutomationAcc
         }
 
         boolean wasReady = ready;
-        ready = quality >= QualityHelper.SILVER;
+        ready = quality >= QualityHelper.IRIDIUM;
 
         if (updated || wasReady != ready) {
             setChanged();
@@ -409,7 +409,7 @@ public class CaskBlockEntity extends BlockEntity implements UtilityAutomationAcc
         lastCheckDay = tag.contains(TAG_LAST_CHECK_DAY) ? tag.getInt(TAG_LAST_CHECK_DAY) : -1;
         if (!product.isEmpty()) {
             int quality = QualityHelper.getQuality(product);
-            ready = quality >= QualityHelper.SILVER;
+            ready = quality >= QualityHelper.IRIDIUM;
             if (quality >= QualityHelper.IRIDIUM) {
                 daysToMature = 0f;
             }

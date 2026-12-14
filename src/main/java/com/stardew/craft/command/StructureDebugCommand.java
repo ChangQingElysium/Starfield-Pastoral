@@ -46,6 +46,9 @@ public final class StructureDebugCommand {
             }));
         dispatcher.register(Commands.literal("stardew").requires(source -> source.hasPermission(2))
                 .then(Commands.literal("debug").then(Commands.literal("resort_restore").then(resort))));
+    }
+
+    public static void registerDevelopment(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("stardew")
             .requires(source -> source.hasPermission(2))
             .then(Commands.literal("debug")

@@ -259,6 +259,17 @@ public class TapperBlockEntity extends TimedProductionBlockEntity {
 				.deadline(getCurrentAbsMinute(), "tapper");
 	}
 
+    @Override
+    protected void syncToClient() {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return;
+        // The block state stays identical when the bubble changes. Send the main cell's
+        // snapshot to all watchers, even when no chunk mesh update is pending.
+        var viewers = server.getChunkSource().chunkMap.getPlayers(new net.minecraft.world.level.ChunkPos(worldPosition), false);
+        if (viewers.isEmpty()) return;
+        var update = ClientboundBlockEntityDataPacket.create(this);
+        for (var viewer : viewers) viewer.connection.send(update);
+    }
+
 	public ItemStack harvestOne() {
 		if (!isReady() || !isProductionSiteValid()) {
 			return ItemStack.EMPTY;
@@ -268,10 +279,11 @@ public class TapperBlockEntity extends TimedProductionBlockEntity {
 		readyAtAbsMinute = -1;
 		ready = false;
 		setChanged();
-		syncToClient();
 		// Mushroom production selects the next row using the harvested item.
         if (WildTrees.MUSHROOM.id().equals(treeId)) startCycleIfEmpty(treeId, out);
         else startCycleIfEmpty();
+        // A successful restart already sent the final snapshot. Dormant trees need an empty one.
+        if (product.isEmpty()) syncToClient();
 		return out;
 	}
 

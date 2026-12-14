@@ -41,8 +41,8 @@ public final class FestivalDebugCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("stardew")
-            .requires(source -> source.hasPermission(2))
             .then(Commands.literal("festival")
+                .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("apply")
                     .then(Commands.argument("id", StringArgumentType.string())
                         .suggests((context, builder) -> SharedSuggestionProvider.suggest(festivalIdSuggestions(), builder))
@@ -87,11 +87,6 @@ public final class FestivalDebugCommand {
                             .executes(FestivalDebugCommand::restoreNpcs)))
                     .then(Commands.literal("status")
                         .executes(FestivalDebugCommand::npcStatus)))
-                .then(Commands.literal("flowerdance")
-                    .then(Commands.literal("force")
-                        .executes(context -> forceFlowerDance(context, ""))
-                        .then(Commands.argument("partner", StringArgumentType.word())
-                            .executes(context -> forceFlowerDance(context, StringArgumentType.getString(context, "partner"))))))
                 .then(Commands.literal("main")
                     .then(Commands.literal("start")
                         .then(Commands.argument("id", StringArgumentType.string())
@@ -99,6 +94,17 @@ public final class FestivalDebugCommand {
                             .executes(FestivalDebugCommand::startMainEvent)))
                     .then(Commands.literal("status")
                         .executes(FestivalDebugCommand::mainEventStatus)))));
+    }
+
+    public static void registerDevelopment(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("stardew")
+            .then(Commands.literal("festival")
+                .requires(source -> source.hasPermission(2))
+                .then(Commands.literal("flowerdance")
+                    .then(Commands.literal("force")
+                        .executes(context -> forceFlowerDance(context, ""))
+                        .then(Commands.argument("partner", StringArgumentType.word())
+                            .executes(context -> forceFlowerDance(context, StringArgumentType.getString(context, "partner"))))))));
     }
 
     private static int forceFlowerDance(CommandContext<CommandSourceStack> context, String partner) {

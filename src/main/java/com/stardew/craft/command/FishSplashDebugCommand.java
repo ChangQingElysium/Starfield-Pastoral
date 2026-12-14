@@ -42,8 +42,8 @@ public final class FishSplashDebugCommand {
 
 	public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
 		LiteralArgumentBuilder<CommandSourceStack> root = Commands.literal("stardew")
-				.requires(s -> s.hasPermission(2))
 				.then(Commands.literal("splash")
+					.requires(s -> s.hasPermission(2))
 					.then(Commands.literal("here").executes(FishSplashDebugCommand::spawnHere))
 					.then(Commands.literal("list").executes(FishSplashDebugCommand::list))
 					.then(Commands.literal("clear").executes(FishSplashDebugCommand::clear))

@@ -126,8 +126,6 @@ public class StardewTeleportCommand {
                         .then(Commands.literal("festival").executes(ctx -> setWeather(ctx, "Festival"))))
                     .then(Commands.literal("tomorrow")
                         .executes(StardewTeleportCommand::getTomorrowWeather))
-                    .then(Commands.literal("test")
-                        .executes(StardewTeleportCommand::testWeatherProbability))
                     .then(Commands.literal("fixvanilla")
                         .executes(StardewTeleportCommand::fixVanillaWeather)))
         );
@@ -657,6 +655,12 @@ public class StardewTeleportCommand {
         return 1;
     }
     
+    public static void registerDevelopment(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("stardew")
+                .then(Commands.literal("weather").requires(source -> source.hasPermission(2))
+                        .then(Commands.literal("test").executes(StardewTeleportCommand::testWeatherProbability))));
+    }
+
     @SuppressWarnings("null")
     private static int testWeatherProbability(CommandContext<CommandSourceStack> context) {
         ServerLevel level = context.getSource().getLevel();

@@ -39,7 +39,7 @@ final class BuildingGround {
         data.rememberGround(record.id(), ground);
     }
 
-    static Map<BlockPos, BlockState> originalSoil(ServerLevel level, FarmInstance farm, Set<BlockPos> positions) {
+    private static Map<BlockPos, BlockState> originalSoil(ServerLevel level, FarmInstance farm, Set<BlockPos> positions) {
         if (farm == null || !farm.isInitialized() || level.dimension() != ModDimensions.STARDEW_VALLEY) return Map.of();
         var states = StructureLoader.readSchematicCells(level, farm.getFarmLayout().schematic(), farm.getOrigin(), positions);
         return states.entrySet().stream()

@@ -335,17 +335,19 @@ public final class CinemaInvitations {
             if (row.getInt("Portal") != venue.portal) continue;
             present.add(host.getUUID());
             String id = row.getString("Npc");
+            String snack = !row.getBoolean("Eaten") && row.contains("Snack") && CinemaScreenings.snackServed(host, venue)
+                    ? row.getString("Snack") : "";
             var existing = shown.get(host.getUUID());
             if (existing != null && existing.isAlive() && existing.farm.equals(farm)
                     && existing.venue == venue && existing.getNpcId().equals(id)) {
                 existing.follow(host);
-                existing.carry(row.getBoolean("Eaten") ? "" : row.getString("Snack"));
+                existing.carry(snack);
                 continue;
             }
             if (existing != null) existing.discard();
             var actor = new Guest(viewer, farm, venue, id, row.getInt("Slot"));
             actor.follow(host);
-            actor.carry(row.getBoolean("Eaten") ? "" : row.getString("Snack"));
+            actor.carry(snack);
             if (viewer.serverLevel().addFreshEntity(actor)) shown.put(host.getUUID(), actor);
         }
         shown.entrySet().removeIf(entry -> {

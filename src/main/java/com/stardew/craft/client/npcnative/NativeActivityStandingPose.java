@@ -12,6 +12,22 @@ public final class NativeActivityStandingPose {
         return exiting ? eased : 1 - eased;
     }
 
+    /** SamHouse's south-facing sink_4 has a 9 x 9 opening half a pixel off centre.
+     * Keep the water fixed to the basin while the actor blends on and off the step. */
+    public static void alignDishwater(NativeNpcPose pose, double weight, double x, double y, double z) {
+        if (!pose.hasBone("rinse_surface")) return;
+        // Authored water spans x [-5.9, 5.9], z [-20.7, -11] around a pivot at (0,20,-14).
+        double depth = 9 * weight / 9.7;
+        pose.setScale("rinse_surface", 9 * weight / 11.8, weight, depth);
+        pose.addPosition("rinse_surface", x + .5, y - 20 + .44 * weight, z + .5 + 14 + 1.85 * depth);
+
+        // The old nine-pixel stool placed the plate and both splash tracks above the new tap.
+        pose.setScale("wash_step", weight, weight * 4 / 9, weight);
+        pose.addPosition("body_support", 0, -5 * weight, 0);
+        pose.addPosition("rinse_left", 0, -5, 0);
+        pose.addPosition("rinse_right", 0, -5, 0);
+    }
+
     /** Carry the authored approach arc from the actual bedside to its original resting pose. */
     static void alignBedside(NativeNpcPose pose, NativeNpcModel model, NativeNpcModel.Clip clip,
                              double time, boolean exiting, double x, double y, double z, float yaw) {

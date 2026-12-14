@@ -27,8 +27,8 @@ public final class FriendshipDoorCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("stardew")
-            .requires(source -> source.hasPermission(2))
             .then(Commands.literal("friendship_door")
+                .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("give")
                     .then(Commands.argument("targets", EntityArgument.players())
                         .then(Commands.argument("binding", StringArgumentType.greedyString())
