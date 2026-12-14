@@ -91,6 +91,12 @@ public final class PortAutomationExtensionGameTests {
                 .filter(cell -> helper.getLevel().getBlockState(cell).is(block)).map(BlockPos::immutable).toList();
     }
 
+    // PORT(1.20.1): the 0.7.1 keg fits one cell; only machines that still own an extension bridge one.
+    private static List<Block> twoCellAutomationBlocks() {
+        return java.util.Arrays.stream(UtilityAutomationCapabilities.multiblockAutomationBlocks())
+                .filter(block -> block != ModBlocks.KEG.get()).toList();
+    }
+
     private static List<Direction> sides() {
         List<Direction> sides = new ArrayList<>(List.of(Direction.values()));
         sides.add(null); // Forge's unsided third-party queries must also forward correctly.
@@ -180,7 +186,7 @@ public final class PortAutomationExtensionGameTests {
             helper.assertTrue(java.util.Arrays.asList(UtilityAutomationCapabilities.multiblockAutomationBlocks())
                     .contains(GingerIslandBlocks.get("ginger_ostrich_incubator_empty")),
                     "Registered machine coverage must not omit the ostrich incubator");
-            for (Block block : UtilityAutomationCapabilities.multiblockAutomationBlocks()) {
+            for (Block block : twoCellAutomationBlocks()) {
                 for (Direction facing : Direction.Plane.HORIZONTAL) {
                     List<BlockPos> cells = place(helper, player, block, origin, facing);
                     String label = block + " " + facing;
@@ -266,6 +272,11 @@ public final class PortAutomationExtensionGameTests {
         for (Direction facing : Direction.Plane.HORIZONTAL) {
             for (boolean extensionTarget : new boolean[]{false, true}) {
                 List<BlockPos> cells = place(helper, player, ModBlocks.KEG.get(), origin, facing);
+                if (extensionTarget && cells.size() == 1) {
+                    // PORT(1.20.1): the 0.7.1 keg fits one cell, so only its main cell is a hopper target.
+                    level.removeBlock(origin, false);
+                    continue;
+                }
                 BlockPos target = extensionTarget ? cells.stream().filter(cell -> !cell.equals(origin)).findFirst().orElseThrow() : origin;
                 helper.assertTrue(target.getY() == origin.getY(), "Keg extension must leave room for a real output hopper");
                 KegBlockEntity owner = (KegBlockEntity) level.getBlockEntity(origin);
@@ -304,7 +315,7 @@ public final class PortAutomationExtensionGameTests {
         var level = helper.getLevel();
         BlockPos origin = helper.absolutePos(new BlockPos(8, 1, 8));
         try (HomeFixture fixture = prepareOstrichHome(helper, player, origin)) {
-            for (Block block : UtilityAutomationCapabilities.multiblockAutomationBlocks()) {
+            for (Block block : twoCellAutomationBlocks()) {
                 List<BlockPos> cells = place(helper, player, block, origin, Direction.NORTH);
                 BlockPos extension = cells.stream().filter(cell -> !cell.equals(origin)).findFirst().orElseThrow();
                 BlockState extensionState = level.getBlockState(extension);

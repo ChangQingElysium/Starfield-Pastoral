@@ -155,6 +155,12 @@ def walk_loot(o):
     if isinstance(o, dict):
         if o.get("condition") == "minecraft:match_tool" and isinstance(o.get("predicate"), dict):
             convert_item_predicate(o["predicate"])
+        if o.get("function") == "minecraft:copy_custom_data":
+            # 1.21 custom_data is the 1.20.1 item tag root, so the same ops
+            # copy the block entity keys with copy_nbt.
+            if o.get("source") != "block_entity" or not isinstance(o.get("ops"), list):
+                raise SystemExit("unsupported copy_custom_data source needs manual conversion")
+            o["function"] = "minecraft:copy_nbt"
         if o.get("function") == "minecraft:set_components":
             components = o.get("components")
             if not isinstance(components, dict) or set(components) != {"minecraft:block_state"}:

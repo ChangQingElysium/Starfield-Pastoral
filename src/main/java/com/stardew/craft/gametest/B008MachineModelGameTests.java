@@ -112,7 +112,10 @@ public final class B008MachineModelGameTests {
                 h.assertTrue(level.getBlockEntity(origin)!=null,"Missing production entity");
                 BlockPos target = singleCell ? origin : origin.above();
                 if (!singleCell) {
-                    h.assertTrue(cells.contains(target) && level.getBlockEntity(target)==null,"Missing upper part or duplicate BE");
+                    // PORT(1.20.1): a Forge-only capability bridge is not a second production/inventory entity.
+                    h.assertTrue(cells.contains(target) && level.getBlockEntity(target) instanceof com.stardew.craft.port.PortMachineExtensions.ExtensionBlockEntity
+                        && !(level.getBlockEntity(target) instanceof com.stardew.craft.blockentity.UtilityAutomationAccess),
+                        "Missing upper part or extension must only bridge the unique owner inventory");
                     h.assertTrue(com.stardew.craft.port.PortCapabilities.getCapability(level, Capabilities.ItemHandler.BLOCK,target,Direction.UP)!=null,"Extension automation lost owner");
                 }
                 for(BlockPos cell:cells) {
