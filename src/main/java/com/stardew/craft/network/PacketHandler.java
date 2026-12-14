@@ -92,7 +92,7 @@ public class PacketHandler {
         // Adds per-player daily-info and Robin construction snapshots for HUD addons.
         // Fishing now carries use identities and complete catch stacks plus their world origins.
         // Pet selection now carries namespaced breed IDs and validates the addon catalog before login.
-        final PayloadRegistrar registrar = event.registrar("41");
+        final PayloadRegistrar registrar = event.registrar("42");
         com.stardew.craft.minigame.rail.RailArcade.register(registrar);
 
         registrar.configurationToClient(com.stardew.craft.pet.PetCatalogHandshake.Offer.TYPE, com.stardew.craft.pet.PetCatalogHandshake.Offer.CODEC, com.stardew.craft.pet.PetCatalogHandshake.Offer::handle);

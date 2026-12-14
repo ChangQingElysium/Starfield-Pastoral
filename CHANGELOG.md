@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.7.1
+
+- 武器特效继续重做：矮人匕首、生锈的剑、钢制轻剑、木剑、海盗剑、银刀、弯刀、铁刃、彩虹猫之刃、骨剑、阔剑、昆虫头、钢刀、矮人剑、铁制短剑、疾风利剑、飞贼之胫、暗影匕首等武器的挥砍、刀光、命中和技能表现重新制作，加入 3D 碎屑和光效。重做尚未全部完成，后续版本继续。
+- Weapon effects rework continues: swings, trails, hits and skills redone for the Dwarf Dagger, Rusty Sword, Steel Smallsword, Wooden Blade, Pirate's Sword, Silver Saber, Cutlass, Iron Edge, Meowmere, Bone Sword, Claymore, Insect Head, Steel Falchion, Dwarf Sword, Iron Dirk, Wind Spire, Burglar's Shank, Shadow Dagger and others, with 3D debris and light. The rework is not finished yet and continues in later versions.
+- 莉亚小屋和海莉与艾米丽家的室内按原版重新装修。
+- Leah's Cottage and Haley and Emily's house have been refurnished after the original interiors.
+- 新增和调整了野外小动物、季节装饰与若干互动物件。
+- Added and adjusted wildlife, seasonal decorations and several interactive objects.
+- 修复了大量问题。
+- Fixed many bugs.
+- 网络协议版本更新，0.7.1 客户端和服务端需要配套使用。
+- The network protocol changed: 0.7.1 clients and servers must match.
+
 ## 0.7.0fix4
 
 - 武器技能特效大幅重做：银河剑、银河匕首、无尽之刃、无尽匕首、熔岩武士刀、龙牙短刀、雪人牙、股骨和雕刻刀等武器的挥砍、刀光、命中和技能表现重新制作。被冻住的生物保留原本的外观，只罩上一层冰蓝色。
