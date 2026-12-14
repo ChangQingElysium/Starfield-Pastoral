@@ -5,6 +5,7 @@ import com.stardew.craft.block.crop.StardewCropBlock;
 import com.stardew.craft.farming.SeasonLocationRules;
 import com.stardew.craft.greenhouse.GreenhouseManager;
 import com.stardew.craft.item.MixedSeedsItem;
+import com.stardew.craft.item.ModItems;
 import com.stardew.craft.item.WildSeedsItem;
 import com.stardew.craft.manager.CropGrowthManager;
 import com.stardew.craft.mining.StructureLoader;
@@ -33,6 +34,147 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @PrefixGameTestTemplate(false)
 public final class GreenhousePlantingGameTests {
     private GreenhousePlantingGameTests() {}
+
+    @GameTest(templateNamespace = "stardewcraft_greenhouse_planting", template = "construction_site")
+    public static void pickaxeResetsOnlyEmptyGreenhouseBedsForRefertilizing(GameTestHelper h) {
+        var level = java.util.Objects.requireNonNull(h.getLevel().getServer().getLevel(
+                com.stardew.craft.core.ModDimensions.STARDEW_VALLEY));
+        var farms = com.stardew.craft.farm.FarmInstanceRegistry.get(level.getServer());
+        var owner = java.util.UUID.randomUUID();
+        farms.createFarm(owner, "BedOwner", "BedOwner", com.stardew.craft.farm.FarmType.STANDARD).markInitialized();
+        var allocator = com.stardew.craft.interior.PlayerInteriorAllocator.get(level);
+        var farmer = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(owner, "BedOwner"));
+        var visitor = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), "BedVisitor"));
+        var fertilizer = com.stardew.craft.manager.FertilizerManager.get(level);
+        var bed = allocator.ensureGreenhouseLoaded(level, owner).offset(8, 0, 8);
+        try {
+            farmer.setPos(Vec3.atBottomCenterOf(bed.south().above()));
+            visitor.setPos(farmer.position());
+            var wet = ModBlocks.FARMLAND.get().defaultBlockState().setValue(BlockStateProperties.MOISTURE, 7);
+            h.assertTrue(level.setBlockAndUpdate(bed, wet), "Greenhouse bed not tillable");
+            farmer.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.QUALITY_RETAINING_SOIL.get()));
+            h.assertTrue(ModItems.QUALITY_RETAINING_SOIL.get().useOn(context(farmer, bed)).consumesAction(),
+                    "First fertilizer rejected");
+            strikeBed(visitor, bed, ModItems.IRIDIUM_PICKAXE.get());
+            strikeBed(farmer, bed, net.minecraft.world.item.Items.IRON_SHOVEL);
+            h.assertTrue(level.getBlockState(bed).equals(wet) && fertilizer.getWaterRetention(level, bed) == 0.66f,
+                    "Visitor or shovel removed the cultivated bed");
+            level.setBlockAndUpdate(bed.above(), ModBlocks.PARSNIP_CROP.get().defaultBlockState());
+            strikeBed(farmer, bed, ModItems.PICKAXE.get());
+            h.assertTrue(level.getBlockState(bed.above()).is(ModBlocks.PARSNIP_CROP.get())
+                    && level.getBlockState(bed).equals(wet) && fertilizer.hasFertilizer(level, bed),
+                    "Pickaxe removed the soil underneath a crop");
+            level.removeBlock(bed.above(), false);
+            strikeBed(farmer, bed, ModItems.PICKAXE.get());
+            h.assertTrue(level.getBlockState(bed).is(ModBlocks.DIRT.get()) && !fertilizer.hasFertilizer(level, bed),
+                    "Pickaxe did not clear the old fertilizer and restore dirt");
+            h.assertTrue(!farmer.gameMode.destroyBlock(bed) && level.getBlockState(bed).is(ModBlocks.DIRT.get()),
+                    "Bed became breakable after resetting soil");
+            farmer.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.HOE.get()));
+            h.assertTrue(ModItems.HOE.get().useOn(context(farmer, bed)).consumesAction()
+                    && level.getBlockState(bed).is(ModBlocks.FARMLAND.get())
+                    && level.getBlockState(bed).getValue(BlockStateProperties.MOISTURE) == 0, "Could not re-till the bed");
+            farmer.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(ModItems.DELUXE_RETAINING_SOIL.get()));
+            h.assertTrue(ModItems.DELUXE_RETAINING_SOIL.get().useOn(context(farmer, bed)).consumesAction()
+                    && fertilizer.getWaterRetention(level, bed) == 1f, "Could not switch to deluxe retaining soil");
+        } finally {
+            fertilizer.removeFertilizer(level, bed);
+            CropGrowthManager.get(level).removeCrop(level, bed.above());
+            allocator.removeDebugOwner(level, owner);
+            farms.deleteFarm(owner);
+        }
+        h.succeed();
+    }
+
+    private static void strikeBed(net.minecraft.server.level.ServerPlayer player, BlockPos bed, net.minecraft.world.item.Item tool) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(tool));
+        player.gameMode.handleBlockBreakAction(bed,
+                net.minecraft.network.protocol.game.ServerboundPlayerActionPacket.Action.START_DESTROY_BLOCK,
+                Direction.UP, player.level().getMaxBuildHeight(), 0);
+    }
+
+    @GameTest(templateNamespace = "stardewcraft_greenhouse_planting", template = "construction_site", timeoutTicks = 600)
+    public static void qualityRetainingSoilSurvivesGreenhouseNights(GameTestHelper h) throws Exception {
+        var level = java.util.Objects.requireNonNull(h.getLevel().getServer().getLevel(
+                com.stardew.craft.core.ModDimensions.STARDEW_VALLEY));
+        var farms = com.stardew.craft.farm.FarmInstanceRegistry.get(level.getServer());
+        var owner = java.util.UUID.randomUUID();
+        var farm = farms.createFarm(owner, "GreenSoil", "GreenSoil", com.stardew.craft.farm.FarmType.STANDARD);
+        farm.markInitialized();
+        var allocator = com.stardew.craft.interior.PlayerInteriorAllocator.get(level);
+        var player = FakePlayerFactory.get(level, new com.mojang.authlib.GameProfile(owner, "GreenSoil"));
+        var clock = com.stardew.craft.time.StardewTimeManager.get();
+        int initial = clock.getCurrentDay();
+        var fertilizer = com.stardew.craft.manager.FertilizerManager.get(level);
+        var growth = CropGrowthManager.get(level);
+        // 16 quality plots, then watered deluxe, dry deluxe and watered unfertilized controls.
+        var beds = new ArrayList<BlockPos>();
+        try {
+            var origin = allocator.ensureGreenhouseLoaded(level, owner);
+            var cache = com.stardew.craft.greenhouse.GreenhouseInteriorCache.get();
+            for (int z = 0; z < 20; z++) for (int x = 0; x < 19; x++) {
+                if (cache.isPlantingBed(x, z) && beds.size() < 19) beds.add(origin.offset(x, 0, z));
+            }
+            h.assertTrue(beds.size() == 19, "Missing greenhouse beds");
+            for (int i = 0; i < beds.size(); i++) {
+                var soil = beds.get(i);
+                level.setBlock(soil, ModBlocks.FARMLAND.get().defaultBlockState(), 18);
+                var crop = ModBlocks.TOMATO_CROP.get().defaultBlockState();
+                if (i % 2 == 0) level.setBlock(soil.above(), crop, 18);
+                if (i == 18) continue;
+                var item = i < 16 ? com.stardew.craft.item.ModItems.QUALITY_RETAINING_SOIL.get()
+                        : com.stardew.craft.item.ModItems.DELUXE_RETAINING_SOIL.get();
+                player.setItemInHand(InteractionHand.MAIN_HAND, new ItemStack(item));
+                player.setPos(Vec3.atBottomCenterOf(soil.above().south()));
+                var target = i % 2 == 0 ? soil.above() : soil;
+                var hit = new BlockHitResult(Vec3.atCenterOf(target), Direction.UP, target, false);
+                h.assertTrue(player.gameMode.useItemOn(player, level, player.getMainHandItem(), InteractionHand.MAIN_HAND, hit).consumesAction()
+                        && player.getMainHandItem().isEmpty(), "Could not apply retaining soil at " + soil);
+                if (i % 2 != 0) level.setBlock(soil.above(), crop, 18);
+                if (i == 0) {
+                    var other = new ItemStack(com.stardew.craft.item.ModItems.DELUXE_RETAINING_SOIL.get());
+                    player.setItemInHand(InteractionHand.MAIN_HAND, other);
+                    player.gameMode.useItemOn(player, level, other, InteractionHand.MAIN_HAND, hit);
+                    h.assertTrue(other.getCount() == 1 && fertilizer.getWaterRetention(level, soil) == 0.66f,
+                            "Second fertilizer replaced the first one or consumed an item");
+                }
+            }
+            var water = com.stardew.craft.item.tool.WateringCanItem.class.getDeclaredMethod(
+                    "waterTile", net.minecraft.world.level.Level.class, BlockPos.class);
+            water.setAccessible(true);
+            int retained = 0;
+            for (int day = 1; day <= 22; day++) {
+                clock.setCurrentDay(day);
+                for (int i = 0; i < beds.size(); i++) {
+                    if (i != 17) water.invoke(com.stardew.craft.item.ModItems.WATERING_CAN.get(), level, beds.get(i));
+                }
+                fertilizer.cleanupInvalidEntries(level.getServer());
+                growth.growDaily(level);
+                allocator.ensureGreenhouseLoaded(level, owner);
+                for (int i = 0; i < beds.size(); i++) {
+                    var soil = beds.get(i);
+                    var state = level.getBlockState(soil);
+                    state.randomTick(level, soil, level.random);
+                    boolean wet = level.getBlockState(soil).getValue(BlockStateProperties.MOISTURE) > 0;
+                    if (i < 16) {
+                        h.assertTrue(fertilizer.getWaterRetention(level, soil) == 0.66f, "Fertilizer lost on day " + day);
+                        if (wet) retained++;
+                    } else h.assertTrue(wet == (i == 16), "Unexpected moisture at control " + i + " on day " + day);
+                }
+            }
+            com.stardew.craft.StardewCraft.LOGGER.info("[GH-RETENTION] {} of 352 stayed wet", retained);
+            h.assertTrue(retained > 0 && retained < 352, "Unexpected retention " + retained + "/352");
+        } finally {
+            clock.setCurrentDay(initial);
+            for (var soil : beds) {
+                fertilizer.removeFertilizer(level, soil);
+                growth.removeCrop(level, soil.above());
+            }
+            allocator.removeDebugOwner(level, owner);
+            farms.deleteFarm(owner);
+        }
+        h.succeed();
+    }
 
     @GameTest(templateNamespace = "stardewcraft_greenhouse_planting", template = "construction_site")
     public static void rainWatersOutdoorSoilButNotGreenhouseBeds(GameTestHelper h) {

@@ -41,6 +41,50 @@ import net.neoforged.neoforge.gametest.PrefixGameTestTemplate;
 @GameTestHolder("stardewcraft_island_instances")
 @PrefixGameTestTemplate(false)
 public final class IslandInstanceGameTests {
+    @GameTest(templateNamespace = "stardewcraft_island_instances", template = "empty", timeoutTicks = 600)
+    public static void slingshotHitsOnlyVisitedPalm(GameTestHelper test) {
+        var server = test.getLevel().getServer();
+        var level = java.util.Objects.requireNonNull(server.getLevel(IslandInstanceSlots.DIMENSION));
+        var sites = IslandInstanceSlots.get(server);
+        var farms = FarmInstanceRegistry.get(server);
+        var owner = UUID.randomUUID();
+        var farm = farms.createFarm(owner, "NutOwner", "Palm test", FarmType.STANDARD).getInstanceId();
+        var other = NorthPalmWalnut.NUT.offset(sites.reserve(UUID.randomUUID()));
+        var nut = NorthPalmWalnut.NUT.offset(sites.reserve(farm));
+        var data = GoldenWalnutData.get(server, farm);
+        var target = GingerIslandBlocks.get("ginger_slingshot_walnut_target").defaultBlockState()
+                .setValue(com.stardew.craft.block.decor.MapDecorStaticBlock.FACING, Direction.SOUTH);
+        var shooter = new FakePlayer(level, new GameProfile(owner, "NutOwner"));
+        level.getChunkSource().addRegionTicket(TicketType.POST_TELEPORT, new ChunkPos(nut), 2, shooter.getId());
+        test.runAfterDelay(5, () -> {
+            try {
+                test.assertTrue(level.getBlockState(other) == target && level.getBlockState(nut) == target,
+                        "Island generator omitted the slingshot target");
+                data.discover(1);
+                test.assertTrue(data.beginFirstParrot(0) && data.finishFirstParrot(60), "North gate still locked");
+                var from = Vec3.atCenterOf(nut).add(0, -7, 1);
+                shooter.setPos(from.add(0, -shooter.getEyeHeight(), 0));
+                var shot = new com.stardew.craft.entity.projectile.SlingshotProjectile(level, shooter,
+                        new ItemStack(ModItems.SLINGSHOT.get()), new ItemStack(Items.STONE), 10);
+                shot.setDeltaMovement(Vec3.atCenterOf(nut).subtract(shot.position()).normalize().scale(60 / 64d));
+                test.assertTrue(level.addFreshEntity(shot), "Shot rejected before launch");
+                for (int i = 0; i < 14 && !shot.isRemoved(); i++) level.tickNonPassenger(shot);
+                test.assertTrue(data.isCollected("TreeNutShot") && level.isEmptyBlock(nut),
+                        "Upward shot missed the farm's palm at " + nut + ", ended at " + shot.position());
+                test.assertTrue(level.getBlockState(other) == target, "Another farm lost its walnut");
+                var drops = level.getEntitiesOfClass(net.minecraft.world.entity.item.ItemEntity.class, new AABB(nut).inflate(2),
+                        item -> item.getItem().is(ModItems.GOLDEN_WALNUT.get()));
+                test.assertTrue(drops.size() == 1 && WalnutDebris.owner(drops.getFirst().getItem()).filter(farm::equals).isPresent(),
+                        "Expected one owned walnut, found " + drops);
+                drops.getFirst().discard();
+            } finally {
+                level.setBlock(nut, target, 18);
+                farms.deleteFarm(owner);
+            }
+            test.succeed();
+        });
+    }
+
     /** Exercise the same incremental installation and summit landing used by a visitor approaching the stairs. */
     @GameTest(templateNamespace = "stardewcraft_island_instances", template = "empty", timeoutTicks = 7200)
     public static void twoFarmVolcanoFloorsAndSummit(GameTestHelper test) {

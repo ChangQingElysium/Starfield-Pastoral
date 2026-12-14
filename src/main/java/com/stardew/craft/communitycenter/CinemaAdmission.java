@@ -156,9 +156,34 @@ public enum CinemaAdmission {
         return state;
     }
 
-    // Upgrade the four empty cells of an already-generated lobby as one pair.
-    private void installLobbyExit(ServerLevel level) {
+    // The portal is two blocks tall. Continue the two wall courses behind its lintel,
+    // including in previously generated foyers where the door pair already exists.
+    private static void finishLobbyExit(ServerLevel level, BlockPos base) {
+        for (int y = 2; y <= 3; y++) {
+            var left = base.offset(0, y, 1);
+            var panel = level.getBlockState(left.west());
+            if (!panel.is(ModBlocks.CINEMA_FOYER_WAINSCOT.get()) || panel != level.getBlockState(left.east(2))) continue;
+            for (var pos : java.util.List.of(left, left.east())) {
+                if (level.isEmptyBlock(pos)) level.setBlock(pos, panel, 2);
+            }
+        }
+    }
+
+    void finishLobby(ServerLevel level) {
         var base = lobbyDoor();
+        finishLobbyExit(level, base);
+        if (serviceLayout(level)) {
+            // Only repair the relocated counter's unoccupied half, preserving the route and facing.
+            var main = origin.offset(6, 2, 1);
+            var fountain = level.getBlockState(main);
+            if (fountain.is(ModBlocks.CINEMA_SODA_FOUNTAIN.get())
+                    && fountain.getValue(MapDecorStaticBlock.PART) == MapDecorStaticBlock.Part.MAIN
+                    && fountain.getValue(MapDecorStaticBlock.FACING) == Direction.SOUTH
+                    && level.isEmptyBlock(main.west())) {
+                level.setBlock(main.west(), fountain.setValue(MapDecorStaticBlock.PART, MapDecorStaticBlock.Part.EXTENSION), 2);
+            }
+        }
+        // Only install the double door when all four cells are free.
         for (var pos : BlockPos.betweenClosed(base, base.offset(1,1,0)))
             if (!level.isEmptyBlock(pos)) return;
         for (int x = 0; x < 2; x++) {
@@ -662,7 +687,7 @@ public enum CinemaAdmission {
         String message = refusal(player);
         if (message != null) { ObjectDialogueService.show(player, message); return true; }
         if (!prepare(player.serverLevel())) { ObjectDialogueService.show(player,"stardewcraft.cinema.unavailable"); return true; }
-        installLobbyExit(player.serverLevel());
+        finishLobby(player.serverLevel());
         int film = com.stardew.craft.communitycenter.block.CinemaPosterBlock.movie(player, false);
         if (CinemaReel.load(player.server, film).isEmpty()) {
             player.displayClientMessage(net.minecraft.network.chat.Component.translatable("stardewcraft.cinema.show.unavailable"), true);

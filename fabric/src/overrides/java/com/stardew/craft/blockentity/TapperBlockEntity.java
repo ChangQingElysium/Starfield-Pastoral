@@ -1,4 +1,4 @@
-// Upstream-SHA256: c37967909d43e9b28d2b55c23c645083e024f853e25ff6f272855ec92e791b45
+// Upstream-SHA256: 49c0a23407b3435eef787010042035e84c067d5af2edce99aca97c3b372a5c94
 package com.stardew.craft.blockentity;
 
 
@@ -283,6 +283,17 @@ public class TapperBlockEntity extends TimedProductionBlockEntity
 				.deadline(getCurrentAbsMinute(), "tapper");
 	}
 
+    @Override
+    protected void syncToClient() {
+        if (!(level instanceof net.minecraft.server.level.ServerLevel server)) return;
+        // The block state stays identical when the bubble changes. Send the main cell's
+        // snapshot to all watchers, even when no chunk mesh update is pending.
+        var viewers = net.fabricmc.fabric.api.networking.v1.PlayerLookup.tracking(server, worldPosition);
+        if (viewers.isEmpty()) return;
+        var update = ClientboundBlockEntityDataPacket.create(this);
+        for (var viewer : viewers) viewer.connection.send(update);
+    }
+
 	public ItemStack harvestOne() {
 		if (!isReady() || !isProductionSiteValid()) {
 			return ItemStack.EMPTY;
@@ -292,10 +303,11 @@ public class TapperBlockEntity extends TimedProductionBlockEntity
 		readyAtAbsMinute = -1;
 		ready = false;
 		setChanged();
-		syncToClient();
 		// Mushroom production selects the next row using the harvested item.
         if (WildTrees.MUSHROOM.id().equals(treeId)) startCycleIfEmpty(treeId, out);
         else startCycleIfEmpty();
+        // A successful restart already sent the final snapshot. Dormant trees need an empty one.
+        if (product.isEmpty()) syncToClient();
 		return out;
 	}
 

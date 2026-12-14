@@ -36,8 +36,8 @@ public final class ActorCommand {
 
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(Commands.literal("stardew")
-            .requires(source -> source.hasPermission(2))
             .then(Commands.literal("actor")
+                .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("spawn")
                     .then(Commands.argument("npcId", StringArgumentType.word())
                         .suggests((context, builder) -> SharedSuggestionProvider.suggest(actorIds(), builder))

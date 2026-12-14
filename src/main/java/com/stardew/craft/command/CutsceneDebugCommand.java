@@ -46,8 +46,8 @@ public final class CutsceneDebugCommand {
     public static void register(CommandDispatcher<CommandSourceStack> dispatcher) {
         dispatcher.register(
             Commands.literal("stardew")
-                .requires(source -> source.hasPermission(2))
                 .then(Commands.literal("event")
+                    .requires(source -> source.hasPermission(2))
                     .then(Commands.literal("play")
                         .then(Commands.argument("eventId", StringArgumentType.word())
                             .suggests(CutsceneDebugCommand::suggestEventIds)
@@ -60,6 +60,14 @@ public final class CutsceneDebugCommand {
                     .then(Commands.literal("reset")
                         .executes(CutsceneDebugCommand::resetSeen)
                     )
+                )
+        );
+    }
+
+    public static void registerDevelopment(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(Commands.literal("stardew")
+                .then(Commands.literal("event")
+                    .requires(source -> source.hasPermission(2))
                     .then(Commands.literal("debug")
                         .then(Commands.literal("21")
                             .executes(CutsceneDebugCommand::debugSecretNote21)

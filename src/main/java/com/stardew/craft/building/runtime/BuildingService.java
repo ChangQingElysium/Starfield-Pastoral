@@ -91,7 +91,7 @@ public final class BuildingService {
         return farm != null && farm.getInstanceId().equals(record.farmId()) && canManage(actor, farm);
     }
 
-    static boolean canManage(UUID actor, FarmInstance farm) {
+    private static boolean canManage(UUID actor, FarmInstance farm) {
         return farm.isFarmer(actor)
                 || FarmPermissionManager.get().canModify(farm.getOwnerUUID(), actor);
     }

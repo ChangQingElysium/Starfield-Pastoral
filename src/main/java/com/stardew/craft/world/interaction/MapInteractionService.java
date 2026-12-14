@@ -72,12 +72,6 @@ public final class MapInteractionService {
                     player.serverLevel(), hit.getBlockPos())) {
                 continue;
             }
-            // The darkroom's map text only describes the locked state. Let the actual
-            // door handle the ten-heart check and persist the unlock on a successful use.
-            if (definition.id().getPath().equals("haley_house_1")
-                    && player.serverLevel().getBlockState(hit.getBlockPos()).getBlock()
-                    instanceof com.stardew.craft.block.utility.FriendshipDoorBlock door
-                    && door.canOpen(player, hit.getBlockPos())) continue;
             InteractionResult result = executeDefinition(
                     definition, base.withDefinition(definition.id()));
             if (result != InteractionResult.PASS) {
