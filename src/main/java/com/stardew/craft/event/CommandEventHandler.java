@@ -1,5 +1,6 @@
 package com.stardew.craft.event;
 
+import com.mojang.brigadier.CommandDispatcher;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.command.CommunityCenterCommand;
 import com.stardew.craft.command.CombatExplainCommand;
@@ -27,7 +28,9 @@ import com.stardew.craft.command.PointPlanDebugCommand;
 import com.stardew.craft.command.RouteEditorDebugCommand;
 import com.stardew.craft.command.ShopDebugCommand;
 import com.stardew.craft.command.StructureDebugCommand;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.loading.FMLLoader;
 import com.stardew.craft.port.net.neoforged.fml.common.EventBusSubscriber;
 import net.minecraftforge.event.RegisterCommandsEvent;
 
@@ -39,40 +42,52 @@ public class CommandEventHandler {
     
     @SubscribeEvent
     public static void onRegisterCommands(RegisterCommandsEvent event) {
-        StardewTeleportCommand.register(event.getDispatcher());
-        StardewTimeCommand.register(event.getDispatcher());
-        StardewPayCommand.register(event.getDispatcher());
-        PlayerDataCommand.register(event.getDispatcher());
-        QuestDebugCommand.register(event.getDispatcher());
-        SecretNoteDebugCommand.register(event.getDispatcher());
-        ActorCommand.register(event.getDispatcher());
-        DecorationDebugCommand.register(event.getDispatcher());
-        ExtensionDebugCommand.register(event.getDispatcher());
-        StateMaintenanceCommand.register(event.getDispatcher());
-        com.stardew.craft.command.ProgressCommand.register(event.getDispatcher());
-        NpcDebugCommand.register(event.getDispatcher());
-        ShopDebugCommand.register(event.getDispatcher());
-        MonsterSummonCommand.register(event.getDispatcher());
-        MailDebugCommand.register(event.getDispatcher());
-        CommunityCenterCommand.register(event.getDispatcher());
-        CombatExplainCommand.register(event.getDispatcher());
-        FarmAdminCommand.register(event.getDispatcher());
-        com.stardew.craft.npc.runtime.MarriageHomeCommand.register(event.getDispatcher());
-        FarmDebugCommand.register(event.getDispatcher());
-        FestivalDebugCommand.register(event.getDispatcher());
-        FriendshipDoorCommand.register(event.getDispatcher());
-        RouteEditorDebugCommand.register(event.getDispatcher());
-        PointPlanDebugCommand.register(event.getDispatcher());
-        com.stardew.craft.command.FarmCaveCommand.register(event.getDispatcher());
-        StructureDebugCommand.register(event.getDispatcher());
-        GroundVariantDebugCommand.register(event.getDispatcher());
-        PerformanceCommand.register(event.getDispatcher());
-        JoinAnnouncementCommand.register(event.getDispatcher());
-        com.stardew.craft.command.CutsceneDebugCommand.register(event.getDispatcher());
-        com.stardew.craft.command.CameraDebugCommand.register(event.getDispatcher());
-        com.stardew.craft.command.FishSplashDebugCommand.register(event.getDispatcher());
-        com.stardew.craft.command.PrismaticButterflyDebugCommand.register(event.getDispatcher());
-        com.stardew.craft.command.PrefabTreeDebugCommand.register(event.getDispatcher());
+        registerCommands(event.getDispatcher(), !FMLLoader.isProduction());
         StardewCraft.LOGGER.info("Registered Stardew commands");
+    }
+
+    static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher, boolean development) {
+        StardewTeleportCommand.register(dispatcher);
+        StardewTimeCommand.register(dispatcher);
+        StardewPayCommand.register(dispatcher);
+        PlayerDataCommand.register(dispatcher);
+        QuestDebugCommand.register(dispatcher);
+        SecretNoteDebugCommand.register(dispatcher);
+        DecorationDebugCommand.register(dispatcher);
+        ExtensionDebugCommand.register(dispatcher);
+        StateMaintenanceCommand.register(dispatcher);
+        com.stardew.craft.command.ProgressCommand.register(dispatcher);
+        NpcDebugCommand.register(dispatcher);
+        ShopDebugCommand.register(dispatcher);
+        MonsterSummonCommand.register(dispatcher);
+        MailDebugCommand.register(dispatcher);
+        CommunityCenterCommand.register(dispatcher);
+        CombatExplainCommand.register(dispatcher);
+        FarmAdminCommand.register(dispatcher);
+        com.stardew.craft.npc.runtime.MarriageHomeCommand.register(dispatcher);
+        FarmDebugCommand.register(dispatcher);
+        FestivalDebugCommand.register(dispatcher);
+        FriendshipDoorCommand.register(dispatcher);
+        com.stardew.craft.command.FarmCaveCommand.register(dispatcher);
+        StructureDebugCommand.register(dispatcher);
+        GroundVariantDebugCommand.register(dispatcher);
+        PerformanceCommand.register(dispatcher);
+        JoinAnnouncementCommand.register(dispatcher);
+        com.stardew.craft.command.CutsceneDebugCommand.register(dispatcher);
+        com.stardew.craft.command.FishSplashDebugCommand.register(dispatcher);
+        com.stardew.craft.command.PrismaticButterflyDebugCommand.register(dispatcher);
+        com.stardew.craft.command.PrefabTreeDebugCommand.register(dispatcher);
+
+        if (development) {
+            ActorCommand.register(dispatcher);
+            RouteEditorDebugCommand.register(dispatcher);
+            PointPlanDebugCommand.register(dispatcher);
+            com.stardew.craft.command.CameraDebugCommand.register(dispatcher);
+            StructureDebugCommand.registerDevelopment(dispatcher);
+            StardewTeleportCommand.registerDevelopment(dispatcher);
+            QuestDebugCommand.registerDevelopment(dispatcher);
+            com.stardew.craft.command.CutsceneDebugCommand.registerDevelopment(dispatcher);
+            FestivalDebugCommand.registerDevelopment(dispatcher);
+        }
     }
 }
