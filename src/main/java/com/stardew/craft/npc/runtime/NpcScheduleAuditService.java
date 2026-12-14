@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.google.gson.GsonBuilder;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
@@ -22,7 +23,7 @@ import java.util.TreeMap;
 /** Explicit dedicated-server audit: real map, normal simulation ticks, no client required. */
 public final class NpcScheduleAuditService {
     private static final boolean ENABLED = Boolean.getBoolean("stardewcraft.npcScheduleAudit");
-    private static final Map<MinecraftServer, Run> RUNS = new java.util.IdentityHashMap<>();
+    private static final Map<MinecraftServer, Run> RUNS = ServerScopedState.track("NpcScheduleAuditService.RUNS", new java.util.IdentityHashMap<>());
     private static final int DAY_TICKS = 20_000; // Production clock: 6AM to 2AM.
     private static final int WARMUP_TICKS = 200;
     private static final int DAYS = 2;

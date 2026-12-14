@@ -36,10 +36,14 @@ public final class PirateBar {
     public static void useCounter(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.isSpectator()
                 || event.getHand() != InteractionHand.MAIN_HAND
-                || !(event.getPos().equals(PirateBartender.COUNTER) || event.getPos().equals(PirateBartender.COUNTER.above()))
+                || !(player.level().dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
+                        || player.level().dimension() == IslandInstanceSlots.DIMENSION)) return;
+        var offset = IslandInstanceSlots.translation(player.level(), event.getPos());
+        var local = event.getPos().subtract(offset);
+        if (!(local.equals(PirateBartender.COUNTER) || local.equals(PirateBartender.COUNTER.above()))
                 || !player.canInteractWithBlock(event.getPos(), 0)
                 || !PirateBartender.isCounter(player.level().getBlockState(event.getPos()))) return;
-        var host = PirateBartender.atCounter(player.serverLevel());
+        var host = PirateBartender.atCounter(player.serverLevel(), offset);
         if (host == null) return;
         serve(player, host);
         event.setCancellationResult(InteractionResult.CONSUME);
@@ -65,13 +69,13 @@ public final class PirateBar {
 
     static void serve(ServerPlayer player, PirateBartender host) {
         var level = player.serverLevel();
-        if (!PirateCoveParty.isPirateNight(level)) return;
+        if (!PirateCoveParty.isPirateNight(level, host.blockPosition())) return;
         orders.remove(player);
         if (!dressed(player)) {
             ObjectDialogueService.show(player, "ginger.cove.pirates8");
             return;
         }
-        var farm = IslandParrotWorks.RESORT.farm(level).orElseThrow().getInstanceId();
+        var farm = PirateCoveParty.resortFarm(level, host.blockPosition()).orElseThrow().getInstanceId();
         int day = StardewTimeManager.get().getAbsoluteDay();
         if (served(player, farm, day)) {
             ObjectDialogueService.show(player, "ginger.cove.piratebartender_pirateclothes_nomore");
@@ -99,11 +103,13 @@ public final class PirateBar {
     private static void deliver(ServerPlayer player, Order order) {
         orders.remove(player);
         var level = player.serverLevel();
-        if (!player.isAlive() || player.isSpectator() || !PirateCoveParty.isPirateNight(level)
+        if (!player.isAlive() || player.isSpectator()
                 || !(level.getEntity(order.bartender) instanceof PirateBartender host)
-                || !(player.canInteractWithEntity(host, 0) || player.canInteractWithBlock(PirateBartender.COUNTER, 0))
+                || !PirateCoveParty.isPirateNight(level, host.blockPosition())
+                || !(player.canInteractWithEntity(host, 0) || player.canInteractWithBlock(PirateBartender.COUNTER
+                        .offset(IslandInstanceSlots.translation(level, host.blockPosition())), 0))
                 || !dressed(player) || StardewTimeManager.get().getAbsoluteDay() != order.day
-                || IslandParrotWorks.RESORT.farm(level).filter(f -> f.getInstanceId().equals(order.farm)).isEmpty()
+                || PirateCoveParty.resortFarm(level, host.blockPosition()).filter(f -> f.getInstanceId().equals(order.farm)).isEmpty()
                 || served(player, order.farm, order.day)) return;
         var inventory = player.getInventory();
         var mead = new ItemStack(ModItems.MEAD.get());

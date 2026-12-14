@@ -114,8 +114,11 @@ class ModelTransformationDeserializerTest {
     }
 
     @Test void rotationOnlyOriginalModelsNoLongerCreateReflectivelyUninitializedTransformations() throws Exception {
-        for (String name : List.of("statue_of_dwarf_king", "statue_of_blessings")) {
-            JsonObject model = JsonParser.parseString(Files.readString(modelsRoot().resolve("item/" + name + ".json"))).getAsJsonObject();
+        // The 0.7.0 mastery statue items, kept inline after 0.7.1 turned them into flat item sprites.
+        for (String json : List.of(
+                "{\"parent\":\"stardewcraft:block/statue_of_dwarf_king\",\"transform\":{\"rotation\":[0,180,0],\"origin\":\"center\"}}",
+                "{\"parent\":\"stardewcraft:block/statue_of_blessings\",\"transform\":{\"rotation\":[0,180,0],\"origin\":\"center\"}}")) {
+            JsonObject model = JsonParser.parseString(json).getAsJsonObject();
             Transformation previous = new Gson().fromJson(model.get("transform"), Transformation.class);
             assertThrows(NullPointerException.class, previous::getMatrix, "Reflection ignores Neo rotation/origin keys");
             FixtureModel fixed = (FixtureModel) modelGson(new FixtureDeserializer(), true).fromJson(model, BlockModel.class);

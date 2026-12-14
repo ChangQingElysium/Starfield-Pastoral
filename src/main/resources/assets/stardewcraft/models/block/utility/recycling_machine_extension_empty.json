@@ -1,8 +1,7 @@
 {
-  "ambientocclusion": false,
-  "parent": "block/block",
-  "elements": [],
+  "parent": "minecraft:block/block",
   "textures": {
-    "particle": "stardewcraft:block/utility/recycling_machine"
-  }
+    "particle": "stardewcraft:block/utility/recycling_machine_particle"
+  },
+  "elements": []
 }

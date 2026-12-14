@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Style;
 import net.minecraft.resources.ResourceLocation;
 
 public final class EmoteCatalog {
+	public static final int SLEEP_FRAME = 24;
 
 	public static final List<EmoteType> ALL = List.of(
 		new EmoteType("happy", "Emote_Happy", 32, false),
@@ -16,7 +17,7 @@ public final class EmoteCatalog {
 		new EmoteType("heart", "Emote_Heart", 20, false),
 		new EmoteType("exclamation", "Emote_Exclamation", 16, false),
 		new EmoteType("note", "Emote_Note", 56, false),
-		new EmoteType("sleep", "Emote_Sleep", 24, false),
+		new EmoteType("sleep", "Emote_Sleep", SLEEP_FRAME, false),
 		new EmoteType("game", "Emote_Game", 52, false),
 		new EmoteType("question", "Emote_Question", 8, false),
 		new EmoteType("x", "Emote_X", 36, false),

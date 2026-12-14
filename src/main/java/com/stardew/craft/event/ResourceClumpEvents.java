@@ -1,5 +1,6 @@
 package com.stardew.craft.event;
 
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.block.decor.ResourceClumpBlock;
 import com.stardew.craft.block.mine.MineRockClumpBlock;
 import com.stardew.craft.mining.MineRockClumpMining;
@@ -8,11 +9,14 @@ import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.player.PlayerStardewDataAPI;
 import com.stardew.craft.player.SkillType;
 import net.minecraft.core.BlockPos;
+import net.minecraft.network.protocol.game.ClientboundBlockUpdatePacket;
+import net.minecraft.server.TickTask;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
@@ -25,7 +29,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @SuppressWarnings("null")
 public final class ResourceClumpEvents {
     private static final int TOOL_SWING_TICKS = 7;
-    private static final Map<UUID, MiningState> MINING = new ConcurrentHashMap<>();
+    private static final Map<UUID, MiningState> MINING = PlayerScopedState.track("ResourceClumpEvents.MINING", new ConcurrentHashMap<>());
 
     private ResourceClumpEvents() {
     }
@@ -97,9 +101,10 @@ public final class ResourceClumpEvents {
         }
     }
 
-    @SubscribeEvent
+    @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onBlockBreak(BlockEvent.BreakEvent event) {
-        if (!(event.getPlayer() instanceof ServerPlayer player)) {
+        if (!(event.getPlayer() instanceof ServerPlayer player)
+                || !(event.getLevel() instanceof ServerLevel level)) {
             return;
         }
 
@@ -110,33 +115,27 @@ public final class ResourceClumpEvents {
 
         event.setCanceled(true);
 
-        if (!(event.getLevel() instanceof Level level) || level.isClientSide()) {
-            return;
-        }
-
         ItemStack tool = player.getMainHandItem();
-        BlockPos pos = event.getPos();
+        BlockPos pos = event.getPos().immutable();
         if (!player.isCreative() && clump.getRequiredPower(tool) <= 0.0F) {
             com.stardew.craft.network.payload.HudHintPayload.send(
                     player, clump.getRequirementTranslationKey());
             return;
         }
 
-        player.server.execute(() -> {
-            BlockState currentState = player.serverLevel().getBlockState(pos);
-            if (!(currentState.getBlock() instanceof ResourceClumpBlock currentClump)) {
+        // Canceling the vanilla break sends a correction to the player. Clear the clump
+        // after that response so the replacement state reaches the player last.
+        player.server.tell(new TickTask(player.server.getTickCount(), () -> {
+            if (player.serverLevel() != level) {
                 return;
             }
-            if (!consumeEnergyForClumpBreak(player, currentClump, pos)) {
-                return;
+            if (level.getBlockState(pos) == state && consumeEnergyForClumpBreak(player, clump, pos)) {
+                clump.breakClump(level, pos, state, player);
             }
-            currentClump.breakClump(player.serverLevel(), pos, currentState, player);
-        });
-    }
-
-    @SubscribeEvent
-    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        MINING.remove(event.getEntity().getUUID());
+            if (level.getBlockState(pos) != state) {
+                player.connection.send(new ClientboundBlockUpdatePacket(level, pos));
+            }
+        }));
     }
 
     private static boolean consumeEnergyForClumpBreak(ServerPlayer player, ResourceClumpBlock clump, BlockPos pos) {

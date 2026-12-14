@@ -74,7 +74,7 @@ public final class WizardShrineWindow {
         var mc = Minecraft.getInstance();
         if (mc.player == null) return;
         if (p.paid) {
-            mc.setScreen(new FarmSelectionScreen(p.id));
+            mc.setScreen(new com.stardew.craft.client.gui.SdvProfileScreen(p.id));
             return;
         }
         mc.setScreen(StardewConfirmDialogScreen.createQuestionDialog(StardewQuestionDialogSpec.of(

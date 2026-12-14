@@ -140,6 +140,7 @@ public class ClientOvernightHandler {
         }
 
         levelSoundPending = !payload.levelUps().isEmpty();
+        if (payload.context().windstorm()) PENDING_SCREENS.addLast(new RaccoonWindstormScreen());
         if (!payload.context().lostAnimal().isEmpty()) {
             var attack = new AnimalAttackNightScreen(payload.context().lostAnimal());
             lossNotice = attack.getTitle();

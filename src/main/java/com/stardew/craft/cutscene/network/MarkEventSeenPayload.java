@@ -105,6 +105,8 @@ public record MarkEventSeenPayload(String eventId, long sessionId, boolean skipp
                 }
                 if ("willy_panning".equals(payload.eventId) && !data.hasSeen(player.getUUID(), payload.eventId))
                     com.stardew.craft.communitycenter.reward.panning.OrePanPointManager.finishMountainLesson(player);
+                if (com.stardew.craft.communitycenter.state.FarmTownHistory.RACCOON_SONG.equals(payload.eventId))
+                    com.stardew.craft.communitycenter.state.FarmTownHistory.finishRaccoonSong(player);
                 data.markSeen(player.getUUID(), payload.eventId);
                 if (com.stardew.craft.cutscene.data.EventRegistry.equivalentIds(payload.eventId)
                         .contains(com.stardew.craft.item.PowerSpecialItemService.SPRING_ONION_EVENT)) {

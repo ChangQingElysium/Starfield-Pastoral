@@ -17,6 +17,8 @@ abstract class CinemaSuffocationMixin {
             target = "Lnet/minecraft/world/level/Level;getBlockState(Lnet/minecraft/core/BlockPos;)Lnet/minecraft/world/level/block/state/BlockState;"))
     private BlockState stardewcraft$eyeBlock(Level level, BlockPos pos, Operation<BlockState> original) {
         var state = original.call(level, pos);
+        if ((Object)this instanceof ServerPlayer player && com.stardew.craft.forest.RaccoonStumpView.within(pos))
+            return com.stardew.craft.forest.RaccoonStumpView.collision(player, pos, state);
         return (Object)this instanceof ServerPlayer viewer ? CinemaBoxOfficeView.collision(viewer, pos, state) : state;
     }
 }

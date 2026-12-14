@@ -19,10 +19,16 @@ public final class IslandFarmField {
     // West edge of the planting rows at z=1884..1906, sampled from both builder saves.
     private static final int[] WEST = {125,125,125,125,124,123,122,122,121,122,121,121,120,119,118,117,116,115,115,116,115,115,114};
 
+    private static boolean island(Level level) {
+        return level.dimension() == ModDimensions.STARDEW_VALLEY || level.dimension() == IslandInstanceSlots.DIMENSION;
+    }
+
     public static boolean soil(Level level, BlockPos pos) {
-        int row = pos.getZ() - 1884;
-        return level.dimension() == ModDimensions.STARDEW_VALLEY && pos.getY() == 59
-                && row >= 0 && row < WEST.length && pos.getX() >= WEST[row] && pos.getX() <= 152;
+        if (!island(level)) return false;
+        var local = pos.subtract(IslandInstanceSlots.translation(level, pos));
+        int row = local.getZ() - 1884;
+        return local.getY() == 59
+                && row >= 0 && row < WEST.length && local.getX() >= WEST[row] && local.getX() <= 152;
     }
 
     /** One cultivated cell in each surveyed chunk for on-demand overnight loading. */
@@ -40,7 +46,12 @@ public final class IslandFarmField {
     }
 
     public static BlockPos rootInChunk(Level level, long key) {
-        return level.dimension() == ModDimensions.STARDEW_VALLEY ? CHUNK_ROOTS.get(key) : null;
+        if (!island(level)) return null;
+        // Site offsets are whole chunks, so an instance chunk maps onto one authored chunk.
+        var origin = new ChunkPos(key).getWorldPosition();
+        var offset = IslandInstanceSlots.translation(level, origin);
+        var root = CHUNK_ROOTS.get(new ChunkPos(origin.subtract(offset)).toLong());
+        return root == null ? null : root.offset(offset);
     }
 
     /** Walk the surveyed rows, excluding paths and the adjacent river. */

@@ -118,7 +118,7 @@ public final class GingerIslandPlacementGameTests {
                             "Building choice cannot be placed: " + asset.id() + " / " + value + " / " + facing);
                     assertComplete(h, block, main, facing);
                     String actualModel = block.modelForState(level.getBlockState(main));
-                    h.assertTrue(actualModel.equals(asset.state_models().get(value)), "State placement used another model");
+                    h.assertTrue(actualModel.equals(asset.state_models().get(expectedPlacedValue(h, block, main, value))), "State placement used another model");
                     var drops = net.minecraft.world.level.block.Block.getDrops(level.getBlockState(main), level, main, level.getBlockEntity(main));
                     boolean fixture = com.stardew.craft.item.LegacyMapFixtureItem.blockPaths().contains(asset.id());
                     h.assertTrue(drops.size() == (fixture ? 0 : 1), "Incorrect drop count: " + asset.id());
@@ -364,6 +364,15 @@ public final class GingerIslandPlacementGameTests {
     private static void face(Player player, Direction facing) {
         player.setYRot(facing.getOpposite().toYRot());
         player.setXRot(0);
+    }
+
+    /**
+     * Visual value a placement should show for an item choice. The basic window's visual state is
+     * world-driven (lit at night or in rain), so it follows the light at its cell, not the item.
+     */
+    static String expectedPlacedValue(GameTestHelper h, GingerIslandStateDecorBlock block, BlockPos main, String chosen) {
+        return "night".equals(block.visualStateProperty())
+                ? String.valueOf(com.stardew.craft.block.decor.DaylightWindow.dark(h.getLevel(), main)) : chosen;
     }
 
     static java.util.List<BlockPos> installSupport(GameTestHelper h, MapDecorStaticBlock block, BlockPos main, Direction facing) {

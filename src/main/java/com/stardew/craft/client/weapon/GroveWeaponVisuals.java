@@ -59,6 +59,8 @@ public final class GroveWeaponVisuals {
                 FIELDS.remove(p.casterId());
                 if (local) ForestBlessingClientState.clear();
             }
+            // Matched on the cast, not on the field: the tick may already have pruned a field that ran its time.
+            ForestSwordVisuals.blessing(p.casterId(), p.castTick(), ForestSwordVisuals.ForestBlessingPhase.END, false, 0);
             SEEN.merge(p.casterId(), p.castTick(), Math::max);
             return;
         }
@@ -67,19 +69,17 @@ public final class GroveWeaponVisuals {
             if (FIELDS.size() >= 64) FIELDS.remove(FIELDS.keySet().iterator().next());
             FIELDS.put(p.casterId(), p); SEEN.put(p.casterId(), p.castTick());
             if (local) ForestBlessingClientState.start(p.tick(), p.duration());
+            ForestSwordVisuals.blessing(p.casterId(), p.castTick(), ForestSwordVisuals.ForestBlessingPhase.START, p.empowered(),
+                    (int) Math.max(1, p.tick() + p.duration() - mc.level.getGameTime()));
             return;
         }
-        if (!matches(p.castTick(), field) || fade(mc.level.getGameTime() - p.tick(), p.duration()) <= 0
+        // The client's clock can still be a tick behind the server's stamp: treat that as just now.
+        if (!matches(p.castTick(), field) || fade(Math.max(0, mc.level.getGameTime() - p.tick()), p.duration()) <= 0
                 || HEALS.stream().anyMatch(h -> h.casterId() == p.casterId() && h.tick() == p.tick())) return;
         if (HEALS.size() >= 48) HEALS.removeFirst();
         HEALS.add(p);
-        if (mc.level.getEntity(p.casterId()) instanceof LivingEntity caster && mc.player != null && caster.distanceToSqr(mc.player) <= 32 * 32) {
-            mc.level.playLocalSound(caster.getX(), caster.getY() + 0.8, caster.getZ(), SoundEvents.EXPERIENCE_ORB_PICKUP,
-                    SoundSource.PLAYERS, 0.09f, p.empowered() ? 1.4f : 1.15f, false);
-            if (Config.ENABLE_WEAPON_SPECIAL_EFFECTS.getAsBoolean()) for (int i = 0; i < 2; i++)
-                mc.level.addParticle(ParticleTypes.END_ROD, caster.getX() + (i - 1) * 0.25,
-                        caster.getY() + 0.5 + i * 0.14, caster.getZ(), 0, 0.025, 0);
-        }
+        // The leaf drawn in, its motes and its sound are the forest sword's own (ForestSkillFx).
+        ForestSwordVisuals.blessing(p.casterId(), p.castTick(), ForestSwordVisuals.ForestBlessingPhase.HEAL, p.empowered(), 0);
     }
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         var mc = Minecraft.getInstance(); ensureLevel(mc.level);
@@ -89,34 +89,6 @@ public final class GroveWeaponVisuals {
                 || !(mc.level.getEntity(e.getKey()) instanceof LivingEntity caster) || !caster.isAlive());
         SEEN.entrySet().removeIf(e -> now - e.getValue() > 200);
         HEALS.removeIf(p -> now >= p.tick() + p.duration());
-    }
-    @SubscribeEvent public static void render(RenderLevelStageEvent event) {
-        if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_PARTICLES) return;
-        var mc = Minecraft.getInstance(); ensureLevel(mc.level);
-        if (mc.level == null || !Config.ENABLE_WEAPON_SPECIAL_EFFECTS.getAsBoolean()) return;
-        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        double now = mc.level.getGameTime() + partial;
-        var stack = event.getPoseStack(); var camera = event.getCamera().getPosition();
-        var buffers = mc.renderBuffers().bufferSource();
-        var out = buffers.getBuffer(WeaponEffectRenderTypes.MOLTEN_GLOW);
-        for (var field : FIELDS.values()) {
-            if (!(mc.level.getEntity(field.casterId()) instanceof LivingEntity caster) || caster.distanceToSqr(camera) > 32 * 32) continue;
-            Vec3 base = caster.getPosition(partial).subtract(camera);
-            float endFade = (float) Math.clamp((field.tick() + field.duration() - now) / 10, 0, 1);
-            float startFade = (float) Math.clamp((now - field.tick()) / 8, 0, 1);
-            float opacity = endFade * startFade * (field.empowered() ? 1 : 0.7f);
-            GroveEffectGeometry.wisp(out, stack.last().pose(), base, now * 0.028, 0.6, 0.14, opacity);
-            GroveEffectGeometry.wisp(out, stack.last().pose(), base, now * 0.028 + 3.1, 0.52, 0.32, opacity * 0.65f);
-        }
-        for (var heal : HEALS) {
-            float f = fade((float) (now - heal.tick()), heal.duration());
-            if (f <= 0 || !(mc.level.getEntity(heal.casterId()) instanceof LivingEntity caster) || caster.distanceToSqr(camera) > 32 * 32) continue;
-            Vec3 point = caster.getPosition(partial).subtract(camera);
-            double rise = (1 - f) * 0.6;
-            GroveEffectGeometry.wisp(out, stack.last().pose(), point, heal.tick() * 0.17 + (1 - f),
-                    0.48, 0.22 + rise, f);
-        }
-        buffers.endBatch(WeaponEffectRenderTypes.MOLTEN_GLOW);
     }
     private static void ensureLevel(ClientLevel level) {
         if (level == activeLevel) return;

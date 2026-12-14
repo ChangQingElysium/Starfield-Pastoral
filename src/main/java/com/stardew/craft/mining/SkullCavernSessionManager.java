@@ -1,5 +1,6 @@
 package com.stardew.craft.mining;
 
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModMiningDimensions;
 import com.stardew.craft.block.ModBlocks;
@@ -23,7 +24,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @EventBusSubscriber(modid = StardewCraft.MODID)
 public class SkullCavernSessionManager {
 
-    private static final Map<UUID,Integer> playersInSkullCavern = new ConcurrentHashMap<>();
+    private static final Map<UUID,Integer> playersInSkullCavern = PlayerScopedState.track("SkullCavernSessionManager.playersInSkullCavern", new ConcurrentHashMap<>());
     private static final String CRAFTED_STAIRS = "stardewcraft_skull_stairs_used";
     private static int sessionDeepestFloor = 121;
 
@@ -132,14 +133,6 @@ public class SkullCavernSessionManager {
                 }
             }
         }
-    }
-
-    @SubscribeEvent
-    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (!(event.getEntity() instanceof ServerPlayer sp)) return;
-        if (!playersInSkullCavern.containsKey(sp.getUUID())) return;
-
-        playersInSkullCavern.remove(sp.getUUID());
     }
 
     @SubscribeEvent

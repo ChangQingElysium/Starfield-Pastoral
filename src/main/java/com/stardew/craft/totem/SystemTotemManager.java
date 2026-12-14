@@ -2,6 +2,7 @@ package com.stardew.craft.totem;
 
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
+import com.stardew.craft.block.terrain.TerrainWorldUpgrade;
 import com.stardew.craft.block.utility.totem.TotemPoleBlock;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
 import com.stardew.craft.block.utility.totem.TotemType;
@@ -42,8 +43,10 @@ public class SystemTotemManager {
     /** 系统柱坐标 */
     /** Authored MAIN block in the bundled r.0.-1.mca, not a runtime placement site. */
     public static final BlockPos MOUNTAIN_POLE_POS = new BlockPos(56, 85, -128);
-    private static final BlockPos POS_BEACH = new BlockPos(44, 60, 93);
-    private static final BlockPos POS_DESERT = new BlockPos(-203, 64, -157);
+    public static final BlockPos BEACH_POLE_POS = new BlockPos(44, 60, 93);
+    private static final BlockPos OLD_BEACH_POLE_POS = new BlockPos(-189, -14, -142);
+    private static final BlockPos OLD_DESERT_POLE_POS = new BlockPos(-270, -41, 1389);
+    public static final BlockPos DESERT_POLE_POS = new BlockPos(-203, 64, -157);
 
     @SubscribeEvent
     public static void onLevelLoad(LevelEvent.Load event) {
@@ -52,8 +55,8 @@ public class SystemTotemManager {
 
         removeOldFarmSystemPole(level);
         ensureMountainSystemPole(level);
-        ensureSystemPole(level, POS_BEACH, TotemType.BEACH, ModBlocks.TOTEM_POLE_BEACH, SYSTEM_ID_BEACH, Direction.SOUTH);
-        ensureSystemPole(level, POS_DESERT, TotemType.DESERT, ModBlocks.TOTEM_POLE_DESERT, SYSTEM_ID_DESERT, Direction.SOUTH);
+        ensureBeachSystemPole(level);
+        ensureDesertSystemPole(level);
     }
 
     private static void ensureMountainSystemPole(ServerLevel level) {
@@ -67,6 +70,48 @@ public class SystemTotemManager {
         removeOldMountainSystemPoles(level);
         ensureSystemPole(level, MOUNTAIN_POLE_POS, TotemType.MOUNTAIN,
                 ModBlocks.TOTEM_POLE_MOUNTAIN, SYSTEM_ID_MOUNTAIN, existing.getValue(MapDecorStaticBlock.FACING));
+    }
+
+    private static void ensureBeachSystemPole(ServerLevel level) {
+        ensureSouthFacingSystemPole(level, BEACH_POLE_POS, TotemType.BEACH, ModBlocks.TOTEM_POLE_BEACH,
+                SYSTEM_ID_BEACH, OLD_BEACH_POLE_POS);
+    }
+
+    private static void ensureDesertSystemPole(ServerLevel level) {
+        ensureSouthFacingSystemPole(level, DESERT_POLE_POS, TotemType.DESERT, ModBlocks.TOTEM_POLE_DESERT,
+                SYSTEM_ID_DESERT, OLD_DESERT_POLE_POS);
+    }
+
+    private static void ensureSouthFacingSystemPole(ServerLevel level, BlockPos pos, TotemType type,
+            net.neoforged.neoforge.registries.DeferredBlock<Block> blockHolder, int systemId, BlockPos old) {
+        var block = (TotemPoleBlock) blockHolder.get();
+        var base = level.getBlockState(pos);
+        var upper = level.getBlockState(pos.above());
+        boolean existingSystem = base.is(block) && base.getValue(MapDecorStaticBlock.PART) == MapDecorStaticBlock.Part.MAIN
+                && level.getBlockEntity(pos) instanceof TotemPoleBlockEntity pole && pole.isSystemPole();
+        boolean linkedUpper = upper.is(block) && pos.equals(block.findMainPos(level, pos.above(), upper));
+        if ((!base.isAir() && !existingSystem) || (!upper.isAir() && !linkedUpper)
+                || (!existingSystem && !level.getBlockState(pos.below()).isFaceSturdy(level, pos.below(), Direction.UP))) {
+            StardewCraft.LOGGER.warn("{} system pole site is occupied or unsupported at {}; preserving the site", type.getId(), pos);
+            return;
+        }
+        // Older north-facing poles already owned the upper cell before the root turns south.
+        if (linkedUpper && upper.getValue(MapDecorStaticBlock.FACING) != Direction.SOUTH) {
+            level.setBlock(pos.above(), upper.setValue(MapDecorStaticBlock.FACING, Direction.SOUTH),
+                    Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        }
+        ensureSystemPole(level, pos, type, blockHolder, systemId, Direction.SOUTH);
+
+        if (level.getBlockState(old).is(block) && level.getBlockEntity(old) instanceof TotemPoleBlockEntity pole
+                && pole.isSystemPole() && pole.getPoleId() == systemId) {
+            var oldUpper = level.getBlockState(old.above());
+            boolean restoreUpper = oldUpper.is(block) && old.equals(block.findMainPos(level, old.above(), oldUpper));
+            var dirt = ModBlocks.DIRT.get().defaultBlockState();
+            MapDecorStaticBlock.runWithDropsSuppressed(() -> {
+                level.setBlock(old, TerrainWorldUpgrade.varied(dirt, level.getSeed(), old), Block.UPDATE_ALL);
+                if (restoreUpper) level.setBlock(old.above(), TerrainWorldUpgrade.varied(dirt, level.getSeed(), old.above()), Block.UPDATE_ALL);
+            });
+        }
     }
 
     private static void removeOldFarmSystemPole(ServerLevel level) {

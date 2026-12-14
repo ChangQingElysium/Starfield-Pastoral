@@ -63,6 +63,24 @@ public final class GingerIslandArrivalService {
 
     private GingerIslandArrivalService() {}
 
+    private static final String VISITED = "Visited_Island";
+
+    /** IslandSouth.resetLocalState queues the first-visit flag for the following morning. */
+    public static void recordVisit(ServerPlayer player, Destination destination) {
+        if (player.serverLevel() == destination.level(player.server) && player.blockPosition().equals(destination.feet())) {
+            com.stardew.craft.mail.MailService.addMailFlagForTomorrow(player, VISITED);
+        }
+    }
+
+    /** Original PLAYER_HAS_MAIL Any, scoped to members of this farm. Older arrivals only recorded the voyage flag. */
+    public static boolean farmHasVisited(ServerPlayer player) {
+        var farm = FarmInstanceRegistry.get(player.server).getFarmForPlayer(player.getUUID());
+        if (farm == null) return false;
+        var farmers = com.stardew.craft.player.PlayerDataManager.get().getAllPlayerData();
+        return farm.getAllFarmers().stream().map(farmers::get).filter(java.util.Objects::nonNull)
+                .anyMatch(data -> data.hasMailFlag(VISITED) || data.hasMailFlag(WillyDockLanding.JOURNEY_FLAG));
+    }
+
     public static Optional<Destination> resolve(ServerPlayer player) {
         return resolve(player, ArrivalKind.TOTEM);
     }

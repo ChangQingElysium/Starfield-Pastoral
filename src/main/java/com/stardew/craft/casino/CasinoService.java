@@ -1,5 +1,7 @@
 package com.stardew.craft.casino;
 
+import com.stardew.craft.server.ServerScopedState;
+import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.network.ObjectDialogueService;
 import com.stardew.craft.network.payload.CasinoGameActionPayload;
 import com.stardew.craft.network.payload.CasinoGameStatePayload;
@@ -9,6 +11,8 @@ import com.stardew.craft.player.PlayerStardewData;
 import com.stardew.craft.player.PlayerStardewDataAPI;
 import com.stardew.craft.player.RecipeCatalogData;
 import com.stardew.craft.time.StardewTimeManager;
+import com.stardew.craft.block.casino.CalicoJackTableBlock;
+import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.stats.Stats;
@@ -27,7 +31,7 @@ public final class CasinoService {
     private static final int CALICO_NORMAL_BET = 100;
     private static final int CALICO_HIGH_STAKES_BET = 1000;
     private static final AtomicLong NEXT_SESSION_ID = new AtomicLong();
-    private static final Map<UUID, CasinoSession> SESSIONS = new ConcurrentHashMap<>();
+    private static final Map<UUID, CasinoSession> SESSIONS = ServerScopedState.track("CasinoService.SESSIONS", new ConcurrentHashMap<>());
 
     private CasinoService() {
     }
@@ -35,23 +39,24 @@ public final class CasinoService {
     public static void openFarmerFile(ServerPlayer player) {
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
         StardewTimeManager time = StardewTimeManager.get();
-        int stepsTaken = Math.max(0, (
-                player.getStats().getValue(Stats.CUSTOM.get(Stats.WALK_ONE_CM))
+        long stepsTaken = Math.max(0L, (
+                (long) player.getStats().getValue(Stats.CUSTOM.get(Stats.WALK_ONE_CM))
                         + player.getStats().getValue(Stats.CUSTOM.get(Stats.SPRINT_ONE_CM))
                         + player.getStats().getValue(Stats.CUSTOM.get(Stats.CROUCH_ONE_CM))
         ) / 100);
         Map<String, Integer> recipeCounts = data.getAllRecipeCraftCounts();
-        int itemsCooked = recipeCounts.entrySet().stream()
-                .filter(entry -> RecipeCatalogData.getCookingRecipeIds().contains(entry.getKey()))
-                .mapToInt(Map.Entry::getValue)
+        var cookingIds = java.util.Set.copyOf(RecipeCatalogData.getCookingRecipeIds());
+        long itemsCooked = recipeCounts.entrySet().stream()
+                .filter(entry -> cookingIds.contains(entry.getKey()))
+                .mapToLong(Map.Entry::getValue)
                 .sum();
-        int itemsCrafted = recipeCounts.values().stream().mapToInt(Integer::intValue).sum() - itemsCooked;
+        long itemsCrafted = recipeCounts.values().stream().mapToLong(Integer::longValue).sum() - itemsCooked;
         int recycled = Math.max(data.getStat("PiecesOfTrashRecycled"), data.getStat("piecesOfTrashRecycled"));
         int monstersKilled = data.getStat("MonstersKilled");
         int timesFished = Math.max(data.getStat("TimesFished"), data.getStat("timesFished"));
         int seedsSown = Math.max(data.getStat("SeedsSown"), data.getStat("seedsSown"));
         int dirtHoed = Math.max(data.getStat("DirtHoed"), data.getStat("dirtHoed"));
-        int itemsShipped = data.getAllItemsShipped().values().stream().mapToInt(Integer::intValue).sum();
+        long itemsShipped = data.getAllItemsShipped().values().stream().mapToLong(Integer::longValue).sum();
 
         ObjectDialogueService.show(player, List.of(
                 Component.translatable(
@@ -76,7 +81,9 @@ public final class CasinoService {
         ));
     }
 
-    public static void openCalicoJack(ServerPlayer player, boolean highStakes) {
+    public static void openCalicoJack(ServerPlayer player, BlockPos root, boolean highStakes) {
+        if (SESSIONS.get(player.getUUID()) instanceof SlotSession slots && slots.awaitingCollection) return;
+        SESSIONS.put(player.getUUID(), new CalicoOffer(root.immutable(), highStakes));
         PacketDistributor.sendToPlayer(player,
                 new com.stardew.craft.network.payload.OpenCalicoJackPromptPayload(highStakes));
     }
@@ -94,6 +101,9 @@ public final class CasinoService {
     }
 
     public static void openSlots(ServerPlayer player) {
+        if (SESSIONS.get(player.getUUID()) instanceof SlotSession previous && previous.awaitingCollection) {
+            return;
+        }
         SlotSession session = new SlotSession(nextSessionId(), new Random());
         // The original minigame rolls once while opening, so the cabinet doesn't
         // start with three blank reels and the first paid spin uses the next roll.
@@ -106,9 +116,14 @@ public final class CasinoService {
         CasinoSession session = SESSIONS.remove(player.getUUID());
         if (session instanceof SlotSession slots && slots.awaitingCollection) {
             PlayerStardewData data = PlayerDataManager.getPlayerData(player);
-            // Original Slots.forceQuit refunds the current bet while spinning instead of paying out.
-            data.addClubCoins(slots.bet);
+            refundInterruptedSpin(data, slots);
         }
+    }
+
+    // Slots.forceQuit restores the active wager. A finished spin is collected just once.
+    private static void refundInterruptedSpin(PlayerStardewData data, SlotSession session) {
+        data.addClubCoins(session.bet);
+        session.awaitingCollection = false;
     }
 
     public static void clearSessions() {
@@ -116,19 +131,33 @@ public final class CasinoService {
     }
 
     public static void handleAction(ServerPlayer player, long sessionId, int action) {
-        if (!CasinoAccessService.isCasinoPosition(player.getX(), player.getY(), player.getZ())) {
+        CasinoSession session = SESSIONS.get(player.getUUID());
+        if (!CasinoAccessService.isCasinoPosition(player.getX(), player.getY(), player.getZ())
+                || player.level().dimension() != ModDimensions.STARDEW_VALLEY) {
+            if (session instanceof SlotSession slots && slots.awaitingCollection) {
+                var data = PlayerDataManager.getPlayerData(player);
+                refundInterruptedSpin(data, slots);
+                sync(player, data);
+            }
             SESSIONS.remove(player.getUUID());
             return;
         }
         if (action == CasinoGameActionPayload.CALICO_START) {
-            startCalicoJack(player, sessionId == 1L);
+            if (session instanceof CalicoOffer offer && sessionId == offer.id()
+                    && player.canInteractWithBlock(offer.root(), 1.5)) {
+                var state = player.level().getBlockState(offer.root());
+                SESSIONS.remove(player.getUUID(), offer);
+                if (state.getBlock() instanceof CalicoJackTableBlock && state.getValue(CalicoJackTableBlock.HIGH_STAKES) == offer.highStakes())
+                    startCalicoJack(player, offer.highStakes());
+            }
             return;
         }
-        CasinoSession session = SESSIONS.get(player.getUUID());
         if (session == null || session.id() != sessionId) {
             return;
         }
-        if (session instanceof CalicoSession calico) {
+        if (session instanceof CalicoOffer && action == CasinoGameActionPayload.CLOSE) {
+            SESSIONS.remove(player.getUUID(), session);
+        } else if (session instanceof CalicoSession calico) {
             handleCalicoAction(player, calico, action);
         } else if (session instanceof SlotSession slots) {
             handleSlotAction(player, slots, action);
@@ -141,7 +170,7 @@ public final class CasinoService {
             return;
         }
         if (session.result != 0) {
-            if (action == CasinoGameActionPayload.CALICO_DOUBLE_OR_NOTHING && session.result > 0) {
+            if (action == CasinoGameActionPayload.CALICO_DOUBLE_OR_NOTHING && session.result == 1) {
                 startCalicoRound(player, session.bet * 2, session.highStakes);
             } else if (action == CasinoGameActionPayload.CALICO_PLAY_AGAIN) {
                 PlayerStardewData data = PlayerDataManager.getPlayerData(player);
@@ -229,7 +258,9 @@ public final class CasinoService {
     private static void handleSlotAction(ServerPlayer player, SlotSession session, int action) {
         if (action == CasinoGameActionPayload.CLOSE) {
             if (session.awaitingCollection) {
-                collectSlotResult(player, session);
+                var data = PlayerDataManager.getPlayerData(player);
+                refundInterruptedSpin(data, session);
+                sync(player, data);
             }
             SESSIONS.remove(player.getUUID(), session);
             return;
@@ -387,8 +418,12 @@ public final class CasinoService {
         PlayerDataEventHandler.syncPlayerData(player, data);
     }
 
-    private sealed interface CasinoSession permits CalicoSession, SlotSession {
+    private sealed interface CasinoSession permits CalicoOffer, CalicoSession, SlotSession {
         long id();
+    }
+
+    private record CalicoOffer(BlockPos root, boolean highStakes) implements CasinoSession {
+        @Override public long id() { return highStakes ? 1L : 0L; }
     }
 
     private static final class CalicoSession implements CasinoSession {

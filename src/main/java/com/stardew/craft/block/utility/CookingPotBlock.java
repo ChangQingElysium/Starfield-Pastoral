@@ -112,7 +112,7 @@ public class CookingPotBlock extends Block {
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         BlockPos extensionPos = pos.above();
-        if (!level.getWorldBorder().isWithinBounds(extensionPos)) {
+        if (level.isOutsideBuildHeight(extensionPos) || !level.getWorldBorder().isWithinBounds(extensionPos)) {
             return null;
         }
         if (!level.getBlockState(extensionPos).canBeReplaced(context)) {
@@ -177,38 +177,23 @@ public class CookingPotBlock extends Block {
     @SuppressWarnings("null")
     @Override
     protected ItemInteractionResult useItemOn(@SuppressWarnings("null") ItemStack stack, @SuppressWarnings("null") BlockState state, @SuppressWarnings("null") Level level, @SuppressWarnings("null") BlockPos pos, @SuppressWarnings("null") Player player, @SuppressWarnings("null") InteractionHand hand, @SuppressWarnings("null") BlockHitResult hit) {
-        if (state.getValue(PART) == Part.EXTENSION) {
-            BlockPos mainPos = getMainPos(pos, state);
-            BlockState mainState = level.getBlockState(mainPos);
-            return useItemOn(stack, mainState, level, mainPos, player, hand, hit);
-        }
-
-        if (level.isClientSide) {
-            return ItemInteractionResult.sidedSuccess(true);
-        }
-        if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-            CookingPotService.openForPlayer(serverPlayer, pos);
-        }
-        return ItemInteractionResult.sidedSuccess(false);
+        InteractionResult result = useWithoutItem(state, level, pos, player, hit);
+        return result.consumesAction() ? ItemInteractionResult.sidedSuccess(level.isClientSide)
+                : ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
     }
 
     @SuppressWarnings("null")
     @Override
     protected InteractionResult useWithoutItem(@SuppressWarnings("null") BlockState state, @SuppressWarnings("null") Level level, @SuppressWarnings("null") BlockPos pos, @SuppressWarnings("null") Player player, @SuppressWarnings("null") BlockHitResult hit) {
-        if (state.getValue(PART) == Part.EXTENSION) {
-            BlockPos mainPos = getMainPos(pos, state);
-            BlockState mainState = level.getBlockState(mainPos);
-            return useWithoutItem(mainState, level, mainPos, player, hit);
-        }
-
-        if (level.isClientSide) {
-            return InteractionResult.SUCCESS;
+        BlockPos mainPos = getMainPos(pos, state);
+        BlockState mainState = level.getBlockState(mainPos);
+        if (!mainState.is(this) || mainState.getValue(PART) != Part.MAIN) {
+            return InteractionResult.PASS;
         }
         if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
-            CookingPotService.openForPlayer(serverPlayer, pos);
-            return InteractionResult.CONSUME;
+            CookingPotService.openForPlayer(serverPlayer, mainPos);
         }
-        return InteractionResult.PASS;
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 
     @SuppressWarnings("null")

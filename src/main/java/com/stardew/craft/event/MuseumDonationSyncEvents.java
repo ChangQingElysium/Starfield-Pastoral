@@ -51,7 +51,7 @@ public class MuseumDonationSyncEvents {
     @EventBusSubscriber(modid = StardewCraft.MODID, value = Dist.CLIENT)
     public static class ClientEvents {
         @SubscribeEvent
-        public static void onClientDisconnect(PlayerEvent.PlayerLoggedOutEvent event) {
+        public static void onClientDisconnect(net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut event) {
             com.stardew.craft.client.ClientMuseumDonationCache.clear();
             com.stardew.craft.client.ClientMuseumStandCache.clear();
         }

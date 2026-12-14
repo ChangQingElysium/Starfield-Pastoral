@@ -1,47 +1,13 @@
 package com.stardew.craft.client.weapon;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.stardew.craft.Config;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.RenderType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
-import org.joml.Matrix4f;
 
-/** Existing tide texture follows the target's visible surface, with world occlusion. */
+/** The tide mark on marked targets: Neptune's glaive's ring of wave, drawn with the entities. */
 public final class TideMarkRenderer {
-    private static final RenderType MATERIAL = WeaponEffectRenderTypes.MOLTEN_GLOW;
     private TideMarkRenderer() {}
 
     public static void onRenderLevel(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
-        Minecraft mc = Minecraft.getInstance();
-        if (mc.level == null || !Config.ENABLE_WEAPON_SPECIAL_EFFECTS.getAsBoolean()) return;
-        var ids = TideMarkClientState.markedEntityIds();
-        if (ids.isEmpty()) return;
-        float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        long tick = mc.level.getGameTime();
-        Vec3 camera = event.getCamera().getPosition();
-        var stack = event.getPoseStack();
-        var buffers = mc.renderBuffers().bufferSource();
-        var out = buffers.getBuffer(MATERIAL);
-        for (int id : ids) {
-            if (!(mc.level.getEntity(id) instanceof LivingEntity target) || !target.isAlive()
-                    || target.distanceToSqr(camera) > 32 * 32 || !TideMarkClientState.isMarked(id, tick)) continue;
-            var bounds = target.getBoundingBox().move(target.getPosition(partial).subtract(target.position()));
-            Vec3 center = bounds.getCenter();
-            Vec3 point = bounds.clip(camera, center).orElse(center)
-                    .add(camera.subtract(center).normalize().scale(0.04)).subtract(camera);
-            float size = 0.25f * (1 + 0.055f * (float) Math.sin((tick + partial) * 0.55));
-            int alpha = (int) (230 * Math.min(1, TideMarkClientState.getRemainingRatio(id, tick) / 0.2f));
-            stack.pushPose(); stack.translate(point.x, point.y, point.z);
-            stack.mulPose(event.getCamera().rotation());
-            Matrix4f pose = stack.last().pose();
-            WeaponEffectShapes.mark(out, pose, WeaponEffectShapes.Mark.TIDE, size, 80, 225, 244, alpha);
-            stack.popPose();
-        }
-        buffers.endBatch(MATERIAL);
+        NeptuneGlaiveVisuals.renderMarks(event);
     }
-
 }

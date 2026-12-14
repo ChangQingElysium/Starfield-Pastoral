@@ -1,8 +1,24 @@
 {
-  "ambientocclusion": false,
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "stardewcraft:block/utility/geode_crusher"
+    "particle": "stardewcraft:block/utility/geode_crusher_particle"
+  },
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "boxes": [
+      {
+        "from": [
+          2,
+          0,
+          1
+        ],
+        "to": [
+          14,
+          12,
+          15
+        ]
+      }
+    ]
   },
   "elements": []
 }

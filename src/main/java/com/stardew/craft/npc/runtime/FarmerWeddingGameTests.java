@@ -106,12 +106,29 @@ public final class FarmerWeddingGameTests {
 
             lookup.remove(lead.getUUID());
             online.remove(lead);
+            h.assertTrue(!NpcMarriage.weddingDue(proposer), "An offline partner must not trigger wedding weather");
             wake(proposer, queue);
             WeddingProcession.tick(tick);
             h.assertTrue(sessions.isEmpty() && !pairs.commitment(proposer.getUUID()).married()
                     && !queue.getQueue(proposer.getUUID()).contains(EVENT), "Absent partner defers this wake without blocking the queue");
             lookup.put(lead.getUUID(), lead);
             online.add(lead);
+            var weatherState = com.stardew.craft.weather.WeatherSavedData.get(level).getWeatherState(level.dimension());
+            var previousWeather = new net.minecraft.nbt.CompoundTag();
+            weatherState.saveToNBT(previousWeather);
+            try {
+                com.stardew.craft.weather.WeatherManager.setTomorrowWeather(level, "Storm");
+                com.stardew.craft.weather.WeatherManager.applyWeatherForNewDay(level, 14, "spring", 14,
+                        NpcMarriage.weddingDue(proposer));
+                h.assertTrue("Wedding".equals(com.stardew.craft.weather.WeatherManager.getCurrentWeather(level))
+                        && !com.stardew.craft.weather.WeatherManager.isRaining(level), "Wedding must replace the storm");
+            } finally {
+                weatherState.loadFromNBT(previousWeather);
+            }
+            var dress = com.stardew.craft.item.ModItems.DRESS.toStack();
+            dress.set(net.minecraft.core.component.DataComponents.DYED_COLOR,
+                    new net.minecraft.world.item.component.DyedItemColor(0xF3DFE9, false));
+            com.stardew.craft.player.PlayerDataManager.getPlayerData(lead).setEquippedPantsStack(dress);
             var friendships = NpcFriendshipDataManager.get(level);
             friendships.getOrCreate(lead.getUUID(),"sandy");
             friendships.getOrCreate(lead.getUUID(),"alex").divorce();
@@ -152,6 +169,16 @@ public final class FarmerWeddingGameTests {
             WeddingProcession.tick(tick);
             h.assertTrue(sessions.size() == 5, "All five viewers received a wedding");
             var firstCast = sessions.get(second.getUUID()).cast();
+            var encoded = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), level.registryAccess());
+            try {
+                WeddingPlaybackPayload.STREAM_CODEC.encode(encoded, sessions.get(second.getUUID()));
+                var received = WeddingPlaybackPayload.STREAM_CODEC.decode(encoded);
+                h.assertTrue(net.minecraft.world.item.ItemStack.isSameItemSameComponents(
+                                dress, received.cast().farmer().outfit().pants()),
+                        "The guest's wedding packet lost the farmer's dyed dress");
+            } finally {
+                encoded.release();
+            }
             h.assertTrue(firstCast.farmer().profile().getId().equals(lead.getUUID())
                     && firstCast.partner().orElseThrow().profile().getId().equals(proposer.getUUID())
                     && WeddingProcession.guest(second) && !WeddingProcession.guest(proposer), "Roster order uses the lower farmer, regardless of proposer");

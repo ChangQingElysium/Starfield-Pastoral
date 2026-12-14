@@ -1,5 +1,6 @@
 package com.stardew.craft.interior;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.ModBlocks;
 import net.minecraft.core.BlockPos;
@@ -52,9 +53,9 @@ public final class WizardTowerStructureHandler {
     private static final String TARGET_TAG = "sdv_portal_target:wizard_tower_overworld_enter";
 
     /** 已完成地形融合的结构（按包围盒中心 key），避免重复处理 */
-    private static final Set<Long> processedTerrainKeys = Collections.newSetFromMap(new ConcurrentHashMap<>());
+    private static final Set<Long> processedTerrainKeys = ServerScopedState.track("WizardTowerStructureHandler.processedTerrainKeys", Collections.newSetFromMap(new ConcurrentHashMap<>()));
     /** 已放置传送方块的结构 key */
-    private static final Set<Long> portalPlacedKeys = Collections.newSetFromMap(new ConcurrentHashMap<>());
+    private static final Set<Long> portalPlacedKeys = ServerScopedState.track("WizardTowerStructureHandler.portalPlacedKeys", Collections.newSetFromMap(new ConcurrentHashMap<>()));
 
     // 每 100 tick（~5 秒）检测一次
     private static final int CHECK_INTERVAL = 100;

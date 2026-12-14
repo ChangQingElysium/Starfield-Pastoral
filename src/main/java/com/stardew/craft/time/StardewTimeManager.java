@@ -372,7 +372,7 @@ public class StardewTimeManager extends SavedData {
 
                 // 对齐 Stardew 的日结算语义：先确定“今天”的天气，再结算昨夜生长。
                 boolean greenRainYesterday = "GreenRain".equals(com.stardew.craft.weather.WeatherManager.getCurrentWeather(stardewLevel));
-                com.stardew.craft.weather.WeatherManager.applyWeatherForNewDay(stardewLevel, currentDay, getSeasonName(), totalDaysPlayed);
+                com.stardew.craft.weather.WeatherManager.applyWeatherForNewDay(stardewLevel, currentDay, getSeasonName(), totalDaysPlayed, weddingMorning);
                 com.stardew.craft.weather.GreenRainMorning.onDawn(stardewLevel);
                 com.stardew.craft.weather.ecology.GreenRainVegetation.dawn(stardewLevel, greenRainYesterday);
                 com.stardew.craft.tree.prefab.PrefabTreeRegistry.get(stardewLevel)
@@ -472,8 +472,7 @@ public class StardewTimeManager extends SavedData {
                         com.stardew.craft.greenhouse.GreenhouseRepair.nightScene(player, absDay), strikeViewers.contains(player.getUUID()),
                         com.stardew.craft.communitycenter.state.FarmCinema.buildScene(
                                 com.stardew.craft.communitycenter.state.CommunityCenterSavedData.get(), player.getUUID(), absDay));
-                if (player.level().dimension() != ModDimensions.STARDEW_VALLEY
-                    && player.level().dimension() != ModMiningDimensions.STARDEW_MINING) {
+                if (!ModDimensions.isStardewWorld(player.level().dimension())) {
                     // The authored fish shop can be in the overworld. Send the film without charging sleep
                     // energy or consuming another dimension's pending shipping and professions.
                     if (night.hasNightScene()) {
@@ -571,7 +570,11 @@ public class StardewTimeManager extends SavedData {
                         var online = server.getPlayerList().getPlayers().stream().map(p -> p.getUUID())
                                 .filter(id -> farms.getFarmForPlayer(id) == farm).toList();
                         var choice = visits.schedule(stardewLevel, farm, absDay, online);
-                        if (choice == com.stardew.craft.farm.WitchNight.Night.RESERVED) reservedNight.addAll(members);
+                        if (choice == com.stardew.craft.farm.WitchNight.Night.RESERVED) {
+                            reservedNight.addAll(members);
+                            if (com.stardew.craft.forest.RaccoonStump.fellOn(server, farms.getRegistryKey(farm), absDay))
+                                updateNight(pendingSettlements, members, context -> context.withWindstorm());
+                        }
                         if (choice != com.stardew.craft.farm.WitchNight.Night.WITCH) continue;
                         updateNight(pendingSettlements, members, context -> context.withWitch(farm.getInstanceId()));
                     }
@@ -616,6 +619,8 @@ public class StardewTimeManager extends SavedData {
                 com.stardew.craft.npc.runtime.ElliottReadingTour.deliverMorningLetter(sp);
                 com.stardew.craft.npc.runtime.NpcFriendshipMailService.onNewDay(sp);
                 scheduleMailByDate(sp, currentSeason, currentDay);
+                com.stardew.craft.farm.RarecrowSocietyMail.onNewDay(sp);
+                com.stardew.craft.mastery.MasteryBuffLifecycle.catchUpBlessingDay(sp, getAbsoluteDay());
                 com.stardew.craft.npc.runtime.NpcFriendshipRecipeMailService.onNewDay(sp);
             }
         }

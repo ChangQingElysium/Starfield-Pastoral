@@ -110,7 +110,10 @@ public class FarmlandMoistureHandler {
 
     public static void waterFromRain(ServerLevel level, BlockPos pos, BlockState farmland) {
         if (farmland.getValue(BlockStateProperties.MOISTURE) < 7
-                && !GreenhouseManager.sheltersFromRain(level, pos) && !IslandFarmhouse.roomBounds(pos)
+                && !GreenhouseManager.sheltersFromRain(level, pos)
+                // Island-instance copies compare in authored coordinates; the translation is zero elsewhere.
+                && !IslandFarmhouse.roomBounds(pos.subtract(
+                        com.stardew.craft.gingerisland.IslandInstanceSlots.translation(level, pos)))
                 && WeatherManager.isRaining(level, pos)) {
             level.setBlock(pos, farmland.setValue(BlockStateProperties.MOISTURE, 7), 2);
         }

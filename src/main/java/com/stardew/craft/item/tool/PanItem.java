@@ -135,11 +135,7 @@ public class PanItem extends Item implements IStardewItem {
      */
     @Override public int getUseDuration(@javax.annotation.Nonnull ItemStack stack, @javax.annotation.Nonnull LivingEntity entity) { return 40; }
 
-    /**
-     * Render the "brush" animation — closest vanilla motion to panning
-     * (side-to-side wrist motion).
-     */
-    @Override public UseAnim getUseAnimation(@javax.annotation.Nonnull ItemStack stack) { return UseAnim.BRUSH; }
+    @Override public UseAnim getUseAnimation(@javax.annotation.Nonnull ItemStack stack) { return UseAnim.NONE; }
 
     @Override
     @SuppressWarnings("null")

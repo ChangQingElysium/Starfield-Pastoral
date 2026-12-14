@@ -54,7 +54,7 @@ public final class DesertTravelGameTests {
                 level.setBlock(pos, state, 2);
                 try {
                     h.assertTrue(bus.placeExtensions(level, pos, state), "Cannot place test bus");
-                    for (BlockPos cell : BlockPos.betweenClosed(pos.offset(-5, 0, -5), pos.offset(5, 3, 5))) {
+                    for (BlockPos cell : BlockPos.betweenClosed(pos.offset(-6, 0, -6), pos.offset(6, 5, 6))) {
                         var part = level.getBlockState(cell);
                         if (!part.is(bus)) continue;
                         var hit = new BlockHitResult(Vec3.atCenterOf(cell), Direction.NORTH, cell, false);

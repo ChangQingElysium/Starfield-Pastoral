@@ -1,14 +1,17 @@
-"""Build the three exterior states directly from each built-in farm's authored house."""
+"""Bind the workshop farmhouse exteriors to the eight built-in farm blueprints."""
 from pathlib import Path
 
-from import_farm_building_prefabs import Schematic, native_state, value, write_nbt
+from import_farm_building_prefabs import Schematic, native_state, read_nbt, value, write_nbt
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = ROOT / "src/main/resources/data/stardewcraft"
 FARMS = DATA / "structures/farm"
 OUTPUT = DATA / "farmhouse"
 LAYOUTS = ("standard", "beach", "forest", "four_corners", "hilltop", "meadowlands", "riverland", "wilderness")
+# The live two-way entrance and its pressure plates belong to the door controller.
+ENTRANCE = {(0, 0, 0), (0, 1, 0), (0, 0, -1), (0, 0, 1)}
 AIR = ("minecraft:air", None, None)
+REFERENCE = Path(__file__).with_name("data") / "farmhouse_exterior_reference.nbt"
 
 
 def appearance(source, door, pos):
@@ -18,37 +21,8 @@ def appearance(source, door, pos):
     return state, value(data, "material"), value(data, "fill_material")
 
 
-def shell(pos, cell):
-    """Only building fabric: never the log pile, porch table, indoor objects or soil."""
-    x, y, z = pos
-    state = cell[0].split("[")[0].split(":")[1]
-    if state == "air":
-        return False
-    if y == -1:
-        return (-13 <= x <= 7 and -11 <= z <= 3 and
-                not (-6 < x < 6 and -10 < z < 0) and
-                state in {"oak_planks", "oak_stairs", "material_template_post", "stripped_oak_wood"})
-    if y == 5 and -13 <= x <= -7 and -11 <= z <= 1:
-        return state in {"mangrove_slab", "material_template_slab", "material_template_iron_trapdoor"}
-    if x == -13 and z in (-11, 1) and 0 <= y < 5:
-        return state == "material_template_corner_pillar"
-    if y >= 6 and -11 <= z <= 1:
-        if state in {"material_template_roof_slope", "material_template_slope",
-                     "material_template_vertical_stairs", "stripped_mangrove_wood", "material_template_slab"}:
-            return True
-        if z not in (-11, -10, 0, 1) and abs(x) != 6:
-            return False
-    wall = ((abs(x) == 6 and -10 <= z <= 0) or (z in (-10, 0) and abs(x) <= 6))
-    front = z == 1 and -6 <= x <= 6
-    rear = z == -11 and y >= 6 and abs(x) <= 6
-    if wall or front or rear:
-        return (state.startswith("material_template_") or state in {
-            "oak_planks", "stripped_oak_wood", "stripped_spruce_log", "stripped_oak_log",
-            "oak_door", "oak_stairs", "light_blue_stained_glass_pane", "shop_window_1"})
-    return z == 3 and y == 0 and state == "material_template_iron_trapdoor"
-
-
-def stages(base):
+def previous_stages(base):
+    """The shipped pre-v1.4.3 exterior, retained only to recognize old save cells."""
     def design(width):
         plan = {}
         # The west slope opens over the existing lean-to. Reuse the real slope's
@@ -120,42 +94,64 @@ def stages(base):
     return [{}, design(2), design(4)]
 
 
-def compile_layout(layout):
+def read_reference():
+    root = read_nbt(REFERENCE)
+    palette = value(root, 'palette')[1]
+    cells = value(root, 'cells')
+    return {tuple(cells[i:i+3]): tuple(palette[n] for n in cells[i+3:i+6])
+            for i in range(0, len(cells), 6)}
+
+
+def encode(finish):
+    state, material, fill = finish
+    tag = {"state": (10, native_state(state))}
+    if material:
+        tag["material"] = (10, material)
+    if fill:
+        tag["fill"] = (10, fill)
+    return tag
+
+
+def compile_layout(layout, reference):
     source = Schematic(FARMS / f"{layout}.schem")
     door = (155, 26, 94) if layout == "beach" else (199, 26, 88)
     base = {(x,y,z): appearance(source, door, (x,y,z))
-            for x in range(-13, 8) for y in range(-1, 15) for z in range(-11, 4)}
-    designs = stages(base)
+            for x in range(-14, 9) for y in range(-1, 15) for z in range(-12, 4)}
+    previous = previous_stages(base)
     palette, ids, cells = [], {}, []
+    stale = []
+
+    def index(tag):
+        key = repr(tag)
+        if key not in ids:
+            ids[key] = len(palette)
+            palette.append(tag)
+        return ids[key]
+
     for pos, old in base.items():
-        states = [plan.get(pos, old) for plan in designs]
-        if states[0] == states[1] == states[2] and not shell(pos, old):
+        if pos in ENTRANCE:
             continue
-        if states.count(old) != 3:
-            abs_pos = tuple(a+b for a,b in zip(door, pos))
-            data = value(source.block_entities.get(abs_pos, {}), "Data", {})
-            assert not (set(data)-{"id", "material", "fill_material"}), (layout, pos, data)
-            assert old == AIR or shell(pos, old), (layout, pos, old)
-        indices = []
-        for state, material, fill in states:
-            tag = {"state": (10, native_state(state))}
-            if material:
-                tag["material"] = (10, material)
-            if fill:
-                tag["fill"] = (10, fill)
-            key = repr(tag)
-            if key not in ids:
-                ids[key] = len(palette)
-                palette.append(tag)
-            indices.append(ids[key])
-        cells.append((pos, indices))
-    # Encode position and three palette indices as a single compact table.
+        old_finish = encode(old)
+        stages = reference.get(pos)
+        if old[0].split('[')[0] == 'stardewcraft:flooring_block':
+            data = value(source.block_entities.get(tuple(a+b for a,b in zip(door,pos)), {}), 'Data', {})
+            old_finish['style'] = data.get('StyleId', (8, '0'))
+        old_steps = [encode(plan[pos]) if pos in plan else old_finish for plan in previous[1:]]
+        # Layout-only fixtures (e.g. the hilltop fireplace shutters) must also retire
+        # when all three workshop houses have empty space at their coordinates.
+        if stages is None and old == AIR and old_steps == [old_finish, old_finish]:
+            continue
+        states = [old_finish, *stages[1:]] if stages else [old_finish, encode(AIR), encode(AIR)]
+        cells.append((pos, list(map(index, states))))
+        if old_steps != states[1:]:
+            stale.extend((*pos, *map(index, old_steps)))
     entries = [n for pos, indices in cells for n in (*pos, *indices)]
-    write_nbt(OUTPUT/layout/"exterior.nbt", {"palette": (9, (10, palette)), "cells": (11, entries)})
+    write_nbt(OUTPUT/layout/"exterior.nbt", {"palette": (9, (10, palette)), "cells": (11, entries),
+              "previous": (11, stale)})
     print(layout, len(cells), [sum(row[a] != row[b] for _,row in cells) for a,b in ((0,1),(1,2))])
-    return base, designs
 
 
 if __name__ == "__main__":
+    reference = read_reference()
     for name in LAYOUTS:
-        compile_layout(name)
+        compile_layout(name, reference)

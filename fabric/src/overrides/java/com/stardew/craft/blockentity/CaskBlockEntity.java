@@ -1,4 +1,4 @@
-// Upstream-SHA256: 955c1d14275be9b6a3b2aa12a78a7757440783567e554cc9963f135a0735b4ec
+// Upstream-SHA256: 2df55ea9db85ab254c3f805e5beb38543c1526d13c0bd53a1b481f5b17f8aacb
 package com.stardew.craft.blockentity;
 
 
@@ -105,7 +105,12 @@ public class CaskBlockEntity extends BlockEntity implements UtilityAutomationAcc
         be.tickServer(level, pos, state);
     }
 
+    private boolean footprintChecked;
+
     private void tickServer(Level level, BlockPos pos, BlockState state) {
+        if (!footprintChecked) {
+            footprintChecked = com.stardew.craft.block.utility.MachineModelFootprint.repair(level, pos, state);
+        }
         int currentDay = getCurrentDayIndex();
         if (lastCheckDay < 0) {
             lastCheckDay = currentDay;

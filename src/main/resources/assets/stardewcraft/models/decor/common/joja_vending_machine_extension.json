@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/block",
+  "textures": {
+    "particle": "stardewcraft:block/decor/common/joja_vending_machine_particle"
+  },
+  "elements": []
+}

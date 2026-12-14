@@ -62,8 +62,8 @@ class OrdinaryModelTransformsTest {
                 TextureAtlasSprite.class, Direction.class, ModelState.class, BlockElementRotation.class, boolean.class);
     }
 
-    @Test void fiveExistingOrdinaryModelsNowBakeTheirAuthoredTransformInsteadOfIdenticalUntransformedVertices() throws Exception {
-        for (String name : List.of("item/statue_of_dwarf_king", "item/statue_of_blessings", "item/uncertainty_statue",
+    @Test void existingOrdinaryModelsBakeTheirAuthoredTransformInsteadOfIdenticalUntransformedVertices() throws Exception {
+        for (String name : List.of("block/ginger_island/hut_palm_fronds", "block/decor/midnight_beach_double_bed",
                 "decor/common/street_lamp_placed", "decor/common/hollow_log")) {
             Map<ResourceLocation, BlockModel> models = new HashMap<>();
             BlockModel model = read(ResourceLocation.fromNamespaceAndPath("stardewcraft", name), models);

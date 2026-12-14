@@ -1,12 +1,11 @@
 package com.stardew.craft.block.utility;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.block.decor.FurnitureStyle;
 import com.stardew.craft.event.FarmAreaProtectionEvents;
 import com.stardew.craft.network.payload.OpenSofaColorScreenPayload;
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.Direction;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -104,7 +103,7 @@ public class UpholsteredChairBlock extends FloorDiningChairBlock {
     /** Two source presets of one purchasable seat. */
     public static final class WithPresets extends UpholsteredChairBlock {
         private final String alternateGeometry;
-        private final Map<Direction, VoxelShape> alternateShapes = new ConcurrentHashMap<>();
+        private final StateShapeCache<Direction, VoxelShape> alternateShapes = new StateShapeCache<>();
 
         public WithPresets(Properties properties, String model, double seatSurface) {
             this(properties, model, seatSurface, null);
@@ -119,7 +118,7 @@ public class UpholsteredChairBlock extends FloorDiningChairBlock {
         public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
             VoxelShape base = super.getShape(state, level, pos, context);
             if (alternateGeometry == null || state.getValue(FurnitureStyle.STYLE) == 0 || base.isEmpty()) return base;
-            VoxelShape alternate = alternateShapes.computeIfAbsent(state.getValue(FACING),
+            VoxelShape alternate = alternateShapes.get(state.getValue(FACING),
                     facing -> rotateShapeForFacing(ModelVoxelShapeCache.shapeFromModelId(alternateGeometry), facing));
             return state.getValue(PART) == Part.MAIN ? alternate : alternate.move(0, -1, 0);
         }

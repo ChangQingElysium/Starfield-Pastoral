@@ -6,7 +6,6 @@ import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.minecraft.core.Direction;
 import net.minecraft.world.phys.AABB;
 import com.stardew.craft.block.ModBlocks;
-import com.stardew.craft.blockentity.FlowerDanceDecorBlockEntity;
 import com.stardew.craft.blockentity.LuauFestivalDecorBlockEntity;
 import com.stardew.craft.communitycenter.CinemaAdmission;
 import com.stardew.craft.communitycenter.CraneMotion;
@@ -41,6 +40,7 @@ public final class CinemaCraneRenderer {
         RED_CANES("decor/festival/winter_star_red_candy_canes"),
         MIXED_CANES("decor/festival/winter_star_mixed_candy_canes"),
         FLAMINGO("decor/festival/lawn_flamingo"),
+        SEASONAL_DECOR("block/seasonal_decor/spring"),
         PLANT_A("decor/festival/seasonal_plant_a/spring"),
         PLANT_B("decor/festival/seasonal_plant_b/spring"),
         PLANT_C("decor/festival/seasonal_plant_c/spring"),
@@ -73,9 +73,6 @@ public final class CinemaCraneRenderer {
     private static final Miniature GRAVE_STONE = new Miniature(CraneMotion.GRAVE_STONE_SCALE, 0, 8);
     private static final Miniature PUMPKIN = new Miniature(.255f, 6, 12.5f);
     private static final ItemStack[] furniture = new ItemStack[CraneMotion.PRIZES];
-    private static FlowerDanceDecorBlockEntity seasonalDecor;
-    private static final RenderType SEASONAL_DECOR_CUTOUT = RenderType.entityCutoutNoCull(
-            ResourceLocation.fromNamespaceAndPath("stardewcraft", "textures/block/festival/seasonal_decor.png"));
     private static LuauFestivalDecorBlockEntity festiveTree;
     private static final RenderType TREE_CUTOUT = RenderType.entityCutout(
             ResourceLocation.fromNamespaceAndPath("stardewcraft", "textures/block/festival/winter_star_tree.png"));
@@ -227,24 +224,16 @@ public final class CinemaCraneRenderer {
             pixels(stack, 8, -1, 12);
             stack.scale(garden.scale(), garden.scale(), garden.scale());
             pixels(stack, -garden.centerX(), 0, -garden.centerZ());
-            if (index == CraneMotion.SEASONAL_DECOR) {
-                if (seasonalDecor == null) seasonalDecor = new FlowerDanceDecorBlockEntity(
-                        BlockPos.ZERO, ModBlocks.SEASONAL_DECOR.get().defaultBlockState());
-                var client = Minecraft.getInstance();
-                var buffers = client.renderBuffers().bufferSource();
-                client.getBlockEntityRenderDispatcher().renderItem(seasonalDecor, stack, buffers, light, OverlayTexture.NO_OVERLAY);
-                buffers.endBatch(SEASONAL_DECOR_CUTOUT);
-            } else {
-                var part = switch (index) {
-                    case CraneMotion.FLAMINGO -> Part.FLAMINGO;
-                    case CraneMotion.PLANT_A -> Part.PLANT_A;
-                    case CraneMotion.PLANT_B -> Part.PLANT_B;
-                    case CraneMotion.PLANT_C -> Part.PLANT_C;
-                    case CraneMotion.PLANT_D -> Part.PLANT_D;
-                    default -> throw new IllegalArgumentException("Unknown garden model " + index);
-                };
-                draw(stack, part, light);
-            }
+            var part = switch (index) {
+                case CraneMotion.SEASONAL_DECOR -> Part.SEASONAL_DECOR;
+                case CraneMotion.FLAMINGO -> Part.FLAMINGO;
+                case CraneMotion.PLANT_A -> Part.PLANT_A;
+                case CraneMotion.PLANT_B -> Part.PLANT_B;
+                case CraneMotion.PLANT_C -> Part.PLANT_C;
+                case CraneMotion.PLANT_D -> Part.PLANT_D;
+                default -> throw new IllegalArgumentException("Unknown garden model " + index);
+            };
+            draw(stack, part, light);
             return;
         }
         if (CraneMotion.isWinterDisplayPrize(index)) {

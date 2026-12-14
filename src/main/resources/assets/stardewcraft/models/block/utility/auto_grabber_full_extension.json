@@ -1,8 +1,3 @@
 {
-  "ambientocclusion": false,
-  "parent": "minecraft:block/block",
-  "textures": {
-    "particle": "stardewcraft:block/utility/auto_grabber"
-  },
-  "elements": []
+  "parent": "stardewcraft:block/utility/auto_grabber_extension"
 }

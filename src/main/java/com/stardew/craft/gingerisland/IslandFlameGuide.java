@@ -47,17 +47,20 @@ public final class IslandFlameGuide {
         if (!(event.getEntity() instanceof ServerPlayer player) || player.tickCount % 2 != 0) return;
         var level = player.serverLevel();
         int waiting = 0, departing = 0;
+        // Instance copies compare in authored coordinates; the translation is zero elsewhere.
+        var offset = IslandInstanceSlots.translation(level, player.blockPosition());
+        var local = player.position().subtract(Vec3.atLowerCornerOf(offset));
         if (!player.isSpectator() && player.isAlive() && (level.dimension().equals(ModDimensions.STARDEW_VALLEY)
-                || level.dimension().equals(Level.OVERWORLD)) && player.getX() > 142 && player.getX() < 211
-                && player.getZ() > 1778 && player.getZ() < 1916 && player.getY() > 53 && player.getY() < 75) {
-            var anchor = NorthTurtlePassage.FEET;
+                || level.dimension().equals(Level.OVERWORLD) || level.dimension().equals(IslandInstanceSlots.DIMENSION))
+                && local.x > 142 && local.x < 211 && local.z > 1778 && local.z < 1916 && local.y > 53 && local.y < 75) {
+            var anchor = NorthTurtlePassage.FEET.offset(offset);
             var farm = IslandContext.isBound(level, anchor) ? IslandContext.farmInstance(level, anchor)
                     : WillyDockLanding.recordedOwner(level);
             if (farm.isPresent() && NorthTurtlePassage.open(GoldenWalnutData.get(player.server, farm.get()), level.getGameTime())) {
                 var seen = EventSeenData.get(level);
                 for (var site : Site.values()) {
-                    if (site == Site.RIVER || site.feet.distanceToSqr(player.position()) > 32 * 32 || seen.hasSeen(player.getUUID(), site.flag)) continue;
-                    if (site.within(player.position(), 5)) {
+                    if (site == Site.RIVER || site.feet.distanceToSqr(local) > 32 * 32 || seen.hasSeen(player.getUUID(), site.flag)) continue;
+                    if (site.within(local, 5)) {
                         seen.markSeen(player.getUUID(), site.flag);
                         departing |= site.bit();
                         player.playNotifySound(ModSounds.MAGMA_SPRITE_SPOT.get(), SoundSource.NEUTRAL, .85F, 1F);
@@ -65,8 +68,8 @@ public final class IslandFlameGuide {
                 }
             }
         }
-        boolean inVolcano = VolcanoPassages.inside(player.blockPosition(),VolcanoPassages.ZERO) && VolcanoPassages.room(level,player.blockPosition());
-        var riverPosition = inVolcano ? player.position().subtract(Vec3.atLowerCornerOf(VolcanoPassages.WORKSHOP_OFFSET)) : player.position();
+        boolean inVolcano = VolcanoPassages.inside(player.blockPosition().subtract(offset),VolcanoPassages.ZERO) && VolcanoPassages.room(level,player.blockPosition());
+        var riverPosition = inVolcano ? local.subtract(Vec3.atLowerCornerOf(VolcanoPassages.WORKSHOP_OFFSET)) : player.position();
         if (!player.isSpectator() && player.isAlive() && Site.RIVER.within(riverPosition,24)
                 && (inVolcano || VolcanoEntranceBridge.workshop(level))) {
             var seen = EventSeenData.get(level);

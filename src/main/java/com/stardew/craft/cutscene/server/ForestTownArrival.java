@@ -13,7 +13,9 @@ import net.minecraft.util.Unit;
 
 /** Both western Town entrances are continuous roads in the MC map. */
 public final class ForestTownArrival {
-    private static final Crossing FOREST = new Crossing(-40, 40, 45);
+    // The forest meets Town at x -40. The walkable gap runs from the river (z 47) up past the
+    // tree line, so the whole gap counts, not just the paved lane.
+    private static final Crossing FOREST = new Crossing(-40, 20, 50);
     // Town (0,54). The bus road meets town paving between the hillside and the fence.
     private static final Crossing BUS_STOP = new Crossing(-31, -12, -7);
 
@@ -53,6 +55,19 @@ public final class ForestTownArrival {
     public static void bootstrap() {
         FOREST.register("forest_to_town");
         BUS_STOP.register("bus_stop_to_town");
+        StardewCutsceneTriggers.register(ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "in_town"),
+                Codec.unit(Unit.INSTANCE), (player, unused) -> inTown(player));
+    }
+
+    /**
+     * Town events in the original check every entry into Town, whichever warp was used, and place the
+     * farmer themselves. The MC hillside between the bus stop and Town is open ground, so a single road
+     * crossing misses players who walk over it. This is the Town box the tour used before 0.7.0.
+     */
+    static boolean inTown(ServerPlayer player) {
+        if (player.level().dimension() != ModDimensions.STARDEW_VALLEY || player.isSpectator()) return false;
+        double x = player.getX(), y = player.getY(), z = player.getZ();
+        return x >= -31 && x < 75 && y >= 62 && y < 84 && z >= -73 && z < -7;
     }
 
     public static void reset(ServerPlayer player) {
@@ -62,7 +77,7 @@ public final class ForestTownArrival {
 
     public static void sample(ServerPlayer player) {
         if (player.level().dimension() != ModDimensions.STARDEW_VALLEY || player.isSpectator()
-                || player.getY() < 63 || player.getY() > 66.5) {
+                || player.getY() < 62 || player.getY() > 90) {
             reset(player);
             return;
         }

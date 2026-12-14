@@ -24,8 +24,7 @@ class BundledObjectCatalogTests(unittest.TestCase):
             'data/VanillaObjectCatalog.java',
             'fishpond/service/FishPondQualifiedItemService.java',
             'manager/ArtifactDropService.java',
-            'blockentity/DailyStatueBlockEntity.java',
-            'npc/runtime/NpcInteractionService.java',
+            'npc/runtime/NpcGiftRules.java',
             'npc/runtime/VanillaGiftTasteResolver.java',
         )
         for reader in readers:

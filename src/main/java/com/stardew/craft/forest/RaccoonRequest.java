@@ -1,6 +1,7 @@
 package com.stardew.craft.forest;
 
 import com.stardew.craft.data.VanillaObjectCatalog;
+import com.stardew.craft.item.ModItems;
 import com.stardew.craft.item.artisan.FlavoredArtisanDrinkItem;
 import com.stardew.craft.item.artisan.PreserveType;
 import com.stardew.craft.item.artisan.PreservesItem;
@@ -82,7 +83,7 @@ record RaccoonRequest(Ingredient first, Ingredient second) {
             if (form == Form.RAW) {
                 var entry = VanillaObjectCatalog.resolve(stack);
                 if ("-5".equals(source)) return entry != null && (entry.category() == -5 || "107".equals(entry.key()));
-                return stack.is(base().getItem());
+                return entry != null && source.equals(entry.key()) || stack.is(base().getItem());
             }
             ResourceLocation parent;
             if (form == Form.SMOKED && stack.getItem() instanceof SmokedFishItem smoked) {
@@ -101,8 +102,27 @@ record RaccoonRequest(Ingredient first, Ingredient second) {
             return VanillaObjectCatalog.stackFor(VanillaObjectCatalog.entryByKey("-5".equals(source) ? "176" : source));
         }
 
+        ItemStack display() {
+            var raw = base();
+            var result = switch (form) {
+                case RAW -> raw;
+                case SMOKED -> BuiltInRegistries.ITEM.stream()
+                        .filter(item -> item instanceof SmokedFishItem fish && fish.getSourceItem() == raw.getItem())
+                        .findFirst().map(ItemStack::new).orElse(ItemStack.EMPTY);
+                case JUICE -> FlavoredArtisanDrinkItem.createFlavored(form.type, raw, new ItemStack(ModItems.JUICE.get()));
+                case DRIED_FRUIT, DRIED_MUSHROOM, JELLY, PICKLES -> PreservesItem.createFlavored(form.type, raw,
+                        new ItemStack(switch (form) {
+                            case DRIED_FRUIT -> ModItems.DRIED_FRUIT.get();
+                            case DRIED_MUSHROOM -> ModItems.DRIED_MUSHROOMS.get();
+                            case JELLY -> ModItems.JELLY.get();
+                            default -> ModItems.PICKLES.get();
+                        }));
+            };
+            return result.copyWithCount(count);
+        }
+
         Component label() {
-            var name = "-5".equals(source) ? Component.translatable("stardewcraft.raccoon.eggs") : base().getHoverName();
+            var name = "-5".equals(source) ? Component.translatable("stardewcraft.desert_festival.race.eggs") : base().getHoverName();
             return form == Form.RAW ? name : Component.translatable("stardewcraft.preserve."+form.key+".flavored_name",name);
         }
     }

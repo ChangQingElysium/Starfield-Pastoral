@@ -1,5 +1,6 @@
 package com.stardew.craft.block.utility;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import com.stardew.craft.entity.seat.SofaSeatEntity;
 import com.stardew.craft.item.UpholsteredSeatItem;
@@ -30,8 +31,6 @@ import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 @SuppressWarnings("null")
 public class SofaBlock extends Block {
@@ -41,7 +40,7 @@ public class SofaBlock extends Block {
     public static final IntegerProperty COLOR = IntegerProperty.create("color", 0, WoodenChestColorPalette.LAST_SOFA_FINISH);
 
     private static final VoxelShape FALLBACK_SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 16.0, 16.0);
-    private final Map<String, VoxelShape> shapes = new ConcurrentHashMap<>();
+    private final StateShapeCache<String, VoxelShape> shapes = new StateShapeCache<>();
 
     public SofaBlock(Properties properties) {
         this(properties, WoodenChestColorPalette.defaultColorIndex());
@@ -86,7 +85,7 @@ public class SofaBlock extends Block {
             + ",left_connected=" + state.getValue(LEFT_CONNECTED)
             + ",right_connected=" + state.getValue(RIGHT_CONNECTED);
         String blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
-        return shapes.computeIfAbsent(variant, key -> {
+        return shapes.get(variant, key -> {
             VoxelShape shape = ModelVoxelShapeCache.variantShape(blockId, key);
             if (shape.isEmpty()) {
                 // Upholstery variants share the geometry of the factory finish.

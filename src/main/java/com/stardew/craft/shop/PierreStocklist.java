@@ -1,5 +1,6 @@
 package com.stardew.craft.shop;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.api.v1.farm.StardewFarmPersistentData;
 import com.stardew.craft.farm.FarmInstance;
 import com.stardew.craft.farm.FarmInstanceRegistry;
@@ -24,7 +25,7 @@ public final class PierreStocklist {
     private static final String RETURN_DAY = "ReturnDay";
     private static final StardewFarmPersistentData.Key KEY = StardewFarmPersistentData.register(
             ResourceLocation.parse("stardewcraft:pierre_stocklist"), 1);
-    private static final Map<UUID, UUID> ANNOUNCEMENTS = new HashMap<>();
+    private static final Map<UUID, UUID> ANNOUNCEMENTS = ServerScopedState.track("PierreStocklist.ANNOUNCEMENTS", new HashMap<>());
 
     private PierreStocklist() {}
 

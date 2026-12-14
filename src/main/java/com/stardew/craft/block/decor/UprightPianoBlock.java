@@ -16,8 +16,6 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.Vec3;
-import net.minecraft.world.phys.shapes.BooleanOp;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 import java.util.List;
@@ -43,7 +41,7 @@ public final class UprightPianoBlock extends MapDecorStaticBlock implements Pain
     }
 
     @Override protected VoxelShape shapeForPart(Direction facing, CellOffset offset) {
-        return Shapes.join(super.shapeForPart(facing, offset), Shapes.block(), BooleanOp.AND);
+        return clippedPartShape(facing, offset);
     }
 
     public Vec3 riderOffset(BlockState state) {

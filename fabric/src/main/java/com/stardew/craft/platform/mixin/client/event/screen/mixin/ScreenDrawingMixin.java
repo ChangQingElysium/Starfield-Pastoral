@@ -13,7 +13,8 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 
 @Environment(EnvType.CLIENT)
-@Mixin(GameRenderer.class)
+// Wrap Fabric Screen API's render callbacks in the same canvas as the screen itself.
+@Mixin(value = GameRenderer.class, priority = 1100)
 public abstract class ScreenDrawingMixin {
     @WrapOperation(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/screens/Screen;renderWithTooltip(Lnet/minecraft/client/gui/GuiGraphics;IIF)V"))
     private void stardewcraft$screenFrame(Screen screen, GuiGraphics graphics, int x, int y, float partialTick, Operation<Void> original) {

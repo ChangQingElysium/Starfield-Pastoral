@@ -139,6 +139,7 @@ public final class StardewMusicManager {
     /** The SoundEvent key of the currently-playing track, for dedup. */
     @Nullable
     private static SoundEvent currentTrackEvent;
+    private static SoundEvent saloonSelection;
     private static BlockPos samBoombox;
     private static int samBoomboxTicks;
     private static net.minecraft.client.multiplayer.ClientLevel samBoomboxLevel;
@@ -287,6 +288,15 @@ public final class StardewMusicManager {
     public static void setJukeboxState(BlockPos pos, String trackId) {
         Minecraft mc = Minecraft.getInstance();
 
+        if (mc.level != null && com.stardew.craft.block.utility.MiniJukeboxBlock.isSaloonSite(mc.level, pos)) {
+            var track = com.stardew.craft.sound.JukeboxTrackRegistry.getTrack(trackId);
+            if (track != null && isPlayerInFixedInterior(mc, "saloon")) {
+                saloonSelection = track.sound().get();
+                crossfadeTo(saloonSelection);
+            }
+            return;
+        }
+
         // 停止该位置旧的播放
         JukeboxPlayback old = activeJukeboxes.remove(pos);
         if (old != null && old.sound() != null) {
@@ -325,6 +335,10 @@ public final class StardewMusicManager {
             return;
         }
 
+        if (saloonSelection != null && (mc.level.dimension() != ModDimensions.STARDEW_VALLEY || !isPlayerInFixedInterior(mc, "saloon"))) {
+            saloonSelection = null;
+            tickCounter = CHECK_INTERVAL - 1;
+        }
         if (samBoombox != null) {
             if (mc.level != samBoomboxLevel || !logicalLocation(mc).equals(samBoomboxLocation)
                     || mc.level.hasChunkAt(samBoombox) && !mc.level.getBlockState(samBoombox).is(com.stardew.craft.block.ModBlocks.SAMS_BOOMBOX.get())
@@ -413,6 +427,7 @@ public final class StardewMusicManager {
      * Force stop all music immediately (e.g. on dimension change).
      */
     public static void stopAll() {
+        saloonSelection = null;
         leaveSamBoombox();
         cutsceneOverride = false;
         oneShotCutsceneMusic = false;
@@ -595,6 +610,7 @@ public final class StardewMusicManager {
      */
     @Nullable
     private static SoundEvent pickTrack(Minecraft mc, boolean inMine) {
+        if (saloonSelection != null) return saloonSelection;
         // ── Mine music ──
         if (inMine) {
             return pickMineTrack(mc);

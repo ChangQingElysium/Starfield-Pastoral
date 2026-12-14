@@ -84,8 +84,9 @@ public final class GiantTurtleEntity extends Entity implements AnimatedModel {
             long elapsed = level().getGameTime() - entityData.get(ANIMATION_EPOCH);
             if (elapsed >= WestTurtlePassage.WALK_TICKS) { discard(); return; }
             // Source motion is two game pixels per frame at 60 Hz; one tile is 64 pixels.
-            setPos(WestTurtlePassage.FEET.getX()+.5 - elapsed*0.09375,
-                    WestTurtlePassage.FEET.getY(), WestTurtlePassage.FEET.getZ()+.5);
+            // Island-instance turtles walk from their own site's gate (zero offset elsewhere).
+            var feet = WestTurtlePassage.FEET.offset(IslandInstanceSlots.translation(level(), blockPosition()));
+            setPos(feet.getX()+.5 - elapsed*0.09375, feet.getY(), feet.getZ()+.5);
         }
         setDeltaMovement(Vec3.ZERO);
         setBoundingBox(makeBoundingBox());

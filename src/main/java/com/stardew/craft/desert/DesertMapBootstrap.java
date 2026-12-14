@@ -1,5 +1,6 @@
 package com.stardew.craft.desert;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.dimension.StardewValleyPrebuiltRegionInstaller;
@@ -44,8 +45,8 @@ public final class DesertMapBootstrap {
     private static boolean placementInProgress;
     private static int phase; // 1=force-load, 2=wait, 3=place, 4=portals+release
     private static int waitTicks;
-    private static final Set<ChunkPos> forcedChunks = new HashSet<>();
-    private static final List<ChunkPos> chunksToRelease = new ArrayList<>();
+    private static final Set<ChunkPos> forcedChunks = ServerScopedState.track("DesertMapBootstrap.forcedChunks", new HashSet<>());
+    private static final List<ChunkPos> chunksToRelease = ServerScopedState.track("DesertMapBootstrap.chunksToRelease", new ArrayList<>());
     private static boolean gradualReleaseInProgress;
     private static int releaseTickCounter;
     private static final int RELEASE_DELAY_TICKS = 50;

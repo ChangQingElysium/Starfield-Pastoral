@@ -1,5 +1,6 @@
 package com.stardew.craft.gingerisland;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.network.ObjectDialogueService;
@@ -32,7 +33,7 @@ public final class BirdieTrades {
             new Step(ModItems.WRIGGLING_WORM, "willy", Set.of("linus","demetrius","vincent","jas")),
             new Step(ModItems.PIRATES_LOCKET, "birdie", Set.of()));
     private record Offer(UUID actor, InteractionHand hand, int index) {}
-    private static final Map<UUID, Offer> offers = new HashMap<>();
+    private static final Map<UUID, Offer> offers = ServerScopedState.track("BirdieTrades.offers", new HashMap<>());
 
     public static boolean offer(ServerPlayer player, StardewNpcEntity npc, InteractionHand hand, int points) {
         var stack = player.getItemInHand(hand);

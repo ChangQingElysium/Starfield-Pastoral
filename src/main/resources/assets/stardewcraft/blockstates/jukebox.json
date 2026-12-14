@@ -1,12 +1,17 @@
 {
-  "variants": {
-    "part=main,facing=north": { "model": "stardewcraft:decor/common/jukebox" },
-    "part=main,facing=east":  { "model": "stardewcraft:decor/common/jukebox", "y": 90 },
-    "part=main,facing=south": { "model": "stardewcraft:decor/common/jukebox", "y": 180 },
-    "part=main,facing=west":  { "model": "stardewcraft:decor/common/jukebox", "y": 270 },
-    "part=extension,facing=north": { "model": "stardewcraft:block/decor/extensions/furniture_extension_empty" },
-    "part=extension,facing=east":  { "model": "stardewcraft:block/decor/extensions/furniture_extension_empty" },
-    "part=extension,facing=south": { "model": "stardewcraft:block/decor/extensions/furniture_extension_empty" },
-    "part=extension,facing=west":  { "model": "stardewcraft:block/decor/extensions/furniture_extension_empty" }
-  }
+  "multipart": [
+    {"when": {"part": "extension"}, "apply": {"model": "stardewcraft:block/decor/extensions/jukebox_extension"}},
+    {"when": {"part": "main", "facing": "north", "saloon": "true"}, "apply": {"model": "stardewcraft:decor/common/saloon_jukebox"}},
+    {"when": {"part": "main", "facing": "north", "saloon": "false", "playing": "false"}, "apply": {"model": "stardewcraft:decor/common/jukebox"}},
+    {"when": {"part": "main", "facing": "north", "saloon": "false", "playing": "true"}, "apply": {"model": "stardewcraft:decor/common/jukebox_playing"}},
+    {"when": {"part": "main", "facing": "east", "saloon": "true"}, "apply": {"model": "stardewcraft:decor/common/saloon_jukebox", "y": 90}},
+    {"when": {"part": "main", "facing": "east", "saloon": "false", "playing": "false"}, "apply": {"model": "stardewcraft:decor/common/jukebox", "y": 90}},
+    {"when": {"part": "main", "facing": "east", "saloon": "false", "playing": "true"}, "apply": {"model": "stardewcraft:decor/common/jukebox_playing", "y": 90}},
+    {"when": {"part": "main", "facing": "south", "saloon": "true"}, "apply": {"model": "stardewcraft:decor/common/saloon_jukebox", "y": 180}},
+    {"when": {"part": "main", "facing": "south", "saloon": "false", "playing": "false"}, "apply": {"model": "stardewcraft:decor/common/jukebox", "y": 180}},
+    {"when": {"part": "main", "facing": "south", "saloon": "false", "playing": "true"}, "apply": {"model": "stardewcraft:decor/common/jukebox_playing", "y": 180}},
+    {"when": {"part": "main", "facing": "west", "saloon": "true"}, "apply": {"model": "stardewcraft:decor/common/saloon_jukebox", "y": 270}},
+    {"when": {"part": "main", "facing": "west", "saloon": "false", "playing": "false"}, "apply": {"model": "stardewcraft:decor/common/jukebox", "y": 270}},
+    {"when": {"part": "main", "facing": "west", "saloon": "false", "playing": "true"}, "apply": {"model": "stardewcraft:decor/common/jukebox_playing", "y": 270}}
+  ]
 }

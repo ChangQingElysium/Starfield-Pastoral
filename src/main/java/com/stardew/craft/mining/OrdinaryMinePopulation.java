@@ -361,7 +361,13 @@ public final class OrdinaryMinePopulation {
             case 422 -> ModBlocks.FORAGE_PURPLE_MUSHROOM.get();
             default -> throw new IllegalStateException("Unexpected mine forage " + source);
         };
-        placeObject(x,z,block.defaultBlockState());
+        var state = block.defaultBlockState();
+        if (block instanceof MineralNodeBlock) {
+            // Pick a stable visual direction without advancing the mine's population RNG.
+            var facing = Direction.from2DDataValue((int)(net.minecraft.util.Mth.getSeed(pos(x,z)) >>> 16) & 3);
+            state = state.setValue(MineralNodeBlock.FACING, facing);
+        }
+        placeObject(x,z,state);
     }
     int chooseForage() {
         if(data.encounter()==MineFloorEncounter.PREHISTORIC) return random.nextDouble()<.06?107:259;

@@ -1,5 +1,16 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.server.ServerScopedState;
+import static com.stardew.craft.npc.runtime.NpcPlanDetours.*;
+
+import static com.stardew.craft.npc.runtime.NpcCrowdYield.*;
+
+import static com.stardew.craft.npc.runtime.NpcGroundSupport.*;
+
+import static com.stardew.craft.npc.runtime.NpcStagedPaths.*;
+
+import static com.stardew.craft.npc.runtime.NpcAuthoredWalks.*;
+
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.entity.ModEntities;
 import com.stardew.craft.entity.npc.StardewNpcEntity;
@@ -61,20 +72,16 @@ public final class NpcCentralMovementService {
     private static final double TOWN_DOOR_PRELOAD_DISTANCE_SQR = 64.0D;
     private static final double TOWN_DOOR_OPEN_DISTANCE_SQR = 9.0D;
     // Entrances retain the shipped approach range; work/activity destinations require exact standing.
-    private static final double PORTAL_APPROACH_RADIUS = 2.0D;
+    static final double PORTAL_APPROACH_RADIUS = 2.0D;
     private static final int MOVE_STATUS_LOG_INTERVAL_TICKS = 100;
     private static final int NO_PROGRESS_LOG_INTERVAL_TICKS = 40;
     /** Give a passing actor time to clear a reserved destination before settling beside it. */
     private static final int DESTINATION_WAIT_TICKS = 60;
-    /** Long outdoor routes are validated in small, separately budgeted A* segments. */
-    private static final int MAX_STAGED_CONTINUATION_SEGMENTS = 6;
     private static final boolean MOVEMENT_DEBUG_ENABLED = Boolean.getBoolean("stardewcraft.npcMovementDebug");
 
-    private static final Map<String, NpcRoutePlan> ACTIVE_PLANS = new HashMap<>();
-    private static final Map<String, NpcRoutePlan> AUTHORED_PLANS = new HashMap<>();
-    private static final Map<String, AuthoredDebugSnapshot> AUTHORED_DEBUG_SNAPSHOTS = new HashMap<>();
-    private static final Map<String, String> LAST_NODE_SIGNATURE = new HashMap<>();
-    private static final Map<String, DebugSnapshot> DEBUG_SNAPSHOTS = new HashMap<>();
+    private static final Map<String, NpcRoutePlan> ACTIVE_PLANS = ServerScopedState.track("NpcCentralMovementService.ACTIVE_PLANS", new HashMap<>());
+    private static final Map<String, String> LAST_NODE_SIGNATURE = ServerScopedState.track("NpcCentralMovementService.LAST_NODE_SIGNATURE", new HashMap<>());
+    private static final Map<String, DebugSnapshot> DEBUG_SNAPSHOTS = ServerScopedState.track("NpcCentralMovementService.DEBUG_SNAPSHOTS", new HashMap<>());
     private static Map<String, NpcCapabilityProfile> cachedCapabilities = Map.of();
     private static List<NpcMovementEntry> cachedMovementEntries = List.of();
     private static MinecraftServer activeServer;
@@ -105,16 +112,7 @@ public final class NpcCentralMovementService {
         DEBUG_SNAPSHOTS.remove(key);
     }
 
-    public static void resetAuthoredMovementPlan(String npcId, String owner) {
-        String key = authoredPlanKey(npcId, owner);
-        if (key.isBlank()) {
-            return;
-        }
-        disposePlan(AUTHORED_PLANS.remove(key));
-        AUTHORED_DEBUG_SNAPSHOTS.remove(key);
-    }
-
-    private static void disposePlan(NpcRoutePlan plan) {
+    static void disposePlan(NpcRoutePlan plan) {
         if (plan==null || activeServer==null) return;
         if(plan.squareLeg!=null)disposePlan(plan.squareLeg);
         for (ServerLevel level:activeServer.getAllLevels()) {
@@ -129,183 +127,8 @@ public final class NpcCentralMovementService {
         }
     }
 
-    public static AuthoredDebugSnapshot getAuthoredDebugSnapshot(String npcId, String owner) {
-        String key = authoredPlanKey(npcId, owner);
-        return key.isBlank() ? null : AUTHORED_DEBUG_SNAPSHOTS.get(key);
-    }
-
-    public static boolean tickAuthoredWalkTarget(ServerLevel level,
-                                                StardewNpcEntity npc,
-                                                String owner,
-                                                String pointId,
-                                                Vec3 target) {
-        if (level == null || npc == null || target == null) {
-            return false;
-        }
-        ensureServerContext(level);
-        if (NpcInteractionService.isDialogueMovementLocked(npc.getNpcId()) || npc.isFacingOverrideActive()
-                || npc.isNativeActivityMovementLocked()) {
-            stopAuthoredMovement(npc);
-            return false;
-        }
-        if (NpcExecutionCoordinator.claim(npc,"authored:"+owner,50,2)<0) return false;
-        String key = authoredPlanKey(npc.getNpcId(), owner);
-        if (key.isBlank()) {
-            return false;
-        }
-
-        long now = level.getGameTime();
-        String signature = key + "#" + pointId + "#"
-            + String.format(java.util.Locale.ROOT, "%.3f,%.3f,%.3f", target.x, target.y, target.z);
-        NpcRoutePlan plan = AUTHORED_PLANS.get(key);
-        boolean needsNewPlan = plan == null
-            || !signature.equals(plan.signature)
-            || !npc.getUUID().equals(plan.boundEntityUuid);
-        if (needsNewPlan) {
-            if (plan != null) {
-                closeOpenedDoors(level, npc, plan, true);
-                npc.getNavigation().stop();
-                stopHorizontalMotionPreserveGravity(npc);
-            }
-            plan = new NpcRoutePlan(signature, npc.getUUID(), List.of(NpcRoutePlanner.NpcRouteStep.walk(pointId, target)), now);
-            plan.progressCheckX = npc.getX();
-            plan.progressCheckZ = npc.getZ();
-            AUTHORED_PLANS.put(key, plan);
-        }
-
-        executePlanTick(level, npc, plan);
-        updateAuthoredDebugSnapshot(key, npc, plan, now);
-        return plan.currentStepIndex >= plan.steps.size();
-    }
-
-    public static int tickAuthoredWalkRoute(ServerLevel level,
-                                           StardewNpcEntity npc,
-                                           String owner,
-                                           String routeId,
-                                           List<Vec3> targets,
-                                           boolean loop) {
-        if (level == null || npc == null || targets == null || targets.isEmpty()) {
-            return -1;
-        }
-        ensureServerContext(level);
-        if (NpcInteractionService.isDialogueMovementLocked(npc.getNpcId()) || npc.isFacingOverrideActive()
-                || npc.isNativeActivityMovementLocked()) {
-            stopAuthoredMovement(npc);
-            return -1;
-        }
-        if (NpcExecutionCoordinator.claim(npc,"authored:"+owner,50,2)<0) return -1;
-        String key = authoredPlanKey(npc.getNpcId(), owner);
-        if (key.isBlank()) {
-            return -1;
-        }
-
-        long now = level.getGameTime();
-        String signature = authoredRouteSignature(key, routeId, targets, loop);
-        NpcRoutePlan plan = AUTHORED_PLANS.get(key);
-        boolean needsNewPlan = plan == null
-            || !signature.equals(plan.signature)
-            || !npc.getUUID().equals(plan.boundEntityUuid);
-        if (needsNewPlan) {
-            if (plan != null) {
-                closeOpenedDoors(level, npc, plan, true);
-                npc.getNavigation().stop();
-                stopHorizontalMotionPreserveGravity(npc);
-            }
-            List<NpcRoutePlanner.NpcRouteStep> steps = new ArrayList<>();
-            String pointPrefix = routeId == null || routeId.isBlank() ? "authored" : routeId.trim();
-            for (int i = 0; i < targets.size(); i++) {
-                steps.add(NpcRoutePlanner.NpcRouteStep.walk(pointPrefix + "_" + i, targets.get(i)));
-            }
-            plan = new NpcRoutePlan(signature, npc.getUUID(), steps, now);
-            plan.tightStepArrival = true;
-            plan.progressCheckX = npc.getX();
-            plan.progressCheckZ = npc.getZ();
-            AUTHORED_PLANS.put(key, plan);
-        }
-
-        if (plan.currentStepIndex >= plan.steps.size()) {
-            if (!loop) {
-                return -1;
-            }
-            restartAuthoredRoutePlan(level, npc, plan, now);
-        }
-
-        int previousStepIndex = plan.currentStepIndex;
-        executePlanTick(level, npc, plan);
-        int reachedStepIndex = plan.currentStepIndex > previousStepIndex ? previousStepIndex : -1;
-        if (loop && plan.currentStepIndex >= plan.steps.size()) {
-            restartAuthoredRoutePlan(level, npc, plan, now);
-        }
-        updateAuthoredDebugSnapshot(key, npc, plan, now);
-        return reachedStepIndex;
-    }
-
-    private static String authoredRouteSignature(String key, String routeId, List<Vec3> targets, boolean loop) {
-        StringBuilder signature = new StringBuilder(key)
-            .append('#')
-            .append(routeId == null ? "" : routeId.trim())
-            .append("#loop=")
-            .append(loop);
-        for (Vec3 target : targets) {
-            signature.append('#').append(String.format(java.util.Locale.ROOT, "%.3f,%.3f,%.3f", target.x, target.y, target.z));
-        }
-        return signature.toString();
-    }
-
-    private static void restartAuthoredRoutePlan(ServerLevel level, StardewNpcEntity npc, NpcRoutePlan plan, long now) {
-        closeOpenedDoors(level, npc, plan, true);
-        npc.getNavigation().stop();
-        stopHorizontalMotionPreserveGravity(npc);
-        plan.currentStepIndex = 0;
-        plan.stagedPath = null;
-        plan.consecutiveNavFailures = 0;
-        plan.lastProgressTick = now;
-        plan.stuckCheckCount = 0;
-        plan.progressCheckTick = now;
-        plan.progressCheckX = npc.getX();
-        plan.progressCheckZ = npc.getZ();
-        plan.lastRepathTick = now - NpcNavigationPolicy.current().retryTicks();
-        plan.debugStage = "loop_restart";
-    }
-
-    private static void updateAuthoredDebugSnapshot(String key, StardewNpcEntity npc, NpcRoutePlan plan, long now) {
-        if (key == null || key.isBlank() || npc == null || plan == null) {
-            return;
-        }
-        boolean hasPath = npc.getNavigation().getPath() != null;
-        boolean navDone = npc.getNavigation().isDone();
-        BlockPos navTarget = npc.getNavigation().getTargetPos();
-        AuthoredDebugSnapshot snapshot = AUTHORED_DEBUG_SNAPSHOTS.computeIfAbsent(key, ignored -> new AuthoredDebugSnapshot());
-        snapshot.stage = plan.debugStage;
-        snapshot.pointId = plan.debugPointId;
-        snapshot.pathSize = plan.steps.size();
-        snapshot.pathIndex = Math.min(plan.currentStepIndex, plan.steps.size());
-        snapshot.target = plan.debugTarget;
-        snapshot.nextWaypoint = plan.debugNextWaypoint;
-        snapshot.repathReason = plan.debugRepathReason;
-        snapshot.navFailures = plan.consecutiveNavFailures;
-        snapshot.hasPath = hasPath;
-        snapshot.navDone = navDone;
-        snapshot.navTarget = navTarget == null ? "<none>" : navTarget.toShortString();
-        snapshot.position = npc.position();
-        snapshot.lastTick = now;
-    }
-
-    public static void stopAuthoredMovement(StardewNpcEntity npc) {
-        if (npc == null) {
-            return;
-        }
-        npc.getNavigation().stop();
-        stopHorizontalMotionPreserveGravity(npc);
-    }
-
-    private static String authoredPlanKey(String npcId, String owner) {
-        String npcKey = NpcRoutePlanner.canonicalNpcId(npcId);
-        if (npcKey.isBlank() || owner == null || owner.isBlank()) {
-            return "";
-        }
-        return npcKey + ":" + owner.trim().toLowerCase(java.util.Locale.ROOT);
-    }
+    /** Last inputs and result of authoredRouteSignature per plan key; identical inputs format identically. */
+    record AuthoredSignature(String routeId, boolean loop, List<Vec3> targets, String signature) {}
 
     private static boolean movementDebugEnabled() {
         return MOVEMENT_DEBUG_ENABLED;
@@ -315,6 +138,7 @@ public final class NpcCentralMovementService {
         ensureServerContext(level);
         Map<String, NpcRuntimeState> runtimeStates = NpcRuntimeDataManager.get(level).states();
         Set<String> activeNpcIds = new HashSet<>();
+        NpcOffscreenLod.beginTick();
 
         int today = com.stardew.craft.time.StardewTimeManager.get().getAbsoluteDay();
         for (NpcMovementEntry movementEntry : movementEntries()) {
@@ -368,6 +192,9 @@ public final class NpcCentralMovementService {
                 {
                     updateDebugSnapshot(npcId, "interaction_pause", "<none>", "<none>", 0, 0, false, npc.position(), npc.position(), "none", 0, "<none>", null, null);
                 }
+                // A conversation or turn to face someone keeps full simulation; an activity at a workpoint stands still.
+                if (!NpcInteractionService.isDialogueMovementLocked(npcId) && !npc.isFacingOverrideActive())
+                    NpcOffscreenLod.afterStationaryTick(level, npc);
                 continue;
             }
 
@@ -389,11 +216,17 @@ public final class NpcCentralMovementService {
                 {
                     updateDebugSnapshot(npcId, "pathing_disabled", "<none>", "<none>", 0, 0, false, npc.position(), npc.position(), "none", 0, "<none>", null, null);
                 }
+                NpcOffscreenLod.afterStationaryTick(level, npc);
                 continue;
             }
 
             if (state != null && FarmhouseCommute.headingHome(state)
                     && tickFarmhouse(level, npc, state)) {
+                activeNpcIds.add(npcId);
+                continue;
+            }
+            NpcRoutePlan resting = ACTIVE_PLANS.get(npcId);
+            if (resting != null && restOffscreen(level, npc, state, resting)) {
                 activeNpcIds.add(npcId);
                 continue;
             }
@@ -424,6 +257,7 @@ public final class NpcCentralMovementService {
                         route,
                         null);
                 }
+                NpcOffscreenLod.afterStationaryTick(level, npc);
                 continue;
             }
             activeNpcIds.add(npcId);
@@ -436,7 +270,7 @@ public final class NpcCentralMovementService {
                 restoreGroundContact(level, npc);
             }
             boolean nodeChanged = markAndCheckScheduleNodeChange(npcId, state);
-            String signature = buildPlanSignature(state, route);
+            String signature = planSignature(npcId, state, route);
 
             NpcRoutePlan plan = ACTIVE_PLANS.get(npcId);
             boolean entityReplaced = plan != null && !npc.getUUID().equals(plan.boundEntityUuid);
@@ -501,6 +335,7 @@ public final class NpcCentralMovementService {
             if (plan.currentStepIndex >= plan.steps.size() && plan.arrivalPosition == null)
                 plan.arrivalPosition = npc.position();
             if(plan.currentStepIndex>=plan.steps.size()&&!tickSquare(level,npc,state,plan))executePlanTick(level,npc,plan);
+            NpcOffscreenLod.afterPlanTick(level, npc);
             if ("done".equals(plan.debugStage) || "done_nearest_reachable".equals(plan.debugStage)) {
                 applyFacing(npc, state);
             }
@@ -523,6 +358,7 @@ public final class NpcCentralMovementService {
             }
         }
 
+        NpcOffscreenLod.endTick(level);
         NpcChunkForceManager.releaseInactiveForcedChunks(level, activeNpcIds);
         NpcTravelStatus.logSummary(level.getGameTime());
 
@@ -625,7 +461,7 @@ public final class NpcCentralMovementService {
         snapshot.updatePlan(plan);
     }
 
-    private static void ensureServerContext(ServerLevel level) {
+    static void ensureServerContext(ServerLevel level) {
         if (level == null || level.getServer() == null) {
             return;
         }
@@ -649,6 +485,8 @@ public final class NpcCentralMovementService {
         ACTIVE_PLANS.clear();
         NpcTravelStatus.clear();
         AUTHORED_PLANS.clear();
+        AUTHORED_SIGNATURES.clear();
+        PLAN_SIGNATURES.clear();
         AUTHORED_DEBUG_SNAPSHOTS.clear();
         LAST_NODE_SIGNATURE.clear();
         DEBUG_SNAPSHOTS.clear();
@@ -657,63 +495,6 @@ public final class NpcCentralMovementService {
         NpcRoutePlanner.resetState();
         NpcScheduleRuntimeService.invalidateCache();
         NpcPathfinder.resetState();
-    }
-
-    private static boolean startsWithInteriorExit(List<NpcRoutePlanner.NpcRouteStep> steps, String interior) {
-        int index = 0;
-        while (index < steps.size() && walksWithinInterior(steps.get(index), interior)) index++;
-        if (index == 0 || index == steps.size()) return false;
-        var exit = steps.get(index);
-        return exit.mode == NpcRoutePlanner.RouteStepMode.WARP
-                && !interior.equals(InteriorRegionRegistry.fixedInteriorIdAt(BlockPos.containing(exit.target)));
-    }
-
-    private static boolean walksWithinInterior(NpcRoutePlanner.NpcRouteStep step, String interior) {
-        return step.mode == NpcRoutePlanner.RouteStepMode.WALK
-                && interior.equals(InteriorRegionRegistry.fixedInteriorIdAt(BlockPos.containing(step.target)));
-    }
-
-    private static void addSouthBridgeCrossing(ServerLevel level, Vec3 origin,
-            NpcRoutePlanner.NpcRouteContext route, List<NpcRoutePlanner.NpcRouteStep> steps) {
-        // From the beach and the south riverbank, the front door is across the
-        // river. Route through the bridge before the local entrance approach.
-        boolean willowLaneHome = "samhouse".equals(route.canonicalLocation) || "haleyhouse".equals(route.canonicalLocation);
-        boolean beachToRanch = "animalshop".equals(route.canonicalLocation) && origin.z >= 90 && origin.x >= 35;
-        boolean wheelchairLeavingPier = "george_schedule_03".equals(route.destinationSteps.getLast().pointId)
-                && origin.x >= 33 && origin.x <= 39 && origin.z >= 126 && origin.z <= 162;
-        if ((!willowLaneHome && !beachToRanch && !wheelchairLeavingPier) || origin.z < 60 || origin.z > 175
-                || origin.x < -50 || origin.x > 142 || origin.y < 58 || origin.y > 76) return;
-        String south = "town_south_bridge_landing";
-        String north = "town_south_bridge_approach_north";
-        Vec3 southLanding = NpcRoutePlanner.pointFromConfig(level, south, null);
-        Vec3 northLanding = NpcRoutePlanner.pointFromConfig(level, north, null);
-        if (southLanding == null || northLanding == null) return;
-        if (wheelchairLeavingPier) {
-            // Three existing half-slab crossings climb from sand to town without a full-block step.
-            steps.add(NpcRoutePlanner.NpcRouteStep.via("west_pier_shore", new Vec3(37.5, 60, 103.5)));
-            steps.add(NpcRoutePlanner.NpcRouteStep.via("beach_lower_slab_entry", new Vec3(63.5, 61, 80.5)));
-            steps.add(NpcRoutePlanner.NpcRouteStep.via("beach_lower_slab_exit", new Vec3(62.5, 62, 79.5)));
-            steps.add(NpcRoutePlanner.NpcRouteStep.via("beach_middle_slab_exit", new Vec3(55.5, 63, 77.5)));
-            steps.add(NpcRoutePlanner.NpcRouteStep.via("beach_upper_slab_exit", new Vec3(47.5, 64, 74.5)));
-        }
-        if (origin.z >= 63 || Math.abs(origin.x - southLanding.x) > 1.5) {
-            steps.add(NpcRoutePlanner.NpcRouteStep.via(south, southLanding));
-        }
-        steps.add(NpcRoutePlanner.NpcRouteStep.via(north, northLanding));
-    }
-
-    private static void addLeahBeachWalk(Vec3 origin, List<NpcRoutePlanner.NpcRouteStep> steps) {
-        EastBeachBridge.routeSketchWalk(origin, steps);
-        if (steps.isEmpty() || !"leah_house_sleep".equals(steps.getLast().pointId)
-                || origin.y < 59 || origin.y > 61.5 || origin.x < 45 || origin.x > 90
-                || origin.z < 94 || origin.z > 157) return;
-        // The painting stall is on the east arm of the pier. Its shore exit is on the west arm.
-        int index = 0;
-        if (origin.z > 140) steps.add(index++, NpcRoutePlanner.NpcRouteStep.via(
-                "beach_west_pier", new Vec3(56.5, 60, 140.5)));
-        if (origin.z > 128) steps.add(index++, NpcRoutePlanner.NpcRouteStep.via(
-                "beach_pier_shore", new Vec3(56.5, 60, 127.5)));
-        steps.add(index, EastBeachBridge.BEACH_PATH);
     }
 
     private static NpcRoutePlan buildPlan(ServerLevel level,
@@ -847,58 +628,8 @@ public final class NpcCentralMovementService {
         return plan;
     }
 
-    /** Both stalls have solid side panels and a level opening behind the counter. */
-    private static void addFestivalStallEntrance(Vec3 origin, List<NpcRoutePlanner.NpcRouteStep> steps) {
-        for (int i = 0; i < steps.size(); i++) {
-            var step = steps.get(i);
-            if (!step.pointId.startsWith("desert_festival_stall_") && !"graph_outdoor_warp_depart_busstop".equals(step.pointId)) continue;
-            for (int slot = 0; slot < 2; slot++) {
-                var point = com.stardew.craft.festival.desert.DesertFestivalVendorService.stallPointForSlot(slot);
-                var stand = Vec3.atBottomCenterOf(com.stardew.craft.festival.desert.DesertFestivalMap.tile(slot == 0 ? 15 : 26, 40));
-                boolean entry = point.equals(step.pointId);
-                boolean exit = "graph_outdoor_warp_depart_busstop".equals(step.pointId)
-                        && Math.abs(origin.x - stand.x) < 3 && Math.abs(origin.z - stand.z) < 3;
-                if (!entry && !exit) continue;
-                Vec3 rear = stand.add(0, 0, -5);
-                steps.add(i, NpcRoutePlanner.NpcRouteStep.via("desert_stall_rear", rear));
-                if (entry) steps.set(i + 1, NpcRoutePlanner.NpcRouteStep.walk(point, stand.add(0, 1.0 / 16, 0)));
-                return;
-            }
-        }
-    }
-
-    /** The east stall has walkable wooden counters. Follow the market aisle on both legs. */
-    private static void addDesertMarketAisle(ServerLevel level, Vec3 origin, List<NpcRoutePlanner.NpcRouteStep> steps) {
-        for (int i = 0; i < steps.size(); i++) {
-            var step = steps.get(i);
-            boolean visiting = "desert_festival_visit_caroline".equals(step.pointId) || "desert_festival_visit_pam".equals(step.pointId);
-            boolean leaving = "graph_outdoor_warp_depart_busstop".equals(step.pointId)
-                    && com.stardew.craft.festival.desert.DesertFestivalService.isFestivalDay();
-            if (!visiting && !leaving) continue;
-            Vec3 from = i == 0 ? origin : steps.get(i - 1).target;
-            var gate = NpcRoutePlanner.pointFromConfig(level, "desert_festival_market_gate", null);
-            var aisle = NpcRoutePlanner.pointFromConfig(level, "desert_festival_market_aisle", null);
-            if (gate == null || aisle == null) return;
-            if (visiting && from.z < aisle.z - 1 && (from.z < gate.z + 1 || from.x < aisle.x + 3)) {
-                if (from.z < gate.z - 1) steps.add(i++, NpcRoutePlanner.NpcRouteStep.via("desert_festival_market_gate", gate));
-                steps.add(i, NpcRoutePlanner.NpcRouteStep.via("desert_festival_market_aisle", aisle));
-            } else if (leaving && from.z > gate.z + 1) {
-                if (from.x > aisle.x + 1)
-                    steps.add(i++, NpcRoutePlanner.NpcRouteStep.via("desert_festival_market_aisle", aisle));
-                steps.add(i, NpcRoutePlanner.NpcRouteStep.via("desert_festival_market_gate", gate));
-            }
-            return;
-        }
-    }
-
     private static String fmt(Vec3 v) {
         return v == null ? "null" : String.format(java.util.Locale.ROOT, "(%.1f,%.1f,%.1f)", v.x, v.y, v.z);
-    }
-
-    private static Vec3 interiorExit(ServerLevel level, String location, java.util.UUID centerOwner) {
-        if (centerOwner == null) return NpcRoutePlanner.indoorExitForLocation(level,location);
-        var origin = com.stardew.craft.interior.PlayerInteriorAllocator.get(level).getCCOrigin(centerOwner);
-        return Vec3.atBottomCenterOf(origin.offset(com.stardew.craft.interior.InteriorSubspaceManager.CC_INDOOR_EXIT_PORTAL_OFFSET));
     }
 
     // ──── Plan execution helpers ────
@@ -927,7 +658,7 @@ public final class NpcCentralMovementService {
     }
 
 
-    private static boolean executePlanTick(ServerLevel level,
+    static boolean executePlanTick(ServerLevel level,
                                            StardewNpcEntity npc,
                                            NpcRoutePlan plan) {
         if (plan.currentStepIndex >= plan.steps.size()) {
@@ -1438,7 +1169,7 @@ public final class NpcCentralMovementService {
         return true;
     }
 
-    private static void stopHorizontalMotionPreserveGravity(StardewNpcEntity npc) {
+    static void stopHorizontalMotionPreserveGravity(StardewNpcEntity npc) {
         Vec3 movement = npc.getDeltaMovement();
         npc.setDeltaMovement(0.0D, movement.y, 0.0D);
     }
@@ -1527,305 +1258,8 @@ public final class NpcCentralMovementService {
         return started;
     }
 
-    private static boolean followReachableEndpoint(StardewNpcEntity npc, NpcRoutePlan plan,
-                                                    net.minecraft.world.level.pathfinder.Path path,
-                                                    Vec3 target, double speed) {
-        if (!plan.allowNearestReachableFinal || path == null || path.getNodeCount() == 0
-                || !(npc.level() instanceof ServerLevel level)) return false;
-        Vec3 endpoint = path.getEntityPosAtNode(npc, path.getNodeCount() - 1);
-        String expected = InteriorRegionRegistry.fixedInteriorIdAt(BlockPos.containing(target));
-        if (!expected.equals(InteriorRegionRegistry.fixedInteriorIdAt(BlockPos.containing(endpoint)))
-                || !expected.equals(InteriorRegionRegistry.fixedInteriorIdAt(npc.blockPosition()))) return false;
-        // A stair landing must be reached on its own floor. A partial path to
-        // the floor above or below cannot stand in for an authored indoor bend.
-        var step = plan.steps.get(plan.currentStepIndex);
-        if (!expected.isBlank() && step.passThrough && !BlockPos.containing(target).equals(BlockPos.containing(endpoint))) {
-            npc.getNavigation().stop();
-            return false;
-        }
-        // Preserve the actual floor height (slabs/stairs), rather than rounding it up.
-        var support = level.getBlockState(BlockPos.containing(endpoint).below())
-                .getCollisionShape(level, BlockPos.containing(endpoint).below());
-        if (!support.isEmpty()) endpoint = new Vec3(endpoint.x,
-                BlockPos.containing(endpoint).getY() - 1 + support.max(net.minecraft.core.Direction.Axis.Y), endpoint.z);
-        int next = plan.currentStepIndex + 1;
-        boolean portalApproach = next < plan.steps.size()
-                && plan.steps.get(next).mode == NpcRoutePlanner.RouteStepMode.WARP;
-        boolean reachesPortal = endpoint.subtract(target).horizontalDistanceSqr()
-                <= PORTAL_APPROACH_RADIUS * PORTAL_APPROACH_RADIUS && Math.abs(target.y - endpoint.y) <= 2.0D;
-        boolean mustReachStep = portalApproach || step.passThrough;
-        boolean reachedStepArea = portalApproach ? reachesPortal
-                : BlockPos.containing(target).equals(BlockPos.containing(endpoint));
-        if (mustReachStep && !reachedStepArea && !usefulPartialSegment(npc.position(), endpoint, target, expected)) {
-            npc.getNavigation().stop();
-            return false;
-        }
-        if (!hasUsableStandingCellAt(level, npc, endpoint)) return false;
-        npc.getNavigation().stop();
-        List<net.minecraft.world.level.pathfinder.Node> endpointNodes = new ArrayList<>();
-        appendPathNodes(endpointNodes, path);
-        boolean started = npc.getNavigation().moveTo(new net.minecraft.world.level.pathfinder.Path(
-                endpointNodes, BlockPos.containing(endpoint), true), speed);
-        if (started) {
-            if (!mustReachStep) {
-                plan.fallbackEndpoint = endpoint;
-                plan.fallbackStep = plan.currentStepIndex;
-            }
-            // An entrance or approach waypoint advances only after the actor reaches it.
-            plan.debugRepathReason = mustReachStep ? "verified_approach_segment" : "verified_nearest_endpoint";
-        }
-        return started;
-    }
-
-    private static boolean beginStagedPartialPath(
-            ServerLevel level, StardewNpcEntity npc, NpcRoutePlan plan,
-            net.minecraft.world.level.pathfinder.Path first, Vec3 target) {
-        if (first == null || first.getEndNode() == null || first.getNodeCount() == 0) return false;
-        List<net.minecraft.world.level.pathfinder.Node> nodes = new ArrayList<>();
-        appendPathNodes(nodes, first);
-        Vec3 endpoint = first.getEntityPosAtNode(npc, first.getNodeCount() - 1);
-        String region = InteriorRegionRegistry.fixedInteriorIdAt(npc.blockPosition());
-        String targetRegion = InteriorRegionRegistry.fixedInteriorIdAt(BlockPos.containing(target));
-        if (!region.equals(targetRegion)
-                || !usefulPartialSegment(npc.position(), endpoint, target, region)) {
-            return false;
-        }
-        plan.stagedPath = new StagedPath(nodes, endpoint, target, region);
-        return true;
-    }
-
-    /**
-     * Extend at most one A* segment per call. The global navigation budget therefore
-     * also bounds staged route verification: a single NPC can no longer hide four
-     * searches inside one server tick. Custom road-aware search gets the first chance;
-     * vanilla is tried on a later tick only when the custom evaluator cannot progress.
-     */
-    private static net.minecraft.world.level.pathfinder.Path continueStagedPartialPath(
-            ServerLevel level, StardewNpcEntity npc, NpcRoutePlan plan, Vec3 target) {
-        StagedPath staged = plan.stagedPath;
-        if (staged == null || staged.target.distanceToSqr(target) > 1.0E-6D) {
-            plan.stagedPath = null;
-            return null;
-        }
-        BlockPos endpointPos = BlockPos.containing(staged.endpoint);
-        if (staged.continuationSegments >= MAX_STAGED_CONTINUATION_SEGMENTS
-                || !staged.tryVanilla && !staged.visitedEndpoints.add(endpointPos)) {
-            retainReachableStagedPath(plan, staged);
-            return null;
-        }
-
-        StardewNpcEntity probe = new StardewNpcEntity(ModEntities.STARDEW_NPC.get(), level);
-        probe.setNpcId(npc.getNpcId());
-        probe.setPos(staged.endpoint.x, staged.endpoint.y, staged.endpoint.z);
-        probe.setOnGround(true);
-        probe.refreshDimensions();
-        net.minecraft.world.level.pathfinder.Path continuation;
-        try {
-            continuation = probe.getNavigation() instanceof NpcPathNavigation navigation
-                    ? staged.tryVanilla
-                        ? navigation.createVanillaDiagnosticPath(BlockPos.containing(target))
-                        : navigation.createNpcDiagnosticPath(BlockPos.containing(target))
-                    : null;
-            if (!validContinuationSeam(continuation, endpointPos)) {
-                return deferVanillaOrFail(plan, staged);
-            }
-            Vec3 nextEndpoint = continuation.getEntityPosAtNode(probe, continuation.getNodeCount() - 1);
-            if (!continuation.canReach()
-                    && !usefulPartialSegment(staged.endpoint, nextEndpoint, target, staged.region)) {
-                return deferVanillaOrFail(plan, staged);
-            }
-            appendPathNodes(staged.nodes, continuation);
-            if (continuation.canReach()) {
-                plan.stagedPath = null;
-                return new net.minecraft.world.level.pathfinder.Path(
-                        staged.nodes, BlockPos.containing(target), true);
-            }
-            staged.endpoint = nextEndpoint;
-            staged.continuationSegments++;
-            staged.tryVanilla = false;
-            return null;
-        } finally {
-            probe.discard();
-        }
-    }
-
-    private static net.minecraft.world.level.pathfinder.Path deferVanillaOrFail(
-            NpcRoutePlan plan, StagedPath staged) {
-        if (!staged.tryVanilla) {
-            staged.tryVanilla = true;
-        } else {
-            retainReachableStagedPath(plan, staged);
-        }
-        return null;
-    }
-
-    private static void retainReachableStagedPath(NpcRoutePlan plan, StagedPath staged) {
-        plan.failedStagedPath = new net.minecraft.world.level.pathfinder.Path(
-                new ArrayList<>(staged.nodes), BlockPos.containing(staged.endpoint), false);
-        plan.stagedPath = null;
-    }
-
-    private static boolean validContinuationSeam(net.minecraft.world.level.pathfinder.Path continuation,
-                                                  BlockPos endpointPos) {
-        if (continuation == null || continuation.getEndNode() == null || continuation.getNodeCount() == 0) {
-            return false;
-        }
-        BlockPos seam = continuation.getNodePos(0);
-        return Math.abs(seam.getX() - endpointPos.getX()) <= 1
-                && Math.abs(seam.getY() - endpointPos.getY()) <= 1
-                && Math.abs(seam.getZ() - endpointPos.getZ()) <= 1;
-    }
-
-    private static boolean usefulPartialSegment(Vec3 start, Vec3 endpoint, Vec3 target, String region) {
-        return start.subtract(endpoint).horizontalDistanceSqr() >= 16.0D
-                && start.subtract(target).horizontalDistance()
-                    - endpoint.subtract(target).horizontalDistance() >= 4.0D
-                && region.equals(InteriorRegionRegistry.fixedInteriorIdAt(BlockPos.containing(endpoint)));
-    }
-
-    private static void appendPathNodes(List<net.minecraft.world.level.pathfinder.Node> output,
-                                        net.minecraft.world.level.pathfinder.Path path) {
-        for (int index = 0; index < path.getNodeCount(); index++) {
-            var node = path.getNode(index);
-            if (!output.isEmpty()) {
-                var last = output.getLast();
-                if (last.x == node.x && last.y == node.y && last.z == node.z) continue;
-            }
-            output.add(node);
-        }
-    }
-
-    private static boolean hasBodyClearanceAt(ServerLevel level, StardewNpcEntity npc, Vec3 target) {
-        Vec3 delta = target.subtract(npc.position());
-        return level.noBlockCollision(npc, npc.getBoundingBox().move(delta));
-    }
-
-    /** Recover only an embedded start, on a supported cell within the same room. */
-    private static Vec3 nearestClearStart(ServerLevel level, StardewNpcEntity npc) {
-        String room = InteriorRegionRegistry.fixedInteriorIdAt(npc.blockPosition());
-        Vec3 best = null;
-        double bestDistance = Double.MAX_VALUE;
-        BlockPos origin = npc.blockPosition();
-        for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) {
-            for (int y = -4; y <= 8; y++) {
-                BlockPos supportPos = origin.offset(x, y, z);
-                if (!level.hasChunkAt(supportPos)) continue;
-                var shape = level.getBlockState(supportPos).getCollisionShape(level, supportPos,
-                        net.minecraft.world.phys.shapes.CollisionContext.of(npc));
-                if (shape.isEmpty()) continue;
-                Vec3 candidate = new Vec3(supportPos.getX() + .5,
-                        supportPos.getY() + shape.max(net.minecraft.core.Direction.Axis.Y), supportPos.getZ() + .5);
-                double distance = candidate.distanceToSqr(npc.position());
-                if (distance >= bestDistance || Math.abs(candidate.y - npc.getY()) > 8
-                        || !room.equals(InteriorRegionRegistry.fixedInteriorIdAt(BlockPos.containing(candidate)))
-                        || !hasUsableStandingCellAt(level, npc, candidate)) continue;
-                best = candidate;
-                bestDistance = distance;
-            }
-        }
-        return best;
-    }
-
-    /**
-     * Tests the authored standing cell itself. Obstacles between the actor and this
-     * cell require a detour; they do not make the destination a furniture anchor.
-     */
-    private static boolean hasUsableStandingCellAt(ServerLevel level, StardewNpcEntity npc, Vec3 target) {
-        Vec3 delta = target.subtract(npc.position());
-        AABB targetBody = npc.getBoundingBox().move(delta);
-        if (!level.noBlockCollision(npc, targetBody)) return false;
-        return !level.noBlockCollision(npc, targetBody.move(0.0D, -0.08D, 0.0D));
-    }
-
     private static double movementSpeedForStep(boolean tightStep, double distSqr) {
         return tightStep && distSqr <= FINAL_APPROACH_DISTANCE_SQR ? FINAL_APPROACH_SPEED : 1.0D;
-    }
-
-    /**
-     * Break a stable doorway deadlock without teleporting either actor. The NPC that is
-     * behind yields first; side-by-side ties use the stable NPC id so both actors never
-     * make the same decision. The brief retreat gives the other body enough room to take
-     * the shared node, after which normal A* planning resumes.
-     */
-    private static boolean startCrowdYield(ServerLevel level,
-                                           StardewNpcEntity npc,
-                                           NpcRoutePlan plan,
-                                           Vec3 routeTarget,
-                                           long now) {
-        Vec3 waypoint = nextPathNodeTarget(npc);
-        if (waypoint == null) waypoint = routeTarget;
-        Vec3 forward = new Vec3(waypoint.x - npc.getX(), 0.0D, waypoint.z - npc.getZ());
-        if (forward.horizontalDistanceSqr() < 1.0E-4D) {
-            forward = new Vec3(routeTarget.x - npc.getX(), 0.0D, routeTarget.z - npc.getZ());
-        }
-        if (forward.horizontalDistanceSqr() < 1.0E-4D) return false;
-        forward = forward.normalize();
-
-        List<StardewNpcEntity> nearby = level.getEntitiesOfClass(
-                StardewNpcEntity.class,
-                npc.getBoundingBox().inflate(1.15D, 0.5D, 1.15D),
-                other -> other != npc && other.isAlive() && other.isPushable());
-        StardewNpcEntity blocker = null;
-        double nearestDistance = Double.MAX_VALUE;
-        for (StardewNpcEntity other : nearby) {
-            Vec3 relative = other.position().subtract(npc.position());
-            double alongRoute = relative.x * forward.x + relative.z * forward.z;
-            boolean sideBySide = Math.abs(alongRoute) <= 0.12D;
-            boolean mustYield = alongRoute > 0.12D
-                    || sideBySide && stableNpcOrder(npc).compareTo(stableNpcOrder(other)) > 0;
-            double distance = relative.horizontalDistanceSqr();
-            if (mustYield && distance < nearestDistance) {
-                blocker = other;
-                nearestDistance = distance;
-            }
-        }
-        if (blocker == null) return false;
-
-        Vec3 side = new Vec3(-forward.z, 0.0D, forward.x);
-        Vec3 toBlocker = blocker.position().subtract(npc.position());
-        double blockerSide = toBlocker.x * side.x + toBlocker.z * side.z;
-        double awaySign = blockerSide >= 0.0D ? -1.0D : 1.0D;
-        Vec3[] offsets = {
-            forward.scale(-0.75D),
-            forward.scale(-0.60D).add(side.scale(0.35D * awaySign)),
-            forward.scale(-0.45D).add(side.scale(0.50D * awaySign))
-        };
-        for (Vec3 offset : offsets) {
-            Vec3 candidate = npc.position().add(offset);
-            if (!hasSupportedApproach(level, npc, candidate)
-                    || !level.noBlockCollision(npc, npc.getBoundingBox()
-                        .expandTowards(offset.x, 0.0D, offset.z).deflate(1.0E-7D))) {
-                continue;
-            }
-            npc.getNavigation().stop();
-            stopHorizontalMotionPreserveGravity(npc);
-            plan.crowdYieldTarget = candidate;
-            plan.crowdYieldUntil = now + 24L;
-            plan.debugStage = "crowd_yield";
-            plan.debugRepathReason = "nearby_npc_" + stableNpcOrder(blocker);
-            plan.debugNextWaypoint = candidate;
-            return true;
-        }
-        return false;
-    }
-
-    private static String stableNpcOrder(StardewNpcEntity npc) {
-        String id = npc.getNpcId();
-        return id == null || id.isBlank() ? npc.getUUID().toString() : id;
-    }
-
-    private static StardewNpcEntity destinationBlocker(ServerLevel level,
-                                                        StardewNpcEntity npc,
-                                                        Vec3 target) {
-        Vec3 delta = target.subtract(npc.position());
-        AABB targetBody = npc.getBoundingBox().move(delta).inflate(0.05D, 0.02D, 0.05D);
-        return level.getEntitiesOfClass(
-                        StardewNpcEntity.class,
-                        targetBody,
-                        other -> other != npc && other.isAlive() && other.isPushable())
-                .stream()
-                .min(java.util.Comparator.comparing(NpcCentralMovementService::stableNpcOrder))
-                .orElse(null);
     }
 
     static boolean hasReachedScheduleTarget(ServerLevel level, StardewNpcEntity npc, NpcRuntimeState state) {
@@ -1874,7 +1308,7 @@ public final class NpcCentralMovementService {
     }
 
     /** The collision-free shortcut is only for supported ground, never an alternative to a detour. */
-    private static boolean hasSupportedApproach(ServerLevel level, StardewNpcEntity npc, Vec3 target) {
+    static boolean hasSupportedApproach(ServerLevel level, StardewNpcEntity npc, Vec3 target) {
         if (!npc.onGround()) return false;
         double minY = Math.min(npc.getY(),target.y)-.01, maxY = Math.max(npc.getY(),target.y)+.01;
         int samples = Math.max(1,(int)Math.ceil(target.subtract(npc.position()).horizontalDistance()/.2));
@@ -1897,6 +1331,41 @@ public final class NpcCentralMovementService {
             if (!supported) return false;
         }
         return true;
+    }
+
+    /** Last inputs and result of buildPlanSignature per NPC; equal inputs concatenate to the same text. */
+    private record PlanSignature(String scheduleKey, int checkpoint, int nodeIndex, String namedPoint, String token,
+                                 long revision, String location, NpcRoutePlanner.RouteStatus status, String diagnostic,
+                                 String missingPoint, String missingPortal, boolean noSteps, Vec3 lastTarget,
+                                 String signature) {}
+    private static final Map<String, PlanSignature> PLAN_SIGNATURES = ServerScopedState.track("NpcCentralMovementService.PLAN_SIGNATURES", new HashMap<>());
+
+    private static String planSignature(String npcId, NpcRuntimeState state, NpcRoutePlanner.NpcRouteContext route) {
+        boolean noSteps = route.destinationSteps.isEmpty();
+        Vec3 lastTarget = noSteps ? null : route.destinationSteps.getLast().target;
+        long revision = NpcDataRegistry.revision();
+        PlanSignature last = PLAN_SIGNATURES.get(npcId);
+        // Vec3 subclasses may print differently; only plain Vec3 (equal by Double.compare, so equal text) is reused.
+        if (last != null && last.noSteps() == noSteps
+                && (lastTarget == null || lastTarget.getClass() == Vec3.class)
+                && java.util.Objects.equals(last.lastTarget(), lastTarget)
+                && last.checkpoint() == state.scheduleCheckpoint() && last.nodeIndex() == state.scheduleNodeIndex()
+                && last.revision() == revision && last.status() == route.status
+                && java.util.Objects.equals(last.scheduleKey(), state.activeScheduleKey())
+                && java.util.Objects.equals(last.namedPoint(), state.namedPointId())
+                && java.util.Objects.equals(last.token(), state.routeBehaviorToken())
+                && java.util.Objects.equals(last.location(), route.canonicalLocation)
+                && java.util.Objects.equals(last.diagnostic(), route.diagnosticReason)
+                && java.util.Objects.equals(last.missingPoint(), route.missingPointId)
+                && java.util.Objects.equals(last.missingPortal(), route.missingPortalLinkId)) {
+            return last.signature();
+        }
+        String signature = buildPlanSignature(state, route);
+        PLAN_SIGNATURES.put(npcId, new PlanSignature(state.activeScheduleKey(), state.scheduleCheckpoint(),
+                state.scheduleNodeIndex(), state.namedPointId(), state.routeBehaviorToken(), revision,
+                route.canonicalLocation, route.status, route.diagnosticReason, route.missingPointId,
+                route.missingPortalLinkId, noSteps, lastTarget, signature));
+        return signature;
     }
 
     private static String buildPlanSignature(NpcRuntimeState state, NpcRoutePlanner.NpcRouteContext route) {
@@ -2010,7 +1479,7 @@ public final class NpcCentralMovementService {
         return false;
     }
 
-    private static Vec3 nextPathNodeTarget(StardewNpcEntity npc) {
+    static Vec3 nextPathNodeTarget(StardewNpcEntity npc) {
         if (npc == null || npc.getNavigation() == null) {
             return null;
         }
@@ -2085,7 +1554,7 @@ public final class NpcCentralMovementService {
                 : net.minecraft.world.level.gameevent.GameEvent.BLOCK_CLOSE,pos);
     }
 
-    private static void closeOpenedDoors(ServerLevel level, StardewNpcEntity npc, NpcRoutePlan plan, boolean force) {
+    static void closeOpenedDoors(ServerLevel level, StardewNpcEntity npc, NpcRoutePlan plan, boolean force) {
         if (plan.openedDoors.isEmpty()) {
             return;
         }
@@ -2130,12 +1599,43 @@ public final class NpcCentralMovementService {
         return !level.getEntitiesOfClass(LivingEntity.class, doorway, LivingEntity::isAlive).isEmpty();
     }
 
+    /**
+     * An out-of-sight NPC that has finished its plan only needs the full route pass when its schedule node changes,
+     * or every {@link #OFFSCREEN_REST_REFRESH_TICKS} ticks for other changes (data reloads, residence, festivals).
+     * Its entity is not simulated meanwhile, so nothing else in the pass can change.
+     */
+    private static final int OFFSCREEN_REST_REFRESH_TICKS = 20;
+
+    private static boolean restOffscreen(ServerLevel level, StardewNpcEntity npc, NpcRuntimeState state, NpcRoutePlan plan) {
+        if (state == null || !NpcOffscreenLod.dormant(npc) || plan.square != null || plan.steps.isEmpty()
+                || plan.currentStepIndex < plan.steps.size()
+                || !npc.getUUID().equals(plan.boundEntityUuid)
+                || !("done".equals(plan.debugStage) || "done_nearest_reachable".equals(plan.debugStage))) {
+            plan.restSignature = null;
+            return false;
+        }
+        String node = scheduleNodeSignature(state);
+        long now = level.getGameTime();
+        if (!node.equals(plan.restSignature) || now - plan.restSince >= OFFSCREEN_REST_REFRESH_TICKS
+                || NpcOffscreenLod.watched(level, npc)) {
+            plan.restSignature = node;
+            plan.restSince = now;
+            return false;
+        }
+        NpcOffscreenLod.keepDormant(npc);
+        return true;
+    }
+
+    private static String scheduleNodeSignature(NpcRuntimeState state) {
+        return state.activeScheduleKey() + "#" + state.scheduleCheckpoint() + "#" + state.scheduleNodeIndex()
+            + "#" + state.locationName() + "#" + state.tileX() + "#" + state.tileY() + "#" + state.namedPointId();
+    }
+
     private static boolean markAndCheckScheduleNodeChange(String npcId, NpcRuntimeState state) {
         if (state == null || npcId == null || npcId.isBlank()) {
             return false;
         }
-        String signature = state.activeScheduleKey() + "#" + state.scheduleCheckpoint() + "#" + state.scheduleNodeIndex()
-            + "#" + state.locationName() + "#" + state.tileX() + "#" + state.tileY() + "#" + state.namedPointId();
+        String signature = scheduleNodeSignature(state);
         String previous = LAST_NODE_SIGNATURE.put(npcId, signature);
         return previous != null && !previous.equals(signature);
     }
@@ -2164,58 +1664,61 @@ public final class NpcCentralMovementService {
         npc.setYBodyRot(yaw);
     }
 
-    private static final class NpcRoutePlan {
-        private boolean exactWorkpoint;
-        private long lastCollisionRecoveryTick = Long.MIN_VALUE / 2;
-        private Vec3 fallbackEndpoint;
-        private Vec3 arrivalPosition;
-        private int fallbackStep = -1;
-        private net.minecraft.world.level.pathfinder.Path failedStagedPath;
-        private final String signature;
-        private UUID boundEntityUuid;
-        private final List<NpcRoutePlanner.NpcRouteStep> steps;
-        private int currentStepIndex;
-        private long lastProgressTick;
-        private long lastRepathTick;
-        private int consecutiveNavFailures;
-        private String debugStage;
-        private String debugPointId;
-        private boolean lastForcedTeleportUsed;
-        private Vec3 debugTarget;
-        private Vec3 debugNextWaypoint;
-        private String debugRepathReason;
-        private String routeStatus;
-        private String routeDiagnosticReason;
-        private String missingPointId;
-        private String missingPortalLinkId;
-        private boolean tightStepArrival;
-        private boolean squareAttempted;
-        private NpcSquareMovement square;
-        private NpcRoutePlan squareLeg;
-        private NpcSquareArea squareBounds;
+    static final class NpcRoutePlan {
+        boolean exactWorkpoint;
+        long lastCollisionRecoveryTick = Long.MIN_VALUE / 2;
+        Vec3 fallbackEndpoint;
+        Vec3 arrivalPosition;
+        int fallbackStep = -1;
+        net.minecraft.world.level.pathfinder.Path failedStagedPath;
+        final String signature;
+        UUID boundEntityUuid;
+        /** Schedule node this finished plan is resting at while out of sight, and since when. */
+        String restSignature;
+        long restSince;
+        final List<NpcRoutePlanner.NpcRouteStep> steps;
+        int currentStepIndex;
+        long lastProgressTick;
+        long lastRepathTick;
+        int consecutiveNavFailures;
+        String debugStage;
+        String debugPointId;
+        boolean lastForcedTeleportUsed;
+        Vec3 debugTarget;
+        Vec3 debugNextWaypoint;
+        String debugRepathReason;
+        String routeStatus;
+        String routeDiagnosticReason;
+        String missingPointId;
+        String missingPortalLinkId;
+        boolean tightStepArrival;
+        boolean squareAttempted;
+        NpcSquareMovement square;
+        NpcRoutePlan squareLeg;
+        NpcSquareArea squareBounds;
         /** Displacement-based progress detection: consecutive "no progress" checks. */
-        private int stuckCheckCount;
+        int stuckCheckCount;
         /** Tick when last progress check was performed. */
-        private long progressCheckTick;
+        long progressCheckTick;
         /** X/Z position at last progress checkpoint. */
-        private double progressCheckX, progressCheckZ;
-        private Vec3 localProgressOrigin;
-        private long localProgressTick;
-        private int lastMoveCommandLoggedStep = -1;
-        private long lastMoveStatusLogTick = Long.MIN_VALUE;
-        private long lastNoProgressLogTick = Long.MIN_VALUE;
-        private long lastNavFailureLogTick = Long.MIN_VALUE;
-        private Vec3 crowdYieldTarget;
-        private long crowdYieldUntil;
-        private UUID destinationBlockerUuid;
-        private long destinationWaitStartTick = Long.MIN_VALUE;
-        private boolean allowNearestReachableFinal;
-        private double travelSpeedMultiplier = 1.0;
-        private boolean settledAtNearestReachable;
-        private StagedPath stagedPath;
-        private final Set<BlockPos> openedDoors = new HashSet<>();
+        double progressCheckX, progressCheckZ;
+        Vec3 localProgressOrigin;
+        long localProgressTick;
+        int lastMoveCommandLoggedStep = -1;
+        long lastMoveStatusLogTick = Long.MIN_VALUE;
+        long lastNoProgressLogTick = Long.MIN_VALUE;
+        long lastNavFailureLogTick = Long.MIN_VALUE;
+        Vec3 crowdYieldTarget;
+        long crowdYieldUntil;
+        UUID destinationBlockerUuid;
+        long destinationWaitStartTick = Long.MIN_VALUE;
+        boolean allowNearestReachableFinal;
+        double travelSpeedMultiplier = 1.0;
+        boolean settledAtNearestReachable;
+        StagedPath stagedPath;
+        final Set<BlockPos> openedDoors = new HashSet<>();
 
-        private NpcRoutePlan(String signature, UUID boundEntityUuid, List<NpcRoutePlanner.NpcRouteStep> steps, long now) {
+        NpcRoutePlan(String signature, UUID boundEntityUuid, List<NpcRoutePlanner.NpcRouteStep> steps, long now) {
             this.signature = signature;
             this.boundEntityUuid = boundEntityUuid;
             this.steps = steps;
@@ -2241,16 +1744,16 @@ public final class NpcCentralMovementService {
         }
     }
 
-    private static final class StagedPath {
-        private final List<net.minecraft.world.level.pathfinder.Node> nodes;
-        private Vec3 endpoint;
-        private final Vec3 target;
-        private final String region;
-        private final Set<BlockPos> visitedEndpoints = new HashSet<>();
-        private int continuationSegments;
-        private boolean tryVanilla;
+    static final class StagedPath {
+        final List<net.minecraft.world.level.pathfinder.Node> nodes;
+        Vec3 endpoint;
+        final Vec3 target;
+        final String region;
+        final Set<BlockPos> visitedEndpoints = new HashSet<>();
+        int continuationSegments;
+        boolean tryVanilla;
 
-        private StagedPath(List<net.minecraft.world.level.pathfinder.Node> nodes,
+        StagedPath(List<net.minecraft.world.level.pathfinder.Node> nodes,
                            Vec3 endpoint, Vec3 target, String region) {
             this.nodes = nodes;
             this.endpoint = endpoint;
@@ -2346,76 +1849,27 @@ public final class NpcCentralMovementService {
         public long lastTick;
     }
 
-    /** Snap a newly placed NPC to nearby collision support, including slabs and carpets. */
+    public static void resetAuthoredMovementPlan(String npcId, String owner) {
+        NpcAuthoredWalks.resetAuthoredMovementPlan(npcId, owner);
+    }
+
+    public static AuthoredDebugSnapshot getAuthoredDebugSnapshot(String npcId, String owner) {
+        return NpcAuthoredWalks.getAuthoredDebugSnapshot(npcId, owner);
+    }
+
+    public static boolean tickAuthoredWalkTarget(ServerLevel level, StardewNpcEntity npc, String owner, String pointId, Vec3 target) {
+        return NpcAuthoredWalks.tickAuthoredWalkTarget(level, npc, owner, pointId, target);
+    }
+
+    public static int tickAuthoredWalkRoute(ServerLevel level, StardewNpcEntity npc, String owner, String routeId, List<Vec3> targets, boolean loop) {
+        return NpcAuthoredWalks.tickAuthoredWalkRoute(level, npc, owner, routeId, targets, loop);
+    }
+
+    public static void stopAuthoredMovement(StardewNpcEntity npc) {
+        NpcAuthoredWalks.stopAuthoredMovement(npc);
+    }
+
     public static void snapToSurface(ServerLevel level, net.minecraft.world.entity.Mob npc) {
-        snapToNearbySupport(level, npc);
-    }
-
-    private static boolean restoreGroundContact(ServerLevel level, net.minecraft.world.entity.Mob npc) {
-        if (npc.onGround()) {
-            return true;
-        }
-        if (npc.isPassenger() || npc.isInWaterOrBubble()) {
-            return false;
-        }
-        double previousY = npc.getY();
-        Vec3 velocity = npc.getDeltaMovement();
-        boolean supported = snapToNearbySupport(level, npc);
-        // When only the flag was stale, let the next physics tick observe downward
-        // contact. Zeroing gravity here forever makes a stationary NPC airborne
-        // during its own tick, even when its feet are exactly on the mat.
-        if (supported && velocity.y < 0 && Math.abs(npc.getY() - previousY) < 1.0e-7)
-            npc.setDeltaMovement(velocity);
-        return supported;
-    }
-
-    private static boolean snapToNearbySupport(ServerLevel level, net.minecraft.world.entity.Mob npc) {
-        final double maxDrop = 0.75D;
-        final double maxRise = 0.25D;
-        double feetY = npc.getY();
-        double localX;
-        double localZ;
-        double bestSurfaceY = Double.NEGATIVE_INFINITY;
-        int blockX = net.minecraft.util.Mth.floor(npc.getX());
-        int blockZ = net.minecraft.util.Mth.floor(npc.getZ());
-
-        for (int blockY = net.minecraft.util.Mth.floor(feetY - maxDrop);
-             blockY <= net.minecraft.util.Mth.floor(feetY + maxRise);
-             blockY++) {
-            BlockPos supportPos = new BlockPos(blockX, blockY, blockZ);
-            if (!level.hasChunkAt(supportPos)) {
-                continue;
-            }
-            BlockState state = level.getBlockState(supportPos);
-            if (!state.getFluidState().isEmpty()) {
-                continue;
-            }
-            localX = npc.getX() - blockX;
-            localZ = npc.getZ() - blockZ;
-            for (AABB shape : state.getCollisionShape(
-                    level, supportPos, net.minecraft.world.phys.shapes.CollisionContext.of(npc)).toAabbs()) {
-                double surfaceY = blockY + shape.maxY;
-                if (surfaceY < feetY - maxDrop || surfaceY > feetY + maxRise
-                        || localX < shape.minX || localX > shape.maxX
-                        || localZ < shape.minZ || localZ > shape.maxZ) {
-                    continue;
-                }
-                bestSurfaceY = Math.max(bestSurfaceY, surfaceY);
-            }
-        }
-
-        if (!Double.isFinite(bestSurfaceY)) {
-            return false;
-        }
-        AABB settledBody = npc.getBoundingBox().move(0.0D, bestSurfaceY - feetY, 0.0D).deflate(1.0E-7D);
-        if (!level.noBlockCollision(npc, settledBody)) {
-            return false;
-        }
-        npc.setPos(npc.getX(), bestSurfaceY, npc.getZ());
-        npc.setOnGround(true);
-        npc.fallDistance = 0.0F;
-        Vec3 velocity = npc.getDeltaMovement();
-        npc.setDeltaMovement(velocity.x, 0.0D, velocity.z);
-        return true;
+        NpcGroundSupport.snapToSurface(level, npc);
     }
 }

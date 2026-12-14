@@ -1,6 +1,7 @@
 package com.stardew.craft.block.decor;
 
 import com.stardew.craft.blockentity.ScarecrowBlockEntity;
+import com.stardew.craft.item.cosmetic.StardewHatItem;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -50,6 +51,9 @@ public class ScarecrowBlock extends MapDecorStaticBlock implements EntityBlock {
         if (level instanceof ServerLevel server && state.getValue(PART) == Part.MAIN
                 && (!replacement.is(this) || replacement.getValue(PART) != Part.MAIN)) {
             com.stardew.craft.manager.ScarecrowManager.get(server).unregister(server, pos);
+            if (variantIndex == 3 && !dropsSuppressed() && level.getBlockEntity(pos) instanceof ScarecrowBlockEntity be) {
+                popResource(server, pos, be.getHat());
+            }
         }
         super.onRemove(state, level, pos, replacement, moving);
     }
@@ -70,6 +74,13 @@ public class ScarecrowBlock extends MapDecorStaticBlock implements EntityBlock {
             BlockPos mainPos = findMainPos(sl, pos, state);
             if (mainPos == null) mainPos = pos;
             if (sl.getBlockEntity(mainPos) instanceof ScarecrowBlockEntity be) {
+                if (variantIndex == 3 && stack.getItem() instanceof StardewHatItem) {
+                    ItemStack previous = be.getHat();
+                    be.setHat(stack.copyWithCount(1));
+                    stack.consume(1, player);
+                    popResource(sl, mainPos, previous);
+                    return ItemInteractionResult.SUCCESS;
+                }
                 player.displayClientMessage(
                         Component.translatable("message.scarecrow.crows_scared", be.getCrowsScared()),
                         true);

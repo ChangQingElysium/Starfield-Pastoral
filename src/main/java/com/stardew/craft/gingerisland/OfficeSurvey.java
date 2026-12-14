@@ -51,7 +51,8 @@ final class OfficeSurvey {
 
         var level = player.serverLevel();
         var nuts = GoldenWalnutData.get(player.server,farm);
-        var pot = new BlockPos(stage == 0 ? 176 : 185,45,1814);
+        var pot = new BlockPos(stage == 0 ? 176 : 185,45,1814)
+                .offset(IslandInstanceSlots.translation(level,player.blockPosition()));
         String source = stage == 0 ? "IslandLeftPlantRestored" : "IslandRightPlantRestored";
         if (nuts.found() < 130 && !nuts.isCollected(source)
                 && !WalnutDebris.tossToShore(level,pot.above(),pot.offset(stage == 0 ? 1 : -1,0,1),farm)) return;
@@ -71,15 +72,15 @@ final class OfficeSurvey {
     }
 
     static void finale(ServerPlayer player) {
-        if (!FieldOffice.indoors(player.blockPosition()) || player.level().dimension()!=com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
+        if (!FieldOffice.indoors(player.level(),player.blockPosition())
                 || player.isSpectator() || !player.isAlive() || !ServerCutsceneTracker.canStartEvent(player,FINALE)) return;
         var data = PlayerDataManager.getPlayerData(player);
         if (data.hasMailFlag("fieldOfficeFinale") || !data.hasMailFlag("safariGuyIntro")) return;
-        var host = FieldOffice.host(player.serverLevel()).filter(ProfessorCave::open);
+        var host = FieldOffice.host(player.serverLevel(),player.blockPosition()).filter(ProfessorCave::open);
         if (host.isEmpty()) return;
         var state = player.server.getCommandStorage().get(ledger(host.get().getInstanceId()));
         if (state.getInt("surveys")==2 && state.getInt("pieces")==OfficeDonations.ALL
-                && ServerCutsceneTracker.startEvent(player,FINALE)) {
+                && FieldOffice.startScene(player,FINALE)) {
             data.unlockRecipe("ostrich_incubator");
             data.addMailFlag("fieldOfficeFinale");
             PlayerDataEventHandler.syncPlayerData(player,data);

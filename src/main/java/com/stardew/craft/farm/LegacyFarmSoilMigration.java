@@ -1,5 +1,6 @@
 package com.stardew.craft.farm;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.internal.farm.StardewFarmLayoutRegistry;
 import com.stardew.craft.block.ModBlocks;
@@ -43,7 +44,7 @@ public final class LegacyFarmSoilMigration {
             ATTACHMENTS.register("farm_soil_migration_v1", () -> AttachmentType
                     .builder(() -> List.<UUID>of()).serialize(UUIDUtil.CODEC.listOf()).build());
     private static final int CHUNKS_PER_TICK = 2;
-    private static final Map<ServerLevel, LinkedHashMap<Long, LevelChunk>> PENDING = new IdentityHashMap<>();
+    private static final Map<ServerLevel, LinkedHashMap<Long, LevelChunk>> PENDING = ServerScopedState.track("LegacyFarmSoilMigration.PENDING", new IdentityHashMap<>());
 
     private LegacyFarmSoilMigration() {}
 

@@ -25,7 +25,7 @@ public final class LewisCivicService {
     }
 
     public static void openMenu(ServerPlayer player) {
-        PacketDistributor.sendToPlayer(player, new OpenLewisMenuPayload());
+        PacketDistributor.sendToPlayer(player, new OpenLewisMenuPayload(FarmLeaveService.canLeave(player)));
     }
 
     public static void handleMenuChoice(ServerPlayer player, int choice) {
@@ -36,6 +36,7 @@ public final class LewisCivicService {
             case 3 -> AuctionService.requestCancelAuction(player);
             case 4 -> FarmCancellationService.requestCancellation(player);
             case 5 -> LostAndFoundService.open(player);
+            case 6 -> FarmLeaveService.requestLeave(player);
             default -> {
             }
         }

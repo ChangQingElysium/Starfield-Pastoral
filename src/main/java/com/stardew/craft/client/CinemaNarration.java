@@ -158,8 +158,8 @@ public final class CinemaNarration {
         PacketDistributor.sendToServer(new CinemaReadingAdvancePayload(page.page()));
     }
 
-    // A film pack may supply its own ordinary translation keys. Private local screenings
-    // can also bind an unchanged, separately installed dialogue table by locale.
+    // A film pack may supply its own ordinary translation keys; the original lines ship in the
+    // language files, and a local screening may still bind a separately installed table by locale.
     private static Component resolve(String locale, String key) {
         if ("MovieTheater_CurrentlyShowing".equals(key)) {
             var local = resolve("characters", locale, key);
@@ -185,6 +185,10 @@ public final class CinemaNarration {
 
     private static Component resolve(String sheet, String locale, String key) {
         if (I18n.exists(key)) return Component.translatable(key);
+        // The original lines ship in the language files (assets-src/cinema/ship_movie_text.py).
+        // Read them raw: they carry the original {0} slots and may contain a literal %.
+        String shipped = "stardewcraft.cinema.text." + sheet + "." + key;
+        if (I18n.exists(shipped)) return Component.literal(net.minecraft.locale.Language.getInstance().getOrDefault(shipped));
         var text = tables.computeIfAbsent(sheet + "/" + locale, ignored -> loadTable(sheet, locale)).get(key);
         return text != null && text.isJsonPrimitive() ? Component.literal(text.getAsString()) : null;
     }

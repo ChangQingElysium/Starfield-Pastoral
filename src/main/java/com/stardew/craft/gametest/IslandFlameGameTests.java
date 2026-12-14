@@ -36,6 +36,21 @@ public final class IslandFlameGameTests {
         return new BlockHitResult(Vec3.atCenterOf(pos).add(0,.5,0),Direction.UP,pos,false);
     }
 
+    /**
+     * Scene lamps are map fixtures (deco/map_only_blocks.json) and intentionally have no player item,
+     * so only the furniture torch goes through its BlockItem; scene lamps use the same block placement rules.
+     */
+    private static boolean place(net.minecraft.server.level.ServerLevel level,net.minecraft.world.entity.player.Player player,
+                                 IslandFlameBlock block,BlockHitResult hit) {
+        var context=new BlockPlaceContext(new UseOnContext(player,InteractionHand.MAIN_HAND,hit));
+        if (block.asItem() instanceof BlockItem item) return item.place(context).consumesAction();
+        var state=block.getStateForPlacement(context);
+        var pos=context.getClickedPos();
+        if (state==null || !context.canPlace() || !level.setBlock(pos,state,3)) return false;
+        block.setPlacedBy(level,pos,state,player,ItemStack.EMPTY);
+        return true;
+    }
+
     @GameTest(templateNamespace="stardewcraft_island_flames",template="empty",timeoutTicks=120)
     public static void realPlacementTogglesFurnitureButNeverBypassesPuzzleCompletion(GameTestHelper h) {
         var level=h.getLevel();
@@ -48,7 +63,7 @@ public final class IslandFlameGameTests {
             level.setBlock(root.below(),Blocks.STONE.defaultBlockState(),3);
             player.setPos(Vec3.atCenterOf(root.north(3)));player.setYRot(facing.getOpposite().toYRot());
             var stack=new ItemStack(block);player.setItemInHand(InteractionHand.MAIN_HAND,stack);
-            h.assertTrue(((BlockItem)block.asItem()).place(new BlockPlaceContext(new UseOnContext(player,InteractionHand.MAIN_HAND,top(root.below())))).consumesAction()
+            h.assertTrue(place(level,player,block,top(root.below()))
                     &&stack.isEmpty(),"Real lamp placement failed");
             var state=level.getBlockState(root);
             h.assertTrue(state.is(block)&&state.getValue(MapDecorStaticBlock.FACING)==facing&&!state.getValue(IslandFlameBlock.LIT),"Wrong default/facing");
@@ -95,17 +110,18 @@ public final class IslandFlameGameTests {
         for(String id:IDS) {
             var block=(IslandFlameBlock)GingerIslandBlocks.get(id);
             var stack=new ItemStack(block);player.setItemInHand(InteractionHand.MAIN_HAND,stack);
-            var context=new BlockPlaceContext(new UseOnContext(player,InteractionHand.MAIN_HAND,top(root.below())));
-            h.assertTrue(((BlockItem)block.asItem()).place(context).consumesAction(),"Cannot place lamp "+id+" root="+level.getBlockState(root)+" above="+level.getBlockState(root.above())+" fluid="+level.getFluidState(root));
+            boolean item=block.asItem() instanceof BlockItem;
+            h.assertTrue(place(level,player,block,top(root.below())),"Cannot place lamp "+id+" root="+level.getBlockState(root)+" above="+level.getBlockState(root.above())+" fluid="+level.getFluidState(root));
             block.setLit(level,root,true);level.destroyBlock(root.above(),true);
             h.assertTrue(!level.getBlockState(root).is(block)&&!level.getBlockState(root.above()).is(block),"Lamp left orphan part");
             var drops=level.getEntitiesOfClass(ItemEntity.class,new AABB(root).inflate(3),e->e.getItem().is(block.asItem()));
-            h.assertTrue(drops.stream().mapToInt(e->e.getItem().getCount()).sum()==1,"Upper break duplicated/lost lamp");
+            // Map fixtures drop nothing; the furniture torch drops exactly itself.
+            h.assertTrue(drops.stream().mapToInt(e->e.getItem().getCount()).sum()==(item?1:0),"Upper break duplicated/lost lamp");
             drops.forEach(ItemEntity::discard);
             level.setBlock(root.above(),Blocks.WATER.defaultBlockState(),3);
             var retry=new ItemStack(block);player.setItemInHand(InteractionHand.MAIN_HAND,retry);
-            h.assertTrue(!((BlockItem)block.asItem()).place(new BlockPlaceContext(new UseOnContext(player,InteractionHand.MAIN_HAND,top(root.below())))).consumesAction()
-                    &&retry.getCount()==1&&!level.getBlockState(root).is(block)&&!level.getFluidState(root.above()).isEmpty(),"Wet lamp placement consumed item or replaced water");
+            h.assertTrue(!place(level,player,block,top(root.below()))
+                    &&(!item||retry.getCount()==1)&&!level.getBlockState(root).is(block)&&!level.getFluidState(root.above()).isEmpty(),"Wet lamp placement consumed item or replaced water");
             // removeBlock preserves a block's fluid; explicitly clear this test's water.
             level.setBlock(root.above(),Blocks.AIR.defaultBlockState(),3);
         }

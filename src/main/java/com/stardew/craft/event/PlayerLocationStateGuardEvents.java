@@ -1,5 +1,6 @@
 package com.stardew.craft.event;
 
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.core.ModMiningDimensions;
@@ -14,7 +15,6 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
-import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -25,7 +25,7 @@ import java.util.concurrent.ConcurrentHashMap;
 @EventBusSubscriber(modid = StardewCraft.MODID)
 public final class PlayerLocationStateGuardEvents {
     private static final double TELEPORT_DISTANCE_SQR = 64.0D * 64.0D;
-    private static final Map<UUID, LocationSnapshot> LAST_LOCATIONS = new ConcurrentHashMap<>();
+    private static final Map<UUID, LocationSnapshot> LAST_LOCATIONS = PlayerScopedState.track("PlayerLocationStateGuardEvents.LAST_LOCATIONS", new ConcurrentHashMap<>());
 
     private PlayerLocationStateGuardEvents() {
     }
@@ -61,13 +61,6 @@ public final class PlayerLocationStateGuardEvents {
                     reconcileLocationState(player, true);
                 }
             }));
-    }
-
-    @SubscribeEvent
-    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player) {
-            LAST_LOCATIONS.remove(player.getUUID());
-        }
     }
 
     public static void reconcileLocationState(ServerPlayer player, boolean justTeleported) {

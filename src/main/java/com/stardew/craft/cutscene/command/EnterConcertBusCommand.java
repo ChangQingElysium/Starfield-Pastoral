@@ -3,6 +3,7 @@ package com.stardew.craft.cutscene.command;
 import com.stardew.craft.cutscene.runtime.EventActorEntity;
 import com.stardew.craft.cutscene.runtime.EventPlayer;
 import com.stardew.craft.cutscene.runtime.EventPlayerActorEntity;
+import com.stardew.craft.desert.BusLayout;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.phys.Vec3;
@@ -22,21 +23,22 @@ public final class EnterConcertBusCommand implements EventCommand {
         this.slot = slot;
     }
 
-    // West-facing town bus. Manifest X runs along the bus and Z runs inward from the door leaves.
-    private static Vec3 cabin(double x, double y, double z) {
-        var bus = ConcertBusDoorCommand.BUS;
-        return new Vec3(bus.getX() + (x - 64) / 16, bus.getY() + y / 16, bus.getZ() + (z - 16) / 16);
-    }
-
     @Override public void start(EventPlayer player) {
         actor = player.getActor(tag);
-        if (actor == null || actor.position().distanceTo(cabin(22, 0, -10)) > .32)
+        var stop = ConcertBusDoorCommand.BUS;
+        if (actor == null || actor.position().distanceTo(BusLayout.curb(stop)) > .32)
             throw new IllegalStateException(tag + " did not reach the concert bus door");
-        // Fill the rear first. Twelve footwells and two standing places by the entry.
-        double row = slot < 12 ? 106 - 15 * (slot / 2) : 24;
-        double side = slot < 12 ? (slot % 2 == 0 ? 14 : 34) : (slot == 12 ? 18 : 33);
-        route = new Vec3[]{cabin(22, 0, -4), cabin(22, 10, 4.5), cabin(22, 13, 7.5),
-                cabin(22, 16, 10.5), cabin(22, 16, 24), cabin(row, 16, 24), cabin(row, 16, side)};
+        var stairs = BusLayout.steps(stop);
+        route = java.util.Arrays.copyOf(stairs, stairs.length + 2);
+        // Fill the twelve footwells from the rear, leaving the vestibule clear until last.
+        double row = slot < 12 ? 165 - 23 * (slot / 2) : slot == 12 ? 15 : 30;
+        double side = slot < 12 ? (slot % 2 == 0 ? 17 : 47) : 36;
+        if ("pam".equals(tag)) {
+            row = 21;
+            side = 17;
+        }
+        route[stairs.length] = BusLayout.world(stop, row, 18, 32);
+        route[stairs.length + 1] = BusLayout.world(stop, row, 18, side);
         index = 0;
         walking(true);
     }
@@ -55,10 +57,16 @@ public final class EnterConcertBusCommand implements EventCommand {
             actor.setYBodyRot(yaw);
         }
         double distance = delta.length();
-        if (distance <= .09) {
+        if (distance <= .12) {
             actor.setPos(route[index++]);
-            if (isComplete()) walking(false);
-        } else actor.setPos(actor.position().add(delta.scale(.09 / distance)));
+            if (isComplete()) {
+                walking(false);
+                actor.setYRot(90);
+                actor.setYHeadRot(90);
+                actor.setYBodyRot(90);
+                if (slot < 12 && actor instanceof EventActorEntity npc) npc.sitOnBus("pam".equals(tag));
+            }
+        } else actor.setPos(actor.position().add(delta.scale(.12 / distance)));
     }
 
     @Override public boolean isComplete() { return route != null && index == route.length; }

@@ -1,8 +1,24 @@
 {
-  "ambientocclusion": false,
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "stardewcraft:block/utility/coffee_maker"
+    "particle": "stardewcraft:block/utility/coffee_maker_particle"
   },
-  "elements": []
+  "elements": [],
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "boxes": [
+      {
+        "from": [
+          2,
+          0,
+          3
+        ],
+        "to": [
+          14,
+          6,
+          14
+        ]
+      }
+    ]
+  }
 }

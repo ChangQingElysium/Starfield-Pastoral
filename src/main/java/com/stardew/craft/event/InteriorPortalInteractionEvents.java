@@ -15,10 +15,13 @@ import com.stardew.craft.interior.PlayerInteriorAllocator;
 import com.stardew.craft.network.ObjectDialogueService;
 import com.stardew.craft.network.payload.DesertBusFadePayload;
 import com.stardew.craft.shop.ShopHoursService;
+import com.stardew.craft.sewer.SewerAccessManager;
+import com.stardew.craft.sewer.SewerService;
 import com.stardew.craft.sound.ModSounds;
 import com.stardew.craft.mining.MineEntranceBootstrap;
 import com.stardew.craft.warp.ModTeleport;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -299,15 +302,15 @@ public class InteriorPortalInteractionEvents {
 
 
 
-        // 下水道入口（需要生锈的钥匙）
-        if ("sewer_enter".equals(targetId)) {
-            handleSewerEntrance(player);
-            return;
-        }
-
-        // 下水道出口（无条件返程）
-        if ("sewer_exit".equals(targetId)) {
-            handleSewerExit(player);
+        BlockPos sewerLanding = switch (targetId) {
+            case SewerAccessManager.TOWN_ENTRY_TARGET -> SewerAccessManager.TOWN_INSIDE_LANDING;
+            case SewerAccessManager.TOWN_EXIT_TARGET -> SewerAccessManager.TOWN_OUTSIDE_LANDING;
+            case SewerAccessManager.FOREST_ENTRY_TARGET -> SewerAccessManager.FOREST_INSIDE_LANDING;
+            case SewerAccessManager.FOREST_EXIT_TARGET -> SewerAccessManager.FOREST_OUTSIDE_LANDING;
+            default -> null;
+        };
+        if (sewerLanding != null) {
+            handleSewerPortal(player, sewerLanding, targetId.endsWith("_enter"));
             return;
         }
 
@@ -799,46 +802,49 @@ public class InteriorPortalInteractionEvents {
         com.stardew.craft.interior.FarmCaveRuntime.exit(player);
     }
 
-    private static void handleSewerEntrance(ServerPlayer player) {
-        long now = player.serverLevel().getGameTime();
-        long last = player.getPersistentData().getLong(PLAYER_LAST_PORTAL_TICK);
-        if (now - last < PORTAL_COOLDOWN_TICKS) return;
+    private static void handleSewerPortal(ServerPlayer player, BlockPos landing, boolean entering) {
+        ServerLevel level = player.serverLevel();
+        long now = level.getGameTime();
+        if (now - player.getPersistentData().getLong(PLAYER_LAST_PORTAL_TICK) < PORTAL_COOLDOWN_TICKS) return;
 
-        com.stardew.craft.player.PlayerStardewData data =
-                com.stardew.craft.player.PlayerDataManager.getPlayerData(player);
-        if (!com.stardew.craft.sewer.SewerService.hasRustyKey(data)) {
+        var data = com.stardew.craft.player.PlayerDataManager.getPlayerData(player);
+        boolean townEntry = landing.equals(SewerAccessManager.TOWN_INSIDE_LANDING);
+        boolean unlocked = data.hasMailFlag(com.stardew.craft.sewer.SewerStoryFlags.OPENED_SEWER);
+        if (entering && !(townEntry && unlocked) && !SewerService.hasRustyKey(data)) {
             ObjectDialogueService.show(player, "stardewcraft.portal.sewer.locked");
             player.getPersistentData().putLong(PLAYER_LAST_PORTAL_TICK, now);
             return;
         }
 
+        if (townEntry && !unlocked) {
+            SewerService.markOpenedSewer(player);
+            level.playSound(null, SewerAccessManager.TOWN_COVER, ModSounds.OPENBOX.get(), SoundSource.BLOCKS, 1f, 1f);
+            ObjectDialogueService.show(player, "stardewcraft.portal.sewer.unlocked");
+            player.getPersistentData().putLong(PLAYER_LAST_PORTAL_TICK, now);
+            return;
+        }
+
+        level.getChunkAt(landing);
+        BlockPos floor = landing.below();
+        var feet = landing.getBottomCenter();
+        var surface = level.getBlockState(landing);
+        if (landing.equals(SewerAccessManager.TOWN_OUTSIDE_LANDING) && surface.is(com.stardew.craft.block.ModBlocks.MANHOLE.get()))
+            feet = feet.add(0, surface.getCollisionShape(level, landing).max(Direction.Axis.Y, 0.5, 0.5), 0);
+        var bounds = player.getDimensions(net.minecraft.world.entity.Pose.STANDING).makeBoundingBox(feet);
+        if (!level.getBlockState(floor).isFaceSturdy(level, floor, Direction.UP)
+                || !level.getFluidState(landing).isEmpty() || !level.getFluidState(landing.above()).isEmpty()
+                || !level.noBlockCollision(player, bounds)) return;
+
         player.closeContainer();
         player.stopUsingItem();
-        player.teleportTo(player.serverLevel(),
-                com.stardew.craft.sewer.SewerAccessManager.ENTRY_DEST_X,
-                com.stardew.craft.sewer.SewerAccessManager.ENTRY_DEST_Y,
-                com.stardew.craft.sewer.SewerAccessManager.ENTRY_DEST_Z,
-                com.stardew.craft.sewer.SewerAccessManager.ENTRY_DEST_YAW,
-                com.stardew.craft.sewer.SewerAccessManager.ENTRY_DEST_PITCH);
+        if (townEntry)
+            level.playSound(null, SewerAccessManager.TOWN_COVER, ModSounds.STAIRS_DOWN.get(), SoundSource.BLOCKS, 1f, 1f);
+        ModTeleport.to(player, level, feet.x, feet.y, feet.z, townEntry ? 0.0F : 180.0F, 0.0F);
         player.getPersistentData().putLong(PLAYER_LAST_PORTAL_TICK, now);
-        com.stardew.craft.sewer.SewerService.markOpenedSewer(player);
-        NpcDialogueEventData.get(player.getServer()).activate(player.getUUID(), "firstVisit_Sewer");
-    }
-
-    private static void handleSewerExit(ServerPlayer player) {
-        long now = player.serverLevel().getGameTime();
-        long last = player.getPersistentData().getLong(PLAYER_LAST_PORTAL_TICK);
-        if (now - last < PORTAL_COOLDOWN_TICKS) return;
-
-        player.closeContainer();
-        player.stopUsingItem();
-        player.teleportTo(player.serverLevel(),
-                com.stardew.craft.sewer.SewerAccessManager.EXIT_DEST_X,
-                com.stardew.craft.sewer.SewerAccessManager.EXIT_DEST_Y,
-                com.stardew.craft.sewer.SewerAccessManager.EXIT_DEST_Z,
-                com.stardew.craft.sewer.SewerAccessManager.EXIT_DEST_YAW,
-                com.stardew.craft.sewer.SewerAccessManager.EXIT_DEST_PITCH);
-        player.getPersistentData().putLong(PLAYER_LAST_PORTAL_TICK, now);
+        if (entering) {
+            SewerService.markOpenedSewer(player);
+            NpcDialogueEventData.get(player.getServer()).activate(player.getUUID(), "firstVisit_Sewer");
+        }
     }
 
 }

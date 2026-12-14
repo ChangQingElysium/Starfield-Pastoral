@@ -151,6 +151,8 @@ scripts/*
 !scripts/import_pasture_grass_models.py
 !scripts/import_furniture_update_models.py
 !scripts/generate_stable_wallpaper_assets.py
+!scripts/verify_leah_cottage.py
+!scripts/verify_haley_house.py
 !scripts/generate_stardew_fonts.py
 !scripts/generate_grass_connections.py
 !scripts/verify_grass_connections.py
@@ -165,6 +167,7 @@ scripts/*
 !scripts/data/sam_schedule_point_approvals.json
 !scripts/data/farm_building_prefab_intake.json
 tools/*
+!tools/block_review/
 !/tools/parity/
 /tools/parity/*
 !/tools/parity/query_source_tiles.py
@@ -301,6 +304,9 @@ tools/npc/*
 
 # Only registered native model compiler inputs belong in the repository.
 /assets-src/**
+!/assets-src/tools/
+!/assets-src/tools/small_watering_can.bbmodel
+!/assets-src/tools/ore_pan.bbmodel
 !/assets-src/ginger_island/
 !/assets-src/ginger_island/10_qi_room/
 !/assets-src/ginger_island/10_qi_room/fizz/
@@ -924,6 +930,7 @@ tools/npc/*
 !/docs/parity/
 /docs/parity/*
 !/docs/parity/source-tiles.md
+!/docs/parity/interior-remodel.md
 !/docs/parity/worktree.md
 !/docs/workspace-layout.md
 !/docs/crop-model-delivery.md

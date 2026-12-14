@@ -1,41 +1,7 @@
 {
-  "ambientocclusion": false,
   "parent": "minecraft:block/block",
   "textures": {
-    "particle": "stardewcraft:block/utility/bait_maker"
+    "particle": "stardewcraft:block/utility/bait_maker_particle"
   },
-  "elements": [
-    {
-      "from": [
-        2,
-        0,
-        2
-      ],
-      "to": [
-        14,
-        8,
-        14
-      ],
-      "faces": {
-        "north": {
-          "texture": "#particle"
-        },
-        "east": {
-          "texture": "#particle"
-        },
-        "south": {
-          "texture": "#particle"
-        },
-        "west": {
-          "texture": "#particle"
-        },
-        "up": {
-          "texture": "#particle"
-        },
-        "down": {
-          "texture": "#particle"
-        }
-      }
-    }
-  ]
+  "elements": []
 }

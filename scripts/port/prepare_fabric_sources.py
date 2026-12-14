@@ -223,6 +223,7 @@ BLOCK_ENTITY_LOAD_CLASSES = {
     "com/stardew/craft/communitycenter/block/YarnCabinetBlockEntity.java",
     "com/stardew/craft/communitycenter/block/VaultSafeBlockEntity.java",
     "com/stardew/craft/blockentity/JojaShelfBlockEntity.java",
+    "com/stardew/craft/blockentity/FlowerDanceDecorBlockEntity.java",
     "com/stardew/craft/blockentity/IslandHopperBlockEntity.java",
     "com/stardew/craft/blockentity/FairStrengthTesterBlockEntity.java",
     "com/stardew/craft/blockentity/JojaEntryBlockEntity.java",
@@ -233,7 +234,8 @@ BLOCK_ENTITY_LOAD_CLASSES = {
         "TimedProductionBlockEntity", "FeedTroughBlockEntity", "FishPondBucketBlockEntity",
         "WardrobeBlockEntity", "ScarecrowBlockEntity", "PortalTriggerBlockEntity", "AutoFeedTroughBlockEntity",
         "FridgeBlockEntity", "AquariumBlockEntity", "FishMarketCrateBlockEntity", "PlacedFishBlockEntity",
-        "AnimalProduceSpotBlockEntity", "FriendshipDoorBlockEntity", "PillarGeoBlockEntity")],
+        "AnimalProduceSpotBlockEntity", "FriendshipDoorBlockEntity", "PillarGeoBlockEntity", "WizardBuildingBlockEntity",
+        "TotemPoleBlockEntity", "DailyStatueBlockEntity", "ParkedVehicleBlockEntity")],
     "com/stardew/craft/templates/TemplateBlockEntity.java",
 }
 DATA_MAP_CALLERS = {
@@ -379,6 +381,7 @@ def convert_persistent_data(source: str, relative: str) -> tuple[str, int]:
             edits.append((match.start(), match.end(), "this"))
     block_receivers = {
         "com/stardew/craft/inventory/FarmBackpack.java": "chest",
+        "com/stardew/craft/inventory/TownChestPlacement.java": "chest",
         "com/stardew/craft/animal/runtime/LivestockSettlement.java": "machine",
     }
     for start, end, receiver in sorted(edits, reverse=True):
@@ -671,6 +674,7 @@ def convert_key_and_widget_calls(source: str, relative: str) -> tuple[str, int]:
         "com/stardew/craft/client/emote/EmoteWheelClient.java",
         "com/stardew/craft/client/CutsceneSkipHoldHud.java",
         "com/stardew/craft/client/ModClientEvents.java",
+        "com/stardew/craft/client/ModKeyMappings.java",
         "com/stardew/craft/client/weapon/FemurSlamInput.java",
     }
     if relative not in key_paths and not re.search(r"\.setTextShadow\s*\(", source):
@@ -687,7 +691,7 @@ def convert_key_and_widget_calls(source: str, relative: str) -> tuple[str, int]:
                 continue
             start = receiver_start(tokens, pairs, i - 2)
             receiver = source[tokens[start].start():tokens[i - 1].start()].strip()
-            if name != "setTextShadow" and not (receiver.startswith("ModKeyMappings.") or receiver == "mc.options.keyUse"
+            if name != "setTextShadow" and not (receiver.startswith("ModKeyMappings.") or receiver in ("mc.options.keyUse", "mc.options.keyInventory")
                     or relative == "com/stardew/craft/client/emote/EmoteWheelClient.java" and receiver == "mapping"):
                 continue
             args = call_arguments(source, tokens, pairs, i + 1)
@@ -774,7 +778,8 @@ def convert_model_calls(source: str, relative: str) -> tuple[str, int]:
                 continue
             start = receiver_start(tokens, pairs, i - 2)
             receiver = source[tokens[start].start():tokens[i - 1].start()].strip()
-            if receiver in ("super", helper, quad, renderer):
+            # BlockModelShaper#getParticleIcon(BlockState) is vanilla, not the Neo model-data overload.
+            if receiver in ("super", helper, quad, renderer) or receiver.endswith("getBlockModelShaper()"):
                 continue
             if name == "hasAmbientOcclusion":
                 target = quad + ".ambientOcclusion"
@@ -937,11 +942,59 @@ def convert(source: str, relative: str = "") -> tuple[str, dict[str, int]]:
         source = re.sub(r"new (?:net\.neoforged\.neoforge\.network\.handling\.)?ServerPayloadContext\((\w+\.connection),\s*\w+\.type\(\)\.id\(\)\)", r"com.stardew.craft.platform.fabric.network.FabricNetwork.serverboundContext(\1)", source)
     if relative.endswith("/BananaShrineGameTests.java"):
         source = source.replace("EVENT_BUS.addListener(listener)", "EVENT_BUS.addListener(PlayLevelSoundEvent.AtPosition.class, listener)")
-    if relative.endswith("/GuiProofCommands.java"):
+    if relative.endswith(("/GuiProofCommands.java", "/WeaponVfxPreviewCommand.java")):
         source = source.replace("net.minecraft.commands.CommandSourceStack", "net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource")
         source = source.replace("net.minecraft.commands.Commands", "net.fabricmc.fabric.api.client.command.v2.ClientCommandManager")
         source = re.sub(r"\bCommandSourceStack\b", "FabricClientCommandSource", source)
         source = re.sub(r"\bCommands\.", "ClientCommandManager.", source).replace(".sendSystemMessage(", ".sendFeedback(")
+        if relative.endswith("/WeaponVfxPreviewCommand.java"):
+            source, failures = re.subn(r"\.sendFailure\(", ".sendError(", source)
+            source, successes = re.subn(r"\.sendSuccess\(\(\) -> (.*?), false\);", r".sendFeedback(\1);", source, flags=re.S)
+            if failures != 1 or successes != 1: raise ValueError("Review changed VFX preview command feedback")
+    if relative in ("com/stardew/craft/client/weapon/glow/GalaxyShockPost.java",
+                    "com/stardew/craft/client/weapon/glow/InfinityLensPost.java",
+                    "com/stardew/craft/client/weapon/glow/GalaxyDaggerSkillFx.java",
+                    "com/stardew/craft/client/weapon/vfx/WeaponVfxTier.java"):
+        # Neo's namespaced ShaderInstance(provider, ResourceLocation, format) overload.
+        source, count = re.subn(r"\bnew ShaderInstance\(",
+                "com.stardew.craft.platform.fabric.client.shader.FabricShaders.create(", source)
+        if count == 0: raise ValueError("Review changed weapon shader construction: " + relative)
+        changes["Shader.FabricNamespacedProgram"] = changes.get("Shader.FabricNamespacedProgram", 0) + count
+    if relative in ("com/stardew/craft/client/texture/CompactBlockAtlas.java",
+                    "com/stardew/craft/client/weapon/firstperson/BladeHeat.java",
+                    "com/stardew/craft/client/weapon/firstperson/FemurCharge.java"):
+        # Neo exposes SpriteContents#getOriginalImage; Fabric widens the field (stardewcraft.accesswidener).
+        source, count = re.subn(r"\bcontents\.getOriginalImage\(\)", "contents.originalImage", source)
+        if count != 1: raise ValueError("Review changed sprite pixel read: " + relative)
+        changes["SpriteContents.originalImage"] = changes.get("SpriteContents.originalImage", 0) + count
+    if relative == "com/stardew/craft/entity/npc/NpcNodeEvaluator.java":
+        # Vanilla Fabric checkNeighbourBlocks has no per-block adjacent path type extension.
+        source, count = re.subn(r"\b(?:blockState|fluidState)\.getAdjacentBlockPathType\(context\.level\(\), evalPos, null, pathtype\)",
+                "null", source)
+        if count != 2: raise ValueError("Review changed NPC neighbour verdict")
+        changes["NpcNodeEvaluator.vanillaNeighbourVerdict"] = count
+    if relative == "com/stardew/craft/block/shape/ModelElementUnionEquivalenceGameTests.java":
+        source, count = re.subn(r"(?:net\.neoforged\.fml\.ModList\.get\(\)|(?:net\.fabricmc\.loader\.api\.)?FabricLoader\.getInstance\(\))\.getModFileById\(StardewCraft\.MODID\)\.getFile\(\)\s*"
+                r"\.findResource\(\"assets\", StardewCraft\.MODID, \"models\"\)",
+                "net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer(StardewCraft.MODID).orElseThrow()"
+                ".findPath(\"assets/\" + StardewCraft.MODID + \"/models\").orElseThrow()", source)
+        if count != 1: raise ValueError("Review changed model walk root")
+        changes["ModelElementUnion.fabricModelRoot"] = count
+    if relative == "com/stardew/craft/server/performance/bench/ModCostProbe.java":
+        source, count = re.subn(r"\bplayer\.connection\.getConnection\(\)",
+                "((com.stardew.craft.platform.mixin.network.mixin.ServerCommonConnectionAccessor) player.connection)"
+                ".stardewcraft$getConnection()", source)
+        if count != 2: raise ValueError("Review changed bench connection reads")
+        # Neo adds Connection#channel(); Fabric widens the vanilla field (stardewcraft.accesswidener).
+        source, channel = re.subn(r"\.stardewcraft\$getConnection\(\)\.channel\(\)", ".stardewcraft$getConnection().channel", source)
+        if channel != 1: raise ValueError("Review changed bench channel read")
+        changes["ModCostProbe.connectionAccessor"] = count
+    if relative == "com/stardew/craft/server/performance/bench/ModCostBenchGameTests.java":
+        # Neo channel attributes mark the mock connection as a negotiated client; Fabric has no such handshake state.
+        source, imports = re.subn(r"import net\.neoforged\.neoforge\.network\.(?:connection\.ConnectionType|registration\.ChannelAttributes);\n", "", source)
+        source, count = re.subn(r"\n\s*channel\.attr\(ChannelAttributes\.CONNECTION_TYPE\).*?\n        \}\);", "", source, flags=re.S)
+        if imports != 2 or count != 1: raise ValueError("Review changed bench mock connection")
+        changes["ModCostBench.fabricMockConnection"] = count
     if relative.endswith("/SdvTextBox.java"):
         source = source.replace("setTextShadow(false);", "this.setTextShadow(false);")
     if relative.endswith("/ItemPickupEventHandler.java"):
@@ -1279,12 +1332,42 @@ def convert(source: str, relative: str = "") -> tuple[str, dict[str, int]]:
         changes["GameTest.FabricBlockCapabilities"] = count
     if relative in {"com/stardew/craft/gametest/" + name + ".java" for name in (
             "DedicatedLoginGameTests", "PetAddonApiGameTests", "PetInitialAdoptionGameTests",
-            "PetInteractionGameTests", "PetRefinementGameTests")}:
+            "PetInteractionGameTests", "PetRefinementGameTests")} | {
+            "com/stardew/craft/npc/runtime/LewisMenuServerGameTests.java"}:
         source = re.sub(r"(?m)^import net\.neoforged\.neoforge\.network\.connection\.ConnectionType;\s*\n", "", source)
         # Native/FAPI payload codecs use the registry buffer directly; the
         # NeoForge-only third constructor argument selects no Fabric protocol.
         source, count = re.subn(r",\s*(?:net\.neoforged\.neoforge\.network\.connection\.)?ConnectionType\.NEOFORGE\b", "", source)
         changes["GameTest.nativeRegistryCodecBuffers"] = count
+    if relative == "com/stardew/craft/menu/ModMenuTypes.java":
+        # Fabric opens buffer-built menus through FAPI's extended menu type.
+        source, count = re.subn(r"\bnet\.neoforged\.neoforge\.common\.extensions\.IMenuTypeExtension\.create\(",
+                "com.stardew.craft.platform.fabric.menu.BufferMenus.create(", source)
+        if count != 1:
+            raise ValueError("Review the buffer-built menu registrations: " + relative)
+        changes["Menu.extendedMenuType"] = count
+    if relative == "com/stardew/craft/forest/RaccoonMenu.java":
+        source, count = re.subn(r"\bplayer\.openMenu\((new SimpleMenuProvider\(\(id, inv, p\) ->)",
+                r"com.stardew.craft.platform.fabric.menu.BufferMenus.open(player, \1", source)
+        if count != 1:
+            raise ValueError("Review the raccoon request menu opening: " + relative)
+        changes["Menu.extendedMenuOpen"] = count
+    if relative == "com/stardew/craft/forest/RaccoonStumpGameTests.java":
+        # The visitor checks the opening bytes that FAPI would send to the client.
+        old = ("@Override public java.util.OptionalInt openMenu(net.minecraft.world.MenuProvider provider,\n"
+               "                java.util.function.Consumer<net.minecraft.network.RegistryFriendlyByteBuf> writer) {\n"
+               "            var buffer = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), registryAccess());\n"
+               "            try {\n"
+               "                writer.accept(buffer);\n")
+        new = ("@Override public java.util.OptionalInt openMenu(net.minecraft.world.MenuProvider provider) {\n"
+               "            byte[] opening = com.stardew.craft.platform.fabric.menu.BufferMenus.openingData(provider, this);\n"
+               "            if (opening == null) return super.openMenu(provider);\n"
+               "            var buffer = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.wrappedBuffer(opening), registryAccess());\n"
+               "            try {\n")
+        if source.count(old) != 1:
+            raise ValueError("Review the raccoon visitor menu check: " + relative)
+        source = source.replace(old, new)
+        changes["GameTest.extendedMenuOpen"] = 1
     if relative == "com/stardew/craft/blockentity/StorageChestBlockEntity.java":
         source, count = re.subn(r"(?m)^\s*level\.invalidateCapabilities\(worldPosition\);", "", source)
         if count != 1:

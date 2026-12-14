@@ -42,7 +42,7 @@ public class CasinoInteractiveBlock extends IntegratedAabbDecorBlock {
         if (!level.isClientSide && player instanceof ServerPlayer serverPlayer) {
             switch (kind) {
                 case CLUB_COMPUTER -> CasinoService.openFarmerFile(serverPlayer);
-                case CALICO_JACK -> CasinoService.openCalicoJack(serverPlayer, false);
+                case CALICO_JACK -> CasinoService.openCalicoJack(serverPlayer, pos, false);
                 case SLOT_MACHINE -> CasinoService.openSlots(serverPlayer);
             }
         }

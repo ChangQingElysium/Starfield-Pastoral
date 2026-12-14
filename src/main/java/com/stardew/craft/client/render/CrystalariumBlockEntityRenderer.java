@@ -10,6 +10,7 @@ import net.minecraft.client.renderer.block.ModelBlockRenderer;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.block.utility.CrystalariumBlock;
 import com.stardew.craft.blockentity.CrystalariumBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -73,7 +74,8 @@ public class CrystalariumBlockEntityRenderer implements ProductionMachineBlockEn
 
         if (!ready || product.isEmpty() || level == null) return;
 
-        float bubbleY = BubbleYHelper.get(state, level, be.getBlockPos());
+        float bubbleY = 1.0f + BubbleYHelper.get(state.setValue(CrystalariumBlock.PART,
+                CrystalariumBlock.Part.EXTENSION), level, be.getBlockPos().above());
 
         poseStack.pushPose();
         poseStack.translate(0.5f, bubbleY, 0.5f);

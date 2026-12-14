@@ -35,16 +35,28 @@ public final class WalnutRoomQi extends EventActorEntity {
     }
 
     private static boolean inRoom(ServerPlayer player) {
-        return StardewLocations.find(player.level(), player.blockPosition())
-                .filter(location -> "QiNutRoom".equals(location.ledgerId())).isPresent();
+        return QiWalnutRoom.inRoom(player.level(), player.blockPosition());
     }
 
     @SubscribeEvent
     public static void visit(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ModDimensions.STARDEW_VALLEY
-                || level.getGameTime() % 5 != 0 || !level.isPositionEntityTicking(STAND)) return;
-        var visitors = level.players().stream().filter(WalnutRoomQi::inRoom).toList();
-        if (visitors.isEmpty() || QiWalnutRoom.closedReason(level) != null) return;
+        if (!(event.getLevel() instanceof ServerLevel level) || !QiWalnutRoom.island(level)
+                || level.getGameTime() % 5 != 0) return;
+        if (level.dimension() == ModDimensions.STARDEW_VALLEY) {
+            visit(level, BlockPos.ZERO, level.players().stream().filter(WalnutRoomQi::inRoom).toList());
+            return;
+        }
+        // Island instances: one Qi per visited copy of the room, placed with that site's offset.
+        var sites = new java.util.LinkedHashMap<BlockPos, java.util.List<ServerPlayer>>();
+        for (var player : level.players()) if (inRoom(player))
+            sites.computeIfAbsent(IslandInstanceSlots.translation(level, player.blockPosition()), k -> new java.util.ArrayList<>()).add(player);
+        sites.forEach((offset, visitors) -> visit(level, offset, visitors));
+    }
+
+    private static void visit(ServerLevel level, BlockPos offset, java.util.List<ServerPlayer> visitors) {
+        var STAND = WalnutRoomQi.STAND.offset(offset);
+        if (!level.isPositionEntityTicking(STAND)) return;
+        if (visitors.isEmpty() || QiWalnutRoom.closedReason(level, STAND) != null) return;
         var residents = level.getEntitiesOfClass(WalnutRoomQi.class, new AABB(STAND).inflate(2));
         if (residents.isEmpty()) {
             var qi = ModEntities.WALNUT_ROOM_QI.get().create(level);
@@ -55,9 +67,12 @@ public final class WalnutRoomQi extends EventActorEntity {
             if (!level.noCollision(qi) || !level.addFreshEntity(qi)) return;
         }
         for (var visitor : visitors) {
-            if (visitor.isAlive() && !visitor.isSpectator() && visitor.getZ() < QiWalnutRoom.INSIDE_DOOR.getZ()
+            if (visitor.isAlive() && !visitor.isSpectator() && visitor.getZ() - offset.getZ() < QiWalnutRoom.INSIDE_DOOR.getZ()
                     && !EventSeenData.get(level).hasSeen(visitor.getUUID(), INTRO)
                     && ServerCutsceneTracker.canStartEvent(visitor, INTRO)) {
+                // The intro is anchored at ginger_island_origin, the offset of this copy of the room.
+                PacketDistributor.sendToPlayer(visitor, new com.stardew.craft.cutscene.network.CutsceneAnchorPayload(
+                        "ginger_island_origin", offset.getX(), offset.getY(), offset.getZ()));
                 ServerCutsceneTracker.startEvent(visitor, INTRO);
             }
         }
@@ -68,7 +83,7 @@ public final class WalnutRoomQi extends EventActorEntity {
         if (hand != InteractionHand.MAIN_HAND) return InteractionResult.PASS;
         if (player instanceof ServerPlayer visitor && inRoom(visitor)
                 && EventSeenData.get(visitor.serverLevel()).hasSeen(visitor.getUUID(), INTRO)
-                && QiWalnutRoom.closedReason(visitor.serverLevel()) == null) {
+                && QiWalnutRoom.closedReason(visitor.serverLevel(), visitor.blockPosition()) == null) {
             int weekday = Math.floorMod(StardewTimeManager.get().getCurrentDay() - 1, 7);
             PacketDistributor.sendToPlayer(visitor, new OpenNpcDialogueScreenPayload("mister_qi",
                     "stardewcraft.qi.walnut_room.day." + weekday, 0));

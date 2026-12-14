@@ -121,6 +121,14 @@ public final class ServerCutsceneTracker {
         PacketDistributor.sendToPlayer(player, new com.stardew.craft.cutscene.network.AbortCutscenePayload(state.eventId, state.sessionId));
     }
 
+    public static void withdrawRaccoonViewer(ServerPlayer player) {
+        if (player == null) return;
+        var state = ACTIVE.get(player.getUUID());
+        if (state == null || !com.stardew.craft.communitycenter.state.FarmTownHistory.RACCOON_SONG.equals(state.eventId)) return;
+        clear(player);
+        PacketDistributor.sendToPlayer(player, new com.stardew.craft.cutscene.network.AbortCutscenePayload(state.eventId, state.sessionId));
+    }
+
     /** Non-mutating preflight used before a shared festival changes its global phase. */
     public static boolean canStartEvent(ServerPlayer player, String eventId) {
         return player != null
@@ -367,6 +375,65 @@ public final class ServerCutsceneTracker {
         return state;
     }
 
+    /** Island scenes are written relative to this anchor; its origin is the visited island copy's offset. */
+    private static final String ISLAND_ORIGIN = "ginger_island_origin";
+
+    /**
+     * Moves the spectating viewer to a distant camera shot so the client loads and builds the chunks
+     * it films. Only coordinates written as a camera in this event are accepted, and only while the
+     * original position will be restored when the event ends. A shot anchored to the island origin
+     * sends its written offsets; the server resolves them against the copy the event started in
+     * (zero on the authored island, valley included). Other anchors are not known here and are refused.
+     */
+    public static boolean moveViewerToCamera(ServerPlayer player, long sessionId, String eventId, String value) {
+        State state = validState(player, sessionId, eventId);
+        if (state == null || !state.restoreOriginalPosition || player.level().dimension() != state.originalDimension) {
+            return false;
+        }
+        EventData event = EventRegistry.getById(eventId);
+        if (event == null) return false;
+        var origin = net.minecraft.core.BlockPos.ZERO;
+        if (!containsCamera(event.rawCommands(), value, null)) {
+            if (!containsCamera(event.rawCommands(), value, ISLAND_ORIGIN)) return false;
+            origin = com.stardew.craft.gingerisland.IslandInstanceSlots.translation(player.serverLevel(),
+                    net.minecraft.core.BlockPos.containing(state.x, state.y, state.z));
+        }
+        var feet = value.split(",");
+        ModTeleport.to(player, player.serverLevel(), Double.parseDouble(feet[0]) + origin.getX(),
+                Double.parseDouble(feet[1]) + origin.getY(), Double.parseDouble(feet[2]) + origin.getZ(),
+                player.getYRot(), player.getXRot());
+        return true;
+    }
+
+    /** A non-relative, untargeted camera at {@code value}, written with {@code anchor} (null: no anchor). */
+    private static boolean containsCamera(Iterable<? extends com.google.gson.JsonElement> commands, String value, String anchor) {
+        if (commands == null) return false;
+        for (var element : commands) {
+            if (!element.isJsonObject()) continue;
+            var command = element.getAsJsonObject();
+            String type = command.has("cmd") ? command.get("cmd").getAsString() : "";
+            String written = command.has("anchor") ? command.get("anchor").getAsString() : null;
+            if ("camera".equals(type) && java.util.Objects.equals(written, anchor) && !command.has("target_anchor")
+                    && !(command.has("relative") && command.get("relative").getAsBoolean())
+                    && value.equals(coordinate(command, "x") + "," + coordinate(command, "y") + "," + coordinate(command, "z"))) {
+                return true;
+            }
+            if (command.has("commands") && command.get("commands").isJsonArray()
+                    && containsCamera(command.getAsJsonArray("commands"), value, anchor)) return true;
+            if (command.has("choices") && command.get("choices").isJsonArray()) {
+                for (var choice : command.getAsJsonArray("choices")) {
+                    if (choice.isJsonObject() && choice.getAsJsonObject().has("commands")
+                            && containsCamera(choice.getAsJsonObject().getAsJsonArray("commands"), value, anchor)) return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static double coordinate(com.google.gson.JsonObject command, String key) {
+        return command.has(key) ? command.get(key).getAsDouble() : 0.0;
+    }
+
     public static void markServerMovedPlayer(ServerPlayer player) {
         State state = ACTIVE.get(player.getUUID());
         if (state != null) {
@@ -399,6 +466,8 @@ public final class ServerCutsceneTracker {
         player.fallDistance = 0.0f;
         player.invulnerableTime = Math.max(player.invulnerableTime, 40);
         SamConcert.clearVisit(player);
+        if (com.stardew.craft.secretnote.SecretNoteStoryTriggerService.EVENT.equals(state.eventId))
+            com.stardew.craft.secretnote.SecretNoteStoryTriggerService.settlePendingReward(player);
         com.stardew.craft.gingerisland.WillyRepairNight.finish(player, state.eventId);
     }
 

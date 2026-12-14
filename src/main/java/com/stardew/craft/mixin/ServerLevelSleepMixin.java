@@ -35,8 +35,7 @@ public abstract class ServerLevelSleepMixin {
     @SuppressWarnings("resource")
     private boolean stardew$blockVanillaSleepFinish(SleepStatus instance, int percentage) {
         ServerLevel self = (ServerLevel) (Object) this;
-        if (self.dimension() == ModDimensions.STARDEW_VALLEY
-                || self.dimension() == ModMiningDimensions.STARDEW_MINING) {
+        if (ModDimensions.isStardewWorld(self.dimension())) {
             return false;
         }
         return instance.areEnoughSleeping(percentage);

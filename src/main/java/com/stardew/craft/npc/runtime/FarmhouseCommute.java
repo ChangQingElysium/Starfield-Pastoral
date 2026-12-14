@@ -32,15 +32,23 @@ final class FarmhouseCommute {
         var destination = state.locationName();
         var steps = new ArrayList<NpcRoutePlanner.NpcRouteStep>();
         var inside = Vec3.atBottomCenterOf(home.position(9,1,8));
-        var porch = Vec3.atBottomCenterOf(home.porch());
+        var homePorch = home.porchOrNull();
+        // A farm without a resolvable front door (uninitialized, or its house plan unsupported) has no porch to route
+        // through. Wait for coordinates like any other unresolved commute instead of failing the server tick.
+        if (homePorch == null)
+            return NpcRoutePlanner.NpcRouteContext.waitingForCoordinates(destination,"missing_farmhouse_door","","");
+        var porch = Vec3.atBottomCenterOf(homePorch);
         var privateGate = Vec3.atBottomCenterOf(farm.getWestEntryPos());
         var townGate = Vec3.atBottomCenterOf(InteriorPortalInteractionEvents.publicFarmExitTarget());
         var inHouse = home.contains(actor);
         if (sourceFarm != null && !inHouse) {
             var former = SpouseResidence.interiorAt(level,sourceFarm,actor);
             if (former != null) {
+                var formerPorch = former.porchOrNull();
+                if (formerPorch == null)
+                    return NpcRoutePlanner.NpcRouteContext.waitingForCoordinates(destination,"missing_farmhouse_door","","");
                 steps.add(NpcRoutePlanner.NpcRouteStep.walk("farmhouse_threshold",Vec3.atBottomCenterOf(former.position(9,1,8))));
-                steps.add(NpcRoutePlanner.NpcRouteStep.warp("farmhouse_leave",Vec3.atBottomCenterOf(former.porch())));
+                steps.add(NpcRoutePlanner.NpcRouteStep.warp("farmhouse_leave",Vec3.atBottomCenterOf(formerPorch)));
             }
         }
         if (headingHome) {

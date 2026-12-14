@@ -23,6 +23,12 @@ public final class WeaponSkillThirdPersonAnimator {
             LivingEntity entity,
             float partialTick
     ) {
+        // The three sample weapons play their first-person clips from outside too.
+        if (com.stardew.craft.client.weapon.firstperson.ThirdPersonBlade.applyBody(model, entity, partialTick)
+                || entity.getMainHandItem().getItem() instanceof com.stardew.craft.item.weapon.IStardewWeapon weapon
+                && com.stardew.craft.combat.WeaponMeleeProfile.isSample(weapon.getWeaponId())) {
+            return;
+        }
         if (LavaKatanaSlashAnimation.applyThirdPerson(model, entity, partialTick)) {
             return;
         }

@@ -23,6 +23,10 @@ import java.util.List;
 public final class BooksellerEvents {
     private static final String MARKER_TAG = "stardewcraft_bookseller";
     public static final BlockPos POS = new BlockPos(131, 67, -52);
+    // The south-facing counter is four blocks wide. Leave six texels behind its inner edge.
+    private static final double STAND_X = POS.getX() + 1.0;
+    private static final double STAND_Z = POS.getZ() + 0.875;
+    private static final BlockPos FLOOR = BlockPos.containing(STAND_X, POS.getY(), STAND_Z);
     private static final float FACING_YAW = 0.0f;
     private static final int CHECK_INTERVAL_TICKS = 40;
     private static final double SCAN_RADIUS = 6.0;
@@ -111,7 +115,7 @@ public final class BooksellerEvents {
             return null;
         }
 
-        entity.moveTo(POS.getX() + 0.5, POS.getY(), POS.getZ() + 0.5, FACING_YAW, 0.0f);
+        entity.moveTo(STAND_X, standingHeight(level), STAND_Z, FACING_YAW, 0.0f);
         entity.setYHeadRot(FACING_YAW);
         entity.setYBodyRot(FACING_YAW);
         entity.setNoAi(true);
@@ -141,6 +145,14 @@ public final class BooksellerEvents {
         ensureSingleEntity(level);
     }
 
+    private static double standingHeight(ServerLevel level) {
+        var state = level.getBlockState(FLOOR);
+        if (!state.is(com.stardew.craft.block.ModBlocks.BOOKSELLER_STALL.get())) return POS.getY();
+        double top = state.getCollisionShape(level, FLOOR).max(net.minecraft.core.Direction.Axis.Y,
+                STAND_Z - FLOOR.getZ(), STAND_X - FLOOR.getX());
+        return POS.getY() + Math.max(0, top);
+    }
+
     private static void forceHoldPose(BooksellerEntity entity) {
         if (!entity.isNoAi()) {
             entity.setNoAi(true);
@@ -158,11 +170,12 @@ public final class BooksellerEvents {
             entity.addTag(MARKER_TAG);
         }
 
-        double dx = entity.getX() - (POS.getX() + 0.5);
-        double dy = entity.getY() - POS.getY();
-        double dz = entity.getZ() - (POS.getZ() + 0.5);
+        double dx = entity.getX() - STAND_X;
+        double standingY = standingHeight((ServerLevel) entity.level());
+        double dy = entity.getY() - standingY;
+        double dz = entity.getZ() - STAND_Z;
         if (dx * dx + dy * dy + dz * dz > 1.0e-4) {
-            entity.teleportTo(POS.getX() + 0.5, POS.getY(), POS.getZ() + 0.5);
+            entity.teleportTo(STAND_X, standingY, STAND_Z);
         }
         if (Math.abs(entity.getYRot() - FACING_YAW) > 0.01f
                 || Math.abs(entity.getYHeadRot() - FACING_YAW) > 0.01f) {

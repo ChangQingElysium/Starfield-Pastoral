@@ -1,10 +1,9 @@
 package com.stardew.craft.gingerisland;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
 import java.util.LinkedHashSet;
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.player.Player;
@@ -27,7 +26,7 @@ public final class QiRoomPropBlock extends MapDecorStaticBlock {
     private final boolean computer;
     private final Set<CellOffset> legacyOffsets;
     private record Cell(boolean fitted, Direction facing, BlockPos offset) {}
-    private final Map<Cell, VoxelShape> collisions = new ConcurrentHashMap<>();
+    private final StateShapeCache<Cell, VoxelShape> collisions = new StateShapeCache<>();
 
     public QiRoomPropBlock(Properties properties, String model, boolean computer) {
         super(properties, model);
@@ -90,19 +89,23 @@ public final class QiRoomPropBlock extends MapDecorStaticBlock {
     @Override public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         var main = findMainPos(level,pos,state);
         if (main==null) return Shapes.empty();
-        return collisions.computeIfAbsent(new Cell(state.getValue(FITTED),state.getValue(FACING),pos.subtract(main)),
+        return collisions.get(new Cell(state.getValue(FITTED),state.getValue(FACING),pos.subtract(main)),
                 ignored -> Shapes.joinUnoptimized(getShape(state,level,pos,context),Shapes.block(),BooleanOp.AND).optimize());
     }
 
     @Override protected net.minecraft.world.InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
             Player player, net.minecraft.world.phys.BlockHitResult hit) {
+        // Island instances hold shifted copies of the authored room.
+        var offset = IslandInstanceSlots.translation(level, pos);
+        var root = findMainPos(level, pos, state);
+        var authored = root == null ? null : root.subtract(offset);
         if (computer
-                && QiWalnutRoom.COMPUTER.equals(findMainPos(level, pos, state))
-                && level.dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY) {
-            boolean shopSide = pos.getX() == QiWalnutRoom.COMPUTER.getX();
+                && QiWalnutRoom.COMPUTER.equals(authored)
+                && QiWalnutRoom.island(level)) {
+            boolean shopSide = pos.getX() - offset.getX() == QiWalnutRoom.COMPUTER.getX();
             boolean hasDedicatedFixture = shopSide
-                    ? level.getBlockState(QiRoomFixtures.SHOP).is(com.stardew.craft.block.ModBlocks.QI_GEM_SHOP.get())
-                    : level.getBlockState(QiRoomFixtures.CAT).getBlock() instanceof PerfectionTrackerBlock;
+                    ? level.getBlockState(QiRoomFixtures.SHOP.offset(offset)).is(com.stardew.craft.block.ModBlocks.QI_GEM_SHOP.get())
+                    : level.getBlockState(QiRoomFixtures.CAT.offset(offset)).getBlock() instanceof PerfectionTrackerBlock;
             if (hasDedicatedFixture) return super.useWithoutItem(state, level, pos, player, hit);
             if (player instanceof net.minecraft.server.level.ServerPlayer server) {
                 if (shopSide) {
@@ -114,8 +117,8 @@ public final class QiRoomPropBlock extends MapDecorStaticBlock {
             }
             return net.minecraft.world.InteractionResult.sidedSuccess(level.isClientSide);
         }
-        if (!computer && QiWalnutRoom.CHALLENGE_BOARD.equals(findMainPos(level, pos, state))
-                && level.dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY) {
+        if (!computer && QiWalnutRoom.CHALLENGE_BOARD.equals(authored)
+                && QiWalnutRoom.island(level)) {
             if (player instanceof net.minecraft.server.level.ServerPlayer server) {
                 PerfectionTracker.cancel(server);
                 com.stardew.craft.specialorder.QiChallengeOrders.openBoard(server);

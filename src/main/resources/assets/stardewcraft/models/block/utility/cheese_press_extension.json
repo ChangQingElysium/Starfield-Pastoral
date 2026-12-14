@@ -1,5 +1,9 @@
 {
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
   "textures": {
+    "body": "stardewcraft:block/utility/cheese_press",
     "particle": "stardewcraft:block/utility/cheese_press_particle"
   },
   "elements": [],
@@ -8,14 +12,14 @@
     "boxes": [
       {
         "from": [
-          1,
+          4,
           0,
-          2
+          4
         ],
         "to": [
+          12,
           15,
-          15,
-          14
+          12
         ]
       }
     ]

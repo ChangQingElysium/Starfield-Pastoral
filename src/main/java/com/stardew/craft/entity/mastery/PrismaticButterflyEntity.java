@@ -98,11 +98,6 @@ public class PrismaticButterflyEntity extends Entity {
 
     public boolean isFestivalVisual() { return festivalOrigin != null; }
 
-    public int festivalFrame() {
-        int phase=Math.floorMod(tickCount+getId(),16);
-        return getBaseFrame() + (phase<2?1:phase<4?2:phase<6?3:phase<8?2:phase<10?1:0);
-    }
-
     public static PrismaticButterflyEntity createPowderVisual(Level level, double x, double y, double z) {
         PrismaticButterflyEntity entity = new PrismaticButterflyEntity(ModEntities.PRISMATIC_BUTTERFLY.get(), level);
         entity.entityData.set(VISUAL_ONLY, true);
@@ -221,7 +216,7 @@ public class PrismaticButterflyEntity extends Entity {
         }
 
         setDeltaMovement(motion.scale(motionMultiplier));
-        move(net.minecraft.world.entity.MoverType.SELF, getDeltaMovement());
+        moveAlongFlight();
         motion = motion.add(0.0D, 0.00025D, 0.0D);
         motionMultiplier = Math.max(0.0f, motionMultiplier - 0.01f);
 
@@ -238,7 +233,7 @@ public class PrismaticButterflyEntity extends Entity {
         double angle = tickCount / 5.0D;
         Vec3 wave = new Vec3(Math.cos(angle) * swirl, Math.sin(angle) * swirl * 0.5D, Math.sin(angle) * swirl);
         setDeltaMovement(toPlayer.add(wave));
-        move(net.minecraft.world.entity.MoverType.SELF, getDeltaMovement());
+        moveAlongFlight();
         captureTicks--;
 
         if (captureTicks <= 0 && !rewarded) {
@@ -252,13 +247,20 @@ public class PrismaticButterflyEntity extends Entity {
     private void tickVisualButterfly() {
         if (isPowderVisual()) {
             setDeltaMovement(motion);
-            move(net.minecraft.world.entity.MoverType.SELF, getDeltaMovement());
+            moveAlongFlight();
         } else if (getBaseFrame() >= 0) {
             tickFlightMotion();
         }
         if (tickCount >= visualLifetimeTicks()) {
             discard();
         }
+    }
+
+    private void moveAlongFlight() {
+        Vec3 velocity = getDeltaMovement();
+        if (velocity.horizontalDistanceSqr() > .00001)
+            setYRot((float)Math.toDegrees(Math.atan2(-velocity.x,velocity.z)));
+        move(net.minecraft.world.entity.MoverType.SELF,velocity);
     }
 
     private void tickFlightMotion() {
@@ -277,7 +279,7 @@ public class PrismaticButterflyEntity extends Entity {
             flapTimer = 20 + random.nextInt(30);
         }
         setDeltaMovement(motion.scale(motionMultiplier));
-        move(net.minecraft.world.entity.MoverType.SELF, getDeltaMovement());
+        moveAlongFlight();
         motion = motion.add(0.0D, -0.0002D, 0.0D);
         motionMultiplier = Math.max(0.0f, motionMultiplier - 0.01f);
     }

@@ -54,18 +54,27 @@ public final class ResortBar {
     public static boolean canTrade(ServerPlayer player) {
         var level = player.serverLevel();
         int time = StardewTimeManager.get().getCurrentTime();
-        if (level.dimension() != ModDimensions.STARDEW_VALLEY || !player.isAlive() || player.isSpectator()
-                || time < 720 || time >= 1080 || !player.canInteractWithBlock(COUNTER, 1)
-                || !level.getBlockState(COUNTER).is(GingerIslandBlocks.get("ginger_resort_carved_bar_counter"))
-                || !ResortVisitors.visitingToday(level, "gus")) return false;
-        var gus = NpcSpawnManager.getTrackedNpc(level, "gus");
-        return gus != null && gus.isAlive() && !gus.isInvisible() && gus.position().distanceToSqr(BARTENDER) < 1.0;
+        boolean instance = level.dimension() == IslandInstanceSlots.DIMENSION;
+        // Each farm's island copy has its own bar; there Gus is that copy's stand-in.
+        var shift = IslandInstanceSlots.translation(level, player.blockPosition());
+        var counter = COUNTER.offset(shift);
+        if (level.dimension() != ModDimensions.STARDEW_VALLEY && !instance || !player.isAlive() || player.isSpectator()
+                || time < 720 || time >= 1080 || !player.canInteractWithBlock(counter, 1)
+                || !level.getBlockState(counter).is(GingerIslandBlocks.get("ginger_resort_carved_bar_counter"))) return false;
+        if (instance) {
+            var host = IslandParrotWorks.RESORT.farmAt(level, counter);
+            if (host.isEmpty() || !ResortVisitors.visitingToday(level, host.get(), "gus")) return false;
+        } else if (!ResortVisitors.visitingToday(level, "gus")) return false;
+        var gus = instance ? com.stardew.craft.npc.runtime.IslandStandIns.at(level, counter, "gus")
+                : NpcSpawnManager.getTrackedNpc(level, "gus");
+        return gus != null && gus.isAlive() && !gus.isInvisible()
+                && gus.position().distanceToSqr(BARTENDER.add(Vec3.atLowerCornerOf(shift))) < 1.0;
     }
 
     @SubscribeEvent
     public static void use(PlayerInteractEvent.RightClickBlock event) {
         if (event.getHand() != InteractionHand.MAIN_HAND || !(event.getEntity() instanceof ServerPlayer player)) return;
-        var pos = event.getPos();
+        var pos = event.getPos().subtract(IslandInstanceSlots.translation(event.getLevel(), event.getPos()));
         if (!pos.equals(COUNTER) && !pos.equals(COUNTER.east()) && !pos.equals(BOTTLES)) return;
         if (!canTrade(player) || !open(player)) return;
         event.setCanceled(true);

@@ -85,13 +85,22 @@ public final class PiratePartyFurnishing extends MapDecorStaticBlock {
     }
 
     void updateRoom(ServerLevel level, boolean party) {
-        for (var anchor : anchors) {
-            if (level.isPositionEntityTicking(anchor)) updateSite(level, anchor, party);
+        updateRoom(level, BlockPos.ZERO, party);
+    }
+
+    /** {@code offset} is the island copy's translation from the authored coordinates. */
+    void updateRoom(ServerLevel level, BlockPos offset, boolean party) {
+        for (var authored : anchors) {
+            var anchor = authored.offset(offset);
+            if (level.hasChunkAt(anchor) && level.isPositionEntityTicking(anchor)) updateSite(level, authored, offset, party);
         }
     }
 
-    private void updateSite(ServerLevel level, BlockPos anchor, boolean party) {
-        var footprint = footprints.computeIfAbsent(anchor, pos -> placementPositions(pos, facing));
+    private void updateSite(ServerLevel level, BlockPos authored, BlockPos offset, boolean party) {
+        var anchor = authored.offset(offset);
+        var cached = footprints.computeIfAbsent(authored, pos -> placementPositions(pos, facing));
+        Set<BlockPos> footprint = offset.equals(BlockPos.ZERO) ? cached
+                : cached.stream().map(pos -> pos.offset(offset)).collect(java.util.stream.Collectors.toSet());
         var main = defaultBlockState().setValue(FACING, facing);
         var extension = main.setValue(PART, Part.EXTENSION);
         boolean display = party;

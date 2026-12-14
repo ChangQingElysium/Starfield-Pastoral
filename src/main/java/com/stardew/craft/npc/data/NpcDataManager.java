@@ -454,11 +454,14 @@ public final class NpcDataManager {
                                             object.get("location")
                                                     .getAsString())
                                     : null;
-                    double x = centerLegacyAxis(
-                            object.get("x").getAsDouble());
+                    boolean exact = readBoolean(object, "exact_position", false);
+                    double x = object.get("x").getAsDouble();
                     double y = object.get("y").getAsDouble();
-                    double z = centerLegacyAxis(
-                            object.get("z").getAsDouble());
+                    double z = object.get("z").getAsDouble();
+                    if (!exact) {
+                        x = centerLegacyAxis(x);
+                        z = centerLegacyAxis(z);
+                    }
                     anchors.put(pointId, new StardewWorldAnchor(
                             pointId,
                             dimension,

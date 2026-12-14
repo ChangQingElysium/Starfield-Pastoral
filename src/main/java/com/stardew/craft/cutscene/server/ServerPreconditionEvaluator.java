@@ -150,6 +150,7 @@ public final class ServerPreconditionEvaluator {
             case "farm_owner_or_local_mail" -> PlayerDataManager.getPlayerData(player).hasMailFlag(p.getString("id"))
                     || checkFarmOwnerFlag(player, p);
             case "mountain_stream_open" -> com.stardew.craft.mining.MountainBoulder.cleared(player);
+            case "raccoon_family_gathered" -> com.stardew.craft.forest.ForestRaccoon.readyForFinale(player);
             case "slime_hutch_built" -> com.stardew.craft.farm.MarlonSlimeVisit.eligible(player);
             case "farm_owner_flag" -> checkFarmOwnerFlag(player, p);
             case "not_mail", "not_flag" -> {

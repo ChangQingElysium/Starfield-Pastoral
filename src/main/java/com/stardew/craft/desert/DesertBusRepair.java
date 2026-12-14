@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerPlayer;
 public final class DesertBusRepair {
     public static final String JUNIMO = "desert_bus_repair_junimos";
     public static final String JOJA = "desert_bus_repair_joja";
-    public static final BlockPos BUS = new BlockPos(-60, 64, -65);
+    public static final BlockPos BUS = BusLayout.TOWN;
     public static final BlockPos WATCH = new BlockPos(-57, 64, -57);
     private static final String MORNING = "DesertBusRepairDay";
     private static final String CREW = "DesertBusRepairJojaCrew";

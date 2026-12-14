@@ -1,6 +1,7 @@
 package com.stardew.craft.network.payload;
 
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.block.utility.MiniJukeboxBlock;
 import com.stardew.craft.sound.JukeboxData;
 import com.stardew.craft.event.JukeboxInteractHandler;
 import com.stardew.craft.sound.JukeboxTrackRegistry;
@@ -47,12 +48,19 @@ public record JukeboxSelectPayload(BlockPos pos, String trackId) implements Cust
 
             if (!(player.level() instanceof ServerLevel serverLevel)) return;
 
-            if (!serverLevel.getBlockState(payload.pos()).is(com.stardew.craft.block.ModBlocks.JUKEBOX.get())) return;
-            if (JukeboxInteractHandler.selectionBlocked(serverLevel, payload.pos()) != null) return;
+            var state = serverLevel.getBlockState(payload.pos());
+            if (!(state.getBlock() instanceof MiniJukeboxBlock machine)) return;
+            var root = machine.findMainPos(serverLevel, payload.pos(), state);
+            if (root == null || JukeboxInteractHandler.selectionBlocked(serverLevel, root) != null) return;
             var tracks = JukeboxTrackRegistry.availableIds(
                     com.stardew.craft.player.PlayerDataManager.getPlayerData(player).getSongsHeard());
             String trackId = payload.trackId();
 
+            if (MiniJukeboxBlock.isSaloonSite(serverLevel, root)) {
+                if (tracks.contains(trackId)) net.neoforged.neoforge.network.PacketDistributor.sendToPlayer(player,
+                        new JukeboxPlayPayload(root, trackId));
+                return;
+            }
             // 处理随机
             if (JukeboxTrackRegistry.RANDOM.equals(trackId)) {
                 if (!tracks.isEmpty()) {
@@ -64,9 +72,19 @@ public record JukeboxSelectPayload(BlockPos pos, String trackId) implements Cust
 
             if (!JukeboxTrackRegistry.TURN_OFF.equals(trackId) && !tracks.contains(trackId)) return;
 
-            JukeboxData.get(serverLevel).setTrack(payload.pos(), trackId);
+            var data = JukeboxData.get(serverLevel);
+            boolean changed = !trackId.equals(data.getTrack(root));
+            data.setTrack(root, trackId);
+            var valley = serverLevel.getServer().getLevel(com.stardew.craft.core.ModDimensions.STARDEW_VALLEY);
+            boolean playing = !JukeboxTrackRegistry.TURN_OFF.equals(trackId)
+                    && valley != null && !"GreenRain".equals(com.stardew.craft.weather.WeatherManager.getCurrentWeather(valley));
+            MiniJukeboxBlock.showPlaying(serverLevel, root, playing);
+            if (playing && changed) {
+                serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.NOTE, root.getX() + 0.5,
+                        root.getY() + 1.85, root.getZ() + 0.5, 4, 0.2, 0.12, 0.2, 0);
+            }
             for (var nearby : serverLevel.players()) {
-                if (payload.pos().distToCenterSqr(nearby.position()) <= 4096) JukeboxInteractHandler.sync(nearby);
+                if (root.distToCenterSqr(nearby.position()) <= 4096) JukeboxInteractHandler.sync(nearby);
             }
         });
     }

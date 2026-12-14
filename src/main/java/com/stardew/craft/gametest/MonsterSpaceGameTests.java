@@ -162,10 +162,13 @@ public final class MonsterSpaceGameTests {
         if(mob instanceof com.stardew.craft.entity.monster.MineBatEntity bat)bat.startPursuit();
         var player=h.makeMockPlayer(GameType.SURVIVAL);
         player.setPos(Vec3.atBottomCenterOf(h.absolutePos(new BlockPos(12,6,4))));mob.setTarget(player);
-        h.onEachTick(()->{if(!mob.isRemoved())h.assertTrue(h.getLevel().noCollision(mob,mob.getBoundingBox()),id+" entered wall/ceiling");});
+        // Pursuers fly through the farmer and circle back, so judge the closest approach, not one snapshot.
+        double[] closest={Double.MAX_VALUE,0};
+        h.onEachTick(()->{if(!mob.isRemoved()){h.assertTrue(h.getLevel().noCollision(mob,mob.getBoundingBox()),id+" entered wall/ceiling");
+            if(!player.isRemoved()){double d=mob.position().distanceTo(player.position());if(d<closest[0]){closest[0]=d;closest[1]=mob.getY();}}}});
         h.runAtTickTime(300,()->{
             h.assertTrue(!mob.noPhysics&&mob.getX()>h.absolutePos(new BlockPos(9,0,0)).getX(),id+" failed physical route: "+mob.position());
-            h.assertTrue(mob.getY()>player.getY()-.8&&mob.position().distanceTo(player.position())<3,id+" failed altitude pursuit: "+mob.position());
+            h.assertTrue(closest[0]<2&&closest[1]>player.getY()-.8,id+" failed altitude pursuit: closest "+closest[0]+" at y "+closest[1]+", now "+mob.position());
             var tag=new net.minecraft.nbt.CompoundTag();mob.saveWithoutId(tag);
             var copy=(StardewMonsterEntity)mob.getType().create(h.getLevel());copy.load(tag);
             h.assertTrue(copy.monsterState().bornDrops().equals(mob.monsterState().bornDrops()),id+" rerolled saved drops");

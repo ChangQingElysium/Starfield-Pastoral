@@ -4,12 +4,28 @@
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_000",
       "scene_offset": [
         8,
-        18,
-        17
+        38,
+        7
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_001",
+      "scene_offset": [
+        8,
+        -2,
+        7
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_002",
+      "scene_offset": [
+        8,
+        18,
+        19
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_003",
       "scene_offset": [
         8,
         18,
@@ -17,263 +33,287 @@
       ]
     },
     {
-      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_002",
-      "scene_offset": [
-        -8,
-        18,
-        6
-      ]
-    },
-    {
-      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_003",
-      "scene_offset": [
-        24,
-        18,
-        6
-      ]
-    },
-    {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_004",
       "scene_offset": [
         8,
-        40,
-        6
+        36,
+        17
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_005",
       "scene_offset": [
         8,
-        -4,
-        6
+        36,
+        -3
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_006",
       "scene_offset": [
-        -6,
-        36,
-        6
+        8,
+        0,
+        17
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_007",
       "scene_offset": [
-        22,
-        40,
-        6
+        8,
+        0,
+        -3
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_008",
       "scene_offset": [
-        -6,
-        0,
-        6
+        -7,
+        18,
+        7
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_009",
       "scene_offset": [
-        22,
-        -4,
-        6
+        23,
+        18,
+        7
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_010",
       "scene_offset": [
-        25,
-        31,
-        6
+        -2,
+        -7,
+        7
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_011",
       "scene_offset": [
-        25,
-        34,
-        6
+        -2,
+        -4,
+        7
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_012",
       "scene_offset": [
-        25,
-        35,
-        6
+        18,
+        -7,
+        7
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_013",
       "scene_offset": [
-        26,
-        32,
-        6
+        18,
+        -4,
+        7
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_014",
       "scene_offset": [
-        26,
-        31,
-        11
+        7,
+        35,
+        4
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_015",
       "scene_offset": [
-        26,
-        31,
-        8
+        7,
+        36,
+        0
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_016",
       "scene_offset": [
-        26,
-        31,
-        5
+        7,
+        36,
+        9
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_017",
       "scene_offset": [
-        26,
-        31,
-        2
+        17,
+        35,
+        7
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_018",
       "scene_offset": [
-        26,
-        31,
-        -1
+        17,
+        36,
+        3
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_019",
       "scene_offset": [
-        3,
-        24,
-        18
+        17,
+        36,
+        12
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_020",
       "scene_offset": [
-        3,
-        26,
-        18
+        2,
+        36,
+        4
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_021",
       "scene_offset": [
-        3,
-        28,
-        18
+        21,
+        36,
+        7
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_022",
       "scene_offset": [
-        3,
-        27,
-        19
+        13,
+        36,
+        1
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_023",
       "scene_offset": [
-        12,
-        22,
-        18
+        13,
+        36,
+        10
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_024",
       "scene_offset": [
-        12,
-        24,
-        18
+        3,
+        36,
+        4
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_025",
       "scene_offset": [
-        12,
-        26,
-        18
+        6,
+        36,
+        4
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_026",
       "scene_offset": [
-        12,
-        25,
-        19
+        9,
+        36,
+        4
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_027",
       "scene_offset": [
-        9,
-        8,
-        17
+        12,
+        36,
+        4
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_028",
       "scene_offset": [
-        9,
-        16,
-        18
+        15,
+        36,
+        7
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_029",
       "scene_offset": [
-        9,
-        1,
-        18
+        18,
+        36,
+        7
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_030",
       "scene_offset": [
-        1,
-        8,
-        18
+        24,
+        35,
+        7
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_031",
       "scene_offset": [
-        16,
-        8,
-        18
+        24,
+        25,
+        7
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_032",
       "scene_offset": [
-        9,
-        4,
-        19
+        24,
+        30,
+        16
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_033",
       "scene_offset": [
-        9,
-        7,
-        19
+        24,
+        30,
+        -2
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_034",
+      "scene_offset": [
+        24,
+        34,
+        15
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_035",
+      "scene_offset": [
+        24,
+        34,
+        -1
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_036",
+      "scene_offset": [
+        24,
+        26,
+        15
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_037",
+      "scene_offset": [
+        24,
+        26,
+        -1
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_038",
+      "scene_offset": [
+        26,
+        30,
+        7
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_039",
       "scene_offset": [
         9,
         10,
@@ -281,73 +321,33 @@
       ]
     },
     {
-      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_035",
-      "scene_offset": [
-        9,
-        13,
-        19
-      ]
-    },
-    {
-      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_036",
-      "scene_offset": [
-        -2,
-        -6,
-        -1
-      ]
-    },
-    {
-      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_037",
-      "scene_offset": [
-        -2,
-        -6,
-        16
-      ]
-    },
-    {
-      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_038",
-      "scene_offset": [
-        17,
-        -6,
-        -1
-      ]
-    },
-    {
-      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_039",
-      "scene_offset": [
-        17,
-        -6,
-        16
-      ]
-    },
-    {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_040",
       "scene_offset": [
-        -63,
-        32,
-        0
+        9,
+        10,
+        19
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_041",
       "scene_offset": [
-        -63,
-        38,
-        0
+        4,
+        26,
+        19
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_042",
       "scene_offset": [
-        -63,
-        26,
-        0
+        12,
+        24,
+        19
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_043",
       "scene_offset": [
-        -48,
+        -71,
         32,
         0
       ]
@@ -355,103 +355,103 @@
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_044",
       "scene_offset": [
-        -48,
-        38,
+        -61,
+        39,
         0
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_045",
       "scene_offset": [
-        -48,
-        26,
+        -61,
+        25,
         0
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_046",
       "scene_offset": [
-        -32,
+        -61,
         32,
-        0
+        7
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_047",
       "scene_offset": [
-        -32,
-        38,
-        0
+        -61,
+        32,
+        -7
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_048",
       "scene_offset": [
-        -32,
-        26,
-        0
+        -61,
+        37,
+        5
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_049",
       "scene_offset": [
-        -16,
-        32,
-        0
+        -61,
+        37,
+        -6
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_050",
       "scene_offset": [
-        -16,
-        38,
-        0
+        -61,
+        26,
+        5
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_051",
       "scene_offset": [
-        -16,
+        -61,
         26,
-        0
+        -6
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_052",
       "scene_offset": [
-        -10,
-        32,
-        0
+        -51,
+        37,
+        5
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_053",
       "scene_offset": [
-        -10,
-        39,
-        0
+        -51,
+        37,
+        -6
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_054",
       "scene_offset": [
-        -10,
-        25,
-        0
+        -51,
+        26,
+        5
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_055",
       "scene_offset": [
-        -71,
-        25,
-        0
+        -51,
+        26,
+        -6
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_056",
       "scene_offset": [
-        -71,
+        -51,
         39,
         0
       ]
@@ -459,17 +459,225 @@
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_057",
       "scene_offset": [
-        -71,
-        32,
-        -7
+        -51,
+        24,
+        0
       ]
     },
     {
       "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_058",
       "scene_offset": [
-        -71,
+        -51,
         32,
         7
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_059",
+      "scene_offset": [
+        -51,
+        32,
+        -8
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_060",
+      "scene_offset": [
+        -40,
+        39,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_061",
+      "scene_offset": [
+        -40,
+        25,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_062",
+      "scene_offset": [
+        -40,
+        32,
+        7
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_063",
+      "scene_offset": [
+        -40,
+        32,
+        -7
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_064",
+      "scene_offset": [
+        -40,
+        37,
+        5
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_065",
+      "scene_offset": [
+        -40,
+        37,
+        -6
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_066",
+      "scene_offset": [
+        -40,
+        26,
+        5
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_067",
+      "scene_offset": [
+        -40,
+        26,
+        -6
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_068",
+      "scene_offset": [
+        -28,
+        37,
+        5
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_069",
+      "scene_offset": [
+        -28,
+        37,
+        -6
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_070",
+      "scene_offset": [
+        -28,
+        26,
+        5
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_071",
+      "scene_offset": [
+        -28,
+        26,
+        -6
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_072",
+      "scene_offset": [
+        -28,
+        39,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_073",
+      "scene_offset": [
+        -28,
+        24,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_074",
+      "scene_offset": [
+        -28,
+        32,
+        7
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_075",
+      "scene_offset": [
+        -28,
+        32,
+        -8
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_076",
+      "scene_offset": [
+        -19,
+        39,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_077",
+      "scene_offset": [
+        -19,
+        25,
+        0
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_078",
+      "scene_offset": [
+        -19,
+        32,
+        7
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_079",
+      "scene_offset": [
+        -19,
+        32,
+        -7
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_080",
+      "scene_offset": [
+        -19,
+        37,
+        5
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_081",
+      "scene_offset": [
+        -19,
+        37,
+        -6
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_082",
+      "scene_offset": [
+        -19,
+        26,
+        5
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_083",
+      "scene_offset": [
+        -19,
+        26,
+        -6
+      ]
+    },
+    {
+      "model": "stardewcraft:block/decor/blacksmith_ventilator/winter/part_084",
+      "scene_offset": [
+        -9,
+        32,
+        0
       ]
     }
   ]

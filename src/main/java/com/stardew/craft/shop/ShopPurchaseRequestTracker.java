@@ -1,5 +1,6 @@
 package com.stardew.craft.shop;
 
+import com.stardew.craft.server.ServerScopedState;
 import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
@@ -18,14 +19,14 @@ public final class ShopPurchaseRequestTracker {
     static final int MAX_REQUESTS_PER_PLAYER = 256;
 
     private static final LinkedHashMap<UUID, LinkedHashSet<UUID>>
-            REQUESTS = new LinkedHashMap<>(16, 0.75F, true) {
+            REQUESTS = ServerScopedState.track("ShopPurchaseRequestTracker.REQUESTS", new LinkedHashMap<>(16, 0.75F, true) {
                 @Override
                 protected boolean removeEldestEntry(
                         Map.Entry<UUID, LinkedHashSet<UUID>> eldest
                 ) {
                     return size() > MAX_TRACKED_PLAYERS;
                 }
-            };
+            });
 
     private ShopPurchaseRequestTracker() {
     }

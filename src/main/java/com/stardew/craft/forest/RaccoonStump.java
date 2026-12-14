@@ -1,7 +1,8 @@
 package com.stardew.craft.forest;
 
 import com.stardew.craft.api.v1.farm.StardewFarmPersistentData;
-import com.stardew.craft.communitycenter.state.CCStoryFlags;
+import com.stardew.craft.communitycenter.state.FarmTownHistory;
+import com.stardew.craft.building.runtime.BuildingPurchasePlan;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.farm.FarmInstanceRegistry;
 import com.stardew.craft.item.ModItems;
@@ -22,6 +23,7 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.WeakHashMap;
@@ -34,7 +36,7 @@ public final class RaccoonStump {
     static final StardewFarmPersistentData.Key FAMILY = StardewFarmPersistentData.register(
             ResourceLocation.parse("stardewcraft:raccoon_family"), 1);
     private static final Map<ServerPlayer, Offer> OFFERS = new WeakHashMap<>();
-    private record Offer(UUID id, UUID farm, BlockPos post) {}
+    private record Offer(UUID id, UUID instance, BlockPos post) {}
 
     private RaccoonStump() {}
 
@@ -63,16 +65,24 @@ public final class RaccoonStump {
         if (key == null) return false;
         var tag = family(server, key);
         if (tag.contains("FallenDay")) return tag.getInt("FallenDay") == day;
-        var owner = PlayerDataManager.get().getData(farm.getOwnerUUID());
-        if (owner == null || !owner.hasMailFlag(CCStoryFlags.CC_PANTRY)
-                || !treeFalls(server.overworld().getSeed(), day)) return false;
+        if (!treeFalls(server.overworld().getSeed(), day) || !FarmTownHistory.pantryEffective(valley, farm, day)) return false;
         tag.putInt("FallenDay", day);
         StardewFarmPersistentData.write(server, key, FAMILY, tag);
         for (var player : server.getPlayerList().getPlayers()) {
-            if (key.equals(farms.getOwnerForPlayer(player.getUUID())))
-                player.sendSystemMessage(Component.translatable("stardewcraft.raccoon.windstorm"));
+            if (key.equals(farms.getOwnerForPlayer(player.getUUID()))) {
+                RaccoonStumpView.refreshFarm(player);
+            }
         }
         return true;
+    }
+
+    public static boolean fellOn(MinecraftServer server, UUID farm, int day) {
+        var tag = family(server, farm);
+        return tag.contains("FallenDay") && tag.getInt("FallenDay") == day;
+    }
+
+    private static List<BuildingPurchasePlan.Material> repairCost() {
+        return List.of(new BuildingPurchasePlan.Material(ModItems.WOOD_HARD.get(), 100));
     }
 
     static boolean reachable(ServerPlayer player, BlockPos pos) {
@@ -91,11 +101,16 @@ public final class RaccoonStump {
             if (StardewTimeManager.get().getAbsoluteDay() == tag.getInt("RepairDay"))
                 player.displayClientMessage(Component.translatable("stardewcraft.raccoon.repaired"), false);
             else return false;
-        } else if (hardwood(player, 0) < 100) {
-            player.displayClientMessage(Component.translatable("stardewcraft.raccoon.hint"), false);
-            QuestManager.of(player).acceptQuest("134", player);
+        } else if (!BuildingPurchasePlan.hasMaterials(player.getInventory(), repairCost())) {
+            RaccoonMenu.say(player, "hint");
+            var data = PlayerDataManager.getPlayerData(player);
+            if (!data.hasMailFlag(CHECKED)) {
+                QuestManager.of(player).acceptQuest("134", player);
+                data.addMailFlag(CHECKED);
+                com.stardew.craft.player.PlayerDataEventHandler.syncPlayerData(player, data);
+            }
         } else {
-            var offer = new Offer(UUID.randomUUID(), key, pos.immutable());
+            var offer = new Offer(UUID.randomUUID(), FarmInstanceRegistry.get(player.server).getFarm(key).getInstanceId(), pos.immutable());
             OFFERS.put(player, offer);
             PacketDistributor.sendToPlayer(player, new RaccoonStumpConfirmation.Open(offer.id()));
         }
@@ -108,24 +123,58 @@ public final class RaccoonStump {
         OFFERS.remove(player);
         if (!accept || !reachable(player, offer.post())) return;
         var farms = FarmInstanceRegistry.get(player.server);
-        if (!offer.farm().equals(farms.getOwnerForPlayer(player.getUUID()))) return;
-        var tag = family(player.server, offer.farm());
-        if (!tag.contains("FallenDay") || tag.contains("RepairDay")
-                || hardwood(player, 0) < 100) return;
-        hardwood(player, 100);
-        player.getInventory().setChanged();
+        var farm = farms.getFarmForPlayer(player.getUUID());
+        if (farm == null || !offer.instance().equals(farm.getInstanceId())) return;
+        var key = farms.getRegistryKey(farm);
+        var tag = family(player.server, key);
+        if (!tag.contains("FallenDay") || tag.contains("RepairDay")) return;
+        var payment = BuildingPurchasePlan.prepare(player.getInventory(), net.minecraft.world.item.ItemStack.EMPTY, repairCost());
+        if (payment == null) return;
+        payment.apply(player.getInventory());
         tag.putInt("RepairDay", StardewTimeManager.get().getAbsoluteDay());
-        StardewFarmPersistentData.write(player.server, offer.farm(), FAMILY, tag);
-        player.displayClientMessage(Component.translatable("stardewcraft.raccoon.repaired"), false);
+        StardewFarmPersistentData.write(player.server, key, FAMILY, tag);
+        if (!com.stardew.craft.cutscene.server.ServerCutsceneTracker.startEvent(player, "raccoon_stump_repair"))
+            player.displayClientMessage(Component.translatable("stardewcraft.raccoon.repaired"), false);
         clearQuest(player);
         for (var member : player.server.getPlayerList().getPlayers()) {
-            if (member != player && offer.farm().equals(farms.getOwnerForPlayer(member.getUUID()))) clearQuest(member);
+            if (key.equals(farms.getOwnerForPlayer(member.getUUID()))) {
+                RaccoonStumpView.refreshFarm(member);
+                if (member != player) clearQuest(member);
+            }
         }
     }
 
-    private static int hardwood(ServerPlayer player, int take) {
-        return player.getInventory().clearOrCountMatchingItems(stack -> stack.is(ModItems.WOOD_HARD),
-                take, player.inventoryMenu.getCraftSlots());
+    private static final String CHECKED = "checkedRaccoonStump";
+    private static final String RESTORE_JOURNAL = "RaccoonJournalOnLogin";
+
+    /** Mirror the personal journal for the selected town, like the CC ceremony history.
+     * 1 means examined, 2 means the player kept quest 134 in the journal. */
+    public static void changedFarm(MinecraftServer server, UUID farmer, UUID previousInstance) {
+        var data = PlayerDataManager.get().getData(farmer);
+        if (data == null) return;
+        var journal = data.getQuestManager();
+        boolean restore = data.getStat(RESTORE_JOURNAL) != 0;
+        int old = journal.hasQuest("134") || restore ? 2 : data.hasMailFlag(CHECKED) ? 1 : 0;
+        String previousKey = "RaccoonJournal/" + previousInstance;
+        if (old != data.getStat(previousKey)) data.setStat(previousKey, old);
+
+        var registry = FarmInstanceRegistry.get(server);
+        var farm = registry.getFarmForPlayer(farmer);
+        int next = farm == null ? 0 : data.getStat("RaccoonJournal/" + farm.getInstanceId());
+        var tag = farm == null ? new CompoundTag() : family(server, registry.getRegistryKey(farm));
+        if (!tag.contains("FallenDay")) next = 0;
+        if (next > 0) data.addMailFlag(CHECKED);
+        else data.removeMailFlag(CHECKED);
+        boolean needsQuest = next == 2 && !tag.contains("RepairDay");
+        var player = server.getPlayerList().getPlayer(farmer);
+        if (needsQuest && player != null) journal.acceptQuest("134", player);
+        if (!needsQuest && journal.hasQuest("134")) journal.removeQuest("134", server.overworld(), farmer);
+        int deferred = needsQuest && player == null && !journal.hasQuest("134") ? 1 : 0;
+        if (data.getStat(RESTORE_JOURNAL) != deferred) data.setStat(RESTORE_JOURNAL, deferred);
+        if (player != null) {
+            RaccoonStumpView.refreshFarm(player);
+            com.stardew.craft.player.PlayerDataEventHandler.syncPlayerData(player, data);
+        }
     }
 
     private static void clearQuest(ServerPlayer player) {
@@ -137,6 +186,10 @@ public final class RaccoonStump {
     public static void login(PlayerEvent.PlayerLoggedInEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         var key = FarmInstanceRegistry.get(player.server).getOwnerForPlayer(player.getUUID());
-        if (key != null && family(player.server, key).contains("RepairDay")) clearQuest(player);
+        var data = PlayerDataManager.getPlayerData(player);
+        var tag = key == null ? new CompoundTag() : family(player.server, key);
+        if (!tag.contains("FallenDay") || tag.contains("RepairDay")) clearQuest(player);
+        else if (data.getStat(RESTORE_JOURNAL) != 0) QuestManager.of(player).acceptQuest("134", player);
+        if (data.getStat(RESTORE_JOURNAL) != 0) data.setStat(RESTORE_JOURNAL, 0);
     }
 }

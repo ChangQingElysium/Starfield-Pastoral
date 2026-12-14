@@ -1,0 +1,6 @@
+{
+  "parent": "stardewcraft:block/scarecrow/8",
+  "textures": {
+    "lacquer": "stardewcraft:block/scarecrow/8_lacquer"
+  }
+}

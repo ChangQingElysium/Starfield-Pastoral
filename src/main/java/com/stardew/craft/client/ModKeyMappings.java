@@ -2,10 +2,13 @@ package com.stardew.craft.client;
 
 import com.stardew.craft.StardewCraft;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.client.settings.IKeyConflictContext;
 import net.neoforged.neoforge.client.settings.KeyConflictContext;
 import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.glfw.GLFW;
@@ -40,9 +43,20 @@ public final class ModKeyMappings {
             CATEGORY
     );
 
+    private static final IKeyConflictContext GAME_MENU_CONTEXT = new IKeyConflictContext() {
+        @Override public boolean isActive() {
+            var screen = Minecraft.getInstance().screen;
+            return screen == null || screen instanceof AbstractContainerScreen<?>;
+        }
+
+        @Override public boolean conflicts(IKeyConflictContext other) {
+            return other == this || other == KeyConflictContext.IN_GAME || other == KeyConflictContext.GUI;
+        }
+    };
+
     public static final KeyMapping GAME_MENU = new KeyMapping(
             "key.stardewcraft.game_menu",
-            KeyConflictContext.IN_GAME,
+            GAME_MENU_CONTEXT,
             InputConstants.Type.KEYSYM,
             GLFW.GLFW_KEY_V,
             CATEGORY
@@ -76,6 +90,10 @@ public final class ModKeyMappings {
             InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);
 
     private ModKeyMappings() {}
+
+    public static boolean matchesGameMenuKey(int keyCode, int scanCode) {
+        return ModKeyMappings.GAME_MENU.isActiveAndMatches(InputConstants.getKey(keyCode, scanCode));
+    }
 
     /**
      * Reads a configurable key without forwarding GLFW's invalid -1 value

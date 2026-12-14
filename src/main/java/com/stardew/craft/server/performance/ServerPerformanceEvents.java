@@ -1,5 +1,6 @@
 package com.stardew.craft.server.performance;
 
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.StardewCraft;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -19,7 +20,7 @@ import java.util.UUID;
 public final class ServerPerformanceEvents {
     private static final long LOGIN_TIMEOUT_NANOS = 5L * 60L * 1_000_000_000L;
     private static final int MAX_PENDING_LOGINS = 256;
-    private static final Map<UUID, Long> LOGIN_STARTS = new HashMap<>();
+    private static final Map<UUID, Long> LOGIN_STARTS = PlayerScopedState.track("ServerPerformanceEvents.LOGIN_STARTS", new HashMap<>());
     private static long serverTickStart;
     private static boolean serverTickActive;
 
@@ -63,11 +64,6 @@ public final class ServerPerformanceEvents {
                     PerformanceTiming.PLAYER_LOGIN_EVENT,
                     Math.max(0L, System.nanoTime() - startedAt));
         }
-    }
-
-    @SubscribeEvent
-    public static void onPlayerLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        LOGIN_STARTS.remove(event.getEntity().getUUID());
     }
 
     @SubscribeEvent

@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.cutscene.server.ServerCutsceneTracker;
 import com.stardew.craft.festival.ActiveFestivalHandlers;
 import com.stardew.craft.item.ModItems;
@@ -39,7 +40,7 @@ public final class FarmerProposalService {
     }
 
     private record Proposal(UUID token, UUID sender, UUID target, Offer offer, int slot, ItemStack gift, boolean sent) {}
-    private static final Map<UUID, Proposal> pending = new HashMap<>();
+    private static final Map<UUID, Proposal> pending = ServerScopedState.track("FarmerProposalService.pending", new HashMap<>());
 
     private FarmerProposalService() {}
 

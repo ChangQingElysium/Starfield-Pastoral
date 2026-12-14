@@ -42,9 +42,112 @@ public final class SpatialBlockModelRenderer {
     @SubscribeEvent
     public static void modelsReloaded(ModelEvent.BakingCompleted event) {
         CACHE.clear();
+        RECORDED.clear();
+    }
+
+    /**
+     * Working machines leave the chunk mesh and are drawn here every frame. Smooth lighting queries
+     * the world for every face, so a farm of brewing kegs spent the frame on light samples. Record each
+     * machine's lit geometry once and replay it under the frame's pose; rebuild about once a second,
+     * staggered by position, so a torch or a changed neighbour still shows promptly.
+     */
+    private static final int REBUILD_TICKS = 20;
+    private static final Map<RecordKey, Recorded> RECORDED = new java.util.HashMap<>();
+    private static long lastPurge;
+
+    private record RecordKey(long pos, BakedModel model, BlockState state) {}
+
+    private static final class Recorded {
+        final float[] data; // x y z u v nx ny nz per vertex, then color and light in ints
+        final int[] packed;
+        final int count;
+        final long built;
+        long used;
+        Recorded(Recorder recorder, long built) {
+            this.count = recorder.count;
+            this.data = java.util.Arrays.copyOf(recorder.data, recorder.count * 8);
+            this.packed = java.util.Arrays.copyOf(recorder.packed, recorder.count * 2);
+            this.built = built;
+        }
+
+        void replay(PoseStack.Pose pose, VertexConsumer out, int overlay) {
+            var matrix = pose.pose();
+            var normal = pose.normal();
+            var p = new org.joml.Vector3f();
+            var n = new org.joml.Vector3f();
+            for (int i = 0; i < count; i++) {
+                int d = i * 8, k = i * 2;
+                matrix.transformPosition(data[d], data[d + 1], data[d + 2], p);
+                normal.transform(data[d + 5], data[d + 6], data[d + 7], n);
+                out.addVertex(p.x(), p.y(), p.z(), packed[k], data[d + 3], data[d + 4], overlay, packed[k + 1],
+                        n.x(), n.y(), n.z());
+            }
+        }
+    }
+
+    /** Captures block vertices in model space (identity pose). */
+    private static final class Recorder implements VertexConsumer {
+        float[] data = new float[8 * 512];
+        int[] packed = new int[2 * 512];
+        int count;
+        private int current = -1;
+
+        @Override public VertexConsumer addVertex(float x, float y, float z) {
+            current = count++;
+            if (count * 8 > data.length) {
+                data = java.util.Arrays.copyOf(data, data.length * 2);
+                packed = java.util.Arrays.copyOf(packed, packed.length * 2);
+            }
+            data[current * 8] = x; data[current * 8 + 1] = y; data[current * 8 + 2] = z;
+            packed[current * 2] = 0xFFFFFFFF;
+            return this;
+        }
+        @Override public VertexConsumer setColor(int r, int g, int b, int a) {
+            packed[current * 2] = (a & 255) << 24 | (r & 255) << 16 | (g & 255) << 8 | b & 255;
+            return this;
+        }
+        @Override public VertexConsumer setUv(float u, float v) {
+            data[current * 8 + 3] = u; data[current * 8 + 4] = v;
+            return this;
+        }
+        @Override public VertexConsumer setUv1(int u, int v) { return this; }
+        @Override public VertexConsumer setUv2(int u, int v) {
+            packed[current * 2 + 1] = (u & 0xFFFF) | (v & 0xFFFF) << 16;
+            return this;
+        }
+        @Override public VertexConsumer setNormal(float x, float y, float z) {
+            data[current * 8 + 5] = x; data[current * 8 + 6] = y; data[current * 8 + 7] = z;
+            return this;
+        }
     }
 
     public static void render(ModelBlockRenderer renderer, BlockAndTintGetter level, BakedModel model,
+            BlockState state, BlockPos pos, PoseStack pose, VertexConsumer vertices, boolean checkSides,
+            RandomSource random, long seed, int overlay) {
+        if (!(level instanceof net.minecraft.world.level.Level world) || !world.isClientSide
+                || model instanceof IDynamicBakedModel || seed != 0) {
+            renderDirect(renderer, level, model, state, pos, pose, vertices, checkSides, random, seed, overlay);
+            return;
+        }
+        long now = world.getGameTime();
+        if (now - lastPurge > 200) {
+            lastPurge = now;
+            RECORDED.values().removeIf(entry -> now - entry.used > 200 || entry.used > now);
+        }
+        var key = new RecordKey(pos.asLong(), model, state);
+        var entry = RECORDED.get(key);
+        long phase = Math.floorMod(pos.asLong() * 0x9E3779B97F4A7C15L >>> 40, REBUILD_TICKS);
+        if (entry == null || now < entry.built || now - entry.built >= REBUILD_TICKS + phase) {
+            var recorder = new Recorder();
+            renderDirect(renderer, level, model, state, pos, new PoseStack(), recorder, checkSides, random, seed, overlay);
+            entry = new Recorded(recorder, now);
+            RECORDED.put(key, entry);
+        }
+        entry.used = now;
+        entry.replay(pose.last(), vertices, overlay);
+    }
+
+    private static void renderDirect(ModelBlockRenderer renderer, BlockAndTintGetter level, BakedModel model,
             BlockState state, BlockPos pos, PoseStack pose, VertexConsumer vertices, boolean checkSides,
             RandomSource random, long seed, int overlay) {
         // These machine renderers use static blockstate models and seed zero. Dynamic addon models

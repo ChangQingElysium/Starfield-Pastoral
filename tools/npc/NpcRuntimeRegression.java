@@ -82,8 +82,12 @@ public final class NpcRuntimeRegression {
         rejects(()->NpcRouteDataValidation.validate(Map.of("location_graph",json("{\"edges\":[{\"from\":{},\"to\":\"town\"}]}"))),"Malformed graph rejected before publication");
         rejects(()->NpcRouteDataValidation.validate(Map.of("npc_route_profiles",json("{\"profiles\":{\"sam\":{\"town\":[{\"point\":\"a\",\"mode\":\"fly\"}]}}}"))),"Unknown route mode rejected before publication");
         check(NpcRoutePoints.compile(Map.of("example:npc_route_points",json("{\"points\":{\"bench\":{\"furniture\":\"example:bench\"}}}"))).size()==1,"Addon support kinds remain extensible");
-        var mutableCopy=NpcDataRegistry.events().get("npc_runtime");mutableCopy.addProperty("audit_mutation",true);
-        check(!NpcDataRegistry.events().get("npc_runtime").has("audit_mutation"),"Snapshot getters cannot mutate published definitions");
+        // Readers share the published documents (no copy-on-read); any mutation must show up in the audit.
+        check(NpcDataRegistry.modifiedDocuments().isEmpty(),"Published definitions load unmodified");
+        var shared=NpcDataRegistry.events().get("npc_runtime");shared.addProperty("audit_mutation",true);
+        check(NpcDataRegistry.modifiedDocuments().contains("events/npc_runtime"),"Mutating a published definition is detected");
+        shared.remove("audit_mutation");
+        check(NpcDataRegistry.modifiedDocuments().isEmpty(),"Audit clears once the definition is restored");
         rejects(()->NpcRoutePoints.compile(Map.of("npc_route_points",json("{\"points\":{\"bad\":{\"x\":0,\"y\":64,\"z\":0,\"origin_offset\":[0,0]}}}"))),"Bad support offset rejected before runtime");
         rejects(()->NpcRoutePoints.compile(Map.of("npc_route_points",json("{\"points\":{\"bad\":{\"x\":\"NaN\",\"y\":64,\"z\":0}}}"))),"Non-finite point rejected before publication");
         var namespaced=new LinkedHashMap<>(events);

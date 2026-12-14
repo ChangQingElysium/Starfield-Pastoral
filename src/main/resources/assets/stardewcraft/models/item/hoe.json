@@ -1,77 +1,77 @@
 {
-    "parent":  "minecraft:item/handheld",
-    "textures":  {
-                     "layer0":  "stardewcraft:item/tool/hoe/hoe",
-                     "particle":  "stardewcraft:item/tool/hoe/hoe"
-                 },
-    "display":  {
-                    "thirdperson_righthand":  {
-                                                  "rotation":  [
-                                                                   -11.5,
-                                                                   -85.16,
-                                                                   -64.78
-                                                               ],
-                                                  "translation":  [
-                                                                      0.5,
-                                                                      5.5,
-                                                                      2.5
-                                                                  ],
-                                                  "scale":  [
-                                                                0.8,
-                                                                0.8,
-                                                                0.8
-                                                            ]
-                                              },
-                    "thirdperson_lefthand":  {
-                                                 "rotation":  [
-                                                                  -110.85,
-                                                                  79.76,
-                                                                  169.92
-                                                              ],
-                                                 "translation":  [
-                                                                     -0.75,
-                                                                     5.5,
-                                                                     3.25
-                                                                 ],
-                                                 "scale":  [
-                                                               0.8,
-                                                               0.8,
-                                                               0.8
-                                                           ]
-                                             },
-                    "firstperson_righthand":  {
-                                                  "rotation":  [
-                                                                   -144,
-                                                                   -87.5,
-                                                                   -180
-                                                               ],
-                                                  "translation":  [
-                                                                      2,
-                                                                      4.25,
-                                                                      0
-                                                                  ],
-                                                  "scale":  [
-                                                                0.8,
-                                                                0.8,
-                                                                0.8
-                                                            ]
-                                              },
-                    "firstperson_lefthand":  {
-                                                 "rotation":  [
-                                                                  41.67,
-                                                                  75.39,
-                                                                  -11.11
-                                                              ],
-                                                 "translation":  [
-                                                                     2,
-                                                                     4.25,
-                                                                     0
-                                                                 ],
-                                                 "scale":  [
-                                                               0.8,
-                                                               0.8,
-                                                               0.8
-                                                           ]
-                                             }
-                }
+    "parent": "minecraft:item/handheld",
+    "textures": {
+        "layer0": "stardewcraft:item/tool/hoe/hoe",
+        "particle": "stardewcraft:item/tool/hoe/hoe"
+    },
+    "display": {
+        "thirdperson_righthand": {
+            "rotation": [
+                8,
+                -90,
+                -45
+            ],
+            "translation": [
+                0,
+                4.7432,
+                2.9477
+            ],
+            "scale": [
+                1.07,
+                1.07,
+                1.07
+            ]
+        },
+        "thirdperson_lefthand": {
+            "rotation": [
+                8,
+                90,
+                45
+            ],
+            "translation": [
+                0,
+                4.7432,
+                2.9477
+            ],
+            "scale": [
+                1.07,
+                1.07,
+                1.07
+            ]
+        },
+        "firstperson_righthand": {
+            "rotation": [
+                -144,
+                -87.5,
+                -180
+            ],
+            "translation": [
+                2,
+                4.25,
+                0
+            ],
+            "scale": [
+                0.8,
+                0.8,
+                0.8
+            ]
+        },
+        "firstperson_lefthand": {
+            "rotation": [
+                41.67,
+                75.39,
+                -11.11
+            ],
+            "translation": [
+                2,
+                4.25,
+                0
+            ],
+            "scale": [
+                0.8,
+                0.8,
+                0.8
+            ]
+        }
+    }
 }

@@ -5,7 +5,7 @@
       "y": 180
     },
     "facing=south,part=main,working=true": {
-      "model": "stardewcraft:block/utility/crystalarium",
+      "model": "stardewcraft:block/utility/crystalarium_working",
       "y": 180
     },
     "facing=west,part=main,working=false": {
@@ -13,21 +13,21 @@
       "y": 270
     },
     "facing=west,part=main,working=true": {
-      "model": "stardewcraft:block/utility/crystalarium",
+      "model": "stardewcraft:block/utility/crystalarium_working",
       "y": 270
     },
     "facing=north,part=main,working=false": {
       "model": "stardewcraft:block/utility/crystalarium"
     },
     "facing=north,part=main,working=true": {
-      "model": "stardewcraft:block/utility/crystalarium"
+      "model": "stardewcraft:block/utility/crystalarium_working"
     },
     "facing=east,part=main,working=false": {
       "model": "stardewcraft:block/utility/crystalarium",
       "y": 90
     },
     "facing=east,part=main,working=true": {
-      "model": "stardewcraft:block/utility/crystalarium",
+      "model": "stardewcraft:block/utility/crystalarium_working",
       "y": 90
     },
     "facing=south,part=extension,working=false": {

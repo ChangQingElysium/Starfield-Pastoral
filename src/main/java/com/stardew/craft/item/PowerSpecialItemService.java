@@ -42,6 +42,11 @@ public final class PowerSpecialItemService {
         }
     }
 
+    public static boolean hasDarkTalisman(ServerPlayer player) {
+        var data = PlayerDataManager.getPlayerData(player);
+        return data.hasMailFlag(DARK_TALISMAN_FLAG) || data.hasSpecialItem(DARK_TALISMAN_ID);
+    }
+
     public static void grantFromItem(ServerPlayer player, PowerSpecialItem item) {
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
         boolean changed = false;

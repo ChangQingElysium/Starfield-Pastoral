@@ -134,9 +134,45 @@ public final class StardewValleyPrebuiltRegionInstaller {
                 stageManifestEntries(stagingDir, entriesToCopy);
                 Path stagedTown = stagingDir.resolve("r.0.0.mca");
                 if (Files.isRegularFile(stagedTown)) {
+                    stageVerifiedChunk(stagedTown, 2, 0, "town_kennel.chunk",
+                            "c29014e3bb3b928a52c8b97ae8277b668c3d0dfd03d558712afce3fa29169ff9",
+                            "e485cce59f265cffebd55e27a07e771ec17b4b0e61ba69a9454f6890948743e0");
                     stageVerifiedChunk(stagedTown, 0, 2, "sisters_sewing_room.chunk",
                             "aeb951875f79c3689aacc8b85bca101d4b84af5c47fe9f4503899ee613e6656b",
                             "c8ac53ce875acec857619877f666ac9af8956cf5fd7af79f7ab147d480a41b18");
+                    stageVerifiedChunk(stagedTown, 3, 1, "mayor_pickup_3_1.chunk",
+                            "000f477190d8a09da3db51fc8c7fc62affe064d10e2a79de22bc36c35683e3e8",
+                            "658598819dd6deb3814813142b599880c978e1dfdaeeed9f4ab3218e7e28c064");
+                    stageVerifiedChunk(stagedTown, 4, 1, "mayor_pickup_4_1.chunk",
+                            "112a6103dd825905f5b002aedb5551de4a0fb535bd97139eb6e4437a4552adc7",
+                            "14a24cff9b8bf507b9f9e12190901d0c38a27d9fa1fb436da395d0c2eb6d55f7");
+                    stageVerifiedChunk(stagedTown, 3, 2, "mayor_pickup_3_2.chunk",
+                            "16351925bcaddbf1f5630191d257006928d61ee409dc0c1fc6e5c7523ba0804d",
+                            "3281d1a1c8a52e98e22c72741c22886e8402937ab6016296cb6503840510c13e");
+                    stageVerifiedChunk(stagedTown, 4, 2, "mayor_pickup_4_2.chunk",
+                            "aca10098bbeca94a5945a079d9396205bd6ecdf25a1a5e944476b7a5d772684d",
+                            "0aca78a118ce385552eb400320841e60b38e3d965b8fc536a4e1a26169c3eae3");
+                }
+                Path stagedStops = stagingDir.resolve("r.-1.-1.mca");
+                if (Files.isRegularFile(stagedStops)) {
+                    stageVerifiedChunk(stagedStops, -15, -12, "bus_stop_-15_-12.chunk",
+                            "568f961092fdb9de299805361e299250ebf6ebcdf23e39847a9303773dca8de8",
+                            "712faea4b37536fd11a29fb21aa3ad867d812ad39322be841a24464be506337f");
+                    stageVerifiedChunk(stagedStops, -14, -12, "bus_stop_-14_-12.chunk",
+                            "7efb069bf22efc90c4eeb5338f7650b152ff4c5b16e46fd26d7d81ae83251a1f",
+                            "7d7a71f7bf04dfb1a9878914a0e927bcb9c52d898969d8fa2f64df2de76b55de");
+                    stageVerifiedChunk(stagedStops, -5, -5, "bus_stop_-5_-5.chunk",
+                            "4e6d80a496ce51a413156fd2be85c331504b184346308b9086f7460d96e4c22b",
+                            "3adec67fd92858bf7754c45dfcd7f33b39e46d701663be8daacd5919a874e8dd");
+                    stageVerifiedChunk(stagedStops, -4, -5, "bus_stop_-4_-5.chunk",
+                            "fec26dc29e1aed2ab347c11cc7ee2e55255b04f9092e3c66d63c35911a4e9dd4",
+                            "ec8a021b218b860ad2d69cdf56ac977bb4067c43fcd57259d68fa12d27fe2bda");
+                    stageVerifiedChunk(stagedStops, -5, -4, "bus_stop_-5_-4.chunk",
+                            "7838cb936c919e944248782787d81430bc476de51108c7ae5ddbd43751b150b3",
+                            "5be419137742db054b7acf81f570c5c251bacd2b59169d0ed4641ba312ba6bac");
+                    stageVerifiedChunk(stagedStops, -4, -4, "bus_stop_-4_-4.chunk",
+                            "77b28ea5ae6813112784917bbe755648e777b13db4d67df0e8896e5136e3311a",
+                            "425b7924bb3669fa36c78981253890cbdbae72d1c5e351e107df15a03348e490");
                 }
                 Path stagedStore = stagingDir.resolve("r.0.-1.mca");
                 if (Files.isRegularFile(stagedStore)) {

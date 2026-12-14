@@ -3,6 +3,9 @@ package com.stardew.craft.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.stardew.craft.StardewCraft;
+import com.mojang.math.Axis;
+import com.stardew.craft.block.utility.CaskBlock;
+import com.stardew.craft.item.quality.QualityHelper;
 import com.stardew.craft.blockentity.CaskBlockEntity;
 import net.minecraft.client.Minecraft;
 
@@ -25,6 +28,7 @@ import javax.annotation.Nonnull;
  */
 public class CaskBlockEntityRenderer implements ProductionMachineBlockEntityRenderer<CaskBlockEntity> {
     private static final ResourceLocation BUBBLE_TEX = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/gui/bubble.png");
+    private static final ResourceLocation CURSORS = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/gui/cursors.png");
     private static final float PX = 1.0f / 32.0f;
 
     @Override
@@ -43,10 +47,10 @@ public class CaskBlockEntityRenderer implements ProductionMachineBlockEntityRend
 
         BlockState state = be.getBlockState();
         Level level = be.getLevel();
+        poseStack.pushPose();
         if (level != null && com.stardew.craft.block.utility.UtilityMachineRenderState.rendersDynamicBody(state)) {
-            poseStack.pushPose();
             if (be.isWorking()) {
-                applyKegWorkingPose(poseStack, level, be.getBlockPos(), partialTick);
+                UtilityWorkingAnimation.applyGroundedWorkingPose(poseStack, level, be.getBlockPos(), partialTick);
             }
 
             Minecraft mc = Minecraft.getInstance();
@@ -66,8 +70,12 @@ public class CaskBlockEntityRenderer implements ProductionMachineBlockEntityRend
                 0L,
                 packedOverlay
             );
-            poseStack.popPose();
         }
+        int quality = QualityHelper.getQuality(product);
+        if (!product.isEmpty() && quality >= QualityHelper.SILVER) {
+            renderQualityStar(poseStack, buffer, state, quality, packedLight, packedOverlay);
+        }
+        poseStack.popPose();
 
         if (!ready || product.isEmpty() || level == null) {
             return;
@@ -110,77 +118,29 @@ public class CaskBlockEntityRenderer implements ProductionMachineBlockEntityRend
         poseStack.popPose();
     }
 
-    private static void applyKegWorkingPose(PoseStack poseStack, Level level, net.minecraft.core.BlockPos pos, float partialTick) {
-        float time = getCycleTime(level, pos, partialTick);
-
-        Keyframe k0 = new Keyframe(0f, 1.05f, 1.45f, 1.05f, -0.10f);
-        Keyframe k1 = new Keyframe(8f, 1.35f, 1.05f, 1.35f, 0.05f);
-        Keyframe k2 = new Keyframe(15f, 1.20f, 1.20f, 1.20f, 0.00f);
-        Keyframe k3 = new Keyframe(23f, 1.25f, 1.15f, 1.25f, 0.02f);
-        Keyframe k4 = new Keyframe(30f, 1.05f, 1.45f, 1.05f, -0.10f);
-
-        Keyframe a;
-        Keyframe b;
-        if (time < k1.t) {
-            a = k0;
-            b = k1;
-        } else if (time < k2.t) {
-            a = k1;
-            b = k2;
-        } else if (time < k3.t) {
-            a = k2;
-            b = k3;
-        } else {
-            a = k3;
-            b = k4;
-        }
-
-        float t = (time - a.t) / (b.t - a.t);
-        float sx = lerp(t, a.sx, b.sx);
-        float sy = lerp(t, a.sy, b.sy);
-        float sz = lerp(t, a.sz, b.sz);
-        float y = lerp(t, a.y, b.y);
-
-        float baseScale = 1.2f;
-        sx /= baseScale;
-        sy /= baseScale;
-        sz /= baseScale;
-
-        float scaleAmp = 0.55f;
-        sx = 1.0f + (sx - 1.0f) * scaleAmp;
-        sy = 1.0f + (sy - 1.0f) * scaleAmp;
-        sz = 1.0f + (sz - 1.0f) * scaleAmp;
-        sx = clamp(sx, 0.95f, 1.05f);
-        sy = clamp(sy, 0.95f, 1.05f);
-        sz = clamp(sz, 0.95f, 1.05f);
-        y = clamp(y * 0.30f, 0.0f, 0.04f);
-
-        poseStack.translate(0.0f, y, 0.0f);
-        poseStack.translate(0.5f, 0.5f, 0.5f);
-        poseStack.scale(sx, sy, sz);
-        poseStack.translate(-0.5f, -0.5f, -0.5f);
+    private static void renderQualityStar(PoseStack pose, MultiBufferSource buffer, BlockState state,
+                                          int quality, int light, int overlay) {
+        // Stardew Cask.draw places a four-pixel-wide star on the front staves.
+        int spriteX = quality == QualityHelper.SILVER ? 338 : 346;
+        int spriteY = quality == QualityHelper.IRIDIUM ? 392 : 400;
+        float u = spriteX / 704f, v = spriteY / 2256f;
+        float u1 = (spriteX + 8) / 704f, v1 = (spriteY + 8) / 2256f;
+        pose.pushPose();
+        pose.translate(0.5, 11 / 16.0, 0.5);
+        pose.mulPose(Axis.YP.rotationDegrees(-state.getValue(CaskBlock.FACING).toYRot()));
+        pose.translate(0, 0, -6.52 / 16.0);
+        var face = pose.last();
+        var vertices = buffer.getBuffer(RenderType.entityCutoutNoCull(CURSORS));
+        starVertex(vertices, face, .125f, .125f, u, v, light, overlay);
+        starVertex(vertices, face, .125f, -.125f, u, v1, light, overlay);
+        starVertex(vertices, face, -.125f, -.125f, u1, v1, light, overlay);
+        starVertex(vertices, face, -.125f, .125f, u1, v, light, overlay);
+        pose.popPose();
     }
 
-    private static float getCycleTime(Level level, net.minecraft.core.BlockPos pos, float partialTick) {
-        long seed = pos.asLong();
-        float phase = ((seed * 0x9E3779B97F4A7C15L) >>> 40) / 4096.0f;
-        float t = level.getGameTime() + partialTick + phase * 30.0f;
-        float mod = t % 30.0f;
-        return mod < 0 ? mod + 30.0f : mod;
+    private static void starVertex(VertexConsumer vertices, PoseStack.Pose face, float x, float y,
+                                   float u, float v, int light, int overlay) {
+        vertices.addVertex(face.pose(), x, y, 0).setColor(-1).setUv(u, v)
+                .setOverlay(overlay).setLight(light).setNormal(face, 0, 0, -1);
     }
-
-    private static float lerp(float t, float a, float b) {
-        return a + (b - a) * t;
-    }
-
-    private static float clamp(float v, float min, float max) {
-        return Math.max(min, Math.min(max, v));
-    }
-
-    private record Keyframe(float t, float sx, float sy, float sz, float y) {}
 }
-
-
-
-
-

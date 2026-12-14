@@ -1,10 +1,9 @@
 package com.stardew.craft.block.decor;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import com.stardew.craft.entity.seat.SofaSeatEntity;
 import com.stardew.craft.npc.runtime.NpcSupportTarget;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.component.DataComponents;
@@ -35,7 +34,7 @@ public final class ParkBenchBlock extends MapDecorStaticBlock {
     public static final BooleanProperty LEFT = BooleanProperty.create("left");
     public static final BooleanProperty RIGHT = BooleanProperty.create("right");
     public static final IntegerProperty VARIANT = IntegerProperty.create("variant", 0, 2);
-    private static final Map<String, VoxelShape> SHAPES = new ConcurrentHashMap<>();
+    private static final StateShapeCache<String, VoxelShape> SHAPES = new StateShapeCache<>();
 
     public ParkBenchBlock(Properties properties) {
         super(properties, "stardewcraft:block/decor/park_bench/spring/single_0");
@@ -71,7 +70,7 @@ public final class ParkBenchBlock extends MapDecorStaticBlock {
         BlockState main = state.getValue(PART) == Part.MAIN ? state : level.getBlockState(mainPos);
         String part = modelPart(main);
         Direction facing = main.getValue(FACING);
-        return SHAPES.computeIfAbsent(part + facing.getName(), unused -> rotateShapeForFacing(localShape(part), facing))
+        return SHAPES.get(part + facing.getName(), unused -> rotateShapeForFacing(localShape(part), facing))
                 .move(0, mainPos.getY() - pos.getY(), 0);
     }
 

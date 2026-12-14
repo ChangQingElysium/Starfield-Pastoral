@@ -224,7 +224,8 @@ public class WateringCanItem extends Item implements IStardewItem {
         }
 
         int useDuration = this.getUseDuration(stack, entity) - timeCharged;
-        int chargeLevel = getChargeLevel(stack, useDuration);
+        int heldTicks = effectiveChargeTicks(stack, useDuration);
+        int chargeLevel = Math.min(getEffectiveMaxChargeLevel(stack), heldTicks / ticksPerChargeLevel(stack));
 
         // 获取作用范围
         BlockHitResult hitResult = wateringHit(level, player);
@@ -316,7 +317,15 @@ public class WateringCanItem extends Item implements IStardewItem {
                 
                 // 播放浇水音效
                 @Nonnull SoundEvent splashSound = com.stardew.craft.sound.ModSounds.WATERING_CAN.get();
-                if (!level.isClientSide) level.playSound(null, hitPos, splashSound, SoundSource.PLAYERS, 0.7f, 1.0f);
+                if (!level.isClientSide) {
+                    level.playSound(null, hitPos, splashSound, SoundSource.PLAYERS, 0.7f, 1.0f);
+                    com.stardew.craft.network.FarmToolReleasePayload.send(player, player.getUsedItemHand(), this,
+                            WATERING_COOLDOWN_TICKS, heldTicks);
+                }
+
+                if (level.isClientSide) {
+                    FarmToolRelease.start(player, player.getUsedItemHand(), this, WATERING_COOLDOWN_TICKS, heldTicks);
+                }
 
                 // 洒水后增加一个很短的冷却，期间不得再次洒水
                 player.getCooldowns().addCooldown(this, WATERING_COOLDOWN_TICKS);
@@ -392,19 +401,21 @@ public class WateringCanItem extends Item implements IStardewItem {
     }
 
     public int getChargeLevel(ItemStack stack, int ticksUsed) {
-        int ticksPerLevel = StardewEnchantments.has(stack, StardewEnchantments.SWIFT) ? 8 : 12;
+        return Math.min(getEffectiveMaxChargeLevel(stack), effectiveChargeTicks(stack, ticksUsed) / ticksPerChargeLevel(stack));
+    }
+
+    public static int ticksPerChargeLevel(ItemStack stack) {
+        return StardewEnchantments.has(stack, StardewEnchantments.SWIFT) ? 8 : 12;
+    }
+
+    public static int effectiveChargeTicks(ItemStack stack, int ticksUsed) {
         var data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
         if (data.contains(PAUSED_AT) || data.contains(PAUSED_TICKS)) {
             var tag = data.copyTag();
             if (tag.contains(PAUSED_AT)) ticksUsed = Math.min(ticksUsed, tag.getInt(PAUSED_AT));
-            ticksUsed = Math.max(0, ticksUsed - tag.getInt(PAUSED_TICKS));
+            ticksUsed -= tag.getInt(PAUSED_TICKS);
         }
-        int level = ticksUsed / ticksPerLevel;
-        int maxChargeLevel = getEffectiveMaxChargeLevel(stack);
-        if (level > maxChargeLevel) {
-            level = maxChargeLevel;
-        }
-        return level;
+        return Math.max(0, ticksUsed);
     }
 
     public int getEffectiveMaxChargeLevel(ItemStack stack) {

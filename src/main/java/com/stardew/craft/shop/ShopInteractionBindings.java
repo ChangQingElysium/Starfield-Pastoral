@@ -1,5 +1,6 @@
 package com.stardew.craft.shop;
 
+import com.stardew.craft.npc.NpcIds;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.condition.StardewConditionContext;
 import com.stardew.craft.api.v1.condition.StardewConditions;
@@ -17,7 +18,7 @@ public final class ShopInteractionBindings {
     }
 
     public static boolean tryOpenNpc(ServerPlayer player, String npcId) {
-        String normalizedNpc = normalizeNpcId(npcId);
+        String normalizedNpc = NpcIds.canonical(npcId);
         for (var entry : ShopDataLoader.bindingSnapshot().definitions().entrySet()) {
             StardewShopBinding binding = entry.getValue();
             if (binding.npc().isEmpty() || !binding.npc().get().equalsIgnoreCase(normalizedNpc)) continue;
@@ -30,7 +31,7 @@ public final class ShopInteractionBindings {
 
     /** Resolve a data-pack NPC shop binding without opening its screen. */
     public static boolean canOpenNpc(ServerPlayer player, String npcId) {
-        String normalizedNpc = normalizeNpcId(npcId);
+        String normalizedNpc = NpcIds.canonical(npcId);
         for (var entry : ShopDataLoader.bindingSnapshot().definitions().entrySet()) {
             StardewShopBinding binding = entry.getValue();
             if (binding.npc().isEmpty()
@@ -101,12 +102,6 @@ public final class ShopInteractionBindings {
     private static boolean matchesWorld(ServerPlayer player, StardewShopBinding binding) {
         return binding.dimension().isEmpty()
                 || binding.dimension().get().equals(player.level().dimension().location());
-    }
-
-    private static String normalizeNpcId(String npcId) {
-        return npcId == null
-                ? ""
-                : npcId.trim().toLowerCase(java.util.Locale.ROOT);
     }
 
     private static boolean contains(StardewShopBinding binding, BlockPos pos) {

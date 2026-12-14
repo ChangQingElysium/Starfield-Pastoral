@@ -29,8 +29,10 @@ public final class TemplateInteractionEvents {
 
         // The farmhouse uses removable-material templates as fixed wall linings.
         if (event.getEntity() instanceof net.minecraft.server.level.ServerPlayer player && !player.isCreative()
-                && player.level().dimension()==com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
-                && com.stardew.craft.gingerisland.IslandFarmhouse.roomBounds(event.getPos())
+                && (player.level().dimension()==com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
+                    || player.level().dimension()==com.stardew.craft.gingerisland.IslandInstanceSlots.DIMENSION)
+                && com.stardew.craft.gingerisland.IslandFarmhouse.roomBounds(event.getPos().subtract(
+                        com.stardew.craft.gingerisland.IslandInstanceSlots.translation(player.level(), event.getPos())))
                 && !com.stardew.craft.gingerisland.IslandFarmhouse.mayFurnish(player,event.getPos())) {
             event.setUseBlock(TriState.FALSE);
             return;

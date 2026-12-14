@@ -134,6 +134,20 @@ public final class ClientMixinTransformProbe {
                     if (entry.getKey().equals("net.minecraft.client.Minecraft")) {
                         report.put("client_bootstrap_order", bootstrapOrder(node));
                     }
+                    if (entry.getKey().equals("net.minecraft.client.renderer.GameRenderer")) {
+                        var render = node.methods.stream()
+                                .filter(method -> method.name.equals("render")
+                                        && method.desc.equals("(Lnet/minecraft/client/DeltaTracker;Z)V"))
+                                .findFirst().orElseThrow();
+                        var wrapper = Arrays.stream(render.instructions.toArray())
+                                .filter(insn -> insn instanceof MethodInsnNode call
+                                        && (call.name.endsWith("$stardewcraft$screenFrame") || call.name.endsWith("$onRenderScreen")))
+                                .map(insn -> ((MethodInsnNode) insn).name).findFirst().orElseThrow();
+                        if (!wrapper.endsWith("$stardewcraft$screenFrame")) {
+                            throw new IllegalStateException("Fabric Screen API render callbacks are outside the Stardew canvas: " + wrapper);
+                        }
+                        report.put("screen_render_outer_wrapper", wrapper);
+                    }
                     Set<String> merged = new LinkedHashSet<>();
                     for (var method : node.methods) for (var annotation : annotations(method.visibleAnnotations, method.invisibleAnnotations))
                         if (annotation.desc.endsWith("/MixinMerged;")) { Object name = value(annotation, "mixin"); if (name instanceof String text) merged.add(text); }

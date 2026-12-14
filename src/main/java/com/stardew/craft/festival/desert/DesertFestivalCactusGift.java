@@ -1,5 +1,6 @@
 package com.stardew.craft.festival.desert;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.network.ObjectDialogueService;
 import com.stardew.craft.player.PlayerDataManager;
 import com.stardew.craft.time.StardewTimeManager;
@@ -23,7 +24,7 @@ final class DesertFestivalCactusGift {
     private static final String DISPLAY = "sdv_desert_cactus_reveal";
     private static final List<net.neoforged.neoforge.registries.DeferredHolder<net.minecraft.sounds.SoundEvent, net.minecraft.sounds.SoundEvent>> VOICES =
             List.of(ModSounds.PIG, ModSounds.DUCK, ModSounds.DOG_BARK, ModSounds.PET_CAT, ModSounds.CAMEL);
-    private static final Map<UUID, Reveal> REVEALS = new HashMap<>();
+    private static final Map<UUID, Reveal> REVEALS = ServerScopedState.track("DesertFestivalCactusGift.REVEALS", new HashMap<>());
     private static int nextToken;
 
     private static final class Reveal {

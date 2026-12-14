@@ -76,7 +76,7 @@ public final class SdvHoverText {
         g.drawString(font, shadow, x + 1, y + 1, shadowColor, false);
         g.drawString(font, shadow, x, y + 1, shadowColor, false);
         g.drawString(font, shadow, x + 1, y, shadowColor, false);
-        g.drawString(font, line, x, y, color, false);
+        g.drawString(font, keepIconInk(line), x, y, color, false);
     }
 
     /** Bold title: dialogueFont with (+2,+2) and (0,+2) px textShadowColor passes. */
@@ -85,7 +85,7 @@ public final class SdvHoverText {
         int shadowColor = SdvUi.alpha(SHADOW, alpha);
         g.drawString(font, shadow, x + 1, y + 1, shadowColor, false);
         g.drawString(font, shadow, x, y + 1, shadowColor, false);
-        g.drawString(font, paper(line), x, y, SdvUi.alpha(TEXT, alpha), false);
+        g.drawString(font, keepIconInk(paper(line)), x, y, SdvUi.alpha(TEXT, alpha), false);
     }
 
     public static int width(Font font, List<FormattedCharSequence> lines) {
@@ -106,7 +106,21 @@ public final class SdvHoverText {
         return sink -> line.accept((index, style, codePoint) -> sink.accept(index, paper(style), codePoint));
     }
 
+    /** Sprite glyphs (weapon, quality, emote icons) keep their painted colours; only their shadow is inked. */
+    public static FormattedCharSequence keepIconInk(FormattedCharSequence line) {
+        return sink -> line.accept((index, style, codePoint) ->
+                sink.accept(index, isIcon(style) ? style.withColor(ICON_INK) : style, codePoint));
+    }
+
+    private static final TextColor ICON_INK = TextColor.fromRgb(0xFFFFFF);
+
+    private static boolean isIcon(Style style) {
+        var font = style.getFont();
+        return font.getNamespace().equals("stardewcraft") && font.getPath().endsWith("_icons");
+    }
+
     public static Style paper(Style style) {
+        if (isIcon(style)) return style.withBold(false).withColor(ICON_INK);
         Style out = style.withBold(false);
         TextColor color = style.getColor();
         return color == null ? out : out.withColor(TextColor.fromRgb(paperRgb(color.getValue())));

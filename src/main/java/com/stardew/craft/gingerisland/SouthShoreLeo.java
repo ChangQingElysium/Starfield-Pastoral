@@ -26,6 +26,7 @@ public final class SouthShoreLeo {
     static void arrive(ServerPlayer p) {
         var tag=p.getPersistentData();
         if (tag.getBoolean(VISITED)) return;
+        ShoreCrabVisits.firstLanding(p);
         tag.putBoolean(VISITED,true);
         com.stardew.craft.player.HatShopAchievements.reachedIslandSouth(p);
         tag.putBoolean(TRAIL,true);

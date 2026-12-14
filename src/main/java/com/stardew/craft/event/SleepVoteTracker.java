@@ -1,5 +1,6 @@
 package com.stardew.craft.event;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.core.ModGameRules;
@@ -25,14 +26,14 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class SleepVoteTracker {
 
     /** playerUUID → sleepMinute at vote time */
-    private static final Map<UUID, Integer> votes = new LinkedHashMap<>();
+    private static final Map<UUID, Integer> votes = ServerScopedState.track("SleepVoteTracker.votes", new LinkedHashMap<>());
     /** Forced exhaustion pass-outs share the ready check but cannot be revoked as sleep. */
-    private static final Set<UUID> passOutVotes = new HashSet<>();
+    private static final Set<UUID> passOutVotes = ServerScopedState.track("SleepVoteTracker.passOutVotes", new HashSet<>());
     /** Server tick when each forced collapse began, used to finish animation 293 before warp. */
-    private static final Map<UUID, Integer> passOutStartedAtTick = new HashMap<>();
+    private static final Map<UUID, Integer> passOutStartedAtTick = ServerScopedState.track("SleepVoteTracker.passOutStartedAtTick", new HashMap<>());
 
     /** playerUUID → 最后活动的 System.currentTimeMillis() */
-    private static final Map<UUID, Long> lastActivityTime = new LinkedHashMap<>();
+    private static final Map<UUID, Long> lastActivityTime = ServerScopedState.track("SleepVoteTracker.lastActivityTime", new LinkedHashMap<>());
 
     /** 睡眠等待时能量回复的 tick 计数器 */
     private static int sleepRegenTickCounter = 0;
@@ -270,15 +271,19 @@ public final class SleepVoteTracker {
         return Math.max(1, (int) Math.ceil(activeCount * sleepPercentage / 100.0));
     }
 
+    /** Spectators watch the night; only farmers in a Stardew dimension decide when it ends. */
+    static boolean votesCount(ServerPlayer player) {
+        return isInStardewDimension(player) && !player.isSpectator();
+    }
+
     public static boolean isInStardewDimension(ServerPlayer player) {
-        return player.level().dimension() == ModDimensions.STARDEW_VALLEY
-                || player.level().dimension() == ModMiningDimensions.STARDEW_MINING;
+        return ModDimensions.isStardewWorld(player.level().dimension());
     }
 
     private static int countStardewPlayers(MinecraftServer server) {
         int count = 0;
         for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
-            if (isInStardewDimension(sp)) count++;
+            if (votesCount(sp)) count++;
         }
         return count;
     }
@@ -286,7 +291,7 @@ public final class SleepVoteTracker {
     private static int countStardewPlayersExcluding(MinecraftServer server, UUID exclude) {
         int count = 0;
         for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
-            if (!sp.getUUID().equals(exclude) && isInStardewDimension(sp)) count++;
+            if (!sp.getUUID().equals(exclude) && votesCount(sp)) count++;
         }
         return count;
     }
@@ -294,7 +299,7 @@ public final class SleepVoteTracker {
     private static int countActiveStardewPlayers(MinecraftServer server, int afkTimeoutSeconds) {
         int count = 0;
         for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
-            if (isInStardewDimension(sp) && !isAfk(sp, afkTimeoutSeconds)) count++;
+            if (votesCount(sp) && !isAfk(sp, afkTimeoutSeconds)) count++;
         }
         return count;
     }
@@ -302,7 +307,7 @@ public final class SleepVoteTracker {
     private static int countActiveStardewPlayersExcluding(MinecraftServer server, int afkTimeoutSeconds, UUID exclude) {
         int count = 0;
         for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
-            if (!sp.getUUID().equals(exclude) && isInStardewDimension(sp) && !isAfk(sp, afkTimeoutSeconds)) count++;
+            if (!sp.getUUID().equals(exclude) && votesCount(sp) && !isAfk(sp, afkTimeoutSeconds)) count++;
         }
         return count;
     }
@@ -310,7 +315,7 @@ public final class SleepVoteTracker {
     private static int countCurrentVotes(MinecraftServer server) {
         int count = 0;
         for (ServerPlayer sp : server.getPlayerList().getPlayers()) {
-            if (isInStardewDimension(sp) && votes.containsKey(sp.getUUID())) {
+            if (votesCount(sp) && votes.containsKey(sp.getUUID())) {
                 count++;
             }
         }

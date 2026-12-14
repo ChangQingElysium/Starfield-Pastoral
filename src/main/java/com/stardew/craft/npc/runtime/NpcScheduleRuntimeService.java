@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.stardew.craft.farm.FarmhouseInterior;
@@ -46,9 +47,9 @@ public final class NpcScheduleRuntimeService {
     private static final String[] WEEKDAY_NAMES = {"monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"};
     private static final String[] WEEKDAY_SHORT = {"mon", "tue", "wed", "thu", "fri", "sat", "sun"};
     private static boolean warnedMissingTownAnchor;
-    private static final Map<String, ScheduleKeyTrace> LAST_KEY_TRACE = new LinkedHashMap<>();
-    private static final Set<String> MAIL_POLICY_LOGGED = new HashSet<>();
-    private static final Set<String> UNKNOWN_CONDITION_LOGGED = new HashSet<>();
+    private static final Map<String, ScheduleKeyTrace> LAST_KEY_TRACE = ServerScopedState.track("NpcScheduleRuntimeService.LAST_KEY_TRACE", new LinkedHashMap<>());
+    private static final Set<String> MAIL_POLICY_LOGGED = ServerScopedState.track("NpcScheduleRuntimeService.MAIL_POLICY_LOGGED", new HashSet<>());
+    private static final Set<String> UNKNOWN_CONDITION_LOGGED = ServerScopedState.track("NpcScheduleRuntimeService.UNKNOWN_CONDITION_LOGGED", new HashSet<>());
 
     // Schedule resolution cache: only re-resolve when game clock changes.
     private static long cachedClockRevision = -1;
@@ -60,7 +61,7 @@ public final class NpcScheduleRuntimeService {
     private static boolean cachedSquidFestDay;
     private static long cachedDataRevision = -1;
     private static long lastResolutionTick = Long.MIN_VALUE;
-    private static final Map<String, CursorEntry> CURSORS = new java.util.HashMap<>();
+    private static final Map<String, CursorEntry> CURSORS = ServerScopedState.track("NpcScheduleRuntimeService.CURSORS", new java.util.HashMap<>());
     private record CursorEntry(String plan, NpcScheduleCursor cursor) {}
 
     public static void clearExecutionState() { CURSORS.clear(); invalidateCache(); }
@@ -491,17 +492,23 @@ public final class NpcScheduleRuntimeService {
     }
 
     private static ScheduleNode resortVisit(ServerLevel level, String npcId, ResortGuest profile, int clock) {
-        var npc = NpcSpawnManager.getTrackedNpc(level,npcId);
+        return resortVisit(level, npcId, profile, clock, NpcSpawnManager.getTrackedNpc(level,npcId), null, false);
+    }
+
+    /** {@code host} null is the resort of the valley's island copy; otherwise that farm's island copy. */
+    private static ScheduleNode resortVisit(ServerLevel level, String npcId, ResortGuest profile, int clock,
+                                            com.stardew.craft.entity.npc.StardewNpcEntity npc, com.stardew.craft.farm.FarmInstance host, boolean freshDressed) {
         var roster = clock < profile.departure() ? List.<String>of()
-                : com.stardew.craft.gingerisland.ResortVisitors.roster(level);
+                : com.stardew.craft.gingerisland.ResortVisitors.roster(level, host);
         if (!roster.contains(npcId)) {
             if (npc != null && npc.wearsBeachAttire()) npc.setBeachAttire(false);
             return null;
         }
-        String changingPoint = profile.changingPoint(level, roster, npcId);
+        String changingPoint = profile.changingPoint(level, roster, npcId, host);
         boolean hasChangingRoom = !changingPoint.isEmpty();
         var room = hasChangingRoom ? NpcRoutePlanner.pointFromConfig(level, changingPoint, null) : null;
-        boolean dressed = npc != null && npc.wearsBeachAttire();
+        // A stand-in body first seen mid-afternoon is already changed, as the villager would be.
+        boolean dressed = npc != null ? npc.wearsBeachAttire() : freshDressed && hasChangingRoom;
         if (dressed && !hasChangingRoom) {
             npc.setBeachAttire(false);
             dressed = false;
@@ -525,7 +532,7 @@ public final class NpcScheduleRuntimeService {
                     "",changingPoint,evening ? 4 : 0);
         }
         int slot = clock >= 1600 ? 1600 : clock >= 1400 ? 1400 : 1200;
-        var spot = com.stardew.craft.gingerisland.ResortVisitors.activity(level,npcId,slot);
+        var spot = com.stardew.craft.gingerisland.ResortVisitors.activity(level,host,npcId,slot);
         if (spot.isEmpty()) {
             String waitingPoint = hasChangingRoom ? changingPoint : "ginger_resort_17_33";
             return new ScheduleNode("island",slot,"islandsouth",0,0,2,"",waitingPoint,(slot-1200)/200+1);
@@ -561,13 +568,18 @@ public final class NpcScheduleRuntimeService {
 
     static MarriedDay marriedDay(ServerLevel level, String npcId, JsonObject schedule, StardewTimeManager time,
                                 String weather, boolean desert) {
+        return marriedDay(level, npcId, schedule, time, weather, desert, true);
+    }
+
+    static MarriedDay marriedDay(ServerLevel level, String npcId, JsonObject schedule, StardewTimeManager time,
+                                 String weather, boolean desert, boolean saveSchedule) {
         // The island itinerary owns the entire day, including the hours before departure and after return.
-        if (com.stardew.craft.gingerisland.ResortVisitors.visitingToday(level,npcId)
+        if (com.stardew.craft.gingerisland.ResortVisitors.visitingToday(level,npcId,saveSchedule)
                 && !(time.getCurrentYear()==1 && "GreenRain".equalsIgnoreCase(weather) && schedule!=null && schedule.has("GreenRain")))
             return MarriedDay.ISLAND;
         String key = marriedScheduleKey(npcId, schedule, time, weather, desert);
         if (key == null) return MarriedDay.AT_HOME;
-        var selected = resolveScheduleObjectWithGoto(level, npcId, schedule, key);
+        var selected = resolveScheduleObjectWithGoto(level, npcId, schedule, key, saveSchedule);
         // A cancelled MAIL route clears ScheduleKey. Successful GOTO fallbacks retain the requested key.
         if (selected == null) return MarriedDay.AT_HOME;
         var nodes = NpcSchedulePlans.nodes(selected);
@@ -1006,8 +1018,13 @@ public final class NpcScheduleRuntimeService {
     }
 
     private static JsonObject resolveScheduleObjectWithGoto(ServerLevel level, String npcId, JsonObject scheduleRoot, String scheduleKey) {
+        return resolveScheduleObjectWithGoto(level, npcId, scheduleRoot, scheduleKey, true);
+    }
+
+    private static JsonObject resolveScheduleObjectWithGoto(ServerLevel level, String npcId, JsonObject scheduleRoot,
+                                                             String scheduleKey, boolean saveContext) {
         String current = scheduleKey;
-        UUID schedulePlayerId = resolveScheduleContextPlayer(level);
+        UUID schedulePlayerId = resolveScheduleContextPlayer(level, saveContext);
         Set<String> visited = new HashSet<>();
 
         while (current != null && visited.add(current.toLowerCase(Locale.ROOT))) {
@@ -1127,6 +1144,10 @@ public final class NpcScheduleRuntimeService {
     }
 
     static UUID resolveScheduleContextPlayer(ServerLevel level) {
+        return resolveScheduleContextPlayer(level, true);
+    }
+
+    private static UUID resolveScheduleContextPlayer(ServerLevel level, boolean saveContext) {
         if (level == null) {
             return null;
         }
@@ -1138,7 +1159,7 @@ public final class NpcScheduleRuntimeService {
                 .sorted(java.util.Comparator.comparing(player->player.getUUID().toString())).toList();
         UUID selected=players.stream().filter(player->level.getServer().isSingleplayerOwner(player.getGameProfile()))
                 .map(ServerPlayer::getUUID).findFirst().orElse(players.isEmpty()?null:players.getFirst().getUUID());
-        if (selected!=null) data.setScheduleContextPlayer(selected);
+        if (saveContext && selected!=null) data.setScheduleContextPlayer(selected);
         return selected;
     }
 
@@ -1190,6 +1211,46 @@ public final class NpcScheduleRuntimeService {
         private ScheduleNode withIndex(int nextIndex) {
             return new ScheduleNode(scheduleKey, checkpoint, locationName, tileX, tileY, facing, routeBehaviorToken, namedPointId, nextIndex);
         }
+    }
+
+    /**
+     * The current stop of a villager's stand-in on one farm's island copy, as a detached state in authored
+     * coordinates; null when that villager has no business on that island now. Nothing here is saved.
+     */
+    public static NpcRuntimeState islandStandInState(ServerLevel valley, String npcId, int clock, com.stardew.craft.entity.npc.StardewNpcEntity standIn,
+                                                     com.stardew.craft.farm.FarmInstance host, boolean leoMovedIn,
+                                                     boolean freshDressed) {
+        ScheduleNode node = null;
+        var guest = ResortGuest.of(npcId);
+        if (guest != null) {
+            node = resortVisit(valley, npcId, guest, clock, standIn, host, freshDressed);
+        } else if ("gus".equals(npcId)) {
+            if (clock >= 900 && clock < 1800 && com.stardew.craft.gingerisland.ResortVisitors.visitingToday(valley, host, npcId))
+                node = new ScheduleNode("island", 900, "islandsouth", 14, 21, 2,
+                        "dialogue:stardewcraft.npc.gus.islandsouth_14_21", "ginger_resort_bar", 0);
+        } else if ("leo".equals(npcId)) {
+            var root = NpcDataRegistry.schedules().get(leoMovedIn ? "leo_mainland" : "leo");
+            String weather = com.stardew.craft.gingerisland.IslandWeather.forecast(valley, host.getInstanceId()).rain() ? "rain" : "sun";
+            String key = root == null ? null : selectScheduleKey(valley, npcId, root, StardewTimeManager.get(), weather);
+            var day = key == null ? null : resolveScheduleObjectWithGoto(valley, npcId, root, key, false);
+            if (day != null) for (var stop : NpcSchedulePlans.nodes(day)) {
+                if (node != null && stop.time() > clock) break;
+                node = new ScheduleNode(key, stop.time(), stop.location(), stop.tileX(), stop.tileY(), stop.facing(),
+                        stop.behavior(), stop.point(), stop.index());
+            }
+        }
+        if (node == null || !node.locationName().toLowerCase(Locale.ROOT).startsWith("island")) return null;
+        var state = new NpcRuntimeState(npcId);
+        state.setActiveScheduleKey(node.scheduleKey());
+        state.setScheduleCheckpoint(node.checkpoint());
+        state.setLocationName(node.locationName());
+        state.setTileX(node.tileX());
+        state.setTileY(node.tileY());
+        state.setFacing(node.facing());
+        state.setRouteBehaviorToken(node.routeBehaviorToken());
+        state.setNamedPointId(node.namedPointId());
+        state.setScheduleNodeIndex(node.index());
+        return state;
     }
 
     public record TargetPoint(Vec3 position, boolean useGroundHeight, boolean indoorTarget) {

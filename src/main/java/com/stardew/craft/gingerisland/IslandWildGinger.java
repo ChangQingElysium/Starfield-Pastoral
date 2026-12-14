@@ -46,29 +46,43 @@ public final class IslandWildGinger {
 
     public static boolean canDig(ServerPlayer player, BlockPos pos) {
         var level = player.serverLevel();
-        return level.dimension().equals(ModDimensions.STARDEW_VALLEY)
-                && IslandParrotWorks.WEST.farm(level).filter(IslandParrotWorks.WEST::completed)
+        return island(level)
+                && IslandParrotWorks.WEST.farmAt(level, pos).filter(IslandParrotWorks.WEST::completed)
                 .map(farm -> belongsTo(level, pos, farm.getInstanceId()) && IslandContext.canModify(player, farm.getInstanceId()))
                 .orElse(false);
     }
 
+    private static boolean island(ServerLevel level) {
+        return level.dimension() == ModDimensions.STARDEW_VALLEY || level.dimension() == IslandInstanceSlots.DIMENSION;
+    }
+
     @SubscribeEvent
     public static void tick(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || !level.dimension().equals(ModDimensions.STARDEW_VALLEY)
-                || level.getGameTime() % 20 != 0 || level.players().stream().noneMatch(player ->
-                PATCHES.stream().anyMatch(patch -> patch.center().closerToCenterThan(player.position(), 48)))) return;
-        refresh(level, StardewTimeManager.get().getAbsoluteDay());
+        if (!(event.getLevel() instanceof ServerLevel level) || !island(level) || level.getGameTime() % 20 != 0) return;
+        int day = StardewTimeManager.get().getAbsoluteDay();
+        var seen = new java.util.HashSet<BlockPos>();
+        for (var player : level.players()) {
+            var offset = IslandInstanceSlots.translation(level, player.blockPosition());
+            if (PATCHES.stream().anyMatch(patch -> patch.center().offset(offset).closerToCenterThan(player.position(), 48))
+                    && seen.add(offset)) refresh(level, day, offset);
+        }
     }
 
     static void refresh(ServerLevel level, int day) {
-        var owner = IslandParrotWorks.WEST.farm(level).filter(IslandParrotWorks.WEST::completed);
+        refresh(level, day, BlockPos.ZERO);
+    }
+
+    private static void refresh(ServerLevel level, int day, BlockPos shift) {
+        var owner = IslandParrotWorks.WEST.farmAt(level, IslandParrotWorks.WEST.perch.offset(shift))
+                .filter(IslandParrotWorks.WEST::completed);
         if (owner.isEmpty()) return;
         UUID farm = owner.get().getInstanceId();
         var storage = level.getServer().getCommandStorage();
         var key = ResourceLocation.fromNamespaceAndPath("stardewcraft", "wild_ginger/" + farm);
         var previous = storage.get(key);
         var waiting = new LinkedHashMap<ChunkPos, LinkedHashSet<BlockPos>>();
-        for (ChunkPos chunk : HABITAT) {
+        for (ChunkPos authored : HABITAT) {
+            var chunk = new ChunkPos(authored.getWorldPosition().offset(shift));
             var state = previous.getCompound(chunkKey(chunk));
             if (level.hasChunk(chunk.x, chunk.z) && (!state.contains("Day", Tag.TAG_INT) || state.getInt("Day") < day)) {
                 waiting.put(chunk, new LinkedHashSet<>());
@@ -86,7 +100,7 @@ public final class IslandWildGinger {
         for (int roll = 0; roll < 5; roll++) {
             var patch = PATCHES.get(random.nextInt(PATCHES.size()));
             var origin = new BlockPos(patch.x + random.nextInt(patch.width), patch.y,
-                    patch.z + random.nextInt(patch.depth));
+                    patch.z + random.nextInt(patch.depth)).offset(shift);
             for (var offset : NEIGHBORS) {
                 double chance = 1 - Math.hypot(offset[0], offset[1]) * .35;
                 // Draw before checking the loaded chunks so the same day has one island-wide layout.

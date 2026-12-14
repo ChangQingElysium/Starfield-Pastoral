@@ -1,5 +1,7 @@
 package com.stardew.craft.shop;
 
+import com.stardew.craft.server.PlayerScopedState;
+import com.stardew.craft.server.ServerScopedState;
 import com.mojang.serialization.JsonOps;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.api.v1.action.StardewActions;
@@ -30,8 +32,8 @@ import java.util.UUID;
 public final class GilService {
     public static final double X = 112.0, Y = 60, Z = -147.5;
     public static final float YAW = 90;
-    private static final Set<UUID> TALKED_THIS_VISIT = new HashSet<>();
-    private static final Set<UUID> AFTER_DIALOGUE = new HashSet<>();
+    private static final Set<UUID> TALKED_THIS_VISIT = PlayerScopedState.track("GilService.TALKED_THIS_VISIT", new HashSet<>());
+    private static final Set<UUID> AFTER_DIALOGUE = PlayerScopedState.track("GilService.AFTER_DIALOGUE", new HashSet<>());
     private GilService() {}
 
     public static boolean inGuild(ServerPlayer player) {
@@ -102,11 +104,6 @@ public final class GilService {
         }
     }
 
-    @SubscribeEvent
-    public static void onLogout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
-        TALKED_THIS_VISIT.remove(event.getEntity().getUUID()); AFTER_DIALOGUE.remove(event.getEntity().getUUID());
-    }
-
     public static boolean available(ServerPlayer player, String goalKey) {
         var goal = MonsterSlayerGoalRegistry.getGoal(goalKey);
         var data = PlayerDataManager.getPlayerData(player);
@@ -159,7 +156,7 @@ public final class GilService {
         return java.util.List.copyOf(goals.values());
     }
 
-    private static final Set<UUID> CLAIMING = new HashSet<>();
+    private static final Set<UUID> CLAIMING = ServerScopedState.track("GilService.CLAIMING", new HashSet<>());
     /** Commit successful actions once, and persist the remaining suffix for retry after an addon failure. */
     public static boolean claim(ServerPlayer player, MonsterSlayerGoalRegistry.SlayerGoal expected) {
         if (!canReach(player) || !available(player, expected.goalKey()) || !CLAIMING.add(player.getUUID())) return false;

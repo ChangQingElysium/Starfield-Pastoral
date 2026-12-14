@@ -82,7 +82,7 @@ public final class OfficeDonations {
         var state = p.level().getBlockState(event.getPos());
         boolean survey = state.is(GingerIslandBlocks.get("ginger_field_office_survey_board"));
         if (!survey && !state.is(GingerIslandBlocks.get("ginger_professor_work_desk"))) return;
-        var anchor = survey ? OfficeSurvey.BOARD : COUNTER;
+        var anchor = (survey ? OfficeSurvey.BOARD : COUNTER).offset(IslandInstanceSlots.translation(p.level(),event.getPos()));
         if (!anchor.equals(((MapDecorStaticBlock)state.getBlock()).findMainPos(p.level(),event.getPos(),state))) return;
         open(p,survey);
         event.setCanceled(true);
@@ -90,8 +90,9 @@ public final class OfficeDonations {
     }
 
     private static boolean nearby(ServerPlayer p, boolean survey) {
-        return p.isAlive() && !p.isSpectator() && p.level().dimension()==com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
-                && FieldOffice.indoors(p.blockPosition()) && (survey ? OfficeSurvey.BOARD : COUNTER).closerToCenterThan(p.position(),6)
+        var offset = IslandInstanceSlots.translation(p.level(),p.blockPosition());
+        return p.isAlive() && !p.isSpectator() && FieldOffice.indoors(p.level(),p.blockPosition())
+                && (survey ? OfficeSurvey.BOARD : COUNTER).offset(offset).closerToCenterThan(p.position(),6)
                 && !ServerCutsceneTracker.isActive(p.getUUID());
     }
     static void open(ServerPlayer p) {
@@ -99,7 +100,7 @@ public final class OfficeDonations {
     }
     private static void open(ServerPlayer p, boolean survey) {
         if (!nearby(p,survey)) return;
-        var host=FieldOffice.host(p.serverLevel()).filter(ProfessorCave::open);
+        var host=FieldOffice.host(p.serverLevel(),p.blockPosition()).filter(ProfessorCave::open);
         if (host.isEmpty()) return;
         UUID farm=host.get().getInstanceId();
         if (!IslandContext.canModify(p,farm)) return;
@@ -171,7 +172,7 @@ public final class OfficeDonations {
         var v=visitors.get(p);
         if (v==null || !v.token.equals(a.token)) return;
         if (!nearby(p,v.page >= OfficeSurvey.PROMPT) || v.expires<p.level().getGameTime()
-                || FieldOffice.host(p.serverLevel()).filter(ProfessorCave::open).filter(h -> h.getInstanceId().equals(v.farm)).isEmpty()
+                || FieldOffice.host(p.serverLevel(),p.blockPosition()).filter(ProfessorCave::open).filter(h -> h.getInstanceId().equals(v.farm)).isEmpty()
                 || !IslandContext.canModify(p,v.farm)) {
             visitors.remove(p);
             return;
@@ -233,10 +234,11 @@ public final class OfficeDonations {
                 if (ex.item<=2 || !walnuts) pending.add(new Prize(ticket+1,ex.item,1));
                 storePrizes(state,pending);
                 ledger.markCollectedNut(ex.source);
-                var block=p.level().getBlockState(ex.pos);
+                var exhibit=ex.pos.offset(IslandInstanceSlots.translation(p.level(),p.blockPosition()));
+                var block=p.level().getBlockState(exhibit);
                 var expected=GingerIslandBlocks.get(ex.item<=2?"ginger_field_office_fossil_display":"ginger_field_office_fossil_backing");
                 if (block.is(expected) && block.getValue(MapDecorStaticBlock.PART)==MapDecorStaticBlock.Part.MAIN)
-                    p.level().setBlock(ex.pos,block.setValue(GingerIslandStateDecorBlock.VARIANT,ex.variant),Block.UPDATE_CLIENTS);
+                    p.level().setBlock(exhibit,block.setValue(GingerIslandStateDecorBlock.VARIANT,ex.variant),Block.UPDATE_CLIENTS);
                 v.rewarded=true;
             }
             storage.set(v.key(),state);

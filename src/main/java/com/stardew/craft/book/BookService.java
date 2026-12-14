@@ -1,5 +1,6 @@
 package com.stardew.craft.book;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.animal.runtime.LivestockShop;
 import com.stardew.craft.item.StardewBookItem;
 import com.stardew.craft.player.PlayerDataEventHandler;
@@ -28,8 +29,8 @@ public final class BookService {
     private static final int READ_MESSAGE_DELAY_TICKS = 1;
     private static final int READ_FREEZE_TICKS = 21;
     private static final String READ_A_BOOK_FLAG = "read_a_book";
-    private static final Map<UUID, Integer> READING_FREEZE = new HashMap<>();
-    private static final Map<UUID, Integer> READING_TOKENS = new HashMap<>();
+    private static final Map<UUID, Integer> READING_FREEZE = ServerScopedState.track("BookService.READING_FREEZE", new HashMap<>());
+    private static final Map<UUID, Integer> READING_TOKENS = ServerScopedState.track("BookService.READING_TOKENS", new HashMap<>());
     private static int nextReadingToken = 1;
 
     private BookService() {

@@ -166,9 +166,9 @@ public class ModBlocks {
                                         Block.Properties.ofFullCopy(net.minecraft.world.level.block.Blocks.SAND)));
 
         public static final DeferredBlock<com.stardew.craft.block.decor.PlaygroundBlock> BIRD_SPRING_RIDER =
-                        BLOCKS.register("bird_spring_rider", () -> new com.stardew.craft.block.decor.PlaygroundBlock(
+                        BLOCKS.register("bird_spring_rider", () -> new com.stardew.craft.block.decor.BirdSpringRiderBlock(
                                         Block.Properties.of().mapColor(MapColor.COLOR_PURPLE).strength(3.0F).sound(SoundType.METAL).noOcclusion()
-                                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK), "bird_spring_rider"));
+                                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)));
 
         public static final DeferredBlock<com.stardew.craft.block.terrain.AsphaltRoadBlock> ASPHALT_ROAD =
                         BLOCKS.register("asphalt_road", () -> new com.stardew.craft.block.terrain.AsphaltRoadBlock(
@@ -899,7 +899,7 @@ public class ModBlocks {
                                         .strength(0.2F)));
 
         public static final DeferredBlock<Block> BERRY_BUSH = BLOCKS.register("berry_bush",
-                        () -> new com.stardew.craft.block.nature.BerryBushBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.nature.BerryBushBlock(Block.Properties.of().dynamicShape()
                                         .mapColor(net.minecraft.world.level.material.MapColor.PLANT)
                                         .sound(net.minecraft.world.level.block.SoundType.GRASS)
                                         .noOcclusion()
@@ -2324,7 +2324,7 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                 () -> new com.stardew.craft.weather.ecology.GreenRainTreeBlocks.DeciduousLog(newTreeWoodProps()));
         public static final DeferredBlock<Block> GREEN_RAIN_TREE_10_BARE_BRANCH = BLOCKS.register("green_rain_tree_10_bare_branch",
                 () -> com.stardew.craft.weather.ecology.GreenRainTreeBlocks.crown(newTreeWoodProps().noOcclusion(), 29));
-        public static final DeferredBlock<Block> GREEN_RAIN_TREE_10_CROWN = greenRainCrown("green_rain_tree_10_crown", 24);
+        public static final DeferredBlock<Block> GREEN_RAIN_TREE_10_CROWN = greenRainCrown("green_rain_tree_10_crown", 24, .2F);
         public static final DeferredBlock<Block> GREEN_RAIN_TREE_10_SAPLING0 = BLOCKS.register("green_rain_tree_10_sapling0",
                 () -> new com.stardew.craft.weather.ecology.GreenRainTreeBlocks.Seedling(com.stardew.craft.tree.WildTrees.GREEN_10,
                         Block.Properties.of().sound(SoundType.GRASS).noCollission().noOcclusion().instabreak()));
@@ -2333,7 +2333,7 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                         Block.Properties.of().sound(SoundType.GRASS).noCollission().noOcclusion().instabreak()));
         public static final DeferredBlock<Block> GREEN_RAIN_TREE_11_ROOT = newTreeRoot("green_rain_tree_11");
         public static final DeferredBlock<Block> GREEN_RAIN_TREE_11_LOG = newTreeLog("green_rain_tree_11");
-        public static final DeferredBlock<Block> GREEN_RAIN_TREE_11_CROWN = greenRainCrown("green_rain_tree_11_crown", 40);
+        public static final DeferredBlock<Block> GREEN_RAIN_TREE_11_CROWN = greenRainCrown("green_rain_tree_11_crown", 40, .2F);
         public static final DeferredBlock<Block> GREEN_RAIN_TREE_11_SAPLING0 = BLOCKS.register("green_rain_tree_11_sapling0",
                 () -> new com.stardew.craft.weather.ecology.GreenRainTreeBlocks.Seedling(com.stardew.craft.tree.WildTrees.GREEN_11,
                         Block.Properties.of().sound(SoundType.GRASS).noCollission().noOcclusion().instabreak()));
@@ -2342,18 +2342,18 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                         Block.Properties.of().sound(SoundType.GRASS).noCollission().noOcclusion().instabreak()));
         public static final DeferredBlock<Block> GREEN_RAIN_TREE_12_ROOT = BLOCKS.register("green_rain_tree_12_root",
                 () -> new com.stardew.craft.weather.ecology.GreenRainTreeBlocks.FernRoot(newTreeWoodProps().noOcclusion()));
-        public static final DeferredBlock<Block> GREEN_RAIN_TREE_12_CROWN = greenRainCrown("green_rain_tree_12_crown", 70);
+        public static final DeferredBlock<Block> GREEN_RAIN_TREE_12_CROWN = greenRainCrown("green_rain_tree_12_crown", 70, 2.0F);
         public static final DeferredBlock<Block> GREEN_RAIN_TREE_12_SAPLING0 = BLOCKS.register("green_rain_tree_12_sapling0",
                 () -> new com.stardew.craft.weather.ecology.GreenRainTreeBlocks.Seedling(com.stardew.craft.tree.WildTrees.GREEN_12,
                         Block.Properties.of().sound(SoundType.GRASS).noCollission().noOcclusion().instabreak()));
         public static final DeferredBlock<Block> GREEN_RAIN_TREE_12_SAPLING1 = BLOCKS.register("green_rain_tree_12_sapling1",
                 () -> new com.stardew.craft.block.tree.WildTreeSaplingBlock(com.stardew.craft.tree.WildTrees.GREEN_12, 1,
                         Block.Properties.of().sound(SoundType.GRASS).noCollission().noOcclusion().instabreak()));
-        public static final DeferredBlock<Block> GREEN_RAIN_TREE_12_STUMP_CROWN = greenRainCrown("green_rain_tree_12_stump_crown", 11);
+        public static final DeferredBlock<Block> GREEN_RAIN_TREE_12_STUMP_CROWN = greenRainCrown("green_rain_tree_12_stump_crown", 11, 2.0F);
 
-        private static DeferredBlock<Block> greenRainCrown(String name, int sections) {
+        private static DeferredBlock<Block> greenRainCrown(String name, int sections, float hardness) {
                 return BLOCKS.register(name, () -> com.stardew.craft.weather.ecology.GreenRainTreeBlocks.crown(
-                        Block.Properties.of().mapColor(MapColor.PLANT).sound(SoundType.GRASS).strength(.2f).noOcclusion(), sections));
+                        Block.Properties.of().mapColor(MapColor.PLANT).sound(SoundType.GRASS).strength(hardness, .2F).noOcclusion(), sections));
         }
 
         public static final DeferredBlock<Block> OAK_ROOT = newTreeRoot("oak");
@@ -3810,11 +3810,11 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
 
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> ARCADE_MACHINE = BLOCKS.register("arcade_machine",
-                        () -> new com.stardew.craft.block.decor.MapDecorStaticBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.ArcadeMachineBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.METAL)
                                         .sound(net.minecraft.world.level.block.SoundType.METAL)
                                         .noOcclusion()
-                                        .strength(0.2F), "stardewcraft:decor/common/arcade_machine"));
+                                        .strength(0.2F)));
 
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> DINING_CHAIR_IRON = BLOCKS.register("dining_chair_iron",
@@ -4003,7 +4003,7 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
 
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> SEASONAL_DECOR = BLOCKS.register("seasonal_decor",
-                        () -> new com.stardew.craft.block.decor.FlowerDanceDecorBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.SeasonalDecorBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.PLANT)
                                         .sound(net.minecraft.world.level.block.SoundType.WOOD)
                                         .noOcclusion()
@@ -4673,11 +4673,11 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                         .strength(0.6F, 1.0F), "stardewcraft:decor/wall_decor/common/wall_hanging_small_a"));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> WALL_NOTICE_BOARD_SMALL = BLOCKS.register("wall_notice_board_small",
-                        () -> new com.stardew.craft.block.decor.MapDecorWallStaticBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.WallBulletinNotesBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
                                         .sound(net.minecraft.world.level.block.SoundType.WOOD)
                                         .noOcclusion()
-                                        .strength(0.6F, 1.0F), "stardewcraft:decor/wall_decor/common/wall_notice_board_small"));
+                                        .strength(0.6F, 1.0F), "stardewcraft:decor/wall_decor/common/wall_notice_board_small", false));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> WALL_HANGING_SMALL_B = BLOCKS.register("wall_hanging_small_b",
                         () -> new com.stardew.craft.block.decor.MapDecorWallStaticBlock(Block.Properties.of()
@@ -4687,11 +4687,11 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                         .strength(0.6F, 1.0F), "stardewcraft:decor/wall_decor/common/wall_hanging_small_b"));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> WALL_BULLETIN_NOTES = BLOCKS.register("wall_bulletin_notes",
-                        () -> new com.stardew.craft.block.decor.MapDecorWallStaticBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.WallBulletinNotesBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
                                         .sound(net.minecraft.world.level.block.SoundType.WOOD)
                                         .noOcclusion()
-                                        .strength(0.6F, 1.0F), "stardewcraft:decor/wall_decor/common/wall_bulletin_notes"));
+                                        .strength(0.6F, 1.0F), "stardewcraft:decor/wall_decor/common/wall_bulletin_notes", true));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> WALL_HANGING_STRIP = BLOCKS.register("wall_hanging_strip",
                         () -> new com.stardew.craft.block.decor.MapDecorWallThinBlock(Block.Properties.of()
@@ -5417,18 +5417,18 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                         .strength(2.0F, 3.0F), "stardewcraft:block/scarecrow/4", 4, 9));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> SCARECROW_5 = BLOCKS.register("scarecrow_5",
-                        () -> new com.stardew.craft.block.decor.ScarecrowBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.PaintedRarecrowBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
                                         .sound(net.minecraft.world.level.block.SoundType.WOOD)
                                         .noOcclusion()
-                                        .strength(2.0F, 3.0F), "stardewcraft:block/scarecrow/5", 5, 9));
+                                        .strength(2.0F, 3.0F), 5));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> SCARECROW_6 = BLOCKS.register("scarecrow_6",
-                        () -> new com.stardew.craft.block.decor.ScarecrowBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.PaintedRarecrowBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
                                         .sound(net.minecraft.world.level.block.SoundType.WOOD)
                                         .noOcclusion()
-                                        .strength(2.0F, 3.0F), "stardewcraft:block/scarecrow/6", 6, 9));
+                                        .strength(2.0F, 3.0F), 6));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> SCARECROW_7 = BLOCKS.register("scarecrow_7",
                         () -> new com.stardew.craft.block.decor.ScarecrowBlock(Block.Properties.of()
@@ -5438,18 +5438,18 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                         .strength(2.0F, 3.0F), "stardewcraft:block/scarecrow/7", 7, 9));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> SCARECROW_8 = BLOCKS.register("scarecrow_8",
-                        () -> new com.stardew.craft.block.decor.ScarecrowBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.PaintedRarecrowBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
                                         .sound(net.minecraft.world.level.block.SoundType.WOOD)
                                         .noOcclusion()
-                                        .strength(2.0F, 3.0F), "stardewcraft:block/scarecrow/8", 8, 9));
+                                        .strength(2.0F, 3.0F), 8));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> SCARECROW_9 = BLOCKS.register("scarecrow_9",
-                        () -> new com.stardew.craft.block.decor.ScarecrowBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.decor.PaintedRarecrowBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
                                         .sound(net.minecraft.world.level.block.SoundType.WOOD)
                                         .noOcclusion()
-                                        .strength(2.0F, 3.0F), "stardewcraft:block/scarecrow/9", 9, 17));
+                                        .strength(2.0F, 3.0F), 9, 17));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> JUNIMO_HUT_DECOR = BLOCKS.register("junimo_hut_decor",
                         () -> new com.stardew.craft.block.decor.JunimoHutDecorBlock(Block.Properties.of()
@@ -5476,7 +5476,8 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                         () -> wizardObelisk(com.stardew.craft.block.utility.WizardBuildingKind.DESERT_OBELISK));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> ISLAND_OBELISK = BLOCKS.register("island_obelisk",
-                        () -> wizardObelisk(com.stardew.craft.block.utility.WizardBuildingKind.ISLAND_OBELISK));
+                        () -> new com.stardew.craft.block.utility.IslandObeliskBlock(Block.Properties.of()
+                                .mapColor(MapColor.COLOR_PURPLE).sound(SoundType.STONE).noOcclusion().strength(6.0F, 12.0F)));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> GOLD_CLOCK = BLOCKS.register("gold_clock",
                         () -> new com.stardew.craft.block.utility.WizardBuildingBlock(Block.Properties.of()
@@ -6268,12 +6269,12 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
 
                 @SuppressWarnings("null")
                 public static final DeferredBlock<Block> GALAXY_PILLAR = BLOCKS.register("galaxy_pillar",
-                                () -> new com.stardew.craft.block.decor.PillarGeoDecorBlock(Block.Properties.of()
+                                () -> new com.stardew.craft.block.decor.GalaxyPillarBlock(Block.Properties.of()
                                                 .mapColor(net.minecraft.world.level.material.MapColor.STONE)
                                                 .sound(net.minecraft.world.level.block.SoundType.STONE)
                                                 .noOcclusion()
                                                 .strength(-1.0F, 3600000.0F)
-                                                .noLootTable(), "stardewcraft:geo/block/decor/desert_galaxy_pillar.geo.json"));
+                                                .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK).noLootTable()));
 
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> RADIO = BLOCKS.register("radio",
@@ -6474,7 +6475,7 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> JOJA_VENDING_MACHINE = BLOCKS.register("joja_vending_machine",
                         () -> new com.stardew.craft.block.decor.JojaVendingMachineBlock(Block.Properties.of()
-                                        .mapColor(net.minecraft.world.level.material.MapColor.COLOR_BLUE)
+                                        .mapColor(net.minecraft.world.level.material.MapColor.COLOR_RED)
                                         .sound(net.minecraft.world.level.block.SoundType.METAL)
                                         .noOcclusion()
                                         .strength(1.0F, 2.0F)));
@@ -6515,15 +6516,12 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                                         .noOcclusion()
                                         .strength(1.5F, 3.0F)));
         public static final DeferredBlock<Block> SLOT_MACHINE = BLOCKS.register("slot_machine",
-                        () -> new com.stardew.craft.block.casino.CasinoInteractiveBlock(Block.Properties.of()
+                        () -> new com.stardew.craft.block.casino.SlotMachineBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.METAL)
                                         .sound(net.minecraft.world.level.block.SoundType.METAL)
                                         .requiresCorrectToolForDrops()
                                         .noOcclusion()
-                                        .strength(3.0F, 6.0F),
-                                        "stardewcraft:casino/slot_machine",
-                                        0.0D, 0.0D, 0.0D, 16.0D, 26.5D, 16.0D,
-                                        com.stardew.craft.block.casino.CasinoInteractiveBlock.Kind.SLOT_MACHINE));
+                                        .strength(3.0F, 6.0F)));
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> GLOBE = BLOCKS.register("globe",
                         () -> new com.stardew.craft.block.decor.MapDecorStaticBlock(Block.Properties.of()
@@ -7795,6 +7793,17 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
         public static final DeferredBlock<Block> TELEPHONE = BLOCKS.register("telephone",
                 () -> new com.stardew.craft.block.utility.TelephoneBlock(Block.Properties.of()
                         .sound(net.minecraft.world.level.block.SoundType.WOOD).strength(1.0F).noOcclusion()));
+        public static final DeferredBlock<Block> LEAH_COTTAGE = BLOCKS.register("leah_cottage",
+                com.stardew.craft.block.decor.LeahCottageBlock::new);
+        public static final DeferredBlock<Block> HALEY_HOUSE = BLOCKS.register("haley_house",
+                com.stardew.craft.block.decor.HaleyHouseBlock::new);
+        public static final DeferredBlock<Block> TOWN_RED_BED = BLOCKS.register("town_red_bed",
+                () -> new com.stardew.craft.block.decor.BedDecorBlock(Block.Properties.of()
+                        .sound(net.minecraft.world.level.block.SoundType.WOOD).noOcclusion().strength(-1, 3600000)
+                        .noLootTable(), "stardewcraft:decor/common/bed_1", false));
+        public static final DeferredBlock<Block> TOWN_BRICK_HEARTH = BLOCKS.register("town_brick_hearth",
+                () -> new com.stardew.craft.block.decor.BrickFireplaceBlock("stardewcraft:block/leah/cottage/body_0"));
+
         public static final DeferredBlock<Block> LEAH_TELEPHONE = BLOCKS.register("leah_telephone",
                 () -> new com.stardew.craft.block.decor.LeahTelephoneBlock(Block.Properties.of()
                         .sound(net.minecraft.world.level.block.SoundType.STONE).strength(.5F).noOcclusion()));
@@ -7826,8 +7835,8 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> TOTEM_POLE_FARM = BLOCKS.register("totem_pole_farm",
                         () -> new com.stardew.craft.block.utility.totem.TotemPoleBlock(Block.Properties.of()
-                                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
-                                        .sound(net.minecraft.world.level.block.SoundType.WOOD)
+                                        .mapColor(net.minecraft.world.level.material.MapColor.STONE)
+                                        .sound(net.minecraft.world.level.block.SoundType.STONE)
                                         .noOcclusion()
                                         .strength(2.0F, 6.0F),
                                         com.stardew.craft.block.utility.totem.TotemType.FARM,
@@ -7835,8 +7844,8 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> TOTEM_POLE_MOUNTAIN = BLOCKS.register("totem_pole_mountain",
                         () -> new com.stardew.craft.block.utility.totem.TotemPoleBlock(Block.Properties.of()
-                                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
-                                        .sound(net.minecraft.world.level.block.SoundType.WOOD)
+                                        .mapColor(net.minecraft.world.level.material.MapColor.STONE)
+                                        .sound(net.minecraft.world.level.block.SoundType.STONE)
                                         .noOcclusion()
                                         .strength(2.0F, 6.0F),
                                         com.stardew.craft.block.utility.totem.TotemType.MOUNTAIN,
@@ -7844,8 +7853,8 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> TOTEM_POLE_BEACH = BLOCKS.register("totem_pole_beach",
                         () -> new com.stardew.craft.block.utility.totem.TotemPoleBlock(Block.Properties.of()
-                                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
-                                        .sound(net.minecraft.world.level.block.SoundType.WOOD)
+                                        .mapColor(net.minecraft.world.level.material.MapColor.STONE)
+                                        .sound(net.minecraft.world.level.block.SoundType.STONE)
                                         .noOcclusion()
                                         .strength(2.0F, 6.0F),
                                         com.stardew.craft.block.utility.totem.TotemType.BEACH,
@@ -7853,12 +7862,12 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
         @SuppressWarnings("null")
         public static final DeferredBlock<Block> TOTEM_POLE_DESERT = BLOCKS.register("totem_pole_desert",
                         () -> new com.stardew.craft.block.utility.totem.TotemPoleBlock(Block.Properties.of()
-                                        .mapColor(net.minecraft.world.level.material.MapColor.WOOD)
-                                        .sound(net.minecraft.world.level.block.SoundType.WOOD)
+                                        .mapColor(net.minecraft.world.level.material.MapColor.STONE)
+                                        .sound(net.minecraft.world.level.block.SoundType.STONE)
                                         .noOcclusion()
                                         .strength(2.0F, 6.0F),
                                         com.stardew.craft.block.utility.totem.TotemType.DESERT,
-                                        "stardewcraft:block/utility/totem_pole_desert"));
+                                        "stardewcraft:block/utility/totem_pole_desert_warp"));
 
         // 黄土
         @SuppressWarnings("null")
@@ -8453,6 +8462,7 @@ public static final DeferredBlock<Block> DEAD_CROP = BLOCKS.register("dead_crop"
                         () -> new com.stardew.craft.block.utility.JunimoGreenhouseRuneBlock(Block.Properties.of()
                                         .mapColor(net.minecraft.world.level.material.MapColor.EMERALD)
                                         .sound(net.minecraft.world.level.block.SoundType.AMETHYST)
+                                        .noOcclusion().noLootTable()
                                         .strength(-1.0F, 3600000.0F)
                                         .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK)
                                         .lightLevel(state -> 7)));

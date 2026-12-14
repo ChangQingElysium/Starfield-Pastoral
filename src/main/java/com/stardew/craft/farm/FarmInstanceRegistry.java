@@ -281,7 +281,13 @@ public class FarmInstanceRegistry extends SavedData {
             FarmTownHistory.leavingFarm(data, id);
         }
         return () -> before.forEach((id, old) -> {
-            if (!old.equals(CommunityCenterOwnership.progressKey(id))) FarmTownHistory.changedFarm(id);
+            if (!old.equals(CommunityCenterOwnership.progressKey(id))) {
+                var online = server.getPlayerList().getPlayer(id);
+                com.stardew.craft.cutscene.server.ServerCutsceneTracker.withdrawRaccoonViewer(online);
+                FarmTownHistory.changedFarm(id);
+                com.stardew.craft.forest.RaccoonStump.changedFarm(server, id, old);
+                if (online != null) com.stardew.craft.communitycenter.CommunityCenterSystem.syncFarm(online);
+            }
         });
     }
 

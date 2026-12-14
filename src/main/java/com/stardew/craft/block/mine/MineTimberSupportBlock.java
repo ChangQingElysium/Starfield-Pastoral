@@ -1,5 +1,6 @@
 package com.stardew.craft.block.mine;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.mojang.serialization.MapCodec;
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import net.minecraft.core.BlockPos;
@@ -17,8 +18,6 @@ import net.minecraft.world.level.block.state.properties.*;
 import net.minecraft.world.phys.shapes.*;
 
 import javax.annotation.Nullable;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /** One item places a four-high column; neighboring columns join without changing identity. */
 @SuppressWarnings("null")
@@ -30,7 +29,7 @@ public final class MineTimberSupportBlock extends Block {
     public static final BooleanProperty LEFT = BooleanProperty.create("left");
     public static final BooleanProperty RIGHT = BooleanProperty.create("right");
     public static final BooleanProperty WEATHERED = BooleanProperty.create("weathered");
-    private static final Map<BlockState, VoxelShape> OUTLINES = new ConcurrentHashMap<>();
+    private static final StateShapeCache<BlockState, VoxelShape> OUTLINES = new StateShapeCache<>();
 
     public MineTimberSupportBlock(Properties properties) {
         super(properties);
@@ -179,7 +178,7 @@ public final class MineTimberSupportBlock extends Block {
     }
 
     @Override protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return OUTLINES.computeIfAbsent(state, MineTimberSupportBlock::columnShape);
+        return OUTLINES.get(state, MineTimberSupportBlock::columnShape);
     }
 
     @Override protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {

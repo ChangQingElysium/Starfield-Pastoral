@@ -28,6 +28,7 @@ import net.minecraft.world.level.storage.loot.LootParams;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.minecraft.world.phys.shapes.Shapes;
 
 import javax.annotation.Nullable;
 import java.util.List;
@@ -42,7 +43,14 @@ public class TrashBinBlock extends Block implements EntityBlock {
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
 
-    private static final VoxelShape SHAPE = Block.box(0.0D, 0.0D, 0.0D, 16.0D, 16.0D, 16.0D);
+    private static final VoxelShape BODY = Shapes.or(
+            Block.box(4, 0, 2, 12, 12, 14), Block.box(2, 0, 4, 14, 12, 12),
+            Block.box(3, 0, 3, 13, 12, 13));
+    private static final VoxelShape CLOSED = Shapes.or(BODY,
+            Block.box(4, 12, 1, 12, 13, 15), Block.box(1, 12, 4, 15, 13, 12),
+            Block.box(3, 13, 3, 13, 14, 13));
+    private static final VoxelShape NORTH_SOUTH = Shapes.or(CLOSED, Block.box(5, 14, 7, 11, 16, 9));
+    private static final VoxelShape EAST_WEST = Shapes.or(CLOSED, Block.box(7, 14, 5, 9, 16, 11));
 
     public TrashBinBlock(Properties properties) {
         super(properties);
@@ -68,7 +76,7 @@ public class TrashBinBlock extends Block implements EntityBlock {
 
     @Override
     public VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return state.getValue(FACING).getAxis() == Direction.Axis.Z ? NORTH_SOUTH : EAST_WEST;
     }
 
     @Nullable

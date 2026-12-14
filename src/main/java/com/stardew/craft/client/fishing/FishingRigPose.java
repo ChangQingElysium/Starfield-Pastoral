@@ -55,33 +55,27 @@ public final class FishingRigPose {
         var aim=new Matrix4f(pivot).rotateX((float)Math.toRadians(-pitch)).mul(new Matrix4f(pivot).invert());
         for(int i=0;i<world.length;i++){
             boolean owned=i>=index("rod_rod")&&(hangingTackle||i<index("rod_stowed_tackle")||i>=index("caught_fish"));
-            for(int parent=i;!owned&&parent>=0;parent=rig.bones().get(parent).parent())owned=parent==index("arm_right")||parent==index("arm_left");
             if(owned){world[i].set(new Matrix4f(aim).mul(world[i]));skin[i].set(world[i]).mul(inverse[i]);}
         }
     }
     public Vector3f anchor(String name){int i=index(name);return i<0?new Vector3f():world[i].getTranslation(new Vector3f());}
-    public Vector3f vertex(FishingRigAssets.Vertex v,Vector3f target) { return skinVertex(v,target,0,1,0); }
-    public Vector3f skinVertex(FishingRigAssets.Vertex v,Vector3f target,float inflate,float width,float palmShift) {
-        var rest=new Vector3f(v.point());float shoulder=rest.x<0?-6:6;
-        float localX=rest.x-shoulder;
-        rest.x=shoulder+localX*width+palmShift*Math.max(0,Math.min(1,(23-rest.y)/9)) + Math.signum(localX)*inflate;
-        rest.z+=Math.signum(rest.z)*inflate;
-        if(rest.y>=23)rest.y+=inflate;else if(rest.y<=11)rest.y-=inflate;
-        target.zero();var p=new Vector3f();for(int i=0;i<v.bones().length;i++){p.set(rest);skin[v.bones()[i]].transformPosition(p);target.fma(v.weights()[i],p);}
-        float inset=0;
-        if(width<1) {
-            // Narrow the shoulder into the torso, fading to zero at the authored palm/contact region.
-            // Use the torso's axis so bending the arm cannot rotate this attachment offset away.
-            inset=-Math.signum(shoulder)*2*(1-width)*Math.max(0,Math.min(1,(v.point()[1]-14)/9));
-            target.add(world[index("torso")].transformDirection(p.set(inset,0,0)));
+    void moveBranch(String rootName, Matrix4f transform) {
+        int root = index(rootName);
+        for (int i = root; i < world.length; i++) {
+            int parent = i;
+            while (parent > root) parent = rig.bones().get(parent).parent();
+            if (parent != root) continue;
+            world[i].mulLocal(transform);
+            skin[i].set(world[i]).mul(inverse[i]);
         }
-        // The shoulder surface belongs to the torso; fixing only its bone pivot still lets
-        // the entire cap rotate away from the body. Blend into the authored upper arm before
-        // the first elbow interval, leaving elbow deformation and palm contacts unchanged.
-        if(v.point()[1]>19.5f&&(v.bones()[0]==index("right_upper_arm")||v.bones()[0]==index("left_upper_arm"))) {
-            float q=Math.min(1,(v.point()[1]-19.5f)/3.5f);q=q*q*(3-2*q);
-            p.set(rest).add(inset,0,0);skin[index("torso")].transformPosition(p);
-            target.lerp(p,q);
+    }
+
+    public Vector3f vertex(FishingRigAssets.Vertex v, Vector3f target) {
+        target.zero();
+        var point = new Vector3f();
+        for (int i = 0; i < v.bones().length; i++) {
+            skin[v.bones()[i]].transformPosition(point.set(v.point()));
+            target.fma(v.weights()[i], point);
         }
         return target;
     }

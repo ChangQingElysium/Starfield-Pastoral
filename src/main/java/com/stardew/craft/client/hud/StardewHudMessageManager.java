@@ -135,6 +135,7 @@ public final class StardewHudMessageManager {
 			|| key.contains(".debug.")
 			|| key.startsWith("stardewcraft.join_announcement.")
 			|| key.equals("stardewcraft.emote.chat")
+			|| key.equals("stardewcraft.strings_ui.chat_galaxy_sword")
 			|| key.contains(".actionbar.")
 			|| key.endsWith(".actionbar")
 			|| key.equals("message.stardewcraft.festival.egg.hud")

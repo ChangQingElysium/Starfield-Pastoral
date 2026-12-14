@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>方块模型筛选 · StardewCraft</title><link rel="stylesheet" href="/style.css"></head>
+<body>
+<header><div class="brand"><span class="cube" aria-hidden="true">◆</span> StardewCraft</div><span class="headsep"></span><span>模型工作台</span><div id="save" role="status">正在读取清单…</div></header>
+<aside><div class="subhead">工作区</div>
+<button class="nav active" id="library"><span>▦　模型库</span><b id="total">…</b></button>
+<button class="nav" id="queue"><span>⚑　待返工</span><b id="count">0</b></button>
+<div class="rule"></div><div class="subhead">模型分类</div><div id="cats"></div>
+<div class="sidefoot"><button id="export">↓　导出清单</button><small>JSON · 包含模型路径</small></div></aside>
+<main><div class="heading"><div><div class="crumb">工作区 <span>/</span> <span id="crumb">模型库</span></div><h1 id="title">方块模型库</h1></div><label class="search"><span>⌕</span><input id="search" type="search" placeholder="搜索中文名、ID 或模型路径" aria-label="搜索模型"><kbd>/</kbd></label></div>
+<div class="toolbar"><div class="seg" id="modes"><button data-mode="block" class="active">按方块</button><button data-mode="model">按模型文件</button></div><span class="vline"></span><div class="seg" id="actions"><button data-action="add" class="active">＋ 标记</button><button data-action="remove">－ 取消</button></div><button id="undo" disabled>↶ 撤销</button></div>
+<div class="stat"><strong id="matches">加载中…</strong><span>点选切换 · 拖动框选 · 点击 ⤢ 放大</span></div>
+<div id="grid" aria-label="模型缩略图"></div><div id="empty" hidden></div>
+<footer><span id="range"></span><div><button id="prev">← 上一页</button><span id="page"></span><button id="next">下一页 →</button></div></footer>
+</main><div id="marquee" hidden></div>
+<dialog id="detail"><div class="dialoghead"><div><small id="detailcat"></small><h2 id="detailtitle"></h2></div><button id="close" aria-label="关闭">×</button></div><div class="stage"><img id="large" alt="模型放大预览"><span id="noframe" hidden>此资源没有可渲染的静态方块面</span></div><div class="detailbar"><button id="turn">↻ 转动视角</button><button class="primary" id="mark"></button></div><p id="detailpath"></p><div id="parts"></div></dialog>
+<script src="/app.js"></script></body></html>

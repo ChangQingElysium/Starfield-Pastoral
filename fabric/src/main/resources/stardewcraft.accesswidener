@@ -47,3 +47,8 @@ accessible method net/minecraft/world/level/block/FireBlock getBurnOdds (Lnet/mi
 
 # Reserve contiguous network ids for multipart monsters and their hit targets.
 accessible field net/minecraft/world/entity/Entity ENTITY_COUNTER Ljava/util/concurrent/atomic/AtomicInteger;
+
+# Weapon VFX read the source pixels of item sprites (Neo: SpriteContents#getOriginalImage).
+accessible field net/minecraft/client/renderer/texture/SpriteContents originalImage Lcom/mojang/blaze3d/platform/NativeImage;
+# The headless mod-cost bench drains its mock connection's embedded channel (Neo: Connection#channel).
+accessible field net/minecraft/network/Connection channel Lio/netty/channel/Channel;

@@ -1,0 +1,69 @@
+{
+  "_comment": "Text and fill colours for JEI archive pages, per season. Resource packs may override.",
+  "seasons": {
+    "spring": {
+      "txt": "#3a2a1f",
+      "sub": "#7a5a40",
+      "hint": "#a89070",
+      "gold": "#8c4a00",
+      "acc": "#c86a8c",
+      "accHi": "#f0a6c0",
+      "ok": "#3f7a1c",
+      "bad": "#a8323c",
+      "strip": "#f0dcb0",
+      "rule": "#dcc08e",
+      "band": "#d0b07a",
+      "paper": "#fbf0d6",
+      "lo": "#88603e",
+      "o": "#3e2c25"
+    },
+    "summer": {
+      "txt": "#1f302b",
+      "sub": "#4b5f44",
+      "hint": "#8a9268",
+      "gold": "#8c4a00",
+      "acc": "#3f8a6a",
+      "accHi": "#8cc8a0",
+      "ok": "#3f7a1c",
+      "bad": "#a8323c",
+      "strip": "#e8e6b4",
+      "rule": "#cfcc8e",
+      "band": "#bcb774",
+      "paper": "#f6f4d6",
+      "lo": "#8b7848",
+      "o": "#243d39"
+    },
+    "fall": {
+      "txt": "#3b2216",
+      "sub": "#7d5232",
+      "hint": "#a88660",
+      "gold": "#8c4a00",
+      "acc": "#c8682e",
+      "accHi": "#f0a24e",
+      "ok": "#3f7a1c",
+      "bad": "#a8323c",
+      "strip": "#ecd09a",
+      "rule": "#d9b47c",
+      "band": "#cca069",
+      "paper": "#f7e6bf",
+      "lo": "#97613e",
+      "o": "#482f24"
+    },
+    "winter": {
+      "txt": "#1f2e3a",
+      "sub": "#4f6a7e",
+      "hint": "#8aa0ae",
+      "gold": "#8c4a00",
+      "acc": "#4a7898",
+      "accHi": "#9cc2da",
+      "ok": "#3f7a1c",
+      "bad": "#a8323c",
+      "strip": "#d9e6ea",
+      "rule": "#b3c8cf",
+      "band": "#a9c1c9",
+      "paper": "#eef4f4",
+      "lo": "#6f8ea0",
+      "o": "#2b4153"
+    }
+  }
+}

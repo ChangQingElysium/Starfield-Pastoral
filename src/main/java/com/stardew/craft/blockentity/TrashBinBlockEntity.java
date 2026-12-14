@@ -59,12 +59,12 @@ public class TrashBinBlockEntity extends net.minecraft.world.level.block.entity.
         }
 
         lastCheckedDay = today;
+        openTicks = 40;
         setChanged();
         syncToClient();
 
         // 打开盖子动画
         setOpenState(true);
-        openTicks = 40; // ~2 秒
 
         // 播放翻垃圾桶声音
         level.playSound(null, worldPosition, ModSounds.TRASHCANLID.get(), SoundSource.BLOCKS, 0.7f, 1.0f);
@@ -130,9 +130,10 @@ public class TrashBinBlockEntity extends net.minecraft.world.level.block.entity.
     public static void serverTick(Level level, BlockPos pos, BlockState state, TrashBinBlockEntity be) {
         if (be.openTicks > 0) {
             be.openTicks--;
-            if (be.openTicks == 0) {
-                be.setOpenState(false);
-            }
+        }
+        if (be.openTicks == 0 && state.getValue(TrashBinBlock.OPEN)) {
+            be.setOpenState(false);
+            be.setChanged();
         }
     }
 
@@ -172,11 +173,13 @@ public class TrashBinBlockEntity extends net.minecraft.world.level.block.entity.
     protected void saveAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.putInt("LastCheckedDay", lastCheckedDay);
+        if (openTicks > 0) tag.putInt("OpenTicks", openTicks);
     }
 
     @Override
     protected void loadAdditional(CompoundTag tag, net.minecraft.core.HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
+        openTicks = Math.clamp(tag.getInt("OpenTicks"), 0, 40);
         lastCheckedDay = tag.contains("LastCheckedDay") ? tag.getInt("LastCheckedDay") : -1;
     }
 

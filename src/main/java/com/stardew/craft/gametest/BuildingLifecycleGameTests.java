@@ -95,6 +95,10 @@ public final class BuildingLifecycleGameTests {
             try {
                 // Include the old and future site ground; the two reservations deliberately overlap.
                 for (BlockPos pos : BlockPos.betweenClosed(h.absolutePos(new BlockPos(0, 0, 0)), h.absolutePos(new BlockPos(47, 0, 47)))) level.setBlock(pos, Blocks.STONE.defaultBlockState(), 3);
+                var originalFloor = BuildingTransfer.nativeCells(level, record, 1).keySet().stream()
+                        .filter(p -> p.getY() == h.absolutePos(BlockPos.ZERO).getY())
+                        .min(java.util.Comparator.comparingInt(BlockPos::getX)).orElseThrow();
+                level.setBlock(originalFloor, Blocks.BRICKS.defaultBlockState(), 3);
                 UUID permit = UUID.randomUUID(); data.recordPurchase(permit, farm.getInstanceId(), true, family); data.beginPrefab(record, permit, 10);
                 record = data.find(record.id()); BuildingPlacementService.scaffold(level, record); data.markScaffold(record.id());
                 var worker=level.getEntitiesOfClass(RobinConstructionEntity.class,BuildingPlacementService.aabb(record.claim())).getFirst();
@@ -118,9 +122,35 @@ public final class BuildingLifecycleGameTests {
                     h.assertTrue(BuildingLifecycleService.noticePosition(level, record) != null, "No upgrade wall for " + family + " tier " + record.tier());
                     var oldCells = BuildingTransfer.nativeCells(level, record, record.tier());
                     var newCells = BuildingTransfer.nativeCells(level, record, target);
-                    BlockPos conflict = newCells.keySet().stream().filter(pos -> !oldCells.containsKey(pos) && level.getBlockState(pos).isAir()).findFirst().orElseThrow();
+                    var conflicts = newCells.keySet().stream().filter(pos -> !oldCells.containsKey(pos)
+                            && level.getBlockState(pos).isAir()).limit(3).toList();
+                    BlockPos conflict = conflicts.getFirst();
+                    for (var pos : conflicts.subList(1, 3)) level.setBlock(pos, Blocks.GLASS.defaultBlockState(), 18);
+                    var current = BuildingTransfer.contentBounds(record);
+                    var spare = BlockPos.betweenClosedStream(current.min(), current.maxInclusive())
+                            .filter(pos -> level.isEmptyBlock(pos) && !newCells.containsKey(pos) && !oldCells.containsKey(pos))
+                            .map(BlockPos::immutable).findFirst().orElseThrow();
+                    level.setBlock(spare, Blocks.BARREL.defaultBlockState(), 18);
+                    var barrel = level.getBlockEntity(spare);
                     level.setBlock(conflict, Blocks.CHEST.defaultBlockState(), 18);
                     ((ChestBlockEntity) level.getBlockEntity(conflict)).setItem(0, new ItemStack(Items.DIAMOND, 3));
+                    try {
+                        BuildingTransfer.upgrade(level, record);
+                        h.fail("Upgrade did not reject all occupied cells");
+                    } catch (BuildingTransfer.Collision blocked) {
+                        h.assertTrue(blocked.positions.size() == 3 && blocked.positions.containsAll(conflicts),
+                                "Wrong upgrade conflicts " + blocked.positions);
+                        var rows = BuildingUpgradeService.obstacles(level, blocked);
+                        var reported = new java.util.HashSet<BlockPos>();
+                        for (var raw : rows) {
+                            var row = (CompoundTag) raw;
+                            var points = row.getList("Positions", net.minecraft.nbt.Tag.TAG_LONG);
+                            h.assertTrue(row.getInt("Count") == points.size(), "Obstacle row count disagrees with preview");
+                            for (var point : points) reported.add(BlockPos.of(((net.minecraft.nbt.LongTag) point).getAsLong()));
+                        }
+                        h.assertTrue(rows.size() == 2 && reported.equals(java.util.Set.copyOf(conflicts)),
+                                "Expected both glass blocks and the chest in the upgrade preview");
+                    }
                     var offer = com.stardew.craft.building.BuildingBlueprintRegistry.find(family.withPath(family.getPath() + "_upgrade_" + target)).orElseThrow();
                     var permitItem = (BuildingUpgradePermitItem) net.minecraft.core.registries.BuiltInRegistries.ITEM.get(offer.definition().resultItem());
                     int beforePurchase = com.stardew.craft.player.PlayerStardewDataAPI.getMoney(player);
@@ -132,7 +162,8 @@ public final class BuildingLifecycleGameTests {
                     BuildingUpgradeService.use(player, record.manager(), upgradeStack, permitItem);
                     h.assertTrue(com.stardew.craft.player.PlayerStardewDataAPI.getMoney(player) == beforeConflict && data.order(record.id()) == null, "Blocked upgrade charged or started");
                     h.assertTrue(((ChestBlockEntity) level.getBlockEntity(conflict)).getItem(0).getCount() == 3, "Preflight consumed a conflicting inventory");
-                    level.removeBlockEntity(conflict); level.setBlock(conflict, Blocks.AIR.defaultBlockState(), 18);
+                    level.removeBlockEntity(conflict);
+                    for (var pos : conflicts) level.setBlock(pos, Blocks.AIR.defaultBlockState(), 18);
                     int paid = com.stardew.craft.player.PlayerStardewDataAPI.getMoney(player);
                     ItemStack duplicate = upgradeStack.copy();
                     UUID permitId = BuildingBlueprintItem.permit(duplicate);
@@ -163,6 +194,8 @@ public final class BuildingLifecycleGameTests {
                         h.assertTrue(stack.is(com.stardew.craft.item.ModItems.HAY.get()), "Upgrade changed the stored feed item");
                         hay += stack.getCount();
                     }
+                    h.assertTrue(barrel != null && level.getBlockEntity(spare) == barrel, "Upgrade rewrote unrelated contents");
+                    level.removeBlock(spare, false);
                     h.assertTrue(hay == 1, "Upgrade lost feeding inventory, including ordinary to automatic conversion");
                     h.assertTrue(record.tier() == target && record.phase() == BuildingRecord.Phase.READY, "Upgrade did not reach target");
                     for (var cell : BuildingTransfer.nativeCells(level, record, target).values()) h.assertTrue(level.getBlockState(cell.pos()).getBlock() == cell.state().getBlock(), "Missing upgraded block at " + cell.pos());
@@ -179,6 +212,7 @@ public final class BuildingLifecycleGameTests {
                 h.assertTrue(restored != null && restored.after().id().equals(record.id()), "Pending transfer lost identity");
                 // Replaying an interrupted projection must not duplicate inventory or leave the old manager.
                 restored.project(level); restored.project(level); data.finishTransfer(record.id());
+                h.assertTrue(level.getBlockState(originalFloor).is(Blocks.BRICKS), "Move lost the original floor after two upgrades");
                 var moved = data.find(record.id());
                 h.assertTrue(moved.anchor().equals(destination) && moved.tier() == 3 && moved.farmId().equals(record.farmId()), "Movement changed identity/tier/farm");
                 h.assertTrue(((ChestBlockEntity) level.getBlockEntity(chestPos.east(16))).getItem(0).getCount() == 7, "Move lost chest contents");

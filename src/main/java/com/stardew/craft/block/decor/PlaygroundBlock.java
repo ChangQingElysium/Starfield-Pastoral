@@ -1,10 +1,9 @@
 package com.stardew.craft.block.decor;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.blockentity.PlaygroundBlockEntity;
-import java.util.Map;
 import java.util.LinkedHashSet;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,12 +23,12 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Independent native-model structures with per-cell collision and unambiguous ownership. */
-public final class PlaygroundBlock extends MapDecorStaticBlock implements EntityBlock {
+public class PlaygroundBlock extends MapDecorStaticBlock implements EntityBlock {
     public static final IntegerProperty CELL = IntegerProperty.create("cell", 0, 69);
     public static final int CENTER = 4;
     private final boolean slide;
     private final String modelName;
-    private final Map<Integer, VoxelShape> shapes = new ConcurrentHashMap<>();
+    private final StateShapeCache<Integer, VoxelShape> shapes = new StateShapeCache<>();
 
     public PlaygroundBlock(Properties properties, boolean slide) {
         this(properties, slide ? "playground_slide" : "climbing_frame");
@@ -99,7 +98,7 @@ public final class PlaygroundBlock extends MapDecorStaticBlock implements Entity
     public VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
         int cell = state.getValue(CELL);
         Direction facing = state.getValue(FACING);
-        return shapes.computeIfAbsent(cell * 4 + facing.get2DDataValue(), unused -> {
+        return shapes.get(cell * 4 + facing.get2DDataValue(), unused -> {
             BlockPos offset = localOffset(cell);
             VoxelShape collision = modelName.equals("bird_spring_rider") ? Block.box(3, 0, 9, 13, 16, 21) : canonicalShape();
             VoxelShape clipped = Shapes.join(collision.move(-offset.getX(), -offset.getY(), -offset.getZ()),
@@ -131,7 +130,6 @@ public final class PlaygroundBlock extends MapDecorStaticBlock implements Entity
         if (seat.isVehicle()) return net.minecraft.world.InteractionResult.CONSUME;
         if (!player.startRiding(seat, false)) return net.minecraft.world.InteractionResult.PASS;
         seat.positionRider(player);
-        player.setYRot(facing.toYRot()); player.setYBodyRot(facing.toYRot()); player.setYHeadRot(facing.toYRot());
         return net.minecraft.world.InteractionResult.CONSUME;
     }
 

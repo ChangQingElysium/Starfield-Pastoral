@@ -1,5 +1,6 @@
 package com.stardew.craft.event;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.core.ModMiningDimensions;
@@ -34,7 +35,7 @@ public final class SleepInteractionHandler {
     }
 
     /** 玩家右键床后暂存的床位置，确认睡觉时取出使用 */
-    private static final Map<UUID, BlockPos> pendingBedPositions = new ConcurrentHashMap<>();
+    private static final Map<UUID, BlockPos> pendingBedPositions = ServerScopedState.track("SleepInteractionHandler.pendingBedPositions", new ConcurrentHashMap<>());
 
     /** 保存玩家待确认的床位置 */
     public static void storePendingBedPos(ServerPlayer player, BlockPos bedPos) {
@@ -58,7 +59,7 @@ public final class SleepInteractionHandler {
     @SubscribeEvent
     public static void onCanContinueSleeping(CanContinueSleepingEvent event) {
         var dim = event.getEntity().level().dimension();
-        if (dim == ModDimensions.STARDEW_VALLEY || dim == ModMiningDimensions.STARDEW_MINING) {
+        if (ModDimensions.isStardewWorld(dim)) {
             event.setContinueSleeping(true);
         }
     }
@@ -67,7 +68,7 @@ public final class SleepInteractionHandler {
     @SubscribeEvent
     public static void onCanPlayerSleep(CanPlayerSleepEvent event) {
         var dim = event.getEntity().level().dimension();
-        if ((dim == ModDimensions.STARDEW_VALLEY || dim == ModMiningDimensions.STARDEW_MINING)
+        if ((ModDimensions.isStardewWorld(dim))
                 && isSleepAnchorState(event.getState())) {
             event.setProblem(null);
         }
@@ -96,7 +97,9 @@ public final class SleepInteractionHandler {
         if (event.getHand() != InteractionHand.MAIN_HAND) {
             return;
         }
-        if (player.level().dimension() != ModDimensions.STARDEW_VALLEY) {
+        // The island farmhouse bed also exists in every farm's island instance.
+        if (player.level().dimension() != ModDimensions.STARDEW_VALLEY
+                && player.level().dimension() != ModDimensions.GINGER_ISLAND) {
             return;
         }
         var state = player.level().getBlockState(event.getPos());

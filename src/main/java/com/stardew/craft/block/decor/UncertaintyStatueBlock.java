@@ -29,12 +29,6 @@ public class UncertaintyStatueBlock extends MapDecorStaticBlock implements Entit
     }
 
     @Override
-    protected net.minecraft.world.phys.shapes.VoxelShape canonicalShape() {
-        // Match the blockstate's clockwise quarter-turn, including its extension footprint.
-        return com.stardew.craft.block.shape.ModelVoxelShapeCache.rotateY(super.canonicalShape(), 1);
-    }
-
-    @Override
     public RenderShape getRenderShape(@Nonnull BlockState state) {
         return RenderShape.MODEL;
     }
@@ -76,6 +70,11 @@ public class UncertaintyStatueBlock extends MapDecorStaticBlock implements Entit
             return null;
         }
         return new UncertaintyStatueBlockEntity(pos, state);
+    }
+
+    @Override
+    protected ItemStack extensionRemovalDrop(Level level, BlockPos mainPos) {
+        return ItemStack.EMPTY;
     }
 
     @Override

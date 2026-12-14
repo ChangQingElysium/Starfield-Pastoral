@@ -30,6 +30,7 @@ public final class GuardSpineVisuals {
         if(p.phase()<0||p.phase()>2||!(level.getEntity(p.actor()) instanceof LivingEntity actor))return;
         STATES.put(p.actor(),new State(actor.getUUID(),p.phase(),p.phase()==0?level.getGameTime()+Math.clamp(p.duration(),1,80):Long.MAX_VALUE));
         while(STATES.size()>64)STATES.remove(STATES.keySet().iterator().next());
+        IronEdgeVisuals.phase(p);
     }
     public static int bladePhase(LivingEntity actor){ensureLevel();State s=STATES.get(actor.getId());return s!=null&&s.owner.equals(actor.getUUID())&&level.getGameTime()<=s.end?s.phase:-1;}
     public static void start(WeaponSkillAnimPayload p){

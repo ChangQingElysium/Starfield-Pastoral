@@ -1,5 +1,6 @@
 package com.stardew.craft.block.decor;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -16,13 +17,11 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 import javax.annotation.Nonnull;
 import java.util.List;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 /** Wall kitchen cabinet with two fixed styles: tins (0) or bowls (1) on top. */
 @SuppressWarnings("null")
 public class KitchenWallCabinetBlock extends MapDecorWallThinBlock {
-    private final Map<BlockState, VoxelShape> shapes = new ConcurrentHashMap<>();
+    private final StateShapeCache<BlockState, VoxelShape> shapes = new StateShapeCache<>();
 
     public KitchenWallCabinetBlock(Properties properties) {
         super(properties);
@@ -37,7 +36,7 @@ public class KitchenWallCabinetBlock extends MapDecorWallThinBlock {
 
     @Override
     public VoxelShape getShape(@Nonnull BlockState state, @Nonnull BlockGetter level, @Nonnull BlockPos pos, @Nonnull CollisionContext context) {
-        return shapes.computeIfAbsent(state, key -> {
+        return shapes.get(state, key -> {
             String variant = "facing=" + key.getValue(FACING).getSerializedName() + ",variant=" + key.getValue(FurnitureStyle.STYLE);
             VoxelShape shape = ModelVoxelShapeCache.variantShape(BuiltInRegistries.BLOCK.getKey(this).toString(), variant);
             return shape.isEmpty() ? Shapes.block() : shape;

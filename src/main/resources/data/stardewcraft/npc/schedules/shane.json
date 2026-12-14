@@ -51,14 +51,14 @@
 
   "rain": {
     "900": "animalshop @shane_animalshop_room 0",
-    "1700": "saloon @shane_saloon_drink 1",
+    "1700": "saloon @shane_saloon_drink 2 shane_drink",
     "2300": "animalshop @shane_animalshop_sleep 2"
   },
 
   "Sat": {
     "700": "animalshop @shane_green_rain_family 0",
     "1200": "seedshop @shane_seedshop_browse 0",
-    "1700": "saloon @shane_saloon_drink 1",
+    "1700": "saloon @shane_saloon_drink 2 shane_drink",
     "2300": "animalshop @shane_animalshop_sleep 2"
   },
 
@@ -75,13 +75,13 @@
     "700": "animalshop @shane_green_rain_family 0",
     "1100": "animalshop @shane_animalshop_chickens 2",
     "1450": "animalshop @shane_animalshop_room 0",
-    "1800": "saloon @shane_saloon_drink 1",
+    "1800": "saloon @shane_saloon_drink 2 shane_drink",
     "2400": "animalshop @shane_animalshop_sleep 2"
   },
 
   "spring": {
     "700": "animalshop @shane_animalshop_outside 0",
-    "1700": "saloon @shane_saloon_drink 1",
+    "1700": "saloon @shane_saloon_drink 2 shane_drink",
     "2300": "animalshop @shane_animalshop_sleep 2"
   },
 
@@ -90,9 +90,9 @@
     "1000": "animalshop @shane_green_rain_family 0",
     "1100": "animalshop @shane_animalshop_chickens 2",
     "1200": "animalshop @shane_animalshop_room 0",
-    "1400": "saloon @shane_saloon_seat 1",
-    "1630": "saloon @shane_saloon_drink 1",
-    "2100": "saloon @shane_saloon_drink 1",
+    "1400": "saloon @shane_saloon_seat 0",
+    "1630": "saloon @shane_saloon_drink 2 shane_drink",
+    "2100": "saloon @shane_saloon_drink 2 shane_drink",
     "2300": "animalshop @shane_animalshop_sleep 2"
   }
 }

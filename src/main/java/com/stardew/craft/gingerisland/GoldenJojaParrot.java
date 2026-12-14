@@ -57,37 +57,52 @@ public final class GoldenJojaParrot {
                 com.stardew.craft.client.gingerisland.GoldenParrotView.sync(p)));
     }
     public static boolean intact(Level level) {
-        if (level.dimension()!=ModDimensions.STARDEW_VALLEY || !level.hasChunkAt(PERCH)) return false;
+        return intact(level, BlockPos.ZERO);
+    }
+    /** {@code offset} is the island instance site translation (zero for the authored copy). */
+    public static boolean intact(Level level, BlockPos offset) {
+        var PERCH=GoldenJojaParrot.PERCH.offset(offset);
+        if ((level.dimension()!=ModDimensions.STARDEW_VALLEY && level.dimension()!=IslandInstanceSlots.DIMENSION)
+                || !level.hasChunkAt(PERCH)) return false;
         var perch=GingerIslandBlocks.get("ginger_golden_parrot_perch");
         var main=level.getBlockState(PERCH);
         var bar=level.getBlockState(PERCH.above());
         return main.is(perch) && main.getValue(MapDecorStaticBlock.PART)==MapDecorStaticBlock.Part.MAIN
                 && bar.is(perch) && bar.getValue(MapDecorStaticBlock.PART)==MapDecorStaticBlock.Part.EXTENSION;
     }
+    private static BlockPos offset(Player p) {
+        return IslandInstanceSlots.translation(p.level(),p.blockPosition());
+    }
+    private static BlockPos perch(Player p) { return PERCH.offset(offset(p)); }
     private static boolean eligible(ServerPlayer p,UUID farm) {
-        return p.isAlive() && !p.isSpectator() && intact(p.level()) && p.canInteractWithBlock(PERCH,0)
-                && IslandWeather.host(p.serverLevel(),PERCH).filter(farm::equals).isPresent()
-                && IslandContext.canModify(p,farm) && NorthTurtlePassage.unlocked(p.serverLevel());
+        var perch=perch(p);
+        return p.isAlive() && !p.isSpectator() && intact(p.level(),offset(p)) && p.canInteractWithBlock(perch,0)
+                && IslandWeather.host(p.serverLevel(),perch).filter(farm::equals).isPresent()
+                && IslandContext.canModify(p,farm)
+                && (p.level().dimension()==ModDimensions.STARDEW_VALLEY ? NorthTurtlePassage.unlocked(p.serverLevel())
+                    : NorthTurtlePassage.open(GoldenWalnutData.get(p.server,farm),p.level().getGameTime()));
     }
     @SubscribeEvent public static void nearby(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer p) || p.tickCount%20!=0
-                || !PERCH.closerToCenterThan(p.position(),40) || !intact(p.level())) return;
-        IslandWeather.host(p.serverLevel(),PERCH).ifPresent(id->sendPresence(p,GoldenWalnutData.get(p.server,id),false));
+                || !perch(p).closerToCenterThan(p.position(),40) || !intact(p.level(),offset(p))) return;
+        IslandWeather.host(p.serverLevel(),perch(p)).ifPresent(id->sendPresence(p,GoldenWalnutData.get(p.server,id),false));
     }
     private static void sendPresence(ServerPlayer p, GoldenWalnutData data, boolean sound) {
         PacketDistributor.sendToPlayer(p,new Presence(data.found()<130 && !data.goldenParrotActivated(),data.goldenParrotOrdered(),sound));
     }
     @SubscribeEvent public static void use(PlayerInteractEvent.RightClickBlock event) {
-        var pos=event.getPos();
+        var offset=IslandInstanceSlots.translation(event.getLevel(),event.getPos());
+        var pos=event.getPos().subtract(offset);
         if (event.getHand()!=InteractionHand.MAIN_HAND || !(pos.equals(PERCH) || pos.equals(PERCH.above()))
-                || !intact(event.getLevel())) return;
+                || !intact(event.getLevel(),offset)) return;
         event.setCanceled(true);
         event.setCancellationResult(InteractionResult.sidedSuccess(event.getLevel().isClientSide));
         if (event.getEntity() instanceof ServerPlayer p) ask(p);
     }
     public static boolean aims(Player p) {
-        return PERCH.closerToCenterThan(p.position(),8) && intact(p.level())
-                && HutFirstParrot.visibleBird(p,PERCH,p.getEyePosition(),p.getLookAngle(),p.blockInteractionRange());
+        var perch=perch(p);
+        return perch.closerToCenterThan(p.position(),8) && intact(p.level(),offset(p))
+                && HutFirstParrot.visibleBird(p,perch,p.getEyePosition(),p.getLookAngle(),p.blockInteractionRange());
     }
     static boolean clickBird(ServerPlayer p) {
         if (!aims(p)) return false;
@@ -95,11 +110,11 @@ public final class GoldenJojaParrot {
         return true;
     }
     private static void ask(ServerPlayer p) {
-        var id=IslandWeather.host(p.serverLevel(),PERCH).orElse(null);
+        var id=IslandWeather.host(p.serverLevel(),perch(p)).orElse(null);
         if (id==null || !eligible(p,id)) return;
         var data=GoldenWalnutData.get(p.server,id);
         if (data.goldenParrotActivated() || data.found()>=130) return;
-        p.serverLevel().playSound(null,PERCH,ModSounds.PARROT_SQUAWK.get(),SoundSource.NEUTRAL,1,1);
+        p.serverLevel().playSound(null,perch(p),ModSounds.PARROT_SQUAWK.get(),SoundSource.NEUTRAL,1,1);
         sendPresence(p,data,true);
         if (data.goldenParrotOrdered()) sayTonight(p);
         else offer(p,id,false,data.goldenParrotPrice());
@@ -130,7 +145,7 @@ public final class GoldenJojaParrot {
                 var farm=FarmInstanceRegistry.get(p.server).getFarmByInstanceId(offer.farm);
                 for (var member:farm.getAllFarmers())
                     PlayerDataManager.getPlayerData(member).addMailFlagForTomorrow(MAIL,day);
-                p.serverLevel().playSound(null,PERCH,ModSounds.PARROT_SQUAWK.get(),SoundSource.NEUTRAL,1,1);
+                p.serverLevel().playSound(null,perch(p),ModSounds.PARROT_SQUAWK.get(),SoundSource.NEUTRAL,1,1);
                 sendPresence(p,data,true);
                 sayTonight(p);
             }

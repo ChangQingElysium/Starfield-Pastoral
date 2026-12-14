@@ -1,64 +1,129 @@
 {
-  "variants": {
-    "facing=east,working=false,part=main": {
-      "model": "stardewcraft:block/utility/soda_machine",
-      "y": 270
+  "multipart": [
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/soda_machine",
+        "y": 180
+      }
     },
-    "facing=east,working=true,part=main": {
-      "model": "stardewcraft:block/utility/soda_machine",
-      "y": 270
+    {
+      "when": {
+        "part": "main",
+        "facing": "north",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/soda_machine_painted",
+        "y": 180
+      }
     },
-    "facing=east,working=false,part=extension": {
-      "model": "stardewcraft:block/utility/soda_machine_extension",
-      "y": 270
+    {
+      "when": {
+        "part": "extension",
+        "facing": "north"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/soda_machine_extension",
+        "y": 180
+      }
     },
-    "facing=east,working=true,part=extension": {
-      "model": "stardewcraft:block/utility/soda_machine_extension",
-      "y": 270
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/soda_machine",
+        "y": 270
+      }
     },
-    "facing=north,working=false,part=main": {
-      "model": "stardewcraft:block/utility/soda_machine",
-      "y": 180
+    {
+      "when": {
+        "part": "main",
+        "facing": "east",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/soda_machine_painted",
+        "y": 270
+      }
     },
-    "facing=north,working=true,part=main": {
-      "model": "stardewcraft:block/utility/soda_machine",
-      "y": 180
+    {
+      "when": {
+        "part": "extension",
+        "facing": "east"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/soda_machine_extension",
+        "y": 270
+      }
     },
-    "facing=north,working=false,part=extension": {
-      "model": "stardewcraft:block/utility/soda_machine_extension",
-      "y": 180
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/soda_machine"
+      }
     },
-    "facing=north,working=true,part=extension": {
-      "model": "stardewcraft:block/utility/soda_machine_extension",
-      "y": 180
+    {
+      "when": {
+        "part": "main",
+        "facing": "south",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/soda_machine_painted"
+      }
     },
-    "facing=south,working=false,part=main": {
-      "model": "stardewcraft:block/utility/soda_machine"
+    {
+      "when": {
+        "part": "extension",
+        "facing": "south"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/soda_machine_extension"
+      }
     },
-    "facing=south,working=true,part=main": {
-      "model": "stardewcraft:block/utility/soda_machine"
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "upholstery": "0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/soda_machine",
+        "y": 90
+      }
     },
-    "facing=south,working=false,part=extension": {
-      "model": "stardewcraft:block/utility/soda_machine_extension"
+    {
+      "when": {
+        "part": "main",
+        "facing": "west",
+        "upholstery": "!0"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/soda_machine_painted",
+        "y": 90
+      }
     },
-    "facing=south,working=true,part=extension": {
-      "model": "stardewcraft:block/utility/soda_machine_extension"
-    },
-    "facing=west,working=false,part=main": {
-      "model": "stardewcraft:block/utility/soda_machine",
-      "y": 90
-    },
-    "facing=west,working=true,part=main": {
-      "model": "stardewcraft:block/utility/soda_machine",
-      "y": 90
-    },
-    "facing=west,working=false,part=extension": {
-      "model": "stardewcraft:block/utility/soda_machine_extension",
-      "y": 90
-    },
-    "facing=west,working=true,part=extension": {
-      "model": "stardewcraft:block/utility/soda_machine_extension",
-      "y": 90
+    {
+      "when": {
+        "part": "extension",
+        "facing": "west"
+      },
+      "apply": {
+        "model": "stardewcraft:block/utility/soda_machine_extension",
+        "y": 90
+      }
     }
-  }
+  ]
 }

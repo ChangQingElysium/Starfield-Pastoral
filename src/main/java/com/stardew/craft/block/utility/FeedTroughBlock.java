@@ -1,5 +1,6 @@
 package com.stardew.craft.block.utility;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.block.ModBlocks;
 import com.stardew.craft.block.shape.ModelVoxelShapeCache;
 import com.stardew.craft.blockentity.FeedTroughBlockEntity;
@@ -43,8 +44,6 @@ import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.Map;
-import java.util.concurrent.ConcurrentHashMap;
 
 @SuppressWarnings("null")
 public class FeedTroughBlock extends Block implements EntityBlock {
@@ -54,7 +53,7 @@ public class FeedTroughBlock extends Block implements EntityBlock {
     public static final BooleanProperty HAS_HAY = BooleanProperty.create("has_hay");
 
     private static final VoxelShape FALLBACK_SHAPE = Block.box(0.0, 0.0, 2.0, 16.0, 8.0, 14.0);
-    private static final Map<String, VoxelShape> SHAPE_CACHE = new ConcurrentHashMap<>();
+    private static final StateShapeCache<String, VoxelShape> SHAPE_CACHE = new StateShapeCache<>();
 
     @SuppressWarnings("null")
     public FeedTroughBlock(Properties properties) {
@@ -96,7 +95,7 @@ public class FeedTroughBlock extends Block implements EntityBlock {
             + ",right_connected=" + state.getValue(RIGHT_CONNECTED)
             + ",has_hay=false";
         String blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock()).toString();
-        return SHAPE_CACHE.computeIfAbsent(variant, key -> {
+        return SHAPE_CACHE.get(variant, key -> {
             VoxelShape shape = ModelVoxelShapeCache.variantShape(blockId, key);
             return shape.isEmpty() ? FALLBACK_SHAPE : shape;
         });

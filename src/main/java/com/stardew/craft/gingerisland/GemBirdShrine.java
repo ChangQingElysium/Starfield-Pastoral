@@ -28,11 +28,15 @@ public final class GemBirdShrine {
     private GemBirdShrine() {}
 
     public static boolean isStand(Level level, BlockPos pos) {
-        return level != null && level.dimension() == ModDimensions.STARDEW_VALLEY && STANDS.contains(pos);
+        return level != null && island(level) && STANDS.contains(pos.subtract(IslandInstanceSlots.translation(level, pos)));
     }
 
     static boolean isShrine(Level level, BlockPos pos) {
-        return level.dimension() == ModDimensions.STARDEW_VALLEY && SHRINE.equals(pos);
+        return island(level) && SHRINE.equals(pos.subtract(IslandInstanceSlots.translation(level, pos)));
+    }
+
+    private static boolean island(Level level) {
+        return level.dimension() == ModDimensions.STARDEW_VALLEY || level.dimension() == IslandInstanceSlots.DIMENSION;
     }
 
     public static Gem[] combination(long seed) {
@@ -54,34 +58,48 @@ public final class GemBirdShrine {
     }
 
     @SubscribeEvent public static void visit(LevelTickEvent.Post event) {
-        if (event.getLevel() instanceof ServerLevel level && level.dimension() == ModDimensions.STARDEW_VALLEY
-                && level.getGameTime() % 20 == 0 && level.hasNearbyAlivePlayer(247.5, 64, 1853.5, 14))
-            evaluate(level);
+        if (!(event.getLevel() instanceof ServerLevel level) || level.getGameTime() % 20 != 0) return;
+        if (level.dimension() == ModDimensions.STARDEW_VALLEY) {
+            if (level.hasNearbyAlivePlayer(247.5, 64, 1853.5, 14)) evaluate(level);
+        } else if (level.dimension() == IslandInstanceSlots.DIMENSION) {
+            var seen = new java.util.HashSet<BlockPos>();
+            for (var player : level.players()) {
+                var offset = IslandInstanceSlots.translation(level, player.blockPosition());
+                if (IslandInstanceSlots.get(level.getServer()).owner(player.blockPosition()).isEmpty() || !seen.add(offset)) continue;
+                if (level.hasNearbyAlivePlayer(247.5 + offset.getX(), 64 + offset.getY(), 1853.5 + offset.getZ(), 14))
+                    evaluate(level, offset);
+            }
+        }
     }
 
     static void evaluate(ServerLevel level) {
-        if (!level.hasChunkAt(SHRINE)) return;
-        var state = level.getBlockState(SHRINE);
+        evaluate(level, BlockPos.ZERO);
+    }
+
+    static void evaluate(ServerLevel level, BlockPos offset) {
+        var shrine = SHRINE.offset(offset);
+        if (!level.hasChunkAt(shrine)) return;
+        var state = level.getBlockState(shrine);
         if (!state.is(GingerIslandBlocks.get("ginger_gem_shrine_assembly"))) return;
-        var owner = IslandContext.farmInstance(level, SHRINE);
+        var owner = IslandContext.farmInstance(level, shrine);
         if (owner.isEmpty()) return;
-        AuthoredEastJungle.clearShrineCrown(level);
+        AuthoredEastJungle.clearShrineCrown(level, offset);
         var data = GoldenWalnutData.get(level.getServer(), owner.get());
         var block = (GingerIslandStateDecorBlock) state.getBlock();
         if (data.isCollected(REWARD) && state.getValue(GingerIslandStateDecorBlock.SOLVED)) {
-            data.flushShrineWalnuts(() -> WalnutDebris.tryReward(level, SHRINE.south().above(), 1, owner));
+            data.flushShrineWalnuts(() -> WalnutDebris.tryReward(level, shrine.south().above(), 1, owner));
             return;
         }
         var pedestals = new GingerIslandGemPedestalBlockEntity[4];
         var gems = combination(level.getServer().overworld().getSeed());
         for (int i = 0; i < STANDS.size(); i++) {
-            var pos = STANDS.get(i);
+            var pos = STANDS.get(i).offset(offset);
             if (!level.hasChunkAt(pos) || !(level.getBlockEntity(pos) instanceof GingerIslandGemPedestalBlockEntity pedestal)
                     || !IslandContext.farmInstance(level, pos).equals(owner)) return;
             if (!data.isCollected(REWARD) && GingerIslandGemPedestalBlock.gemFor(pedestal.offering()) != gems[i]) return;
             pedestals[i] = pedestal;
         }
-        var parts = block.placementPositions(SHRINE, state.getValue(GingerIslandStateDecorBlock.FACING));
+        var parts = block.placementPositions(shrine, state.getValue(GingerIslandStateDecorBlock.FACING));
         for (var pos : parts) if (!level.hasChunkAt(pos)) return;
         boolean first = data.finishGemShrine();
         for (var pedestal : pedestals) if (!pedestal.offering().isEmpty()) pedestal.clearOffering();
@@ -90,11 +108,11 @@ public final class GemBirdShrine {
             if (part.is(block)) level.setBlock(pos, part.setValue(GingerIslandStateDecorBlock.SOLVED, true), 2);
         }
         if (first) {
-            level.playSound(null, SHRINE, ModSounds.PARROT_WORK_COMPLETE.get(), SoundSource.BLOCKS, .85F, 1);
-            level.playSound(null, SHRINE, ModSounds.SECRET1.get(), SoundSource.BLOCKS, 1, 1);
-            for (var player : level.players()) if (SHRINE.closerToCenterThan(player.position(), 14))
+            level.playSound(null, shrine, ModSounds.PARROT_WORK_COMPLETE.get(), SoundSource.BLOCKS, .85F, 1);
+            level.playSound(null, shrine, ModSounds.SECRET1.get(), SoundSource.BLOCKS, 1, 1);
+            for (var player : level.players()) if (shrine.closerToCenterThan(player.position(), 14))
                 PacketDistributor.sendToPlayer(player, new MagicWarpFlashPayload((byte) 0));
         }
-        data.flushShrineWalnuts(() -> WalnutDebris.tryReward(level, SHRINE.south().above(), 1, owner));
+        data.flushShrineWalnuts(() -> WalnutDebris.tryReward(level, shrine.south().above(), 1, owner));
     }
 }

@@ -134,9 +134,14 @@ public final class AuthoredEastJungle {
 
     /** Turn the original three occupied cells toward the southern approach, keeping the forest approach behind them. */
     public static boolean turnAltar(ServerLevel level, BlockPos pos) {
-        if (!pos.equals(OLD_ALTAR) || level.dimension()!=ModDimensions.STARDEW_VALLEY) return false;
+        if (!island(level) || !pos.subtract(IslandInstanceSlots.translation(level,pos)).equals(OLD_ALTAR)) return false;
         var storage=level.getServer().getCommandStorage();
         var key=net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("stardewcraft","east_banana_altar_facing");
+        if (level.dimension()==IslandInstanceSlots.DIMENSION) {
+            var farm=IslandContext.farmInstance(level,pos);
+            if (farm.isEmpty()) return false;
+            key=key.withSuffix("/"+farm.get());
+        }
         if (storage.get(key).getBoolean("turned")) return false;
         var block=GingerIslandBlocks.get("ginger_banana_altar_assembly");
         var before=block.defaultBlockState().setValue(MapDecorStaticBlock.FACING,Direction.NORTH);
@@ -159,7 +164,9 @@ public final class AuthoredEastJungle {
     /** Both builder variants have the same low foliage in front of the gorilla's approach.
      * Match the entire cut before pruning, including leaf persistence, fluid and fence connections. */
     public static void openGorillaPath(ServerLevel level, BlockPos altar) {
-        if (!(ALTAR.equals(altar) || OLD_ALTAR.equals(altar)) || level.dimension()!=ModDimensions.STARDEW_VALLEY) return;
+        var offset = IslandInstanceSlots.translation(level, altar);
+        var local = altar.subtract(offset);
+        if (!(ALTAR.equals(local) || OLD_ALTAR.equals(local)) || !island(level)) return;
         var originals = Map.of(
                 Blocks.MANGROVE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true).setValue(LeavesBlock.DISTANCE,3),
                 java.util.List.of(new BlockPos(216,63,1842), new BlockPos(216,63,1845)),
@@ -173,14 +180,15 @@ public final class AuthoredEastJungle {
                 java.util.List.of(new BlockPos(216,64,1844), new BlockPos(215,64,1845))
         );
         for (var group : originals.entrySet()) {
-            for (var pos : group.getValue()) {
+            for (var authored : group.getValue()) {
+                var pos = authored.offset(offset);
                 if (!level.hasChunkAt(pos) || level.getBlockEntity(pos)!=null) return;
                 var actual = level.getBlockState(pos);
                 if (!actual.isAir() && !actual.equals(group.getKey())) return;
             }
         }
-        for (var cells : originals.values()) for (var pos : cells) {
-            level.setBlock(pos,Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
+        for (var cells : originals.values()) for (var authored : cells) {
+            level.setBlock(authored.offset(offset),Blocks.AIR.defaultBlockState(),Block.UPDATE_CLIENTS);
         }
     }
 
@@ -205,11 +213,21 @@ public final class AuthoredEastJungle {
     }
 
     static void clearShrineCrown(ServerLevel level) {
+        clearShrineCrown(level, BlockPos.ZERO);
+    }
+
+    static void clearShrineCrown(ServerLevel level, BlockPos offset) {
         var storage = level.getServer().getCommandStorage();
         var key = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("stardewcraft","island_shrine_bush_crown");
-        if (!level.hasChunkAt(SHRINE_BUSH) || !isRewardPoint(level,SHRINE_BUSH) || storage.get(key).getBoolean("checked")) return;
+        var bush = SHRINE_BUSH.offset(offset);
+        if (level.dimension() == IslandInstanceSlots.DIMENSION) {
+            var farm = IslandContext.farmInstance(level, bush);
+            if (farm.isEmpty()) return;
+            key = key.withSuffix("/" + farm.get());
+        }
+        if (!level.hasChunkAt(bush) || !isRewardPoint(level,bush) || storage.get(key).getBoolean("checked")) return;
         var leaf = Blocks.MANGROVE_LEAVES.defaultBlockState().setValue(LeavesBlock.PERSISTENT,true).setValue(LeavesBlock.DISTANCE,7);
-        var top = SHRINE_BUSH.above(2);
+        var top = bush.above(2);
         for (var pos : java.util.List.of(top,top.east(),top.north())) {
             if (level.getBlockState(pos) == leaf && level.getBlockState(pos.above()) == Blocks.BARRIER.defaultBlockState()) {
                 level.removeBlock(pos.above(),false);
@@ -221,6 +239,10 @@ public final class AuthoredEastJungle {
         storage.set(key,mark);
     }
 
+    private static boolean island(Level level) {
+        return level.dimension() == ModDimensions.STARDEW_VALLEY || level.dimension() == IslandInstanceSlots.DIMENSION;
+    }
+
     private static boolean isIslandSurface(Level level) {
         return level.dimension().equals(ModDimensions.STARDEW_VALLEY) || level.dimension().equals(Level.OVERWORLD);
     }
@@ -229,7 +251,8 @@ public final class AuthoredEastJungle {
         if (!level.hasChunkAt(pos)) return false;
         if (bushSource(level,pos) != null)
             return level.getBlockState(pos).is(GingerIslandBlocks.get("ginger_golden_walnut_bush_rework"));
-        return isIslandSurface(level) && (pos.equals(ALTAR) || pos.equals(OLD_ALTAR))
+        var local = pos.subtract(IslandInstanceSlots.translation(level,pos));
+        return (isIslandSurface(level) || level.dimension() == IslandInstanceSlots.DIMENSION) && (local.equals(ALTAR) || local.equals(OLD_ALTAR))
                 && level.getBlockState(pos).is(GingerIslandBlocks.get("ginger_banana_altar_assembly"));
     }
 

@@ -8,6 +8,15 @@ public final class WeatherTypeNormalizer {
     }
 
     public static boolean isRain(String type) {
+        // Saved weather is already canonical and normalize returns canonical names unchanged.
+        // The vanilla rain query asks this for every ticking chunk, so skip the lowercase copy.
+        if (type != null) {
+            switch (type) {
+                case "Rain", "Storm", "GreenRain" -> { return true; }
+                case "Sun", "Snow", "WindSpring", "WindFall", "Festival" -> { return false; }
+                default -> { }
+            }
+        }
         return switch (normalize(type)) {
             case "Rain", "Storm", "GreenRain" -> true;
             default -> false;

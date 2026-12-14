@@ -44,7 +44,10 @@ public final class DepartureParrot {
         var bird = ParrotConstruction.parrot(0);
         if (mc.level == null || bird == null) return;
         double age = Math.max(0, event.presentationTick() - started + stage.getPartialTick().getGameTimeDeltaPartialTick(false));
-        double x = RAIL.x, y = RAIL.y, z = RAIL.z, yaw = -90;
+        // The rail of the scene's island copy (anchor origin is zero on the authored copy).
+        var origin = com.stardew.craft.cutscene.runtime.CutsceneAnchorRegistry.get("ginger_island_origin");
+        var rail = origin == null ? RAIL : RAIL.add(origin);
+        double x = rail.x, y = rail.y, z = rail.z, yaw = -90;
         String clip = "perched_idle";
         double sample = age / 20;
         if (action.equals("arrive") && age < 40) {

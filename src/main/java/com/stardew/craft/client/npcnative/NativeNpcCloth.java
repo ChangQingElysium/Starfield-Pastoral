@@ -154,7 +154,11 @@ public final class NativeNpcCloth {
 
     /** Returns world/model-space vertices only for cloth quads; arrays are reused until the next update. */
     public float[][][] update(Matrix4f[] transforms) {
-        var contactSurface=contactSkin==null?null:contactSkin.update(transforms,null);
+        return update(transforms, contactSkin==null?null:contactSkin.update(transforms,null));
+    }
+
+    /** @param contactSurface the pose's own skinned surface for these transforms, so it is not skinned twice */
+    public float[][][] update(Matrix4f[] transforms, float[][][] contactSurface) {
         inverse.set(transforms[bone]).invert();clear(legs);clear(otherLeg);
         relative.set(inverse).mul(transforms[control]);relative.transformPosition(motion.set(0,0,0));
         // Optional activity-authored fold: preserve row order and solve contacts at lifted heights.
@@ -233,9 +237,17 @@ public final class NativeNpcCloth {
             for(int source=0;source<rows;source++) {
                 value=Math.max(value,shape[source][k]*influence[row][source]);
             }
-            // Smooth the contact rows as the supporting leg changes.
-            float sum=0;
-            for(int source=0;source<rows;source++)sum+=(float)Math.exp((shape[source][k]*influence[row][source]-value)/.20F);
+            // Smooth the contact rows as the supporting leg changes. Rows without contact all
+            // contribute exp(-value/.2), so count them once; terms below e^-20 cannot change the
+            // float sum, which always includes the maximum's exp(0)=1.
+            float sum=0;int clear=0;
+            for(int source=0;source<rows;source++) {
+                float contact=shape[source][k]*influence[row][source];
+                if(contact==0){clear++;continue;}
+                float exponent=(contact-value)/.20F;
+                if(exponent>-20F)sum+=(float)Math.exp(exponent);
+            }
+            if(clear>0 && -value/.20F>-20F)sum+=clear*(float)Math.exp(-value/.20F);
             // A mean, not a sum: repeated contact rows must not inflate the whole garment.
             // Contact margins are measured against final opaque surfaces after this smoothing.
             value=Math.max(0,value+.20F*(float)Math.log(skirt?sum/rows:sum));

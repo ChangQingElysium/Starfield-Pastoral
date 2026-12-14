@@ -1,12 +1,11 @@
 package com.stardew.craft.block.decor;
 
+import com.stardew.craft.block.shape.StateShapeCache;
 import com.stardew.craft.gingerisland.IslandClimate;
 import com.stardew.craft.blockentity.PlazaDisplayBlockEntity;
 import com.stardew.craft.time.StardewTimeManager;
 import java.util.LinkedHashSet;
-import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -30,21 +29,30 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public final class PlazaDisplayBlock extends MapDecorStaticBlock implements EntityBlock {
     public static final IntegerProperty CELL = IntegerProperty.create("cell", 0, 23);
     private static volatile int clientSeason;
-    private final Map<Integer, VoxelShape> shapes = new ConcurrentHashMap<>();
+    private final StateShapeCache<Integer, VoxelShape> shapes = new StateShapeCache<>();
+    // Model units. The 48-unit display frontage runs along Z. Leaves only enlarge the outline.
     private static final VoxelShape[] COLLISIONS = {
-        Shapes.or(Block.box(0, 0, 14, 20, 20, 34), Block.box(17, 0, 34, 31, 16, 48), Block.box(19, 0, 2, 31, 11, 14)),
-        Shapes.or(Block.box(1, 0, 14, 19, 12, 32), Block.box(17, 0, 33, 31, 10, 47), Block.box(19, 0, 1, 31, 9, 13)),
-        Shapes.or(Block.box(0, 0, 28, 18, 25, 48), Block.box(14, 0, 10, 32, 17, 28),
-                Block.box(0, 0, 1, 14, 10, 15), Block.box(18, 17, 12, 30, 29, 24)),
-        Shapes.or(Block.box(12, 0, 20, 20, 16, 28), Block.box(4, 6, 12, 28, 25, 36),
-                Block.box(8, 25, 16, 24, 41, 32), Block.box(12, 41, 20, 20, 53, 28))
+        Shapes.or(Block.box(2, 0, 3, 24, 16, 25), Block.box(15, 0, 27, 31, 14, 43),
+                Block.box(1, 0, 31, 15, 10, 45)),
+        Shapes.or(Block.box(4, 0, 17, 18, 8, 31), Block.box(17, 0, 1, 31, 8, 15),
+                Block.box(17, 0, 33, 31, 8, 47), Block.box(0, 0, 1, 14, 7, 15),
+                Block.box(0, 0, 33, 14, 7, 47), Block.box(8, 8, 21, 14, 52, 28),
+                Block.box(22, 8, 6, 26, 34, 11), Block.box(22, 8, 37, 26, 33, 42)),
+        Shapes.or(Block.box(17, 0, 3, 31, 15, 32), Block.box(1, 0, 17, 15, 15, 46),
+                Block.box(1, 0, 1, 15, 12, 15), Block.box(17, 0, 32, 31, 12, 46)),
+        Shapes.or(Block.box(13, 0, 21, 19, 6, 27), Block.box(5, 5, 10, 27, 23, 38),
+                Block.box(8, 23, 15, 24, 38, 33), Block.box(12, 38, 20, 20, 53, 28))
     };
     private static final VoxelShape[] OUTLINES = {
-        Shapes.or(COLLISIONS[0], Block.box(0, 15, 12, 22, 42, 36), Block.box(16, 12, 33, 32, 35, 48), Block.box(19, 8, 2, 31, 24, 14)),
-        Shapes.or(COLLISIONS[1], Block.box(0, 7, 10, 23, 55, 36), Block.box(14, 5, 30, 32, 41, 48), Block.box(17, 4, 0, 32, 34, 18)),
+        Shapes.or(COLLISIONS[0], Block.box(2, 16, 1, 25, 30, 27), Block.box(10, 30, 10, 17, 35, 18),
+                Block.box(15, 14, 26, 31, 27, 44), Block.box(1, 10, 30, 15, 23, 46)),
+        Shapes.or(COLLISIONS[1], Block.box(2, 41, 13, 20, 57, 33), Block.box(17, 25, 1, 31, 38, 16),
+                Block.box(17, 24, 32, 31, 37, 47), Block.box(3, 7, 4, 11, 20, 12),
+                Block.box(3, 7, 36, 11, 20, 44)),
         COLLISIONS[2],
-        Shapes.or(COLLISIONS[3], Block.box(0, 6, 8, 32, 25, 40), Block.box(4, 25, 12, 28, 41, 36),
-                Block.box(10, 41, 18, 22, 54, 30), Block.box(13, 52, 22, 20, 59, 25))
+        Shapes.or(COLLISIONS[3], Block.box(1, 4, 5, 31, 17, 43), Block.box(3, 17, 8, 29, 29, 40),
+                Block.box(6, 29, 12, 26, 40, 36), Block.box(9, 40, 16, 23, 53, 32),
+                Block.box(14, 53, 19, 18, 64, 29))
     };
 
     public PlazaDisplayBlock(Properties properties) {
@@ -91,7 +99,7 @@ public final class PlazaDisplayBlock extends MapDecorStaticBlock implements Enti
     private VoxelShape shape(BlockState state, BlockGetter level, BlockPos pos, boolean outline) {
         int cell = state.getValue(CELL), season = level instanceof Level world ? IslandClimate.seasonAt(world, pos, season(level)) : season(level); Direction facing = state.getValue(FACING);
         int key = (((season * 24 + cell) * 4 + facing.get2DDataValue()) * 2) + (outline ? 1 : 0);
-        return shapes.computeIfAbsent(key, ignored -> {
+        return shapes.get(key, ignored -> {
             BlockPos p = localOffset(cell);
             VoxelShape whole = (outline ? OUTLINES : COLLISIONS)[season];
             return rotateShapeForFacing(Shapes.join(whole.move(-p.getX(), -p.getY(), -p.getZ()), Shapes.block(), BooleanOp.AND), facing);

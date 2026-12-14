@@ -140,7 +140,8 @@ def compileNativeNpcChecks = tasks.register('compileNativeNpcChecks', JavaCompil
     source 'tools/art/NativeEvelynActivityChecks.java'
     source 'tools/art/NativeActorAnimationChecks.java', 'src/main/java/com/stardew/craft/client/npcnative/NativeActorAnimation.java'
     source 'tools/art/NativeNpcTextureChecks.java'
-    source 'tools/art/NpcModelOwnershipChecks.java', 'src/main/java/com/stardew/craft/npc/data/NpcModelOwnership.java'
+    source 'tools/art/NpcModelOwnershipChecks.java', 'src/main/java/com/stardew/craft/npc/data/NpcModelOwnership.java',
+            'src/main/java/com/stardew/craft/npc/NpcIds.java'
     classpath = sourceSets.main.compileClasspath
     destinationDirectory = layout.buildDirectory.dir('classes/nativeNpcChecks')
     javaCompiler = javaToolchains.compilerFor { languageVersion = JavaLanguageVersion.of(21) }

@@ -19,6 +19,21 @@ public final class DailyStatueBlockEntityRenderer
     }
 
     @Override
+    protected float getBubbleY(DailyStatueBlockEntity statue, BlockState state, Level level) {
+        if (state.getBlock() instanceof com.stardew.craft.block.utility.DailyStatueBlock) {
+            var top = statue.getBlockPos().above();
+            var upper = level.getBlockState(top);
+            if (upper.is(state.getBlock())) return 1 + BubbleYHelper.get(upper, level, top);
+        }
+        return super.getBubbleY(statue, state, level);
+    }
+
+    @Override
+    public net.minecraft.world.phys.AABB getRenderBoundingBox(DailyStatueBlockEntity statue) {
+        return new net.minecraft.world.phys.AABB(statue.getBlockPos()).expandTowards(0, 2, 0);
+    }
+
+    @Override
     protected void renderBlockModel(
             DailyStatueBlockEntity blockEntity,
             BlockState state,

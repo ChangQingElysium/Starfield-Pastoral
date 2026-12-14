@@ -417,7 +417,7 @@
       "section": "haleyhouse",
       "map": "HaleyHouse",
       "location": "stardewcraft:2_willow_lane",
-      "omitted": ["3", "7", "11"],
+      "omitted": ["3", "11"],
       "interactions": [
         {
           "id": "haley_house_1",
@@ -438,8 +438,8 @@
           "type": "message",
           "text_key": "stardewcraft.strings_from_maps.haley_house.2",
           "points": [
-            { "name": "2_1", "x": -5, "y": 24, "z": 21 },
-            { "name": "2_2", "x": -4, "y": 25, "z": 21 }
+            { "name": "2_1", "x": -6, "y": 24, "z": 21 },
+            { "name": "2_2", "x": -5, "y": 25, "z": 21 }
           ]
         },
         {
@@ -449,7 +449,7 @@
           "type": "message",
           "text_key": "stardewcraft.strings_from_maps.haley_house.4",
           "points": [
-            { "name": "4", "x": -3, "y": 25, "z": 21 }
+            { "name": "4", "x": -4, "y": 25, "z": 21 }
           ]
         },
         {
@@ -459,7 +459,8 @@
           "type": "message",
           "text_key": "stardewcraft.strings_from_maps.haley_house.5",
           "points": [
-            { "name": "5", "x": -3, "y": 24, "z": 23 }
+            { "name": "5a", "x": -3, "y": 24, "z": 23 },
+            { "name": "5b", "x": -3, "y": 24, "z": 22 }
           ]
         },
         {
@@ -469,7 +470,10 @@
           "type": "message",
           "text_key": "stardewcraft.strings_from_maps.haley_house.10",
           "points": [
-            { "name": "10", "x": -3, "y": 25, "z": 25 }
+            { "name": "10a", "x": -3, "y": 24, "z": 24 },
+            { "name": "10b", "x": -3, "y": 24, "z": 25 },
+            { "name": "10c", "x": -3, "y": 25, "z": 24 },
+            { "name": "10d", "x": -3, "y": 25, "z": 25 }
           ]
         },
         {
@@ -489,7 +493,7 @@
           "type": "message",
           "text_key": "stardewcraft.strings_from_maps.haley_house.11",
           "points": [
-            { "name": "12", "x": -11, "y": 25, "z": 26 }
+            { "name": "12", "x": -10, "y": 25, "z": 28 }
           ]
         },
         {
@@ -503,13 +507,31 @@
           ]
         },
         {
+          "id": "haley_house_7",
+          "approval_index": "7",
+          "original_key": "HaleyHouse.7",
+          "type": "message",
+          "text_key": "stardewcraft.strings_from_maps.haley_house.7",
+          "points": [
+            { "name": "7a", "x": 3, "y": 24, "z": 23 },
+            { "name": "7b", "x": 3, "y": 24, "z": 24 },
+            { "name": "7c", "x": 3, "y": 25, "z": 23 },
+            { "name": "7d", "x": 3, "y": 25, "z": 24 },
+            { "name": "7e", "x": 4, "y": 24, "z": 23 },
+            { "name": "7f", "x": 4, "y": 24, "z": 24 },
+            { "name": "7g", "x": 4, "y": 25, "z": 23 },
+            { "name": "7h", "x": 4, "y": 25, "z": 24 }
+          ]
+        },
+        {
           "id": "haley_house_8",
           "approval_index": "8",
           "original_key": "HaleyHouse.8",
           "type": "message",
           "text_key": "stardewcraft.strings_from_maps.haley_house.8",
           "points": [
-            { "name": "8", "x": 11, "y": 25, "z": 24 }
+            { "name": "8a", "x": 12, "y": 25, "z": 24 },
+            { "name": "8b", "x": 12, "y": 25, "z": 25 }
           ]
         },
         {
@@ -541,7 +563,10 @@
           "type": "message",
           "text_key": "stardewcraft.strings_from_maps.haley_house.14",
           "points": [
-            { "name": "15", "x": -4, "y": 25, "z": 30 }
+            { "name": "15a", "x": -5, "y": 25, "z": 30 },
+            { "name": "15b", "x": -5, "y": 26, "z": 30 },
+            { "name": "15c", "x": -4, "y": 25, "z": 30 },
+            { "name": "15d", "x": -4, "y": 26, "z": 30 }
           ]
         },
         {
@@ -551,7 +576,8 @@
           "type": "message",
           "text_key": "stardewcraft.strings_from_maps.haley_house.18",
           "points": [
-            { "name": "19", "x": -8, "y": 25, "z": 38 }
+            { "name": "19a", "x": -6, "y": 24, "z": 37 },
+            { "name": "19b", "x": -7, "y": 24, "z": 37 }
           ]
         },
         {
@@ -582,7 +608,8 @@
           "type": "letter",
           "text_key": "stardewcraft.strings_from_maps.haley_house.17",
           "points": [
-            { "name": "18", "x": 14, "y": 24, "z": 30 }
+            { "name": "18a", "x": 13, "y": 25, "z": 30 },
+            { "name": "18b", "x": 13, "y": 24, "z": 30 }
           ]
         }
       ]

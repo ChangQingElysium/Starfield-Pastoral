@@ -26,6 +26,7 @@ public final class Config {
     public static final ModConfigSpec.BooleanValue USE_LEGACY_PLAYER_BARS = CLIENT.USE_LEGACY_PLAYER_BARS;
     public static final ModConfigSpec.BooleanValue ENABLE_STARDEW_FONTS = CLIENT.ENABLE_STARDEW_FONTS;
     public static final ModConfigSpec.BooleanValue USE_CHINESE_SMOOTH_FONT = CLIENT.USE_CHINESE_SMOOTH_FONT;
+    public static final ModConfigSpec.BooleanValue ARCHIVE_SHOW_SPOILERS = CLIENT.ARCHIVE_SHOW_SPOILERS;
 
     public static final ModConfigSpec.DoubleValue TIME_SPEED_MULTIPLIER = SERVER.TIME_SPEED_MULTIPLIER;
     public static final ModConfigSpec.BooleanValue ENABLE_FISHING_MINIGAME = SERVER.ENABLE_FISHING_MINIGAME;
@@ -42,6 +43,7 @@ public final class Config {
         public final ModConfigSpec.BooleanValue USE_LEGACY_PLAYER_BARS;
         public final ModConfigSpec.BooleanValue ENABLE_STARDEW_FONTS;
         public final ModConfigSpec.BooleanValue USE_CHINESE_SMOOTH_FONT;
+        public final ModConfigSpec.BooleanValue ARCHIVE_SHOW_SPOILERS;
         public final ModConfigSpec.IntValue READING_TEXT_SCALE_PERCENT;
         public final ModConfigSpec.BooleanValue LEGACY_COMMON_IMPORTED;
         public final ModConfigSpec.BooleanValue PLAYER_VITALS_LAYOUT_IMPORTED;
@@ -78,6 +80,12 @@ public final class Config {
                     .comment("Use Stardew Valley's optional rounded Chinese font.",
                             "A resource reload or game restart is required after changing this value.")
                     .define("useChineseSmoothFont", false);
+
+            ARCHIVE_SHOW_SPOILERS = builder
+                    .comment("JEI archive: show everything (recipes not learned, gift tastes not revealed, fish not caught).",
+                            "Off hides them by your progress, like Lookup Anything. The eye on archive cards toggles this.")
+                    .translation("config.stardewcraft.client.archive_show_spoilers")
+                    .define("archiveShowSpoilers", false);
 
             READING_TEXT_SCALE_PERCENT = builder
                     .comment("Reading size of all StardewCraft screens and HUD elements. Text and its container scale together; oversized pages remain scrollable. Applies to every language without a resource reload.")

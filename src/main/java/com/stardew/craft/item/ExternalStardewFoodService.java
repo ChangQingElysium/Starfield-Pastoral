@@ -120,8 +120,7 @@ public final class ExternalStardewFoodService {
     }
 
     private static boolean isStardewDimension(Player player) {
-        return ModDimensions.STARDEW_VALLEY.equals(player.level().dimension())
-                || ModMiningDimensions.STARDEW_MINING.equals(player.level().dimension());
+        return ModDimensions.isStardewWorld(player.level().dimension());
     }
 
     private static void applyStardewEffects(ServerPlayer player, int energy, int health) {

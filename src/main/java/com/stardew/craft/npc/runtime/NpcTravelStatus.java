@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.google.gson.JsonObject;
 import com.stardew.craft.npc.data.NpcDataRegistry;
 import java.util.HashMap;
@@ -9,7 +10,7 @@ import java.util.Map;
 public final class NpcTravelStatus {
     public record Policy(String action,int timeoutTicks) {}
     public record Blockage(String task,String reason,long since) {}
-    private static final Map<String,Blockage> BLOCKED=new HashMap<>();
+    private static final Map<String,Blockage> BLOCKED=ServerScopedState.track("NpcTravelStatus.BLOCKED", new HashMap<>());
     private static long nextSummaryCheck,nextWarning;
     private static String lastSummary="";
     private static long revision=-1;

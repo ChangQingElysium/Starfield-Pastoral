@@ -486,7 +486,11 @@ public class CommunityCenterSavedData extends SavedData {
     }
 
     public CompoundTag getAddonData(UUID player, String id) {
-        PlayerProgress progress = findProgress(player);
+        return getFarmAddonData(progressKey(player), id);
+    }
+
+    CompoundTag getFarmAddonData(UUID progressKey, String id) {
+        PlayerProgress progress = playerData.get(progressKey);
         if (progress == null || !progress.addonData.contains(id, Tag.TAG_COMPOUND)) {
             return null;
         }

@@ -71,20 +71,26 @@ public final class WildTreeShakeEvents {
 			return;
 		}
 
+		shake(level, rootPos, def, player, rootPos.getY()+1.6);
+		player.swing(event.getHand(), true);
+		event.setCanceled(true);
+		event.setCancellationResult(InteractionResult.SUCCESS);
+	}
+
+    public static void shake(ServerLevel level, BlockPos rootPos, WildTrees.Def def, @javax.annotation.Nullable ServerPlayer player, double particleY) {
 		// 记录/确保跟踪
 		WildTreeSeedManager mgr = WildTreeSeedManager.get(level);
 		mgr.trackTree(level, rootPos, def);
 
-		mgr.shake(level, rootPos, def, player);
+		if (player != null) mgr.shake(level, rootPos, def, player);
 
 		// No UI: just a small physical feedback so the player can tell it worked.
-		player.swing(event.getHand(), true);
 		level.playSound(null, rootPos, SoundEvents.AZALEA_LEAVES_HIT, SoundSource.BLOCKS, 0.6F, 1.0F);
 		BlockState leafState = def.modernLeaves().get().defaultBlockState();
 		level.sendParticles(
 				new BlockParticleOption(ParticleTypes.BLOCK, leafState),
 				rootPos.getX() + 0.5,
-				rootPos.getY() + 1.6,
+				particleY,
 				rootPos.getZ() + 0.5,
 				10,
 				0.25,
@@ -92,9 +98,7 @@ public final class WildTreeShakeEvents {
 				0.25,
 				0.03
 		);
-		event.setCanceled(true);
-		event.setCancellationResult(InteractionResult.SUCCESS);
-	}
+    }
 
 	public static boolean canShake(ServerPlayer player, BlockPos clickedPos) {
 		if (player == null || clickedPos == null

@@ -39,11 +39,12 @@ public final class InfinityDaggerMarkClientState {
         }
         var level = mc.level;
         int clampedDuration = Math.max(0, durationTicks);
+        long nowTick = level.getGameTime();
+        com.stardew.craft.client.weapon.glow.InfinityDaggerFx.mark(entityId, clampedDuration, isMarked(entityId, nowTick));
         if (clampedDuration == 0) {
             MARKS.remove(entityId);
             return;
         }
-        long nowTick = level.getGameTime();
         MARKS.put(entityId, new MarkData(nowTick + clampedDuration, clampedDuration));
     }
 
@@ -79,30 +80,7 @@ public final class InfinityDaggerMarkClientState {
                 it.remove();
                 continue;
             }
-            if (!com.stardew.craft.Config.ENABLE_WEAPON_SPECIAL_EFFECTS.getAsBoolean() || mc.isPaused()) continue;
-            Entity entity = level.getEntity(entry.getKey());
-            if (!(entity instanceof LivingEntity living) || !living.isAlive() || mc.player == null || living.distanceToSqr(mc.player) > 32 * 32) {
-                continue;
-            }
-            if ((nowTick + entry.getKey()) % 3 != 0) {
-                continue;
-            }
-
-            double x = living.getX();
-            double y = living.getY() + living.getBbHeight() * 0.6;
-            double z = living.getZ();
-
-            double radius = 0.32;
-            double angle = (nowTick * 0.28 + entry.getKey()) * 0.45;
-            double ox = Mth.cos((float) angle) * radius;
-            double oz = Mth.sin((float) angle) * radius;
-
-            double vx = -ox * 0.08;
-            double vz = -oz * 0.08;
-            level.addParticle(ParticleTypes.PORTAL, x + ox, y, z + oz, vx, 0.0, vz);
-            if (((nowTick + entry.getKey()) & 1) == 0) {
-                level.addParticle(ParticleTypes.END_ROD, x, y + 0.02, z, 0.0, 0.01, 0.0);
-            }
+            // The mark is drawn by InfinityDaggerFx (a small black hole on an ∞ orbit); this only times it out.
         }
     }
 }

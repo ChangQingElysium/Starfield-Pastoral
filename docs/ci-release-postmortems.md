@@ -2,11 +2,21 @@
 
 This file is the durable record for release-related CI failures. A release is not considered complete until the exact candidate commit passes the full GitHub workflow from a clean, tracked-only checkout and the pushed GitHub Actions run finishes successfully.
 
+### 0.7.0fix4 — fix3 clients could join fix4 servers and drop on Lewis (2026-12-12)
+
+A player on a fix4 server disconnected with `custom_payload ... found 1 bytes extra` as soon as Lewis's menu opened. The client was running 0.7.0fix3. In fix4, `OpenLewisMenuPayload` gained a `canLeaveFarm` boolean, but the network protocol version in `PacketHandler` stayed at `40`. NeoForge therefore accepted the mismatched client, and the server's one-byte payload reached a fix3 decoder that expected an empty body. The server side encodes the menu correctly. The protocol is now `41`, so a client and server on different releases are refused at login with a version mismatch.
+
+### 0.7.0 tag — duck reload timing and a mine-floor fixture (2026-12-05)
+
+The first NeoForge tag run with the corrected heap completed the suite with two test assertions. The duck reload fixture discarded the test duck and then explicitly added a replacement with the same UUID. A real livestock projection tick can restore that UUID before the explicit addition. Running the old fixture with one real projection tick in that window reproduced the same duplicate-UUID warning and assertion. The revised test waits for a new same-UUID duck from the normal service and still checks that it floats and returns to its home. The targeted NeoForge and Forge tests passed.
+
+The mine isolation fixture chose an open tile by matching ordinary earth. On seed 0, day 2, the first dangerous wing selects a STANDARD floor and legitimately converts its accessible earth to coastal earth. That yielded no candidate for the fixture. With the revised substrate predicate the normal and dangerous variants both passed actual ladder placement, other-wing isolation, reloading, and monster population ownership. Both fixes affect test fixtures only. [Tag job](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47525355748/job/145690774190)
+
 ### 0.7.0 tag — NeoForge regression server exhausted its heap (2026-12-05)
 
 On the tag at `fb2ccf88e`, the NeoForge dedicated GameTest process stopped with `OutOfMemoryError: Java heap space`. The crash report recorded a 3,996 MiB maximum heap, no explicit JVM flags, and 5,827 chunks in the affected overworld. The lighting worker failed while copying light-section storage and the server thread then failed while saving chunks. The log did not produce a completed test result. The exact tracked-only candidate had previously completed all 1,122 required tests and both installed-server cycles locally, where the JVM selected a larger heap. Fabric completed on the same tag. [Failed NeoForge job](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47520941090/job/145677094911)
 
-The same 3,996 MiB limit reproduced the heap exhaustion on a newly assigned runner. [Second attempt](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47520941090/job/145680760384)
+The same 3,996 MiB limit reproduced the heap exhaustion on a newly assigned runner. [Second attempt](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47520941090/job/145680760384) The superseded main job also logged heap exhaustion before it was cancelled. [Superseded main job](https://github.com/ChangQingElysium/Starfield-Pastoral/actions/runs/47520940776/job/145677073998)
 
 A fresh tracked-only run of the same commit with `JAVA_TOOL_OPTIONS=-Xmx6g` passed all 1,122 required tests again, including the ordered shutdown markers. The NeoForge workflow now supplies that budget during the dedicated GameTest step.
 
@@ -133,7 +143,8 @@ The permanent prevention rule is therefore not “fix the next missing file.” 
 4. Run the commands in `.github/workflows/build.yml` in order, including Gradle build, compatibility verifiers, GameTest runtime verification, example addon, example data pack, and addon canary.
 5. Check that no test, script, or build task requires ignored/untracked paths such as `tmp/`, `源文件/`, or machine-specific absolute paths.
 6. Push only after the clean worktree passes. Then monitor the remote Actions run until it reports success.
-7. If GitHub itself is degraded, record the check annotation and status incident, wait for recovery, and re-run the same commit. Do not use an empty follow-up commit to disguise an infrastructure retry.
+7. If any payload codec, payload ID or registered channel changed since the previous release, bump the protocol string in `PacketHandler.register` (`event.registrar(...)`).
+8. If GitHub itself is degraded, record the check annotation and status incident, wait for recovery, and re-run the same commit. Do not use an empty follow-up commit to disguise an infrastructure retry.
 
 ## Test publication policy
 
@@ -189,3 +200,7 @@ The first local tracked-only `build check` attempt stopped before Gradle configu
 ### 0.6.2 candidate — stale GameTest assumptions after farm and construction changes (2026-09-19)
 
 The first local tracked-only GameTest run completed all 628 tests but reported three required failures. One addon API fixture counted only its three registered initialization steps even though seven maintained core farm steps now run through the same public registry. The construction progress fixture tried to keep construction and an upgrade active on one farm after Robin work became intentionally serialized. The terrain paste fixture reflected an obsolete private method signature after the bulk placement path added full-block ordering and a preloaded chunk grid. Update the tests to assert addon call order and balanced reports alongside core steps, exercise construction and upgrade snapshots sequentially, and invoke the current placement contract. The next run exposed one further fixture omission: the sequential construction had not marked its scaffold ready before completion, so restore that required lifecycle step. Keep all three behavior tests enabled.
+
+### 0.7.1 candidate — stale fixtures, a shadowing alias and stale Fabric overrides (2026-12-14)
+
+The first local gate on the frozen candidate built and passed the content checks, but four checks failed. A catalog test still read the Daily Statue block entity, which now goes through `VanillaGiftTasteResolver`. Two GameTests relied on old preconditions: the Bookseller only trades at his stall on a visiting day with the `read_a_book` flag, and new treasure rows moved the fixed golden-egg seeds. The cheese press and other machines had multi-box collisions, but each machine part must have one overall box. Remove the stale reader, buy at the stall, search for an egg-yielding seed, and restore one box per machine part. Forge 1.20.1 then refused to start: `blacksmith_ventilator` gained a real item while still listed in `deco/map_only_blocks.json` as a legacy-fixture alias, and Forge does not let an alias share a name with a registered item. Remove the alias and add `test_map_only_block_aliases.py` so NeoForge CI catches the overlap. Fabric preparation stopped because five maintained overrides were older than the sources beneath them. Three new block entity load callbacks also had no Fabric base. The raccoon menu used NeoForge's buffer-built menu API. Two model-transform tests read statue models that are now flat sprites. Merge each override against its recorded upstream baseline. Route the callbacks through `FabricBlockEntity` and the menu through `BufferMenus`, which wraps FAPI's extended menu type. Give the transform tests inline fixtures. On Forge, merging the conflicts with main's newer tests dropped two Forge-only checks, the capability-bridge assertion and the keg's now single-cell footprint. A 1.21-only `copy_custom_data` loot function also needed conversion to `copy_nbt`. Restore both checks and convert the function in `convert_resources_1201.py`. Keep all tests enabled.

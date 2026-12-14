@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.google.gson.JsonObject;
 import com.stardew.craft.npc.data.NpcDataRegistry;
 import net.minecraft.server.level.ServerPlayer;
@@ -12,7 +13,7 @@ public final class NpcQuestionAuthority {
     public record Answer(String id,int points,String next) {}
     private record Pending(String npc,long expires,List<Answer> answers) {}
     private static final Pattern RESPONSE=Pattern.compile("\\$r\\s+([A-Za-z0-9_-]{1,64})\\s+(-?\\d+)\\s+([^\\s#]+)\\s*#");
-    private static final Map<UUID,Pending> PENDING=new HashMap<>();
+    private static final Map<UUID,Pending> PENDING=ServerScopedState.track("NpcQuestionAuthority.PENDING", new HashMap<>());
     private NpcQuestionAuthority() {}
 
     public static List<Answer> parse(String text) {

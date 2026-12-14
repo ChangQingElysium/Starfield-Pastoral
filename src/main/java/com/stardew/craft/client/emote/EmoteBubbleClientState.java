@@ -1,5 +1,7 @@
 package com.stardew.craft.client.emote;
 
+import com.stardew.craft.emote.EmoteCatalog;
+import com.stardew.craft.entity.npc.StardewNpcEntity;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.Map;
@@ -25,6 +27,11 @@ public final class EmoteBubbleClientState {
 	public static void trigger(int entityId, int baseIndex) {
 		if (baseIndex < 0) {
 			return;
+		}
+		ClientLevel level = Minecraft.getInstance().level;
+		if (baseIndex == EmoteCatalog.SLEEP_FRAME && level != null && level.getEntity(entityId) instanceof StardewNpcEntity npc) {
+			npc.startSleepShake();
+			if (ACTIVE.containsKey(entityId)) return;
 		}
 		ACTIVE.put(entityId, new EmoteInstance(baseIndex, EMOTE_TOTAL_TICKS));
 	}

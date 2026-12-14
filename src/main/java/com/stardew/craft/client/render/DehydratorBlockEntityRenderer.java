@@ -3,6 +3,7 @@ package com.stardew.craft.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.block.utility.DehydratorBlock;
 import com.stardew.craft.blockentity.DehydratorBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.ItemBlockRenderTypes;
@@ -70,7 +71,8 @@ public class DehydratorBlockEntityRenderer implements ProductionMachineBlockEnti
 			return;
 		}
 
-		float bubbleY = BubbleYHelper.get(state, level, be.getBlockPos());
+		float bubbleY = 1.0f + BubbleYHelper.get(state.setValue(DehydratorBlock.PART,
+				DehydratorBlock.Part.EXTENSION), level, be.getBlockPos().above());
 
 		poseStack.pushPose();
 		poseStack.translate(0.5f, bubbleY, 0.5f);

@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/block","render_type":"minecraft:cutout","textures":{"surface":"stardewcraft:block/haley/house","particle":"minecraft:block/red_wool"},"elements":[{"from":[-6.3,0.0,-6.2],"to":[9.7,1.0,15.8],"faces":{"up":{"texture":"#surface","uv":[12.6953125,3.65625,12.8203125,3.828125]},"down":{"texture":"#surface","uv":[13.3046875,3.40625,13.4296875,3.578125]}}}]}

@@ -1,5 +1,6 @@
 package com.stardew.craft.cutscene.server;
 
+import com.stardew.craft.npc.NpcIds;
 import com.mojang.logging.LogUtils;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.cutscene.network.CombatRescuePreparePayload;
@@ -19,7 +20,6 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 import org.slf4j.Logger;
 
-import java.util.Locale;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -534,11 +534,8 @@ public final class CombatRescueCutsceneCoordinator {
     }
 
     private static String normalizeOptionalNpcId(String npcId) {
-        if (npcId == null || npcId.isBlank()) {
-            return null;
-        }
-        String normalized = npcId.trim().toLowerCase(Locale.ROOT);
-        if (!normalized.matches("[a-z0-9_.:-]+")) {
+        String normalized = NpcIds.canonicalOrNullIfBlank(npcId);
+        if (normalized == null || !normalized.matches("[a-z0-9_.:-]+")) {
             return null;
         }
         return normalized;

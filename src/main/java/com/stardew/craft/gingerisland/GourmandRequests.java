@@ -76,6 +76,16 @@ public final class GourmandRequests {
 
     // The fresh island patch carries the cave blocks. Region-only saves may lack its entity chunk.
     @SubscribeEvent public static void loadCave(LevelTickEvent.Post event) {
+        if (event.getLevel() instanceof ServerLevel sites && sites.dimension() == IslandInstanceSlots.DIMENSION) {
+            if (sites.getGameTime() % 40 != 0) return;
+            var seen = new java.util.HashSet<BlockPos>();
+            for (var player : sites.players()) {
+                var offset = IslandInstanceSlots.translation(sites, player.blockPosition());
+                if (player.position().closerThan(GourmandIslandRoom.SEAT.add(Vec3.atLowerCornerOf(offset)), 64) && seen.add(offset))
+                    loadInstanceCave(sites, offset);
+            }
+            return;
+        }
         var oldSeat = GourmandIslandRoom.OLD_SEAT;
         var seat = GourmandIslandRoom.SEAT;
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension() != ModDimensions.STARDEW_VALLEY
@@ -111,12 +121,45 @@ public final class GourmandRequests {
         storage.set(INSTALLED, tag);
     }
 
+    /** Island instance copies of the fitted room: the mouth is kept by the instance visitor guard. */
+    private static void loadInstanceCave(ServerLevel level, BlockPos offset) {
+        var seat = GourmandIslandRoom.SEAT.add(Vec3.atLowerCornerOf(offset));
+        var seatPos = BlockPos.containing(seat);
+        if (!level.isPositionEntityTicking(seatPos)
+                || !level.areEntitiesLoaded(net.minecraft.world.level.ChunkPos.asLong(seatPos))) return;
+        var host = IslandParrotWorks.HOUSE.farmAt(level, seatPos).filter(IslandParrotWorks.HOUSE::completed).orElse(null);
+        if (host == null) return;
+        var storage = level.getServer().getCommandStorage();
+        var marker = ResourceLocation.fromNamespaceAndPath("stardewcraft", "gourmand_cave_actor/" + host.getInstanceId());
+        var actors = level.getEntitiesOfClass(GourmandEntity.class, AABB.ofSize(seat, 2, 2, 2));
+        if (actors.isEmpty()) {
+            if (storage.get(marker).getBoolean("fittedSeat")
+                    || !level.getBlockState(seatPos).is(GingerIslandBlocks.get("ginger_gourmand_woven_mat"))) return;
+            var frog = ModEntities.GINGER_GOURMAND.get().create(level);
+            if (frog == null) return;
+            frog.moveTo(seat.x, seat.y, seat.z, 0, 0);
+            if (!level.noCollision(frog, frog.getBoundingBox()) || !level.addFreshEntity(frog)) return;
+            actors = List.of(frog);
+        }
+        boolean pending = stage(GoldenWalnutData.get(level.getServer(), host.getInstanceId())) < 3;
+        for (var actor : actors) actor.setRequestAvailable(pending);
+        if (storage.get(marker).getBoolean("fittedSeat")) return;
+        var tag = new net.minecraft.nbt.CompoundTag();
+        tag.putBoolean("fittedSeat", true);
+        storage.set(marker, tag);
+    }
+
     private static Optional<UUID> host(ServerPlayer p, GourmandEntity frog) {
-        if (!p.isAlive() || p.isSpectator() || !p.canInteractWithEntity(frog, 0)
-                || p.serverLevel().dimension() != ModDimensions.STARDEW_VALLEY
-                || frog.position().distanceToSqr(GourmandIslandRoom.installed(p.serverLevel())
+        var level = p.serverLevel();
+        if (!p.isAlive() || p.isSpectator() || !p.canInteractWithEntity(frog, 0)) return Optional.empty();
+        if (level.dimension() == IslandInstanceSlots.DIMENSION) {
+            var shift = Vec3.atLowerCornerOf(IslandInstanceSlots.translation(level, frog.blockPosition()));
+            if (frog.position().distanceToSqr(GourmandIslandRoom.SEAT.add(shift)) > 4
+                    && frog.position().distanceToSqr(Vec3.atLowerCornerOf(GourmandIslandRoom.OLD_SEAT).add(shift)) > 4) return Optional.empty();
+        } else if (level.dimension() != ModDimensions.STARDEW_VALLEY
+                || frog.position().distanceToSqr(GourmandIslandRoom.installed(level)
                         ? GourmandIslandRoom.SEAT : Vec3.atLowerCornerOf(GourmandIslandRoom.OLD_SEAT)) > 4) return Optional.empty();
-        return IslandParrotWorks.HOUSE.farm(p.serverLevel()).filter(IslandParrotWorks.HOUSE::completed)
+        return IslandParrotWorks.HOUSE.farmAt(level, frog.blockPosition()).filter(IslandParrotWorks.HOUSE::completed)
                 .map(f -> f.getInstanceId()).filter(id -> IslandContext.canModify(p,id));
     }
 

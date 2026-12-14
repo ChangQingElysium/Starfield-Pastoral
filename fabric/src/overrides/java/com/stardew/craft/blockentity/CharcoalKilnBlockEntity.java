@@ -1,10 +1,12 @@
 package com.stardew.craft.blockentity;
 
-// Upstream-SHA256: 00a796151194da1089da867bca9fdc12abe165a69b50678af63eeb565eef1509
+// Upstream-SHA256: f868efc45eba6a1f49420c3916e8e12e99f41c13d3b25062ef525228092ce353
 
+import com.stardew.craft.block.utility.CharcoalKilnBlock;
 import com.stardew.craft.item.artisan.ArtisanRecipeDataManager;
 import com.stardew.craft.time.StardewTimeManager;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
@@ -91,11 +93,16 @@ public class CharcoalKilnBlockEntity extends TimedProductionBlockEntity
             return;
         }
 
-        double x = pos.getX() + 0.5 + (level.random.nextDouble() - 0.5) * 0.2;
-        double z = pos.getZ() + 0.5 + (level.random.nextDouble() - 0.5) * 0.2;
-        double y = pos.getY() + 1.2;
-        level.addParticle(ParticleTypes.SMOKE, x, y + 0.05, z, 0.0, 0.01, 0.0);
-        level.addParticle(ParticleTypes.FLAME, x, y, z, 0.0, 0.01, 0.0);
+        Direction facing = state.getValue(CharcoalKilnBlock.FACING);
+        Direction side = facing.getClockWise();
+        // The south-state model has its flue at (5, 25, 9) on the sixteen-pixel grid.
+        double x = pos.getX() + 0.5 + (3 * side.getStepX() + facing.getStepX()) / 16.0;
+        double z = pos.getZ() + 0.5 + (3 * side.getStepZ() + facing.getStepZ()) / 16.0;
+        x += (level.random.nextDouble() - 0.5) / 8.0;
+        z += (level.random.nextDouble() - 0.5) / 8.0;
+        double rimY = pos.getY() + 25 / 16.0;
+        level.addParticle(ParticleTypes.SMOKE, x, rimY + 0.02, z, 0.0, 0.01, 0.0);
+        level.addParticle(ParticleTypes.FLAME, x, rimY - 0.10, z, 0.0, 0.01, 0.0);
     }
 
 

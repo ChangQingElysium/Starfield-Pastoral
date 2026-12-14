@@ -48,12 +48,13 @@ public final class PirateSilverVisuals{
     public static boolean recentPlunder(int actor){return level!=null&&CASTS.entrySet().stream().anyMatch(e->e.getKey().actor==actor&&PIRATE_PLUNDER.equals(e.getKey().skill)&&level.getGameTime()-e.getValue()<60);}
     public static void effect(PirateSilverEffectPayload p){
         ensureLevel();var mc=Minecraft.getInstance();if(level==null||mc.player==null||!valid(p))return;
-        if(p.phase()==PirateSilverEffectPayload.Phase.END){ANCHORS.remove(p.caster());return;}
+        if(p.phase()==PirateSilverEffectPayload.Phase.END){ANCHORS.remove(p.caster());SilverSaberVisuals.effect(p);return;}
         if(Math.min(mc.player.distanceToSqr(p.from()),mc.player.distanceToSqr(p.to()))>48*48)return;
         long now=level.getGameTime();if(EVENTS.putIfAbsent(new Event(p.caster(),p.tick(),p.phase()),now)!=null)return;
         while(EVENTS.size()>96)EVENTS.remove(EVENTS.keySet().iterator().next());
-        if(p.phase()==PirateSilverEffectPayload.Phase.HEAL){if(p.caster()==mc.player.getId())healedAt=now;return;}
+        if(p.phase()==PirateSilverEffectPayload.Phase.HEAL){PirateSwordVisuals.heal(p.caster());return;}
         if(!(level.getEntity(p.caster()) instanceof Player actor))return;
+        SilverSaberVisuals.effect(p);
         if(p.phase()==PirateSilverEffectPayload.Phase.ANCHOR){
             List<Vec3[]> paths=new ArrayList<>();
             for(Vec3[] path:PirateSilverGeometry.anchorPaths(p.from())){
@@ -94,7 +95,8 @@ public final class PirateSilverVisuals{
     }
     @SubscribeEvent public static void render(RenderLevelStageEvent event){
         if(event.getStage()!=RenderLevelStageEvent.Stage.AFTER_PARTICLES)return;ensureLevel();var mc=Minecraft.getInstance();
-        if(level==null||!Config.ENABLE_WEAPON_SPECIAL_EFFECTS.getAsBoolean())return;
+        // The silver saber's foldback is drawn by SilverSaberVisuals now; the state here only feeds the dash prediction.
+        if(true)return;
         float partial=event.getPartialTick().getGameTimeDeltaPartialTick(false);Vec3 camera=event.getCamera().getPosition();
         var buffers=mc.renderBuffers().bufferSource();var out=buffers.getBuffer(WeaponEffectRenderTypes.MOLTEN_GLOW);var pose=event.getPoseStack().last().pose();
         for(Anchor a:ANCHORS.values())for(Vec3[] path:a.paths)if(path[0].distanceToSqr(camera)<32*32){

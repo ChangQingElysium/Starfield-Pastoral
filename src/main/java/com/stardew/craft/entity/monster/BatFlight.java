@@ -11,6 +11,7 @@ public final class BatFlight extends MonsterFlightMotion {
     public void variant(boolean iridium,boolean deepRed) {
         double extra=deepRed?3:iridium?1:0;
         configure(1+extra,5+extra,deepRed?8:5,.55);
+        pursuit(extra>0?3:1,1.05,0);
     }
     public void initialize(RandomSource random) { slipperiness(random.nextInt(15,26)); }
 }

@@ -41,6 +41,7 @@ public class StardewTimeHud {
     private static final ResourceLocation SEASON_WINTER = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/gui/winter.png");
     @SuppressWarnings("null")
     private static final ResourceLocation WEATHER_SUNNY = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/gui/sunny.png");
+    private static final ResourceLocation CURSORS = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/gui/cursors.png");
     @SuppressWarnings("null")
     private static final ResourceLocation WEATHER_GREEN_RAIN = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/gui/green_rain_weather.png");
     private static final ResourceLocation WEATHER_RAINY = ResourceLocation.fromNamespaceAndPath(StardewCraft.MODID, "textures/gui/rainy.png");
@@ -196,8 +197,7 @@ public class StardewTimeHud {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || mc.level == null || mc.options.hideGui || mc.player.isSpectator()
                 || mc.screen instanceof StardewHudLayoutEditorScreen) return false;
-        boolean dimension = mc.level.dimension() == ModDimensions.STARDEW_VALLEY
-                || mc.level.dimension() == com.stardew.craft.core.ModMiningDimensions.STARDEW_MINING;
+        boolean dimension = ModDimensions.isStardewWorld(mc.level.dimension());
         return dimension && (!FestivalHudState.hidden() || FestivalCurrencyHudState.active() || isCasinoCurrencyActive());
     }
 
@@ -218,8 +218,7 @@ public class StardewTimeHud {
         }
         
         @SuppressWarnings("null")
-        boolean isStardewDimension = mc.level.dimension() == ModDimensions.STARDEW_VALLEY 
-            || mc.level.dimension() == com.stardew.craft.core.ModMiningDimensions.STARDEW_MINING;
+        boolean isStardewDimension = ModDimensions.isStardewWorld(mc.level.dimension());
         if (!isStardewDimension) {
             return;
         }
@@ -267,9 +266,12 @@ public class StardewTimeHud {
             // 2. 渲染天气图标（位置29,16）
             Minecraft mc = Minecraft.getInstance();
             String currentWeather = com.stardew.craft.weather.ClientWeatherCache.getCurrentWeather(mc.level.dimension());
-            ResourceLocation weatherIcon = getWeatherIcon(currentWeather);
-            graphics.blit(weatherIcon, WEATHER_X, WEATHER_Y, 0, 0,
-                    ICON_WIDTH, ICON_HEIGHT, ICON_WIDTH, ICON_HEIGHT);
+            if ("Wedding".equals(currentWeather)) {
+                graphics.blit(CURSORS, WEATHER_X, WEATHER_Y, 317, 421, ICON_WIDTH, ICON_HEIGHT, 704, 2256);
+            } else {
+                graphics.blit(getWeatherIcon(currentWeather), WEATHER_X, WEATHER_Y, 0, 0,
+                        ICON_WIDTH, ICON_HEIGHT, ICON_WIDTH, ICON_HEIGHT);
+            }
 
             // 3. 渲染季节图标（位置53,16）
             ResourceLocation seasonIcon = getSeasonIcon(clientTimeCache.getCurrentSeason());

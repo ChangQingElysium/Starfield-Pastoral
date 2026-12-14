@@ -66,7 +66,7 @@ public final class LegacyMapFixtureItem extends GingerIslandBoatItem {
         });
     }
 
-    private static Block storedBlock(ItemStack stack) {
+    public static Block storedBlock(ItemStack stack) {
         var data = stack.getOrDefault(DataComponents.CUSTOM_DATA, CustomData.EMPTY);
         String id = data.copyTag().getString(BLOCK_KEY);
         if (!id.startsWith(PREFIX) || !BLOCK_PATHS.contains(id.substring(PREFIX.length()))) return Blocks.AIR;

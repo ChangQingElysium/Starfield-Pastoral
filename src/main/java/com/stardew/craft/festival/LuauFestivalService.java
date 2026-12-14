@@ -1,5 +1,6 @@
 package com.stardew.craft.festival;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.inventory.FarmBackpack;
 
 import com.stardew.craft.core.ModDimensions;
@@ -47,7 +48,7 @@ import java.util.UUID;
 
 import static com.stardew.craft.festival.FestivalNpcActorRuntime.actor;
 import static com.stardew.craft.festival.FestivalNpcActorRuntime.actorMap;
-import static com.stardew.craft.festival.FestivalNpcActorRuntime.canonical;
+import static com.stardew.craft.npc.NpcIds.canonical;
 import static com.stardew.craft.festival.FestivalNpcActorRuntime.point;
 import static com.stardew.craft.festival.FestivalNpcActorRuntime.route;
 
@@ -142,17 +143,17 @@ public final class LuauFestivalService {
         }
     }
 
-    private static final Map<UUID, Vec3> LAST_OUTSIDE_ENTRY = new LinkedHashMap<>();
-    private static final Map<UUID, Vec3> LAST_INSIDE_ENTRY = new LinkedHashMap<>();
+    private static final Map<UUID, Vec3> LAST_OUTSIDE_ENTRY = ServerScopedState.track("LuauFestivalService.LAST_OUTSIDE_ENTRY", new LinkedHashMap<>());
+    private static final Map<UUID, Vec3> LAST_INSIDE_ENTRY = ServerScopedState.track("LuauFestivalService.LAST_INSIDE_ENTRY", new LinkedHashMap<>());
     private record SoupOffer(InteractionHand hand, ItemStack item, List<ItemStack> inventory, BlockPos clicked) {}
-    private static final Map<UUID, SoupOffer> offers = new HashMap<>();
+    private static final Map<UUID, SoupOffer> offers = ServerScopedState.track("LuauFestivalService.offers", new HashMap<>());
     private static LuauRound round = new LuauRound();
     private static FestivalSessionState boundSession;
     private static final String TASTING_DUE = "stardewcraft_luau_tasting_due";
     private static final ResourceLocation QUALITY_ICONS = ResourceLocation.fromNamespaceAndPath("stardewcraft", "quality_icons");
     private static final ResourceLocation TASTE_RECEIPT = ResourceLocation.fromNamespaceAndPath("stardewcraft", "luau_taste");
     private static final ResourceLocation SOUP_ACHIEVEMENT = ResourceLocation.fromNamespaceAndPath("stardewcraft", "adventure/unforgettable_soup");
-    private static final Set<UUID> debugTasted = new HashSet<>();
+    private static final Set<UUID> debugTasted = ServerScopedState.track("LuauFestivalService.debugTasted", new HashSet<>());
     private static final ActiveFestivalConfirmState CONFIRM_STATE = new ActiveFestivalConfirmState(LuauFestivalService::onPlayerConfirmed);
     private static final Set<UUID> EXIT_VOTES = CONFIRM_STATE.votes(OpenFestivalConfirmPayload.Action.EXIT);
     private static final Set<UUID> EXIT_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.EXIT);
@@ -160,6 +161,14 @@ public final class LuauFestivalService {
     private static final Set<UUID> START_VOTE_PARTICIPANTS = CONFIRM_STATE.voteParticipants(OpenFestivalConfirmPayload.Action.LUAU_START);
     private static boolean mainEventActive;
     private static int mainEventReaction = 2;
+
+    static {
+        // Same state a fresh server process starts with; memory only, the world is already gone.
+        com.stardew.craft.server.ServerScopedState.onStop("LuauFestivalService.session", () -> {
+            clearFestivalState();
+            actors.clearRuntime();
+        });
+    }
 
     private LuauFestivalService() {
     }
@@ -1072,10 +1081,6 @@ public final class LuauFestivalService {
         int maxY = Math.max(first.getY(), second.getY());
         int maxZ = Math.max(first.getZ(), second.getZ());
         return new AABB(minX, minY, minZ, maxX + 1.0D, maxY + 1.0D, maxZ + 1.0D);
-    }
-
-    private static String canonical(String npcId) {
-        return npcId == null ? "" : npcId.trim().toLowerCase(Locale.ROOT);
     }
 
     private static String fmt(Vec3 position) {

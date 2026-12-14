@@ -15,20 +15,21 @@ public final class TownDoorForegroundUniforms {
     private static boolean enabled;
     private static boolean collecting;
     private static boolean drawing;
-    private static Value[] outer;
+    private static final Program[] sources = new Program[NAMES.length];
+    private static final Value[] outer = new Value[NAMES.length];
     private static final List<Saved> changed = new ArrayList<>();
 
     private TownDoorForegroundUniforms() {}
 
     static void prepare(boolean active) {
         enabled = active;
-        outer = null;
+        Arrays.fill(sources, null);
+        Arrays.fill(outer, null);
     }
 
     public static void collect(Runnable render) {
         if (!enabled) { render.run(); return; }
         collecting = true;
-        outer = null;
         try { render.run(); }
         finally { collecting = false; }
     }
@@ -38,39 +39,48 @@ public final class TownDoorForegroundUniforms {
         try { render.run(); }
         finally {
             drawing = false;
-            int program = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
-            try {
-                for (Saved saved : changed) {
-                    GL20.glUseProgram(saved.program);
-                    saved.value.upload(saved.location);
-                }
-            } finally {
-                changed.clear();
-                GL20.glUseProgram(program);
+            if (!changed.isEmpty()) restore();
+        }
+    }
+
+    private static void restore() {
+        int program = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
+        int bound = program;
+        try {
+            for (Saved saved : changed) {
+                if (bound != saved.program) GL20.glUseProgram(bound = saved.program);
+                saved.value.upload(saved.location);
             }
+        } finally {
+            changed.clear();
+            if (bound != program) GL20.glUseProgram(program);
         }
     }
 
     /** One instance per Iris program, so reloads cannot reuse a deleted program's locations. */
     public static final class Program {
+        private int program;
         private int[] locations;
 
         public void applied() {
             if (!collecting && !drawing) return;
-            int program = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
-            if (program == 0) return;
             if (locations == null) {
+                program = GL11.glGetInteger(GL20.GL_CURRENT_PROGRAM);
+                if (program == 0) return;
                 locations = Arrays.stream(NAMES).mapToInt(name -> GL20.glGetUniformLocation(program, name)).toArray();
             }
             if (collecting) {
-                outer = new Value[NAMES.length];
+                // A pack may omit the water program or optimize out uniforms in one layer.
+                // The outer pipeline remains alive and untouched throughout the isolated draw.
                 for (int i = 0; i < locations.length; i++) {
-                    if (locations[i] >= 0) outer[i] = Value.read(program, locations[i], i >= 2);
+                    if (locations[i] >= 0) sources[i] = this;
                 }
-            } else if (outer != null) {
+            } else {
                 for (int i = 0; i < locations.length; i++) {
                     int location = locations[i];
-                    if (location < 0 || outer[i] == null) continue;
+                    Program source = sources[i];
+                    if (location < 0 || source == null) continue;
+                    if (outer[i] == null) outer[i] = Value.read(source.program, source.locations[i], i >= 2);
                     boolean saved = false;
                     for (Saved previous : changed) {
                         if (previous.program == program && previous.location == location) { saved = true; break; }

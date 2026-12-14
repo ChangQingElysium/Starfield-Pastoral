@@ -27,7 +27,10 @@ public final class BuildingRuntimeEvents {
         var server = event.getServer();
         com.stardew.craft.horse.StableHorses.get(server).reconcile(server, BuildingWorldData.get(server));
     }
-    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { BuildingWorldData.unload(event.getServer()); BuildingProtection.clearMasks(); BuildingPreviewService.clear(); PROJECTED.clear(); BuildingLedgerService.clear(); }
+    @SubscribeEvent(priority = EventPriority.LOWEST, receiveCanceled = true)
+    public static void entityJoined(net.neoforged.neoforge.event.entity.EntityJoinLevelEvent event) { RisingConstruction.track(event); }
+    @SubscribeEvent public static void entityLeft(net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent event) { RisingConstruction.untrack(event); }
+    @SubscribeEvent public static void stopped(ServerStoppedEvent event) { RisingConstruction.reset(); BuildingWorldData.unload(event.getServer()); BuildingProtection.clearMasks(); BuildingPreviewService.clear(); PROJECTED.clear(); BuildingLedgerService.clear(); }
 
     @SubscribeEvent public static void logout(net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent event) {
         BuildingPreviewService.forget(event.getEntity().getUUID());

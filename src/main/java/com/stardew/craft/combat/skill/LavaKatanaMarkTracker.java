@@ -143,15 +143,6 @@ public final class LavaKatanaMarkTracker {
         sendMarkSync(target, nowTick);
 
         if (target.level() instanceof ServerLevel serverLevel) {
-            double x = target.getX();
-            double y = target.getY() + target.getBbHeight() * 0.6;
-            double z = target.getZ();
-            serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.LAVA,
-                x, y, z,
-                8, 0.25, 0.2, 0.25, 0.02);
-            serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME,
-                x, y, z,
-                10, 0.35, 0.2, 0.35, 0.02);
             serverLevel.playSound(null, target.blockPosition(),
                 SoundEvents.LAVA_POP,
                 SoundSource.PLAYERS, 0.7f, 1.05f);
@@ -419,15 +410,6 @@ public final class LavaKatanaMarkTracker {
             nowTick + HIT_CONTEXT_LIFETIME_TICKS
         );
 
-        double x = target.getX();
-        double y = target.getY() + target.getBbHeight() * 0.55;
-        double z = target.getZ();
-        serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.FLAME,
-            x, y, z,
-            6, 0.25, 0.18, 0.25, 0.01);
-        serverLevel.sendParticles(net.minecraft.core.particles.ParticleTypes.SMOKE,
-            x, y, z,
-            4, 0.2, 0.15, 0.2, 0.01);
         serverLevel.playSound(null, target.blockPosition(),
             SoundEvents.FIRE_AMBIENT,
             SoundSource.PLAYERS, 0.5f, 1.2f);

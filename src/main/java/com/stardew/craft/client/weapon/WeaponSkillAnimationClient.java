@@ -84,6 +84,7 @@ public final class WeaponSkillAnimationClient {
             LavaKatanaVisuals.startBrand(payload);
             migrated = true;
         } else if ("lava_katana".equals(payload.weaponId()) && LavaKatanaVisuals.REVERB.equals(payload.skillId())) {
+            LavaKatanaVisuals.startReverb(payload);
             migrated = true; // Sustained ignition is driven by its authoritative state payload.
         } else if (MeleeWeaponVisuals.startSkill(payload)) {
             migrated = true;

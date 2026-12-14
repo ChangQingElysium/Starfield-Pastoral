@@ -16,6 +16,8 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 
 /** Stable IDs for the complete authored catalog; variants are recorded by the export ledger. */
 public final class GingerIslandBlocks {
+    public static final String DWARF_SHOP_LANTERN = "ginger_volcano_dwarf_lantern";
+
     private GingerIslandBlocks() {}
 
     public static Map<String, DeferredBlock<Block>> registerBlocks(DeferredRegister.Blocks registry) {
@@ -55,6 +57,12 @@ public final class GingerIslandBlocks {
                     .pushReaction(net.minecraft.world.level.material.PushReaction.BLOCK), asset.model());
         if (asset.id().equals("ginger_volcano_canister_174"))
             return new VolcanoCanisterBlock(props.noOcclusion().sound(SoundType.METAL).strength(2F),asset);
+        if (asset.id().equals("ginger_volcano_dragon_skull"))
+            return new MapDecorStaticBlock(props.noOcclusion().mapColor(MapColor.QUARTZ).sound(SoundType.BONE_BLOCK)
+                    .strength(3F), asset.model());
+        if (asset.id().equals(DWARF_SHOP_LANTERN))
+            return new MapDecorStaticBlock(props.noOcclusion().sound(SoundType.LANTERN).mapColor(MapColor.METAL)
+                    .lightLevel(state -> state.getValue(MapDecorStaticBlock.PART) == MapDecorStaticBlock.Part.MAIN ? 12 : 0), asset.model());
         if (asset.id().equals("ginger_volcano_vent_brick"))
             props.lightLevel(state -> state.getValue(MapDecorStaticBlock.PART) == MapDecorStaticBlock.Part.MAIN ? 12 : 0);
         if (asset.id().equals("ginger_basic_window"))

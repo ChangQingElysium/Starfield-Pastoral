@@ -1,4 +1,7 @@
 {
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "ambientocclusion": false,
   "textures": {
     "particle": "stardewcraft:block/utility/wood_chipper_particle"
   },

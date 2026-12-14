@@ -1,5 +1,6 @@
 package com.stardew.craft.gingerisland;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.decor.MapDecorStaticBlock;
 import java.util.IdentityHashMap;
@@ -19,7 +20,7 @@ import net.neoforged.neoforge.event.tick.LevelTickEvent;
 /** Retire orphan canopy/forge-envelope cells after loading, without chunk tickets or moving MAIN. */
 @EventBusSubscriber(modid = StardewCraft.MODID)
 public final class ParrotPlatformFootprintMigration {
-    private static final Map<ServerLevel, LinkedHashSet<Long>> PENDING = new IdentityHashMap<>();
+    private static final Map<ServerLevel, LinkedHashSet<Long>> PENDING = ServerScopedState.track("ParrotPlatformFootprintMigration.PENDING", new IdentityHashMap<>());
     private ParrotPlatformFootprintMigration() {}
 
     @SubscribeEvent public static void loaded(ChunkEvent.Load event) {

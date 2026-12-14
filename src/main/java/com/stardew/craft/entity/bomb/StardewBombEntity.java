@@ -267,8 +267,8 @@ public class StardewBombEntity extends Entity {
         for (BombBlastPattern.Tile tile : BombBlastPattern.circle((int) radius)) {
             BlockPos pos = center.offset(tile.x(), 0, tile.z());
             BlockState state = level.getBlockState(pos);
-            if (level.dimension() == com.stardew.craft.core.ModDimensions.STARDEW_VALLEY
-                    && com.stardew.craft.gingerisland.ProfessorCave.atRock(pos)
+            // Either island copy: the valley's authored one or a farm's instance site.
+            if (com.stardew.craft.gingerisland.ProfessorCave.atRock(level, pos)
                     && state.is(com.stardew.craft.gingerisland.GingerIslandBlocks.get("ginger_professor_boulder"))) {
                 if (resolvedOwner instanceof ServerPlayer player)
                     com.stardew.craft.gingerisland.ProfessorCave.blast(level, player);
@@ -481,7 +481,7 @@ public class StardewBombEntity extends Entity {
     }
 
     /**
-     * SDV 炸弹方块掉落：矿石 → 产物物品；植物/作物/草丛/树枝类 → 不掉落；其余方块 → 方块自身。
+     * SDV 炸弹方块掉落：矿石 → 产物物品；植物/作物/草丛 → 不掉落；其余方块按自身掉落表（枯枝 → 木材），没有掉落表才掉方块自身。
      *
      * SDV 原版炸弹会清理草丛、杂草、枯萎作物等，但**不会**让玩家拿到完整的草/作物方块物品；
      * 同时 SDV 原版炸弹也不会破坏成长中的作物变成种子（默认无掉落）。
@@ -511,6 +511,13 @@ public class StardewBombEntity extends Entity {
         }
 
         if (isPlantLikeBlock(state)) {
+            return;
+        }
+        // The block's own loot decides what a blast leaves, as a break does: a twig gives wood, not a twig.
+        var table = level.getServer().reloadableRegistries().getLootTable(block.getLootTable());
+        if (table != net.minecraft.world.level.storage.loot.LootTable.EMPTY) {
+            for (var drop : Block.getDrops(state, level, pos, level.getBlockEntity(pos), resolvedOwner,
+                    net.minecraft.world.item.ItemStack.EMPTY)) Block.popResource(level, pos, drop);
             return;
         }
         net.minecraft.world.item.Item blockItem = block.asItem();

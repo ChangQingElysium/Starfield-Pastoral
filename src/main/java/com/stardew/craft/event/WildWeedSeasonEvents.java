@@ -1,5 +1,6 @@
 package com.stardew.craft.event;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.block.nature.WildWeedsBlock;
 import com.stardew.craft.core.ModDimensions;
@@ -25,7 +26,7 @@ import java.util.Map;
 public final class WildWeedSeasonEvents {
     private static final int CHUNKS_PER_TICK = 16;
     private static final Map<ServerLevel, LinkedHashMap<Long, LevelChunk>> PENDING =
-            new IdentityHashMap<>();
+            ServerScopedState.track("WildWeedSeasonEvents.PENDING", new IdentityHashMap<>());
 
     private WildWeedSeasonEvents() {}
 

@@ -83,6 +83,14 @@ public final class WizardBuildingBlockEntity extends net.minecraft.world.level.b
         super(ModBlockEntities.WIZARD_BUILDING.get(), pos, state);
     }
 
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level != null && !level.isClientSide && getBlockState().getBlock() instanceof com.stardew.craft.block.utility.IslandObeliskBlock block) {
+            level.scheduleTick(worldPosition, block, 1);
+        }
+    }
+
     public void setOwner(@Nullable UUID owner) {
         this.owner = owner;
         setChanged();

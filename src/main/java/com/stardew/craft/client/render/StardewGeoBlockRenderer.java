@@ -60,6 +60,16 @@ public class StardewGeoBlockRenderer<T extends BlockEntity & AnimatedModel> impl
             default -> {}
         }
     }
-    @Override public boolean shouldRenderOffScreen(T entity) {return true;}
+    /**
+     * Off-screen renderers go to the global list and skip section occlusion culling, so town and
+     * festival decor hidden behind buildings was still drawn every frame. Only models whose declared
+     * render bounds leave their own 16³ section need that; the rest keep frustum + occlusion culling.
+     */
+    @Override public boolean shouldRenderOffScreen(T entity) {
+        var box=getRenderBoundingBox(entity);
+        var pos=entity.getBlockPos();
+        int x=pos.getX()&~15,y=pos.getY()&~15,z=pos.getZ()&~15;
+        return box.minX<x||box.minY<y||box.minZ<z||box.maxX>x+16||box.maxY>y+16||box.maxZ>z+16;
+    }
     @Override public int getViewDistance() {return 128;}
 }

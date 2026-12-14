@@ -1,4 +1,7 @@
 {
+  "raccoon_windstorm": {"sounds": ["stardewcraft:forest/windstorm"]},
+  "raccoon_song": {"sounds": [{"name": "stardewcraft:animals/raccoon_song", "stream": true}]},
+  "forest_raccoon": {"sounds": ["stardewcraft:forest/raccoon_1", "stardewcraft:forest/raccoon_2"]},
   "community_wind": {"sounds": ["stardewcraft:wind"]},
   "kill_animal": {"sounds": ["stardewcraft:event/kill_animal"]},
   "music_overcast": {"sounds": [{"name": "stardewcraft:music/overcast", "stream": true}]},
@@ -2299,5 +2302,12 @@
     "sounds": [
       "stardewcraft:seeds"
     ]
-  }
+  },
+  "train_whistle": {"sounds": [{"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 0.8633395585744118}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 0.8734782893852722}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 0.8837360855875354}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 0.8941143454397893}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 0.9046144836212385}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 0.9152379314245407}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 0.9259861369509094}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 0.9368605653075066}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 0.9478626988071551}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 0.9589940371703944}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 0.9702560977299105}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 0.9816504156373663}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 0.993178544072661}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 1.004842054455647}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 1.0166425366603316}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 1.0285815992315979}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 1.0406608696044666}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 1.0528819943259353}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 1.065246639279422}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 1.0777564899118448}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 1.0904132514633684}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 1.1032186491998481}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 1.116174428648004}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 1.129282355833357}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 1.1425442175209581}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 1.1559618214589475}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 1.16953699662497}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 1.183271593475487}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 1.197167484198015}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 1.2112265629663288}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 1.2254507461986563}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 1.2398419728189125}, {"name": "stardewcraft:cinema/train_whistle", "stream": false, "pitch": 1.2544022045209948}]},
+  "cowboy_singing": {"sounds": [{"name": "stardewcraft:cinema/cowboy_singing", "stream": true, "volume": 1.129}]},
+  "cowboy_secret": {"sounds": [{"name": "stardewcraft:cinema/cowboy_secret", "stream": false, "volume": 1.733}]},
+  "cowboy_outlawsong": {"sounds": [{"name": "stardewcraft:cinema/cowboy_outlawsong", "stream": true}]},
+  "movie_classic": {"sounds": [{"name": "stardewcraft:cinema/movie_classic", "stream": true}]},
+  "movie_nature": {"sounds": [{"name": "stardewcraft:cinema/movie_nature", "stream": true}]},
+  "movie_wumbus": {"sounds": [{"name": "stardewcraft:cinema/movie_wumbus", "stream": true, "volume": 0.815}]}
 }

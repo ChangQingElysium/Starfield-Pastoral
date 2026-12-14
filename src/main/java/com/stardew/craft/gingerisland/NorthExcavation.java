@@ -199,8 +199,13 @@ public final class NorthExcavation {
 
     /** The west stream occupies the low shelf. Only near-bank, open water can glint. */
     public static BlockPos panPoint(ServerLevel level, Random r) {
+        return panPoint(level, r, BlockPos.ZERO);
+    }
+
+    /** {@code site} is the farm instance offset from the authored island (ZERO for the authored copy). */
+    public static BlockPos panPoint(ServerLevel level, Random r, BlockPos site) {
         for (int i=0;i<3;i++) {
-            var pos=PAN_MIN.offset(r.nextInt(PAN_WIDTH),0,r.nextInt(PAN_LENGTH));
+            var pos=PAN_MIN.offset(site).offset(r.nextInt(PAN_WIDTH),0,r.nextInt(PAN_LENGTH));
             if (!level.hasChunkAt(pos) || !level.getFluidState(pos).is(FluidTags.WATER)
                     || !level.isEmptyBlock(pos.above())) continue;
             for (var direction:Direction.Plane.HORIZONTAL) {

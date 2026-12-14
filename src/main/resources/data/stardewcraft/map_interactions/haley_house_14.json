@@ -12,8 +12,23 @@
     "location": "stardewcraft:2_willow_lane",
     "positions": [
       [
+        -5,
+        25,
+        30
+      ],
+      [
+        -5,
+        26,
+        30
+      ],
+      [
         -4,
         25,
+        30
+      ],
+      [
+        -4,
+        26,
         30
       ]
     ],

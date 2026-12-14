@@ -1,8 +1,745 @@
 {
-  "ambientocclusion": false,
   "parent": "minecraft:block/block",
+  "ambientocclusion": false,
+  "render_type": "minecraft:cutout",
   "textures": {
-    "particle": "stardewcraft:block/utility/auto_grabber"
+    "body": "stardewcraft:block/utility/auto_grabber",
+    "particle": "stardewcraft:block/utility/auto_grabber_particle"
   },
-  "elements": []
+  "elements": [
+    {
+      "name": "Hood front",
+      "from": [
+        3,
+        0,
+        2
+      ],
+      "to": [
+        13,
+        4,
+        3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.625,
+            0.6875,
+            12.25,
+            0.9375
+          ],
+          "texture": "#body"
+        },
+        "east": {
+          "uv": [
+            12.3125,
+            0.6875,
+            12.375,
+            0.9375
+          ],
+          "texture": "#body"
+        },
+        "west": {
+          "uv": [
+            12.4375,
+            0.6875,
+            12.5,
+            0.9375
+          ],
+          "texture": "#body"
+        },
+        "up": {
+          "uv": [
+            12.5625,
+            0.6875,
+            13.1875,
+            0.75
+          ],
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "name": "Hood centre",
+      "from": [
+        1,
+        0,
+        3
+      ],
+      "to": [
+        15,
+        4,
+        13
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            13.25,
+            0.6875,
+            14.125,
+            0.9375
+          ],
+          "texture": "#body"
+        },
+        "east": {
+          "uv": [
+            14.1875,
+            0.6875,
+            14.8125,
+            0.9375
+          ],
+          "texture": "#body"
+        },
+        "south": {
+          "uv": [
+            14.875,
+            0.6875,
+            15.75,
+            0.9375
+          ],
+          "texture": "#body"
+        },
+        "west": {
+          "uv": [
+            0.0,
+            1.375,
+            0.625,
+            1.625
+          ],
+          "texture": "#body"
+        },
+        "up": {
+          "uv": [
+            0.6875,
+            1.375,
+            1.5625,
+            2.0
+          ],
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "name": "Hood back",
+      "from": [
+        3,
+        0,
+        13
+      ],
+      "to": [
+        13,
+        4,
+        14
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            1.625,
+            1.375,
+            1.6875,
+            1.625
+          ],
+          "texture": "#body"
+        },
+        "south": {
+          "uv": [
+            1.75,
+            1.375,
+            2.375,
+            1.625
+          ],
+          "texture": "#body"
+        },
+        "west": {
+          "uv": [
+            2.4375,
+            1.375,
+            2.5,
+            1.625
+          ],
+          "texture": "#body"
+        },
+        "up": {
+          "uv": [
+            2.5625,
+            1.375,
+            3.1875,
+            1.4375
+          ],
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "name": "Intake neck",
+      "from": [
+        4,
+        4,
+        4
+      ],
+      "to": [
+        12,
+        6,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            3.25,
+            1.375,
+            3.75,
+            1.5
+          ],
+          "texture": "#body"
+        },
+        "east": {
+          "uv": [
+            3.8125,
+            1.375,
+            4.3125,
+            1.5
+          ],
+          "texture": "#body"
+        },
+        "south": {
+          "uv": [
+            4.375,
+            1.375,
+            4.875,
+            1.5
+          ],
+          "texture": "#body"
+        },
+        "west": {
+          "uv": [
+            4.9375,
+            1.375,
+            5.4375,
+            1.5
+          ],
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "name": "Inlet floor",
+      "from": [
+        4,
+        6,
+        4
+      ],
+      "to": [
+        12,
+        7,
+        12
+      ],
+      "faces": {
+        "up": {
+          "uv": [
+            8.3125,
+            1.375,
+            8.8125,
+            1.875
+          ],
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "name": "Inlet front rim",
+      "from": [
+        4,
+        6,
+        2
+      ],
+      "to": [
+        12,
+        9,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            8.875,
+            1.375,
+            9.375,
+            1.5625
+          ],
+          "texture": "#body"
+        },
+        "east": {
+          "uv": [
+            9.4375,
+            1.375,
+            9.5625,
+            1.5625
+          ],
+          "texture": "#body"
+        },
+        "south": {
+          "uv": [
+            9.625,
+            1.375,
+            10.125,
+            1.5625
+          ],
+          "texture": "#body"
+        },
+        "west": {
+          "uv": [
+            10.1875,
+            1.375,
+            10.3125,
+            1.5625
+          ],
+          "texture": "#body"
+        },
+        "up": {
+          "uv": [
+            10.375,
+            1.375,
+            10.875,
+            1.5
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            10.9375,
+            1.375,
+            11.4375,
+            1.5
+          ],
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "name": "Inlet back rim",
+      "from": [
+        4,
+        6,
+        12
+      ],
+      "to": [
+        12,
+        9,
+        14
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            11.5,
+            1.375,
+            12.0,
+            1.5625
+          ],
+          "texture": "#body"
+        },
+        "east": {
+          "uv": [
+            12.0625,
+            1.375,
+            12.1875,
+            1.5625
+          ],
+          "texture": "#body"
+        },
+        "south": {
+          "uv": [
+            12.25,
+            1.375,
+            12.75,
+            1.5625
+          ],
+          "texture": "#body"
+        },
+        "west": {
+          "uv": [
+            12.8125,
+            1.375,
+            12.9375,
+            1.5625
+          ],
+          "texture": "#body"
+        },
+        "up": {
+          "uv": [
+            13.0,
+            1.375,
+            13.5,
+            1.5
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            13.5625,
+            1.375,
+            14.0625,
+            1.5
+          ],
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "name": "Inlet left rim",
+      "from": [
+        2,
+        6,
+        4
+      ],
+      "to": [
+        4,
+        9,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            14.125,
+            1.375,
+            14.25,
+            1.5625
+          ],
+          "texture": "#body"
+        },
+        "east": {
+          "uv": [
+            14.3125,
+            1.375,
+            14.8125,
+            1.5625
+          ],
+          "texture": "#body"
+        },
+        "south": {
+          "uv": [
+            14.875,
+            1.375,
+            15.0,
+            1.5625
+          ],
+          "texture": "#body"
+        },
+        "west": {
+          "uv": [
+            15.0625,
+            1.375,
+            15.5625,
+            1.5625
+          ],
+          "texture": "#body"
+        },
+        "up": {
+          "uv": [
+            15.625,
+            1.375,
+            15.75,
+            1.875
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            15.8125,
+            1.375,
+            15.9375,
+            1.875
+          ],
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "name": "Inlet right rim",
+      "from": [
+        12,
+        6,
+        4
+      ],
+      "to": [
+        14,
+        9,
+        12
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.0,
+            2.0625,
+            0.125,
+            2.25
+          ],
+          "texture": "#body"
+        },
+        "east": {
+          "uv": [
+            0.1875,
+            2.0625,
+            0.6875,
+            2.25
+          ],
+          "texture": "#body"
+        },
+        "south": {
+          "uv": [
+            0.75,
+            2.0625,
+            0.875,
+            2.25
+          ],
+          "texture": "#body"
+        },
+        "west": {
+          "uv": [
+            0.9375,
+            2.0625,
+            1.4375,
+            2.25
+          ],
+          "texture": "#body"
+        },
+        "up": {
+          "uv": [
+            1.5,
+            2.0625,
+            1.625,
+            2.5625
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            1.6875,
+            2.0625,
+            1.8125,
+            2.5625
+          ],
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "name": "Northwest rim return",
+      "from": [
+        3,
+        6,
+        3
+      ],
+      "to": [
+        4,
+        9,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            1.875,
+            2.0625,
+            1.9375,
+            2.25
+          ],
+          "texture": "#body"
+        },
+        "west": {
+          "uv": [
+            2.0,
+            2.0625,
+            2.0625,
+            2.25
+          ],
+          "texture": "#body"
+        },
+        "up": {
+          "uv": [
+            2.125,
+            2.0625,
+            2.1875,
+            2.125
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            2.25,
+            2.0625,
+            2.3125,
+            2.125
+          ],
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "name": "Northeast rim return",
+      "from": [
+        12,
+        6,
+        3
+      ],
+      "to": [
+        13,
+        9,
+        4
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            2.375,
+            2.0625,
+            2.4375,
+            2.25
+          ],
+          "texture": "#body"
+        },
+        "east": {
+          "uv": [
+            2.5,
+            2.0625,
+            2.5625,
+            2.25
+          ],
+          "texture": "#body"
+        },
+        "up": {
+          "uv": [
+            2.625,
+            2.0625,
+            2.6875,
+            2.125
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            2.75,
+            2.0625,
+            2.8125,
+            2.125
+          ],
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "name": "Southwest rim return",
+      "from": [
+        3,
+        6,
+        12
+      ],
+      "to": [
+        4,
+        9,
+        13
+      ],
+      "faces": {
+        "south": {
+          "uv": [
+            2.875,
+            2.0625,
+            2.9375,
+            2.25
+          ],
+          "texture": "#body"
+        },
+        "west": {
+          "uv": [
+            3.0,
+            2.0625,
+            3.0625,
+            2.25
+          ],
+          "texture": "#body"
+        },
+        "up": {
+          "uv": [
+            3.125,
+            2.0625,
+            3.1875,
+            2.125
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            3.25,
+            2.0625,
+            3.3125,
+            2.125
+          ],
+          "texture": "#body"
+        }
+      }
+    },
+    {
+      "name": "Southeast rim return",
+      "from": [
+        12,
+        6,
+        12
+      ],
+      "to": [
+        13,
+        9,
+        13
+      ],
+      "faces": {
+        "east": {
+          "uv": [
+            3.375,
+            2.0625,
+            3.4375,
+            2.25
+          ],
+          "texture": "#body"
+        },
+        "south": {
+          "uv": [
+            3.5,
+            2.0625,
+            3.5625,
+            2.25
+          ],
+          "texture": "#body"
+        },
+        "up": {
+          "uv": [
+            3.625,
+            2.0625,
+            3.6875,
+            2.125
+          ],
+          "texture": "#body"
+        },
+        "down": {
+          "uv": [
+            3.75,
+            2.0625,
+            3.8125,
+            2.125
+          ],
+          "texture": "#body"
+        }
+      }
+    }
+  ],
+  "stardewcraft:collision": {
+    "mode": "custom",
+    "boxes": [
+      {
+        "from": [
+          1,
+          0,
+          2
+        ],
+        "to": [
+          15,
+          9,
+          14
+        ]
+      }
+    ]
+  }
 }

@@ -10,7 +10,7 @@ import net.minecraft.world.phys.Vec3;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 
-/** One short ground imprint per actual sanctuary pulse, at that pulse's caster position. */
+/** Hands each sanctuary pulse on to {@link HolyBladeVisuals}; the old ground imprint below is no longer drawn. */
 public final class HolyBladeRingEffectClient {
     private record Segment(Vec3 a, Vec3 b) {}
     private record Ring(List<Segment> segments, long tick, int duration) {}
@@ -18,6 +18,9 @@ public final class HolyBladeRingEffectClient {
     private static ClientLevel activeLevel;
     private HolyBladeRingEffectClient() {}
     public static void add(double x, double y, double z, float radius, int duration) {
+        // The sanctuary is drawn by HolyBladeVisuals now: corner swords and the square on the real ground.
+        HolyBladeVisuals.ring(x, y, z, radius);
+        if (true) return;
         var mc = Minecraft.getInstance(); ensureLevel(mc.level);
         if (mc.level == null || mc.player == null || radius <= 0 || duration <= 0
                 || mc.player.distanceToSqr(x, y, z) > 48 * 48 || !Config.ENABLE_WEAPON_SPECIAL_EFFECTS.getAsBoolean()) return;

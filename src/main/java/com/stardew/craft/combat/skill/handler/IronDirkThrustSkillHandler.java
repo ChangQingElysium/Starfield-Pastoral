@@ -1,5 +1,7 @@
 package com.stardew.craft.combat.skill.handler;
 
+import com.stardew.craft.combat.network.IronWindMovePayload;
+import com.stardew.craft.combat.skill.TargetDash;
 import com.stardew.craft.combat.skill.SkillContext;
 import com.stardew.craft.combat.skill.WeaponSkillAnimationDispatcher;
 import com.stardew.craft.combat.skill.WeaponSkillAnimationLock;
@@ -8,8 +10,8 @@ import com.stardew.craft.combat.skill.WeaponSkillCooldowns;
 import com.stardew.craft.combat.skill.runtime.RuntimeWeaponSkillHandler;
 import com.stardew.craft.combat.skill.runtime.SkillExecutionContext;
 import com.stardew.craft.combat.skill.runtime.SkillInstance;
+import com.stardew.craft.combat.skill.runtime.SkillTickResult;
 import com.stardew.craft.combat.skill.runtime.SkillValidation;
-import com.stardew.craft.combat.skill.runtime.WeaponSkillMovementArbiter;
 import com.stardew.craft.combat.skill.runtime.WeaponSkillRuntime;
 import com.stardew.craft.combat.skill.runtime.WeaponSkillMovementControl;
 import com.stardew.craft.item.weapon.WeaponSkillData;
@@ -33,6 +35,8 @@ public final class IronDirkThrustSkillHandler implements RuntimeWeaponSkillHandl
     public static final int RESISTANCE_AMPLIFIER = 0;
     public static final int HIT_CONTEXT_LIFETIME_TICKS = 5;
     public static final int ANIMATION_TICKS = 8;
+    /** Contact distance beyond the target's half width. */
+    public static final double REACH = 1.2;
 
     @Override
     public SkillValidation validate(SkillExecutionContext context) {
@@ -85,11 +89,6 @@ public final class IronDirkThrustSkillHandler implements RuntimeWeaponSkillHandl
                 context.skillData().getCooldown() * 20
         );
         Vec3 frontPosition = getFrontPosition(target, context.player());
-        Vec3 behindPosition = getBehindPosition(
-                target,
-                context.player(),
-                BEHIND_DISTANCE
-        );
         WeaponSkillAnimationDispatcher.sendSkillAnim(
                 context.player(),
                 weaponId,
@@ -97,8 +96,10 @@ public final class IronDirkThrustSkillHandler implements RuntimeWeaponSkillHandl
                 ANIMATION_TICKS
         );
 
+        TargetDash dash = new TargetDash(target);
+        instance.initializeExecutionState(dash);
         instance.registerCommittedEffect(() -> {
-            Vec3 visualOrigin = context.player().position();
+            Vec3 origin = context.player().position();
             context.player().addEffect(new MobEffectInstance(
                     MobEffects.DAMAGE_RESISTANCE,
                     RESISTANCE_DURATION_TICKS,
@@ -107,22 +108,28 @@ public final class IronDirkThrustSkillHandler implements RuntimeWeaponSkillHandl
                     false,
                     true
             ));
-            teleportPlayer(context.player(), frontPosition);
-            faceTarget(context.player(), target);
-            WeaponSkillDamage.apply(
-                    context.player(),
-                    target,
-                    createHitContext(context.skillData()),
-                    context.weaponSnapshot(),
-                    context.nowTick() + HIT_CONTEXT_LIFETIME_TICKS,
-                    WeaponSkillDamage.AttackGatePolicy.RESPECT_AT_IMPACT,
-                    WeaponSkillDamage.HitCooldownPolicy.RESPECT_VANILLA
-            );
-            teleportPlayer(context.player(), behindPosition);
-            faceTarget(context.player(), target);
-            net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(context.player(),
-                    new com.stardew.craft.combat.network.IronWindMovePayload(context.player().getId(), context.nowTick(),
-                            com.stardew.craft.combat.network.IronWindMovePayload.Mode.IRON_BLINK, visualOrigin, context.player().position()));
+            TargetDash.face(context.player(), target);
+            sendMove(context.player(), context.nowTick(), IronWindMovePayload.Mode.IRON_DASH, origin, target.position());
+            // In to the target, the hit on contact, then on through to its back
+            dash.go(context.player(), context.nowTick(), new TargetDash.Leg(frontPosition, REACH, (player, now) -> {
+                WeaponSkillDamage.apply(
+                        player,
+                        target,
+                        createHitContext(context.skillData()),
+                        context.weaponSnapshot(),
+                        now + HIT_CONTEXT_LIFETIME_TICKS,
+                        WeaponSkillDamage.AttackGatePolicy.RESPECT_AT_IMPACT,
+                        WeaponSkillDamage.HitCooldownPolicy.RESPECT_VANILLA
+                );
+                if (!target.isAlive()) {
+                    return null;
+                }
+                return new TargetDash.Leg(getBehindPosition(target, player, BEHIND_DISTANCE), TargetDash.NO_CONTACT,
+                        (landed, at) -> {
+                            sendMove(landed, at, IronWindMovePayload.Mode.IRON_BLINK, origin, landed.position());
+                            return null;
+                        });
+            }));
         });
 
         WeaponSkillAnimationLock.setLock(
@@ -130,6 +137,29 @@ public final class IronDirkThrustSkillHandler implements RuntimeWeaponSkillHandl
                 context.nowTick(),
                 ANIMATION_TICKS
         );
+    }
+
+    @Override
+    public boolean completesImmediately() {
+        return false;
+    }
+
+    @Override
+    public SkillTickResult tick(SkillExecutionContext context, SkillInstance instance) {
+        return instance.requireExecutionState(TargetDash.class).tick(context.player(), context.nowTick());
+    }
+
+    @Override
+    public void finish(SkillExecutionContext context, SkillInstance instance, SkillInstance.EndReason reason) {
+        if (reason != SkillInstance.EndReason.COMPLETED) {
+            instance.executionState(TargetDash.class).ifPresent(dash -> dash.abort(context.player()));
+        }
+    }
+
+    /** IRON_DASH when the dash leaves (from the origin, towards the target); IRON_BLINK when it lands. */
+    private static void sendMove(Player player, long tick, IronWindMovePayload.Mode mode, Vec3 from, Vec3 to) {
+        net.neoforged.neoforge.network.PacketDistributor.sendToPlayersTrackingEntityAndSelf(player,
+                new IronWindMovePayload(player.getId(), tick, mode, from, to));
     }
 
     static SkillContext createHitContext(WeaponSkillData skillData) {
@@ -291,25 +321,5 @@ public final class IronDirkThrustSkillHandler implements RuntimeWeaponSkillHandl
                 vector.y,
                 vector.x * sine + vector.z * cosine
         );
-    }
-
-    private static void faceTarget(Player player, LivingEntity target) {
-        Vec3 toTarget = target.position().subtract(player.position());
-        if (toTarget.horizontalDistanceSqr() <= 0.01) {
-            return;
-        }
-        float yaw = (float) (
-                Math.atan2(-toTarget.x, toTarget.z) * (180.0 / Math.PI)
-        );
-        player.setYRot(yaw);
-        player.setYHeadRot(yaw);
-    }
-
-    private static void teleportPlayer(Player player, Vec3 position) {
-        if (player instanceof ServerPlayer serverPlayer) {
-            WeaponSkillMovementArbiter.revokeCurrent(serverPlayer);
-        }
-        player.teleportTo(position.x, position.y, position.z);
-        player.setDeltaMovement(0, player.getDeltaMovement().y, 0);
     }
 }

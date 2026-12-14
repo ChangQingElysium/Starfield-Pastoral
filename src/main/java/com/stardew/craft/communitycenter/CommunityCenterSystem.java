@@ -1,5 +1,6 @@
 package com.stardew.craft.communitycenter;
 
+import com.stardew.craft.server.PlayerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.communitycenter.cutscene.AreaRestoreCutscene;
 import com.stardew.craft.communitycenter.cutscene.GoodbyeDanceCutscene;
@@ -29,8 +30,8 @@ public final class CommunityCenterSystem {
     private CommunityCenterSystem() {}
 
     /** Track players currently inside CC to detect enter/leave */
-    private static final Set<UUID> playersInsideCC = new HashSet<>();
-    private static final java.util.Map<UUID, UUID> lastFarm = new java.util.HashMap<>();
+    private static final Set<UUID> playersInsideCC = PlayerScopedState.track("CommunityCenterSystem.playersInsideCC", new HashSet<>());
+    private static final java.util.Map<UUID, UUID> lastFarm = PlayerScopedState.track("CommunityCenterSystem.lastFarm", new java.util.HashMap<>());
 
     @SubscribeEvent
     public static void onAddReloadListeners(AddReloadListenerEvent event) {
@@ -82,14 +83,7 @@ public final class CommunityCenterSystem {
         lastFarm.clear();
     }
 
-    @SubscribeEvent
-    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        UUID player = event.getEntity().getUUID();
-        lastFarm.remove(player);
-        playersInsideCC.remove(player);
-    }
-
-    private static void syncFarm(ServerPlayer player) {
+    public static void syncFarm(ServerPlayer player) {
         UUID id = player.getUUID();
         UUID farm = com.stardew.craft.communitycenter.state.CommunityCenterOwnership.progressKey(id);
         UUID previous = lastFarm.put(id, farm);
@@ -120,7 +114,6 @@ public final class CommunityCenterSystem {
         syncFarm(sp);
 
         com.stardew.craft.communitycenter.reward.MissedRewardsService.ensureForPlayer(sp);
-
 
         // 检查玩家是否在自己的 CC 内（通过 PlayerInteriorAllocator）
         PlayerInteriorAllocator alloc = PlayerInteriorAllocator.get(serverLevel);

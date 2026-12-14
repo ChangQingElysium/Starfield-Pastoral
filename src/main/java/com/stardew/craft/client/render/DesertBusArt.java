@@ -3,6 +3,18 @@ package com.stardew.craft.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import com.stardew.craft.block.ModBlocks;
+import com.stardew.craft.client.TemporaryGuiVisibility;
+import com.stardew.craft.client.renderer.entity.EventPlayerActorRenderer;
+import com.stardew.craft.cutscene.runtime.EventCameraController;
+import com.stardew.craft.cutscene.runtime.EventPlayerActorEntity;
+import com.stardew.craft.cutscene.runtime.EventScreenFade;
+import com.stardew.craft.desert.BusLayout;
+import com.stardew.craft.entity.ModEntities;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.neoforged.neoforge.client.event.RenderPlayerEvent;
+import net.neoforged.neoforge.client.event.InputEvent;
+import net.neoforged.neoforge.client.event.MovementInputUpdateEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.cutscene.runtime.EventPlayer;
 import com.stardew.craft.desert.DesertBusRepair;
@@ -24,52 +36,161 @@ import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
 /** BusStop draws the same parked vehicle before and after the vault repair. */
 @EventBusSubscriber(modid = "stardewcraft", value = Dist.CLIENT)
 public final class DesertBusArt {
-    private static final Vec3 HUB = new Vec3(-61.5, 64.5, -63.15625);
-    private static final Vec3 REAR_HUB = HUB.add(4, 0, 0);
-    private static final BlockPos WORK_LIGHT = new BlockPos(-61, 65, -61);
+    private static final Vec3 HUB = BusLayout.world(BusLayout.TOWN, 60, 11, 63);
+    private static final Vec3 REAR_HUB = BusLayout.world(BusLayout.TOWN, 156, 11, 63);
+    private static final BlockPos WORK_LIGHT = new BlockPos(-59, 65, -62);
     private static final BlockState WORK_LIGHT_STATE = Blocks.LIGHT.defaultBlockState();
     private static ClientLevel workLightLevel;
     private static ClientLevel departureLevel;
     private static int remaining;
     private static int departureLength;
 
+    private static BlockPos stop;
+    private static EventPlayerActorEntity passenger;
+    private static Vec3[] stairs;
+    private static int arrivalTicks;
+    private static final int[] STEP_TICKS = {9, 17, 23, 26, 29, 36};
+
     private DesertBusArt() {}
 
-    public static void depart(int ticks) {
-        departureLevel = Minecraft.getInstance().level;
+    /** The rider and the moving vehicle exist only for the passenger watching this trip. */
+    public static void depart(int ticks, boolean outbound) {
+        finishShot();
+        var mc = Minecraft.getInstance();
+        stop = outbound ? BusLayout.TOWN : BusLayout.DESERT;
+        arrivalTicks = 0;
+        if (mc.level == null || mc.player == null || mc.level.dimension() != ModDimensions.STARDEW_VALLEY
+                || !mc.level.getBlockState(stop).is(ModBlocks.BUS.get()) || EventCameraController.isActive()
+                || EventPlayer.get().isRunning() || !stop.closerToCenterThan(mc.player.position(), 16)) return;
         departureLength = ticks;
         remaining = ticks;
+        startPassenger(mc, true);
+        EventCameraController.setPosition(stop.getX() - 6.6, 67.2, stop.getZ() + 9.4, -148, 9);
     }
 
-    private static boolean departing() {
-        return remaining > 0 && departureLevel == Minecraft.getInstance().level;
+    private static void startPassenger(Minecraft mc, boolean boarding) {
+        departureLevel = mc.level;
+        stairs = BusLayout.steps(stop);
+        passenger = new EventPlayerActorEntity(ModEntities.EVENT_PLAYER_ACTOR.get(), mc.level);
+        // The client actor meets the real player at the curb. Never push the local player off the landing.
+        passenger.noPhysics = true;
+        passenger.setSkinSourcePlayerId(mc.player.getUUID());
+        passenger.setSlimSkinModel(EventPlayerActorRenderer.isSlimSkin(mc.player.getUUID()));
+        for (EquipmentSlot slot : EquipmentSlot.values()) passenger.setItemSlot(slot, mc.player.getItemBySlot(slot).copy());
+        passenger.setId(-0x425553);
+        float yaw = boarding ? 180 : 0;
+        passenger.moveTo(boarding ? stairs[0].add(0, 0, 1) : stairs[stairs.length - 1], yaw, 0);
+        passenger.setYHeadRot(yaw);
+        passenger.setYBodyRot(yaw);
+        passenger.setWalking(true);
+        mc.level.addEntity(passenger);
+        TemporaryGuiVisibility.acquire(TemporaryGuiVisibility.Owner.BUS_RIDE);
+    }
+
+    private static void movePassenger(int t) {
+        // Reach the curb as the leaves swing clear. Follow the same three treads as story actors.
+        Vec3 feet = stairs[0].add(0, 0, 1);
+        for (int i = 0; i < stairs.length; i++) {
+            if (t < STEP_TICKS[i]) {
+                int start = i == 0 ? 0 : STEP_TICKS[i - 1];
+                feet = feet.lerp(stairs[i], (double) (t - start) / (STEP_TICKS[i] - start));
+                break;
+            }
+            feet = stairs[i];
+        }
+        passenger.setPos(feet.add(-travel(0), 0, 0));
+        if (remaining > 0 && t >= 36) {
+            passenger.setWalking(false);
+            float yaw = Math.max(90, 180 - 12 * (t - 36));
+            passenger.setYRot(yaw);
+            passenger.setYHeadRot(yaw);
+            passenger.setYBodyRot(yaw);
+        }
+    }
+
+    private static void finishShot() {
+        if (passenger != null) {
+            passenger.discard();
+            passenger = null;
+            if (!EventPlayer.get().isRunning()) EventCameraController.release();
+            TemporaryGuiVisibility.release(TemporaryGuiVisibility.Owner.BUS_RIDE);
+        }
+        remaining = 0;
+        departureLevel = null;
+    }
+
+    public static void arrive(int ticks) {
+        finishShot();
+        var mc = Minecraft.getInstance();
+        if (mc.player != null && mc.level != null && mc.level.dimension() == ModDimensions.STARDEW_VALLEY) {
+            stop = BusLayout.DESERT.closerToCenterThan(mc.player.position(), 12) ? BusLayout.DESERT : BusLayout.TOWN;
+            if (!EventCameraController.isActive() && !EventPlayer.get().isRunning()
+                    && stop.closerToCenterThan(mc.player.position(), 8)) {
+                arrivalTicks = 42;
+                startPassenger(mc, false);
+                EventCameraController.setPosition(stop.getX() + 1.9, 66.8, stop.getZ() + 8.5, 148, 10);
+            }
+            // The arrival camera faces the bus, opposite to the player's eventual walking direction.
+            EventScreenFade.holdForLanding(mc.level.dimension(), mc.player.blockPosition(), net.minecraft.core.Direction.NORTH);
+        } else EventScreenFade.startFadeFromBlack(ticks);
+    }
+
+    public static boolean watchingRide() {
+        return passenger != null && departureLevel == Minecraft.getInstance().level;
+    }
+
+    @SubscribeEvent public static void holdAtStop(MovementInputUpdateEvent event) {
+        if (!watchingRide()) return;
+        var input = event.getInput();
+        input.forwardImpulse = input.leftImpulse = 0;
+        input.jumping = false;
+    }
+
+    @SubscribeEvent public static void preventInteraction(InputEvent.InteractionKeyMappingTriggered event) {
+        if (!watchingRide()) return;
+        event.setSwingHand(false);
+        event.setCanceled(true);
+    }
+
+    @SubscribeEvent public static void logout(ClientPlayerNetworkEvent.LoggingOut event) {
+        finishShot();
+        arrivalTicks = 0;
+    }
+
+    @SubscribeEvent public static void hideLocalBody(RenderPlayerEvent.Pre event) {
+        if (watchingRide() && event.getEntity() == Minecraft.getInstance().player) event.setCanceled(true);
     }
 
     private static float departureTick(float partial) {
         return departureLength - remaining + partial;
     }
 
-    static float door(float partial) {
-        if (!departing()) return 0;
+    static float door(BlockPos root, float partial) {
+        if (!root.equals(stop)) return 0;
+        if (arrivalTicks > 0) return ease(arrivalTicks - partial, 0, 12);
+        if (!watchingRide() || remaining <= 0) return 0;
         float t = departureTick(partial);
-        return ease(t, 0, 8) * (1 - ease(t, 16, 25));
+        return ease(t, 0, 10) * (1 - ease(t, 33, 45));
     }
 
     static float travel(float partial) {
-        return departing() ? 5F * ease(departureTick(partial), 29, 54) : 0;
+        return watchingRide() && remaining > 0 ? 7F * ease(departureTick(partial), 48, 80) : 0;
+    }
+
+    static float travel(BlockPos root, float partial) {
+        return root.equals(stop) ? travel(partial) : 0;
     }
 
     static void rollWheel(PoseStack pose, double axleX, float travel) {
-        // The three tread bands are 16x8 in the middle and 10x4 above and below.
-        // Fit their rotating silhouette to the one-block opening and keep the sole on the road.
-        float angle = travel / .5F;
+        // Bound the stepped tread at each angle to keep its sole on the asphalt.
+        float angle = travel / (11F / 16);
         float c = Math.abs(Mth.cos(angle)), s = Math.abs(Mth.sin(angle));
-        float extentX = Math.max(8 * c + 4 * s, 5 * c + 8 * s);
-        float extentY = Math.max(8 * s + 4 * c, 5 * s + 8 * c);
-        pose.translate(axleX / 16, .5, 0);
-        pose.scale(8 / extentX, 8 / extentY, 1);
+        float extent = Math.max(Math.max(11*c + 6*s, 8*c + 9*s), 5*c + 11*s);
+        float height = Math.max(Math.max(11*s + 6*c, 8*s + 9*c), 5*s + 11*c);
+        pose.translate(axleX / 16, 11.0 / 16, 0);
+        pose.scale(11 / extent, 11 / height, 1);
         pose.mulPose(Axis.ZP.rotation(angle));
-        pose.translate(-axleX / 16, -.5, 0);
+        pose.translate(-axleX / 16, -11.0 / 16, 0);
     }
 
     private static float ease(float t, int start, int end) {
@@ -102,16 +223,23 @@ public final class DesertBusArt {
         pose.translate(-camera.x, -camera.y, -camera.z);
         MountainWorksite.drawBusCrew(pose, buffers, HUB, REAR_HUB, t / 20);
         MountainWorksite.drawStone(pose, buffers, Blocks.LANTERN.defaultBlockState(),
-                -59.5, 64, -62.6, 0, 1, 1, 1);
+                -58.5, 64, -62.5, 0, 1, 1, 1);
         pose.popPose();
     }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
         var mc = Minecraft.getInstance();
-        if (departing()) remaining--;
-        else {
-            departureLevel = null;
-            remaining = 0;
+        if (passenger != null && (!watchingRide() || mc.player == null || EventPlayer.get().isRunning())) {
+            finishShot();
+            arrivalTicks = 0;
+        }
+        if (remaining > 0) {
+            if (--remaining == 0) finishShot();
+            else movePassenger(departureLength - remaining);
+        } else if (arrivalTicks > 0 && !EventScreenFade.isHidingGui()) {
+            // Reverse the stair path, then return control as the doors shut behind the rider.
+            if (--arrivalTicks == 12) finishShot();
+            else if (passenger != null) movePassenger(Math.max(9, arrivalTicks - 6));
         }
         String id = sceneId();
         boolean repair = mc.level != null && mc.level.dimension() == ModDimensions.STARDEW_VALLEY
@@ -122,7 +250,7 @@ public final class DesertBusArt {
         if (DesertBusRepair.JUNIMO.equals(id)) {
             int[] colors = {0x62ae4e, 0xee8ebe, 0xf0c953, 0x68b9da};
             for (int i = 0; i < colors.length; i++) {
-                double x = HUB.x - .5 + i * 1.65;
+                double x = HUB.x + i * 2;
                 Vec3 target = new Vec3(x, HUB.y, HUB.z + .28);
                 MinecartRepairArt.moveHelper("bus_helper_" + i, colors[i], new Vec3(x, 64, -60.0),
                         new Vec3(x, 64, -62.1 + (i % 2) * .3), t, 4 + i * 5, target);

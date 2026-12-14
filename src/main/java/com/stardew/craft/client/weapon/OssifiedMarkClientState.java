@@ -17,6 +17,7 @@ public final class OssifiedMarkClientState {
     public static void apply(int entityId, int durationTicks) {
         Minecraft mc = Minecraft.getInstance();
         ensureLevel(mc.level);
+        OssifiedBladeVisuals.mark(entityId, durationTicks);
         if (mc.level == null) {
             return;
         }
@@ -26,6 +27,12 @@ public final class OssifiedMarkClientState {
             if (MARKS.size() >= 128) MARKS.remove(MARKS.keySet().iterator().next());
             MARKS.put(entityId, nowTick + durationTicks);
         }
+    }
+
+    /** Lets the renderer skip its per-frame entity query when nothing is marked. */
+    public static boolean hasAny() {
+        ensureLevel(Minecraft.getInstance().level);
+        return !MARKS.isEmpty();
     }
 
     public static boolean isMarked(int entityId, long nowTick) {

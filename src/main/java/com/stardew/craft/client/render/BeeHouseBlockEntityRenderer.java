@@ -3,6 +3,7 @@ package com.stardew.craft.client.render;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.stardew.craft.StardewCraft;
+import com.stardew.craft.block.utility.BeeHouseBlock;
 import com.stardew.craft.blockentity.BeeHouseBlockEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -36,7 +37,9 @@ public class BeeHouseBlockEntityRenderer implements ProductionMachineBlockEntity
 		}
 
 		poseStack.pushPose();
-		poseStack.translate(0.5f, BubbleYHelper.get(be.getBlockState(), be.getLevel(), be.getBlockPos()), 0.5f);
+		var roof = be.getBlockState().setValue(BeeHouseBlock.PART, BeeHouseBlock.Part.EXTENSION);
+		float bubbleY = 1.0f + BubbleYHelper.get(roof, be.getLevel(), be.getBlockPos().above());
+		poseStack.translate(0.5f, bubbleY, 0.5f);
 		poseStack.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
 
 		float w = 20 * PX;

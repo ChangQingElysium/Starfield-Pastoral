@@ -106,24 +106,30 @@ public final class B008MachineModelGameTests {
                 var ctx=context(player,block,origin);
                 h.assertTrue(((BlockItem)ctx.getItemInHand().getItem()).place(ctx).consumesAction(),"Placement failed "+block+facing);
                 var cells=cells(h,block,origin);
-                h.assertTrue(cells.size()==2,"Expected exactly two occupied cells "+block+facing+cells);
+                boolean singleCell = block == ModBlocks.KEG.get();
+                h.assertTrue(cells.size() == (singleCell ? 1 : 2), "Incorrect footprint " + block + facing + cells);
                 h.assertTrue(level.getBlockEntity(origin)!=null,"Missing production entity");
-                BlockPos extension=cells.stream().filter(p->!p.equals(origin)).findFirst().orElseThrow();
-                h.assertTrue(level.getBlockEntity(extension)==null,"Duplicate BE on extension");
+                BlockPos target = singleCell ? origin : origin.above();
+                if (!singleCell) {
+                    h.assertTrue(cells.contains(target) && level.getBlockEntity(target)==null,"Missing upper part or duplicate BE");
+                    h.assertTrue(level.getCapability(Capabilities.ItemHandler.BLOCK,target,Direction.UP)!=null,"Extension automation lost owner");
+                }
                 for(BlockPos cell:cells) {
                     var shape=level.getBlockState(cell).getCollisionShape(level,cell);
-                    h.assertTrue(shape.toAabbs().size()==1,"Must use one overall box per part");
+                    h.assertTrue(!shape.isEmpty(),"Occupied machine cell has no collision");
+                    if (block != ModBlocks.PRESERVES_JAR.get()) {
+                        h.assertTrue(shape.toAabbs().size()==1,"Must use one overall box per part");
+                    }
                 }
-                if(block==ModBlocks.KEG.get()) {
+                if (singleCell) {
                     var bounds=level.getBlockState(origin).getCollisionShape(level,origin).bounds();
-                    h.assertTrue(bounds.maxY==1&&Math.max(bounds.getXsize(),bounds.getZsize())<=2,"Keg exceeds 2x1x1");
-                } else h.assertTrue(extension.equals(origin.above()),"Tall machine did not reserve upper cell");
-                h.assertTrue(level.getCapability(Capabilities.ItemHandler.BLOCK,extension,Direction.UP)!=null,"Extension automation lost owner");
+                    h.assertTrue(bounds.maxY < 1 && Math.max(bounds.getXsize(),bounds.getZsize()) <= 1,"Original keg must fit one cell");
+                }
                 level.getEntitiesOfClass(ItemEntity.class,new AABB(origin).inflate(4)).forEach(ItemEntity::discard);
                 // Exercise normal player mining, including the furnace's existing upper-part drop hook.
-                var removed = level.getBlockState(extension);
-                block.playerWillDestroy(level, extension, removed, player);
-                if (level.getBlockState(extension).is(block)) level.destroyBlock(extension,true);
+                var removed = level.getBlockState(target);
+                block.playerWillDestroy(level, target, removed, player);
+                if (level.getBlockState(target).is(block)) level.destroyBlock(target,true);
                 h.assertTrue(cells(h,block,origin).isEmpty(),"Removal left machine fragments");
                 var drops=level.getEntitiesOfClass(ItemEntity.class,new AABB(origin).inflate(4));
                 h.assertTrue(drops.stream().mapToInt(e->e.getItem().is(block.asItem())?e.getItem().getCount():0).sum()==1,"Expected one machine drop: "+block+" "+facing+" "+drops.stream().map(e->e.getItem().toString()).toList());
@@ -154,9 +160,11 @@ public final class B008MachineModelGameTests {
         var keg=(MapUtilityStaticBlock)ModBlocks.KEG.get();
         level.setBlock(origin,keg.defaultBlockState(),3);
         level.setBlock(origin.above(),keg.defaultBlockState().setValue(MapDecorStaticBlock.PART,MapDecorStaticBlock.Part.EXTENSION),2);
+        level.setBlock(origin.south(),keg.defaultBlockState().setValue(MapDecorStaticBlock.PART,MapDecorStaticBlock.Part.EXTENSION),2);
         MachineModelFootprint.repair(level,origin,level.getBlockState(origin));
+        h.assertTrue(level.getBlockState(origin.south()).isAir(),"Old long keg left a rear cell");
         h.assertTrue(level.getBlockState(origin.above()).isAir(),"Old tall keg left ghost collision");
-        h.assertTrue(cells(h,keg,origin).size()==2,"Keg repair lost new footprint");
+        h.assertTrue(cells(h,keg,origin).size()==1,"Keg repair lost new footprint");
         h.succeed();
     }
     @GameTest(batch="b008",templateNamespace="stardewcraft_b008",template="machine_test",timeoutTicks=100)

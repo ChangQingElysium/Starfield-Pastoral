@@ -15,6 +15,7 @@
     },
     {
       "cmd": "camera",
+      "anchor": "ginger_island_origin",
       "x": 176.5,
       "y": 67.38,
       "z": 1910.5,

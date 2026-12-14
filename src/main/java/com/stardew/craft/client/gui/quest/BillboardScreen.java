@@ -349,6 +349,11 @@ public class BillboardScreen extends Screen {
             for (Map.Entry<String, JsonElement> entry : birthdays.entrySet()) {
                 if (!entry.getValue().isJsonObject()) continue;
                 if ("leo".equals(entry.getKey()) && !ClientPlayerDataCache.hasMailFlag("addedParrotBoy")) continue;
+                // Data/Characters Calendar=HiddenUntilMet: Billboard.GetBirthdays skips them until met.
+                if (java.util.Set.of("sandy", "dwarf", "krobus").contains(entry.getKey())) {
+                    var friend = com.stardew.craft.client.NpcFriendshipClientCache.findByNpcId(entry.getKey());
+                    if (friend == null || !friend.met()) continue;
+                }
                 JsonObject bd = entry.getValue().getAsJsonObject();
                 if (bd.has("min_year") && StardewTimeHud.getClientTimeCache().getCurrentYear() < bd.get("min_year").getAsInt()) continue;
                 String bdSeason = bd.has("season") ? bd.get("season").getAsString().toLowerCase() : "";

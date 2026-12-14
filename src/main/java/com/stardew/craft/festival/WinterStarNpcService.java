@@ -1,5 +1,6 @@
 package com.stardew.craft.festival;
 
+import com.stardew.craft.npc.NpcIds;
 import com.stardew.craft.gingerisland.LeoMainlandArrival;
 import com.stardew.craft.time.StardewTimeManager;
 import net.minecraft.server.level.ServerLevel;
@@ -47,6 +48,13 @@ public final class WinterStarNpcService {
         }
     }
 
+    static {
+        // Same state a fresh server process starts with; memory only, the world is already gone.
+        com.stardew.craft.server.ServerScopedState.onStop("WinterStarNpcService.actorRuntime", () -> {
+            actors.clearRuntime();
+        });
+    }
+
     private WinterStarNpcService() {
     }
 
@@ -74,7 +82,7 @@ public final class WinterStarNpcService {
     }
 
     public static boolean containsActor(String npcId) {
-        return actors.actorIds().contains(FestivalNpcActorRuntime.canonical(npcId));
+        return actors.actorIds().contains(NpcIds.canonical(npcId));
     }
 
     public static boolean isActorsActive() {

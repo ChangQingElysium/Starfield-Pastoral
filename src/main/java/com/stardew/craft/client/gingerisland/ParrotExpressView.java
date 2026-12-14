@@ -54,6 +54,13 @@ public final class ParrotExpressView {
                 },-1)).withTypedQuestion());
     }
 
+    /** Stations on an island instance are shifted by the site of the local player. */
+    private static BlockPos root(ParrotExpress.Stop stop) {
+        var mc=Minecraft.getInstance();
+        if (mc.level==null || mc.player==null) return stop.root;
+        return stop.root.offset(com.stardew.craft.gingerisland.IslandInstanceSlots.translation(mc.level,mc.player.blockPosition()));
+    }
+
     public static void departure(ParrotExpress.Departure p) {
         var level=Minecraft.getInstance().level;
         if (level==null) return;
@@ -61,7 +68,7 @@ public final class ParrotExpressView {
         service(true);
         start=p.start();
         origin=p.from();
-        refresh(level,origin.root);
+        refresh(level,root(origin));
         VolcanoShortcutInput.setLocked(true,ParrotExpress.ARRIVAL+10);
     }
 
@@ -74,12 +81,12 @@ public final class ParrotExpressView {
         var previous=origin;
         origin=null;
         var level=Minecraft.getInstance().level;
-        if (previous!=null && level!=null && level==world.get()) refresh(level,previous.root);
+        if (previous!=null && level!=null && level==world.get()) refresh(level,root(previous));
         VolcanoShortcutInput.setLocked(false);
     }
     static boolean departingAt(BlockPos pos) {
         var stop=origin;
-        return stop!=null && stop.root.equals(pos);
+        return stop!=null && root(stop).equals(pos);
     }
 
     @SubscribeEvent public static void tick(ClientTickEvent.Post event) {
@@ -118,16 +125,19 @@ public final class ParrotExpressView {
         var buffers=mc.renderBuffers().bufferSource();
         float partial=event.getPartialTick().getGameTimeDeltaPartialTick(false);
         double time=level.getGameTime()+partial;
+        var offset=mc.player==null ? BlockPos.ZERO
+                : com.stardew.craft.gingerisland.IslandInstanceSlots.translation(level,mc.player.blockPosition());
         for (var stop:ParrotExpress.Stop.values()) {
-            if (!stop.root.closerToCenterThan(camera,48) || !stop.present(level)) continue;
-            int light=LevelRenderer.getLightColor(level,stop.root.above(4));
+            var root=stop.root.offset(offset);
+            if (!root.closerToCenterThan(camera,48) || !stop.present(level,offset)) continue;
+            int light=LevelRenderer.getLightColor(level,root.above(4));
             stack.pushPose();
-            stack.translate(stop.root.getX()-camera.x,stop.root.getY()-camera.y,stop.root.getZ()-camera.z);
+            stack.translate(root.getX()-camera.x,root.getY()-camera.y,root.getZ()-camera.z);
             double age=stop==origin ? time-start : 0;
             if (stop==origin) {
                 double shake=age>=30 && age<40 ? .03*Math.sin(age*4) : 0;
                 stack.translate(shake,riderHeight(partial),0);
-                mc.getBlockRenderer().renderSingleBlock(level.getBlockState(stop.root),stack,buffers,light,OverlayTexture.NO_OVERLAY);
+                mc.getBlockRenderer().renderSingleBlock(level.getBlockState(root),stack,buffers,light,OverlayTexture.NO_OVERLAY);
             }
             for (int i=0;i<2;i++) {
                 double x=i==0 ? 1-15/16d : 1-33/16d, z=1-23.5/16, y=59/16d;

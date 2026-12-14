@@ -52,7 +52,23 @@ public final class IslandFarmhouse {
                 .map(template -> ResortRestoration.states(level,template)).orElse(Map.of());
     }
 
+    private static boolean island(net.minecraft.world.level.Level level) {
+        return level.dimension()==ModDimensions.STARDEW_VALLEY || level.dimension()==IslandInstanceSlots.DIMENSION;
+    }
+
+    /** Authored coordinates of a position on any island copy. */
+    private static BlockPos local(net.minecraft.world.level.Level level, BlockPos pos) {
+        return pos.subtract(IslandInstanceSlots.translation(level,pos));
+    }
+
     static boolean facade(ServerLevel level, boolean repaired, boolean write) {
+        return facade(level,BlockPos.ZERO,repaired,write);
+    }
+
+    /** {@code shift} is the island instance site translation (zero for the authored copy). */
+    static boolean facade(ServerLevel level, BlockPos shift, boolean repaired, boolean write) {
+        var FACADE = IslandFarmhouse.FACADE.offset(shift);
+        var DOOR = IslandFarmhouse.DOOR.offset(shift);
         var ruin = cells(level,"ruin");
         var finished = cells(level,"repaired");
         if (ruin.isEmpty() || !ruin.keySet().equals(finished.keySet()) || !level.getBlockState(DOOR).is(Blocks.WAXED_OXIDIZED_COPPER_DOOR))
@@ -77,7 +93,18 @@ public final class IslandFarmhouse {
         return true;
     }
 
-    private static boolean prepareRoom(ServerLevel level, boolean write) {
+    /** The authored room keeps its global ledger; every instance copy has its own, keyed by its farm. */
+    private static ResourceLocation roomData(ServerLevel level, BlockPos shift) {
+        if (level.dimension()!=IslandInstanceSlots.DIMENSION) return ROOM_DATA;
+        return IslandParrotWorks.HOUSE.farmAt(level,ROOM.offset(shift))
+                .map(farm -> ResourceLocation.fromNamespaceAndPath("stardewcraft","island_farmhouse_room/"+farm.getInstanceId()))
+                .orElse(null);
+    }
+
+    private static boolean prepareRoom(ServerLevel level, BlockPos shift, boolean write) {
+        var ROOM = IslandFarmhouse.ROOM.offset(shift);
+        var ROOM_DATA = roomData(level,shift);
+        if (ROOM_DATA==null) return false;
         var store = level.getServer().getCommandStorage();
         var status=store.get(ROOM_DATA);
         int revision=status.getInt("revision");
@@ -90,7 +117,7 @@ public final class IslandFarmhouse {
         var sand=ModBlocks.SAND.get().defaultBlockState();
         var scope=new HashSet<>(room.keySet());
         scope.addAll(legacy.keySet());
-        var retained = revision == 7 ? furnishedEdits(level, legacy, room) : java.util.Set.<BlockPos>of();
+        var retained = revision == 7 ? furnishedEdits(level, ROOM, legacy, room) : java.util.Set.<BlockPos>of();
         var changes=new java.util.HashMap<BlockPos,BlockState>();
         var floorPatterns=new java.util.HashMap<BlockPos,BlockState>();
         for (var offset : scope) {
@@ -139,7 +166,7 @@ public final class IslandFarmhouse {
 
     // A bed or stove moves as a unit. If the player moved it or decorated its destination,
     // preserve the adjoining old/new footprint rather than duplicating it or leaving half behind.
-    private static java.util.Set<BlockPos> furnishedEdits(ServerLevel level, Map<BlockPos,BlockState> before,
+    private static java.util.Set<BlockPos> furnishedEdits(ServerLevel level, BlockPos ROOM, Map<BlockPos,BlockState> before,
                                                           Map<BlockPos,BlockState> after) {
         var remaining = new HashSet<BlockPos>();
         after.forEach((p,state) -> { if (state != before.get(p)) remaining.add(p); });
@@ -167,32 +194,35 @@ public final class IslandFarmhouse {
                 && pos.getY()<ROOM.getY()+7 && pos.getZ()>=ROOM.getZ() && pos.getZ()<ROOM.getZ()+18;
     }
 
+    /** {@code level} is the level holding {@code bed}: the valley, or the island instance dimension. */
     public static boolean maySleep(ServerPlayer player, ServerLevel level, BlockPos bed) {
-        return level.dimension()==ModDimensions.STARDEW_VALLEY && indoors(bed)
-                && IslandParrotWorks.HOUSE.completed(level) && IslandParrotWorks.HOUSE.farm(level)
+        return island(level) && indoors(local(level,bed))
+                && IslandParrotWorks.HOUSE.farmAt(level,bed).filter(IslandParrotWorks.HOUSE::completed)
                 .filter(f -> IslandContext.canModify(player,f.getInstanceId())).isPresent();
     }
 
     public static Optional<Vec3> wakeBesideBed(ServerPlayer player,ServerLevel level,BlockPos bed) {
         if (!maySleep(player,level,bed) || !com.stardew.craft.block.decor.BedDecorBlock.isPlayerBed(level.getBlockState(bed))) return Optional.empty();
+        var shift = IslandInstanceSlots.translation(level,bed);
         for (var pos:BlockPos.withinManhattan(bed,5,1,5)) {
-            if (!indoors(pos)) continue;
+            if (!indoors(pos.subtract(shift))) continue;
             var safe=LeoTreehouseDoor.landing(level,pos,player);
             if (safe.isPresent()) return safe;
         }
         return Optional.empty();
     }
 
-    private static void adjustRoomLight(ServerLevel level) {
+    private static void adjustRoomLight(ServerLevel level, BlockPos shift) {
         int minute = com.stardew.craft.time.StardewTimeManager.get().getCurrentTime();
-        int daytime = com.stardew.craft.block.decor.DaylightWindow.rainy(level, DOOR) ? 13 : 15;
+        int daytime = com.stardew.craft.block.decor.DaylightWindow.rainy(level, DOOR.offset(shift)) ? 13 : 15;
         float daylight = net.minecraft.util.Mth.clamp((20 * 60 - minute) / 120f, 0f, 1f);
-        updateFill(level, ROOM_LIGHTS, 12 + Math.round((daytime - 12) * daylight));
-        updateFill(level, DAYLIGHT_BAYS, Math.round((daytime == 15 ? 15 : 8) * daylight));
+        updateFill(level, shift, ROOM_LIGHTS, 12 + Math.round((daytime - 12) * daylight));
+        updateFill(level, shift, DAYLIGHT_BAYS, Math.round((daytime == 15 ? 15 : 8) * daylight));
     }
 
-    private static void updateFill(ServerLevel level, BlockPos[] lights, int brightness) {
-        for (BlockPos pos : lights) {
+    private static void updateFill(ServerLevel level, BlockPos shift, BlockPos[] lights, int brightness) {
+        for (BlockPos authored : lights) {
+            var pos = authored.offset(shift);
             if (!level.hasChunkAt(pos)) continue;
             var state = level.getBlockState(pos);
             if (!state.is(Blocks.LIGHT)) continue;
@@ -204,20 +234,45 @@ public final class IslandFarmhouse {
     }
 
     static boolean repair(ServerLevel level, boolean write) {
-        return facade(level,true,false) && prepareRoom(level,write) && facade(level,true,write);
+        return repair(level,BlockPos.ZERO,write);
+    }
+
+    static boolean repair(ServerLevel level, BlockPos shift, boolean write) {
+        return facade(level,shift,true,false) && prepareRoom(level,shift,write) && facade(level,shift,true,write);
     }
 
     @SubscribeEvent public static void tick(LevelTickEvent.Post event) {
+        if (event.getLevel() instanceof ServerLevel sites && sites.dimension()==IslandInstanceSlots.DIMENSION) {
+            // One update per island copy with a player near its west-side farm.
+            var seen = new HashSet<BlockPos>();
+            for (var player : sites.players()) {
+                var shift = IslandInstanceSlots.translation(sites,player.blockPosition());
+                var perch = IslandParrotWorks.HOUSE.perch.offset(shift);
+                if (perch.closerToCenterThan(player.position(),96) && seen.add(shift)
+                        && sites.isPositionEntityTicking(perch)) {
+                    // The authored copy's turtle work is visited by WestTurtlePassage; instance copies are visited here.
+                    IslandParrotWorks.WEST.visit(sites,shift);
+                    tick(sites,shift);
+                }
+            }
+            return;
+        }
         if (!(event.getLevel() instanceof ServerLevel level) || level.dimension()!=ModDimensions.STARDEW_VALLEY
                 || !level.isPositionEntityTicking(IslandParrotWorks.HOUSE.perch)) return;
-        IslandParrotWorks.HOUSE.visit(level);
-        IslandParrotWorks.MAILBOX.visit(level);
-        IslandParrotWorks.OBELISK.visit(level);
-        if (level.getGameTime() % 20 == 0) IslandShippingBin.refresh(level);
-        if (level.getGameTime()%40==0 && level.getServer().getCommandStorage().get(ROOM_DATA).getInt("revision") >= ROOM_REVISION)
-            adjustRoomLight(level);
-        if (level.getGameTime()%40==0 && level.getServer().getCommandStorage().get(ROOM_DATA).getInt("revision")<ROOM_REVISION
-                && level.players().stream().anyMatch(p -> indoors(p.blockPosition()))) doorwayReady(level);
+        tick(level,BlockPos.ZERO);
+    }
+
+    private static void tick(ServerLevel level, BlockPos shift) {
+        IslandParrotWorks.HOUSE.visit(level,shift);
+        IslandParrotWorks.MAILBOX.visit(level,shift);
+        IslandParrotWorks.OBELISK.visit(level,shift);
+        if (level.getGameTime() % 20 == 0) IslandShippingBin.refresh(level,shift);
+        if (level.getGameTime()%40!=0) return;
+        var ledger = roomData(level,shift);
+        if (ledger==null) return;
+        if (level.getServer().getCommandStorage().get(ledger).getInt("revision") >= ROOM_REVISION)
+            adjustRoomLight(level,shift);
+        else if (level.players().stream().anyMatch(p -> indoors(p.blockPosition().subtract(shift)))) doorwayReady(level,shift);
     }
 
     public static boolean restored(ServerLevel level) {
@@ -225,7 +280,12 @@ public final class IslandFarmhouse {
     }
 
     public static boolean doorwayReady(ServerLevel level) {
-        return IslandParrotWorks.HOUSE.completed(level) && prepareRoom(level,true);
+        return doorwayReady(level,BlockPos.ZERO);
+    }
+
+    /** For an island instance pass the site translation of the visited copy. */
+    public static boolean doorwayReady(ServerLevel level, BlockPos shift) {
+        return IslandParrotWorks.HOUSE.completedAt(level,IslandParrotWorks.HOUSE.perch.offset(shift)) && prepareRoom(level,shift,true);
     }
 
     public static boolean roomBounds(BlockPos pos) {
@@ -255,18 +315,24 @@ public final class IslandFarmhouse {
                 || state.is(ModBlocks.PALM_PLANKS.get());
     }
 
+    /** {@code pos} is a position in the player's level; instance positions are mapped back to the authored room. */
     public static boolean mayFurnish(ServerPlayer player, BlockPos pos) {
         var level=player.serverLevel();
-        var original=cells(level,"interior").get(pos.subtract(ROOM));
+        var at=local(level,pos);
+        var original=cells(level,"interior").get(at.subtract(ROOM));
         boolean plantStand=original!=null && original.is(ModBlocks.PALM_PLANKS.get())
-                && cells(level,"interior").getOrDefault(pos.above().subtract(ROOM),Blocks.AIR.defaultBlockState()).is(ModBlocks.POTTED_PLANT_2.get());
-        return original!=null && (plantStand || !structural(original)) && IslandParrotWorks.HOUSE.completed(level)
-                && IslandParrotWorks.HOUSE.farm(level).filter(f -> IslandContext.canModify(player,f.getInstanceId())).isPresent();
+                && cells(level,"interior").getOrDefault(at.above().subtract(ROOM),Blocks.AIR.defaultBlockState()).is(ModBlocks.POTTED_PLANT_2.get());
+        return original!=null && (plantStand || !structural(original)) && island(level)
+                && IslandParrotWorks.HOUSE.farmAt(level,pos).filter(IslandParrotWorks.HOUSE::completed)
+                .filter(f -> IslandContext.canModify(player,f.getInstanceId())).isPresent();
     }
 
     @SubscribeEvent public static void explosion(net.neoforged.neoforge.event.level.ExplosionEvent.Detonate event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension()!=ModDimensions.STARDEW_VALLEY) return;
-        event.getAffectedBlocks().removeIf(pos -> exteriorShell(pos) || roomBounds(pos)
-                && structural(cells(level,"interior").getOrDefault(pos.subtract(ROOM),Blocks.AIR.defaultBlockState())));
+        if (!(event.getLevel() instanceof ServerLevel level) || !island(level)) return;
+        event.getAffectedBlocks().removeIf(real -> {
+            var pos = local(level,real);
+            return exteriorShell(pos) || roomBounds(pos)
+                    && structural(cells(level,"interior").getOrDefault(pos.subtract(ROOM),Blocks.AIR.defaultBlockState()));
+        });
     }
 }

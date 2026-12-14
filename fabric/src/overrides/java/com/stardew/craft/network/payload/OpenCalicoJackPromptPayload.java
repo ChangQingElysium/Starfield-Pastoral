@@ -1,4 +1,4 @@
-// Upstream-SHA256: 3c5620e42f0846267704272de3456e17f06bcc145f6ea4de991207393a239995
+// Upstream-SHA256: e8cb7eeebbc865f44059951e2d0fd30b4c14ba35a278f3c55625b5883c833c3c
 package com.stardew.craft.network.payload;
 
 import com.stardew.craft.StardewCraft;
@@ -49,11 +49,10 @@ public record OpenCalicoJackPromptPayload(boolean highStakes) implements CustomP
                                                     net.minecraft.network.chat.Component.translatable(prefix + "leave"),
                                                     net.minecraft.network.chat.Component.translatable(prefix + "rules")),
                                     choice -> {
-                                        if (choice == 0) {
-                                            PacketDistributor.sendToServer(new CasinoGameActionPayload(
-                                                    highStakes ? 1L : 0L,
-                                                    CasinoGameActionPayload.CALICO_START));
-                                        } else if (!highStakes && choice == 2) {
+                                        PacketDistributor.sendToServer(new CasinoGameActionPayload(
+                                                highStakes ? 1L : 0L, choice == 0
+                                                        ? CasinoGameActionPayload.CALICO_START : CasinoGameActionPayload.CLOSE));
+                                        if (!highStakes && choice == 2) {
                                             minecraft.setScreen(
                                                     new com.stardew.craft.client.gui.common.StardewObjectDialogueScreen(
                                                             java.util.List.of(

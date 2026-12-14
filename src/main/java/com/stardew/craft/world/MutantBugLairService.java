@@ -184,7 +184,11 @@ public final class MutantBugLairService {
     }
 
     private static void ensureRewardChest(ServerLevel level) {
-        level.getChunkAt(REWARD_CHEST_POS);
+        // Repair the chest only while its chunk is loaded: loading it from disk every two seconds
+        // for a chest nobody can see cost more than the rest of the idle mod together.
+        if (!level.hasChunkAt(REWARD_CHEST_POS)) {
+            return;
+        }
         BlockState state = level.getBlockState(REWARD_CHEST_POS);
         if (!state.is(ModBlocks.WOODEN_CHEST.get())) {
             state = ModBlocks.WOODEN_CHEST.get().defaultBlockState()
@@ -203,7 +207,7 @@ public final class MutantBugLairService {
     }
 
     private static void openRewardChest(ServerPlayer player) {
-        RewardContainer container = new RewardContainer(hasClaimedReward(player));
+        RewardContainer container = new RewardContainer(PowerSpecialItemService.hasDarkTalisman(player));
         player.openMenu(new MenuProvider() {
             @Override
             public Component getDisplayName() {
@@ -215,12 +219,6 @@ public final class MutantBugLairService {
                 return new WoodenChestMenu(containerId, inventory, container, null, CHEST_GRAY_COLOR, true);
             }
         });
-    }
-
-    private static boolean hasClaimedReward(ServerPlayer player) {
-        var data = PlayerDataManager.getPlayerData(player);
-        return data.hasMailFlag(PowerSpecialItemService.DARK_TALISMAN_FLAG)
-                || data.hasSpecialItem(PowerSpecialItemService.DARK_TALISMAN_ID);
     }
 
     private static void fillWeedsToTarget(ServerLevel level) {

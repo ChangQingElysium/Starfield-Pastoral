@@ -43,7 +43,7 @@ final class GalaxyJudgementExecutionState
                     "Galaxy Judgement requires at least one starfall"
             );
         }
-        this.nextStrikeTick = nextStrikeTick(nowTick);
+        this.nextStrikeTick = nowTick + GalaxyJudgementSkillHandler.STARFALL_FIRST_STRIKE_TICKS;
         this.remainingStrikes = strikes;
         this.extraHits = Math.min(
                 GalaxyJudgementSkillHandler.MAX_STARFALL_EXTRA_HITS,

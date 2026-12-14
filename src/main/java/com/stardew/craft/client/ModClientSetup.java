@@ -37,7 +37,6 @@ import com.stardew.craft.client.render.AutoPetterBlockEntityRenderer;
 import com.stardew.craft.client.render.HeaterBlockEntityRenderer;
 import com.stardew.craft.client.render.LargeFireplaceBlockEntityRenderer;
 import com.stardew.craft.client.render.LuauFestivalDecorBlockEntityRenderer;
-import com.stardew.craft.client.render.PillarGeoBlockEntityRenderer;
 import com.stardew.craft.client.render.BushBlockEntityRenderer;
 import com.stardew.craft.client.render.RecyclingMachineBlockEntityRenderer;
 import com.stardew.craft.client.render.ShippingBinBlockEntityRenderer;
@@ -133,7 +132,14 @@ public final class ModClientSetup {
 		event.registerEntityRenderer(ModEntities.CARPET.get(), com.stardew.craft.client.renderer.entity.CarpetEntityRenderer::new);
 		event.registerEntityRenderer(ModEntities.CUSHION.get(), com.stardew.craft.client.renderer.entity.CushionEntityRenderer::new);
 		event.registerEntityRenderer(ModEntities.CINEMA_BIRD.get(), com.stardew.craft.client.renderer.entity.CinemaBirdRenderer::new);
+		event.registerEntityRenderer(ModEntities.WOODLAND_SQUIRREL.get(), com.stardew.craft.client.renderer.entity.SquirrelRenderer::new);
 		event.registerEntityRenderer(ModEntities.WILD_RABBIT.get(), com.stardew.craft.client.renderer.entity.WildRabbitRenderer::new);
+		event.registerEntityRenderer(ModEntities.OPOSSUM.get(), com.stardew.craft.client.renderer.entity.OpossumRenderer::new);
+		event.registerEntityRenderer(ModEntities.FRUIT_BAT_ROOST.get(), com.stardew.craft.client.renderer.entity.FruitBatRoostRenderer::new);
+	event.registerEntityRenderer(ModEntities.SHORE_CRAB.get(), com.stardew.craft.client.renderer.entity.ShoreCrabRenderer::new);
+		event.registerEntityRenderer(ModEntities.WILD_FROG.get(), com.stardew.craft.client.renderer.entity.WildFrogRenderer::new);
+		event.registerEntityRenderer(ModEntities.AMBIENT_FIREFLY.get(), com.stardew.craft.client.renderer.entity.AmbientFireflyRenderer::new);
+		event.registerEntityRenderer(ModEntities.FIELD_BUTTERFLY.get(), com.stardew.craft.client.renderer.entity.FieldButterflyRenderer::new);
 		event.registerEntityRenderer(ModEntities.COASTAL_GULL.get(), com.stardew.craft.client.renderer.entity.CoastalGullRenderer::new);
 		event.registerEntityRenderer(ModEntities.NIGHT_OWL.get(), com.stardew.craft.client.renderer.entity.NightOwlRenderer::new);
 		event.registerEntityRenderer(ModEntities.WOODPECKER.get(), com.stardew.craft.client.renderer.entity.WoodpeckerRenderer::new);
@@ -233,7 +239,6 @@ public final class ModClientSetup {
 		event.registerBlockEntityRenderer(ModBlockEntities.FAIR_STRENGTH_TESTER.get(), FairStrengthTesterBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.FRUIT_TREE.get(), FruitTreeBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.BOOKSHELF_GEO.get(), BookshelfGeoBlockEntityRenderer::new);
-		event.registerBlockEntityRenderer(ModBlockEntities.PILLAR_GEO.get(), PillarGeoBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.BUSH.get(), BushBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.FISH_NET.get(), FishNetBlockEntityRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.FISH_POND_BUCKET.get(), FishPondBucketBlockEntityRenderer::new);
@@ -249,6 +254,7 @@ public final class ModClientSetup {
         event.registerBlockEntityRenderer(ModBlockEntities.JOJA_SIGN.get(), com.stardew.craft.client.render.JojaSignRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.VAULT_SAFE.get(), com.stardew.craft.client.render.VaultSafeRenderer::new);
         event.registerBlockEntityRenderer(ModBlockEntities.COMMUNITY_BOILER.get(), com.stardew.craft.client.render.CommunityBoilerRenderer::new);
+        event.registerBlockEntityRenderer(ModBlockEntities.SCARECROW.get(), context -> new com.stardew.craft.client.render.RarecrowHatRenderer());
         event.registerBlockEntityRenderer(ModBlockEntities.COMMUNITY_FISH_TANK.get(), com.stardew.craft.client.aquarium.CommunityFishTankRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.LARGE_FISH_TANK.get(), com.stardew.craft.client.aquarium.AquariumRenderer::new);
 		event.registerBlockEntityRenderer(ModBlockEntities.FISH_MARKET_CRATE.get(), com.stardew.craft.client.render.FishMarketCrateBlockEntityRenderer::new);
@@ -286,6 +292,7 @@ public final class ModClientSetup {
         event.register(ModMenuTypes.COMMUNITY_AQUARIUM.get(), com.stardew.craft.client.gui.AquariumScreen::new);
 
         event.register(ModMenuTypes.AQUATIC_SANCTUARY.get(), com.stardew.craft.client.gui.AquariumScreen::new);
+        event.register(ModMenuTypes.RACCOON_REQUEST.get(), com.stardew.craft.forest.RaccoonRequestScreen::new);
         event.register(ModMenuTypes.JUNGLE_FISH_TANK.get(), com.stardew.craft.client.gui.AquariumScreen::new);
         event.register(ModMenuTypes.SMALL_FISH_TANK.get(), com.stardew.craft.client.gui.AquariumScreen::new);
         event.register(ModMenuTypes.DELUXE_FISH_TANK.get(), com.stardew.craft.client.gui.AquariumScreen::new);
@@ -335,10 +342,13 @@ public final class ModClientSetup {
 	@SuppressWarnings({"unchecked", "rawtypes"})
 	private static void addCosmeticLayers(net.minecraft.client.renderer.entity.EntityRenderer<?> renderer, boolean slim) {
 		if (renderer instanceof net.minecraft.client.renderer.entity.player.PlayerRenderer playerRenderer) {
-			playerRenderer.addLayer(new StardewHatLayer(playerRenderer));
+			playerRenderer.addLayer(new StardewHatLayer<>(playerRenderer,
+					player -> ClientPlayerDataCache.getEquippedHat(player.getUUID())));
 			playerRenderer.addLayer(new TrimmedShortsLayer(playerRenderer));
-			playerRenderer.addLayer(new com.stardew.craft.client.render.SewnPantsLayer(playerRenderer));
-			playerRenderer.addLayer(new com.stardew.craft.client.render.SewnShirtLayer(playerRenderer, slim));
+			playerRenderer.addLayer(new com.stardew.craft.client.render.SewnPantsLayer<>(playerRenderer,
+					player -> ClientPlayerDataCache.getEquippedPantsStack(player.getUUID())));
+			playerRenderer.addLayer(new com.stardew.craft.client.render.SewnShirtLayer<>(playerRenderer, slim,
+					player -> ClientPlayerDataCache.getEquippedShirtStack(player.getUUID())));
 		}
 	}
 }

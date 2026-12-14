@@ -1,7 +1,7 @@
 {
   "ambientocclusion": false,
   "textures": {
-    "particle": "stardewcraft:block/plaza_display/spring/plaza_wood_particle"
+    "particle": "stardewcraft:block/plaza_display/spring/plaza_spring_wood_particle"
   },
   "elements": []
 }

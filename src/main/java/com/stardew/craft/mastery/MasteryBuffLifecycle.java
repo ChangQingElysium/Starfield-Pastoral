@@ -19,14 +19,16 @@ public final class MasteryBuffLifecycle {
     private MasteryBuffLifecycle() {}
 
     /** 7 个 Statue of Blessings buff + 5 个 Dwarf Statue buff —— 都在每日清晨清零。 */
-    private static final List<Holder<MobEffect>> DAILY_MASTERY_BUFFS = List.of(
+    private static final List<Holder<MobEffect>> BLESSINGS = List.of(
         ModMobEffects.STATUE_OF_BLESSINGS_0,
         ModMobEffects.STATUE_OF_BLESSINGS_1,
         ModMobEffects.STATUE_OF_BLESSINGS_2,
         ModMobEffects.STATUE_OF_BLESSINGS_3,
         ModMobEffects.STATUE_OF_BLESSINGS_4,
         ModMobEffects.STATUE_OF_BLESSINGS_5,
-        ModMobEffects.STATUE_OF_BLESSINGS_6,
+        ModMobEffects.STATUE_OF_BLESSINGS_6
+    );
+    public static final List<Holder<MobEffect>> DWARF_BUFFS = List.of(
         ModMobEffects.DWARF_STATUE_0,
         ModMobEffects.DWARF_STATUE_1,
         ModMobEffects.DWARF_STATUE_2,
@@ -34,11 +36,34 @@ public final class MasteryBuffLifecycle {
         ModMobEffects.DWARF_STATUE_4
     );
 
+    /** Covers a farmer who missed the Stardew sleep settlement, including one who was offline. */
+    public static void catchUpBlessingDay(ServerPlayer player, int today) {
+        var data = PlayerDataManager.getPlayerData(player);
+        if (data.getDwarfStatueDay() < 0 && hasDwarfBuff(player)) {
+            data.setDwarfStatueDay(today); // Migrate an active buff in a save without a claim date.
+        } else if (data.getDwarfStatueDay() >= 0 && data.getDwarfStatueDay() < today) {
+            DWARF_BUFFS.forEach(player::removeEffect);
+            data.setDwarfStatueDay(-1);
+        }
+        if (data.isBlessedByStatueToday()) {
+            if (data.getStatueBlessingDay() < 0) data.setBlessedByStatueToday(true);
+            else if (data.getStatueBlessingDay() < today) clearBlessings(player);
+        }
+    }
+
+    public static boolean hasDwarfBuff(ServerPlayer player) {
+        return DWARF_BUFFS.stream().anyMatch(player::hasEffect);
+    }
+
     public static void clearAllDailyMasteryBuffs(ServerPlayer player) {
         if (player == null) return;
-        for (Holder<MobEffect> b : DAILY_MASTERY_BUFFS) {
-            player.removeEffect(b);
-        }
+        DWARF_BUFFS.forEach(player::removeEffect);
+        PlayerDataManager.getPlayerData(player).setDwarfStatueDay(-1);
+        clearBlessings(player);
+    }
+
+    private static void clearBlessings(ServerPlayer player) {
+        BLESSINGS.forEach(player::removeEffect);
         PrismaticButterflyService.clearFor(player);
         PlayerStardewData data = PlayerDataManager.getPlayerData(player);
         if (data != null) {
@@ -75,9 +100,9 @@ public final class MasteryBuffLifecycle {
     /** 是否任意 statue_of_blessings_* / dwarf_statue_* 在身上（用于消息提示等）。 */
     public static boolean hasAnyMasteryBuff(ServerPlayer player) {
         if (player == null) return false;
-        for (Holder<MobEffect> b : DAILY_MASTERY_BUFFS) {
+        for (Holder<MobEffect> b : BLESSINGS) {
             if (player.hasEffect(b)) return true;
         }
-        return false;
+        return hasDwarfBuff(player);
     }
 }

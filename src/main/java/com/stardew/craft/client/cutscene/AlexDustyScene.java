@@ -8,6 +8,7 @@ import com.stardew.craft.client.pet.PetNativeAssets;
 import com.stardew.craft.client.pet.PetPose;
 import com.stardew.craft.cutscene.runtime.EventActorEntity;
 import com.stardew.craft.cutscene.runtime.EventPlayer;
+import com.stardew.craft.event.TownKennel;
 import com.google.gson.Gson;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
@@ -82,35 +83,38 @@ public final class AlexDustyScene {
     @SubscribeEvent public static void kennel(RenderLevelStageEvent event) {
         if (event.getStage() != RenderLevelStageEvent.Stage.AFTER_ENTITIES) return;
         var story = EventPlayer.get();
+        var mc = Minecraft.getInstance();
+        if (mc.level == null || asset == null) return;
         boolean window = AlexDinnerScene.dogAtWindow();
-        if (!story.isRunning() || (!window && !EVENT.equals(story.currentEvent().id()))
-                || !(story.getActor("alex") instanceof EventActorEntity alex)) {
+        boolean scene = story.isRunning() && (window || EVENT.equals(story.currentEvent().id()));
+        Vec3 origin = window ? new Vec3(22.02, 36.99, -4.53) : DOOR;
+        if (!scene && (event.getCamera().getPosition().distanceToSqr(origin) > 96 * 96
+                || !TownKennel.isPresent(mc.level))) {
             dog = null;
             return;
         }
-        if (asset == null) return;
+        var alex = scene && story.getActor("alex") instanceof EventActorEntity actor ? actor : null;
+        if (scene && alex == null) return;
         if (dog == null || dog.asset != asset) {
             dog = new PetPose(asset);
             lastDrop = -1;
         }
         float partial = event.getPartialTick().getGameTimeDeltaPartialTick(false);
-        double age = alex.level().getGameTime() + partial - alex.getCustomAnimationStartTick();
-        boolean excited = "dusty_offer".equals(alex.getCustomAnimationName());
-        double time = (story.presentationTick() + partial) / 20.;
+        double age = alex == null ? 0 : mc.level.getGameTime() + partial - alex.getCustomAnimationStartTick();
+        boolean excited = alex != null && "dusty_offer".equals(alex.getCustomAnimationName());
+        double time = ((scene ? story.presentationTick() : mc.level.getGameTime()) + partial) / 20.;
         // Six waiting frames at 500 ms each, then four panting frames at 80 ms each.
         String clip = excited || window ? "steak_pant" : "kennel_wait";
-        dog.sample(clip, excited ? age / 20 : time, excited ? 1 : 0, time);
+        dog.sample(clip, excited ? age / 20 : time, excited ? 1 : 0, (mc.level.getGameTime() + partial) / 20.);
         var stack = event.getPoseStack();
-        Vec3 origin = window ? new Vec3(22.02, 36.99, -4.53) : DOOR;
         var camera = origin.subtract(event.getCamera().getPosition());
         stack.pushPose();
         stack.translate(camera.x, camera.y, camera.z);
         stack.mulPose(Axis.YP.rotationDegrees(window ? 173 : DOG_ROTATION));
         stack.scale(1 / 16f, 1 / 16f, 1 / 16f);
-        var mc = Minecraft.getInstance();
         var layer = RenderType.entityCutout(COAT);
         var buffers = mc.renderBuffers().bufferSource();
-        dog.render(stack, buffers.getBuffer(layer), LevelRenderer.getLightColor(alex.level(), BlockPos.containing(window ? origin.add(0, 0, 1.8) : origin)));
+        dog.render(stack, buffers.getBuffer(layer), LevelRenderer.getLightColor(mc.level, BlockPos.containing(window ? origin.add(0, 0, 1.8) : origin)));
         stack.popPose();
         buffers.endBatch(layer);
 

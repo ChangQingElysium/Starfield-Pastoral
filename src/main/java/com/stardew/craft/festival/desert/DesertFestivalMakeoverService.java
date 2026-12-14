@@ -1,5 +1,6 @@
 package com.stardew.craft.festival.desert;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.cutscene.server.ServerCutsceneTracker;
 import com.stardew.craft.desert.DesertConstants;
 import com.stardew.craft.core.ModDimensions;
@@ -21,7 +22,7 @@ public final class DesertFestivalMakeoverService {
     private static final String SANDY_EVENT = "desert_makeover_sandy";
     private static final BlockPos AREA_MIN = DesertFestivalMap.tile(26, 50);
     private static final BlockPos AREA_MAX = DesertFestivalMap.tile(26, 51).above(2);
-    private static final Set<UUID> PLAYERS_INSIDE = new HashSet<>();
+    private static final Set<UUID> PLAYERS_INSIDE = ServerScopedState.track("DesertFestivalMakeoverService.PLAYERS_INSIDE", new HashSet<>());
 
     private static final net.minecraft.world.phys.Vec3 DOORSTEP =
             net.minecraft.world.phys.Vec3.atBottomCenterOf(DesertFestivalMap.tile(26, 51).south());

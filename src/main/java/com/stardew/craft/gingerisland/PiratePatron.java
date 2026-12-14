@@ -26,12 +26,16 @@ public final class PiratePatron extends PirateGuest {
     }
 
     static void update(ServerLevel level, boolean party) {
-        placeGuest(level, party, GREEN, ModEntities.PIRATE_GREEN.get());
-        placeGuest(level, party, RED, ModEntities.PIRATE_RED.get());
-        placeGuest(level, party, WELL_DRESSED, ModEntities.PIRATE_WELL_DRESSED.get());
-        placeGuest(level, party, BLACKGULL, ModEntities.PIRATE_BLACKGULL.get());
-        placeGuest(level, party, GRIM, ModEntities.PIRATE_GRIM.get());
-        placeGuest(level, party, STUPOR, ModEntities.PIRATE_STUPOR.get());
+        update(level, BlockPos.ZERO, party);
+    }
+
+    static void update(ServerLevel level, BlockPos offset, boolean party) {
+        placeGuest(level, party, GREEN.offset(offset), ModEntities.PIRATE_GREEN.get());
+        placeGuest(level, party, RED.offset(offset), ModEntities.PIRATE_RED.get());
+        placeGuest(level, party, WELL_DRESSED.offset(offset), ModEntities.PIRATE_WELL_DRESSED.get());
+        placeGuest(level, party, BLACKGULL.offset(offset), ModEntities.PIRATE_BLACKGULL.get());
+        placeGuest(level, party, GRIM.offset(offset), ModEntities.PIRATE_GRIM.get());
+        placeGuest(level, party, STUPOR.offset(offset), ModEntities.PIRATE_STUPOR.get());
     }
 
     private static void placeGuest(ServerLevel level, boolean party, BlockPos feet, EntityType<PiratePatron> type) {
@@ -41,6 +45,6 @@ public final class PiratePatron extends PirateGuest {
     }
 
     @Override protected void talk(ServerPlayer player) {
-        if (PirateCoveParty.isPirateNight(player.serverLevel())) ObjectDialogueService.show(player, dialogue);
+        if (PirateCoveParty.isPirateNight(player.serverLevel(), blockPosition())) ObjectDialogueService.show(player, dialogue);
     }
 }

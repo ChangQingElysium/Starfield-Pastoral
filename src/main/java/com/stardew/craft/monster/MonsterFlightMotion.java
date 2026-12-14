@@ -49,6 +49,32 @@ public class MonsterFlightMotion {
         velocity = velocity.add(change.normalize().scale(Math.min(acceleration, change.length())));
         if (velocity.length() > speedLimit) velocity = velocity.normalize().scale(speedLimit);
     }
+    private double boostRadius = 1, boostFactor = 1.05, boostCap;
+    /** Source near-farmer burst: Bat ×1.05 inside 1 tile (3 with extraVelocity), Fly/Serpent ×1.1 up to 7. */
+    protected final void pursuit(double radius, double factor, double cap) {
+        boostRadius = radius; boostFactor = factor; boostCap = cap;
+    }
+    /** {@code direct}: the route returned the farmer itself, so chase the source way instead of braking at a node. */
+    public void steer(Vec3 offset, boolean chase, boolean turningAllowed, boolean direct) {
+        if (direct && chase && offset != null && offset.lengthSqr() > 1e-6) pursue(offset, turningAllowed);
+        else steer(offset, chase, turningAllowed);
+    }
+    /**
+     * Bat/Fly/Serpent chasing the farmer in a clear line: no braking at the farmer, a burst near it and a
+     * π/64 turn per step, so the flyer passes through and loops back instead of hovering on contact.
+     */
+    private void pursue(Vec3 offset, boolean turningAllowed) {
+        velocity = velocity.scale(1 - 1.0 / slipperiness);
+        if (!turningAllowed && hitMilliseconds > 0) return;
+        double distance = offset.length();
+        boolean near = distance < boostRadius;
+        double limit = near ? Math.max(speedLimit, boostCap) : speedLimit;
+        if (near) velocity = velocity.scale(boostFactor);
+        if (turningAllowed && hitMilliseconds == 0) heading = turnTowards(heading, offset.scale(1 / distance), Math.PI / 64);
+        double acceleration = Math.clamp(maxAcceleration - distance / 2, minAcceleration, maxAcceleration) / 6;
+        velocity = velocity.add(heading.scale(acceleration));
+        if (velocity.length() > limit) velocity = velocity.normalize().scale(limit);
+    }
     public void blocked(Vec3 normal) {
         double into = velocity.dot(normal);
         if (into < 0) velocity = velocity.subtract(normal.scale(into));

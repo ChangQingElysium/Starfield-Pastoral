@@ -1,11 +1,6 @@
 {
-  "parent": "stardewcraft:block/mastery/statue_of_dwarf_king",
-  "transform": {
-    "rotation": [
-      0,
-      180,
-      0
-    ],
-    "origin": "center"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/mastery/statue_of_dwarf_king"
   }
 }

@@ -1,6 +1,7 @@
-// Upstream-SHA256: 6f086fc1e6328e435b57b4f087fa51ac8f693c4692a16a67344a669782e2c977
+// Upstream-SHA256: 68caa6a1355023062c8474d0528548fe25ad0bf90a561481fefb00d181feacbb
 package com.stardew.craft.farm;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.platform.fabric.attachment.FarmSoilMigrationAttachments;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentTarget;
@@ -35,7 +36,7 @@ import java.util.function.UnaryOperator;
 @EventBusSubscriber(modid = StardewCraft.MODID)
 public final class LegacyFarmSoilMigration {
     private static final int CHUNKS_PER_TICK = 2;
-    private static final Map<ServerLevel, LinkedHashMap<Long, LevelChunk>> PENDING = new IdentityHashMap<>();
+    private static final Map<ServerLevel, LinkedHashMap<Long, LevelChunk>> PENDING = ServerScopedState.track("LegacyFarmSoilMigration.PENDING", new IdentityHashMap<>());
 
     private LegacyFarmSoilMigration() {}
 

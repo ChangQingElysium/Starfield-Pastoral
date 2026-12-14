@@ -34,16 +34,32 @@ public final class BuildingTransferExtras {
         return java.util.List.copyOf(blocked);
     }
 
-    public static void requireUpgradeClear(ServerLevel level, BuildingRecord record, BuildingBounds next) {
-        var bounds = BuildingTransfer.contentBounds(record);
+    static void upgradeConflicts(ServerLevel level, BuildingRecord record,
+                                 java.util.Map<BlockPos, BuildingTransfer.Cell> old,
+                                 java.util.Map<BlockPos, BuildingTransfer.Cell> next,
+                                 java.util.Set<BlockPos> conflicts) {
         var floors = SurfaceFloorData.get(level);
-        for (var pos : BlockPos.betweenClosed(record.claim().min(),record.claim().maxInclusive()))
-            if ((bounds.contains(pos) || next.contains(pos) || next.contains(pos.above())) && floors.at(pos) != null) throw new BuildingTransfer.Collision(pos.immutable());
-        for (var entity : level.getEntitiesOfClass(HangingEntity.class, BuildingPlacementService.aabb(bounds).minmax(BuildingPlacementService.aabb(next))))
-            throw new BuildingTransfer.Collision(entity.blockPosition());
+        var affected = new java.util.LinkedHashSet<>(old.keySet());
+        affected.addAll(next.keySet());
+        for (var pos : affected) {
+            if (floors.at(pos) != null) conflicts.add(pos);
+            if (next.containsKey(pos) && floors.at(pos.below()) != null) conflicts.add(pos.below());
+        }
+        for (var entity : level.getEntitiesOfClass(HangingEntity.class, BuildingPlacementService.aabb(record.claim()))) {
+            var box = entity.getBoundingBox().deflate(.001);
+            for (var pos : BlockPos.betweenClosed(BlockPos.containing(box.minX, box.minY, box.minZ),
+                    BlockPos.containing(box.maxX, box.maxY, box.maxZ))) {
+                if (next.containsKey(pos) || affected.contains(pos.relative(entity.getDirection().getOpposite()))) {
+                    conflicts.add(entity.blockPosition());
+                    break;
+                }
+            }
+        }
     }
+
     public static CompoundTag capture(ServerLevel level, BuildingRecord before, BuildingRecord after) {
         var tag = new CompoundTag(); var bounds = BuildingTransfer.contentBounds(before);
+        BuildingGround.plan(level, before, after, tag);
         boolean moving = before.family().equals(after.family()) && before.tier() == after.tier();
         var floors = new ListTag(); var decorations = new ListTag(); var animals = new ListTag(); var products = new ListTag();
         var rotation = PrefabDefinitions.rotation(after.facing()).getRotated(PrefabDefinitions.inverse(PrefabDefinitions.rotation(before.facing())));

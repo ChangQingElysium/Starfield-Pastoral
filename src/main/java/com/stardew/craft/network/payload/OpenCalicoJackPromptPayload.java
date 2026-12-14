@@ -46,11 +46,10 @@ public record OpenCalicoJackPromptPayload(boolean highStakes) implements CustomP
                                                 net.minecraft.network.chat.Component.translatable(prefix + "leave"),
                                                 net.minecraft.network.chat.Component.translatable(prefix + "rules")),
                                 choice -> {
-                                    if (choice == 0) {
-                                        PacketDistributor.sendToServer(new CasinoGameActionPayload(
-                                                highStakes ? 1L : 0L,
-                                                CasinoGameActionPayload.CALICO_START));
-                                    } else if (!highStakes && choice == 2) {
+                                    PacketDistributor.sendToServer(new CasinoGameActionPayload(
+                                            highStakes ? 1L : 0L, choice == 0
+                                                    ? CasinoGameActionPayload.CALICO_START : CasinoGameActionPayload.CLOSE));
+                                    if (!highStakes && choice == 2) {
                                         minecraft.setScreen(
                                                 new com.stardew.craft.client.gui.common.StardewObjectDialogueScreen(
                                                         java.util.List.of(

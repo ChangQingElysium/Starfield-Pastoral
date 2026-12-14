@@ -33,11 +33,23 @@ public final class EastJungleWeeds {
     private EastJungleWeeds() {}
 
     @SubscribeEvent public static void day(LevelTickEvent.Post event) {
-        if (!(event.getLevel() instanceof ServerLevel level) || level.dimension()!=ModDimensions.STARDEW_VALLEY
-                || level.getGameTime()%20!=0 || level.players().stream().noneMatch(p ->
-                AuthoredEastJungle.BUSH.closerToCenterThan(p.position(),64))
-                || !level.hasChunksAt(211,63,1846,237,63,1869)) return;
-        var farm=IslandWeather.host(level,AuthoredEastJungle.BUSH).orElse(null);
+        if (!(event.getLevel() instanceof ServerLevel level) || level.getGameTime()%20!=0) return;
+        if (level.dimension()==ModDimensions.STARDEW_VALLEY) day(level,BlockPos.ZERO);
+        else if (level.dimension()==IslandInstanceSlots.DIMENSION) {
+            var seen=new HashSet<BlockPos>();
+            for (var player:level.players()) {
+                var offset=IslandInstanceSlots.translation(level,player.blockPosition());
+                if (IslandInstanceSlots.get(level.getServer()).owner(player.blockPosition()).isPresent() && seen.add(offset)) day(level,offset);
+            }
+        }
+    }
+
+    private static void day(ServerLevel level, BlockPos offset) {
+        var bush=AuthoredEastJungle.BUSH.offset(offset);
+        if (level.players().stream().noneMatch(p -> bush.closerToCenterThan(p.position(),64))
+                || !level.hasChunksAt(211+offset.getX(),63+offset.getY(),1846+offset.getZ(),
+                        237+offset.getX(),63+offset.getY(),1869+offset.getZ())) return;
+        var farm=IslandWeather.host(level,bush).orElse(null);
         if (farm==null) return;
         var storage=level.getServer().getCommandStorage();
         var key=ResourceLocation.fromNamespaceAndPath("stardewcraft","east_weeds/"+farm);
@@ -48,8 +60,9 @@ public final class EastJungleWeeds {
             int x=level.random.nextInt(43), z=level.random.nextInt(60);
             if (z<24) z+=24;
             if (z-24>=ROWS.length || (ROWS[z-24] & (1L<<x))==0) continue;
-            var pos=new BlockPos(204+x,63,1822+z);
-            if (pos.equals(EastTentParcel.SITE)) continue;
+            var local=new BlockPos(204+x,63,1822+z);
+            if (local.equals(EastTentParcel.SITE)) continue;
+            var pos=local.offset(offset);
             var ground=level.getBlockState(pos.below());
             if (!ground.is(ModBlocks.GRASS_BLOCK.get()) && !ground.is(ModBlocks.DARK_GRASS_BLOCK.get())
                     || !level.isEmptyBlock(pos) || !level.isEmptyBlock(pos.above())

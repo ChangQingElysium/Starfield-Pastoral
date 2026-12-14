@@ -1,3 +1,6 @@
 {
-  "parent": "stardewcraft:block/utility/trash_bin_display"
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "stardewcraft:item/utility/town_trash_bin"
+  }
 }

@@ -1,6 +1,34 @@
 {
   "variants": {
-    "ready=false": { "model": "stardewcraft:block/mushroom_box_empty" },
-    "ready=true":  { "model": "stardewcraft:block/mushroom_box_full"  }
+    "facing=north,ready=false": {
+      "model": "stardewcraft:block/mushroom_box_empty"
+    },
+    "facing=north,ready=true": {
+      "model": "stardewcraft:block/mushroom_box_full"
+    },
+    "facing=east,ready=false": {
+      "model": "stardewcraft:block/mushroom_box_empty",
+      "y": 90
+    },
+    "facing=east,ready=true": {
+      "model": "stardewcraft:block/mushroom_box_full",
+      "y": 90
+    },
+    "facing=south,ready=false": {
+      "model": "stardewcraft:block/mushroom_box_empty",
+      "y": 180
+    },
+    "facing=south,ready=true": {
+      "model": "stardewcraft:block/mushroom_box_full",
+      "y": 180
+    },
+    "facing=west,ready=false": {
+      "model": "stardewcraft:block/mushroom_box_empty",
+      "y": 270
+    },
+    "facing=west,ready=true": {
+      "model": "stardewcraft:block/mushroom_box_full",
+      "y": 270
+    }
   }
 }

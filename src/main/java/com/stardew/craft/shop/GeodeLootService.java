@@ -1,5 +1,6 @@
 package com.stardew.craft.shop;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.inventory.FarmBackpack;
 
 import com.stardew.craft.farm.FarmInstanceRegistry;
@@ -29,7 +30,7 @@ public class GeodeLootService {
      * Stored here until the client sends GeodeClaimPayload after animation finishes.
      */
     private record PendingGeode(ItemStack stack, boolean firstCoconut, Optional<UUID> farm) {}
-    private static final Map<UUID, PendingGeode> pendingTreasure = new ConcurrentHashMap<>();
+    private static final Map<UUID, PendingGeode> pendingTreasure = ServerScopedState.track("GeodeLootService.pendingTreasure", new ConcurrentHashMap<>());
 
     public static void handleGeodeCrack(ServerPlayer player, int slot) {
         if (pendingTreasure.containsKey(player.getUUID())) return;
@@ -124,11 +125,6 @@ public class GeodeLootService {
     /**
      * SDV Utility.getTreasureFromGeode() parity.
      */
-    private static ItemStack getTreasureFromGeode(String geodeType, ServerPlayer player) {
-        // Geode Crusher: Utility.getTreasureFromGeode without a GeodesCracked increment.
-        return getTreasureFromGeode(geodeType, player, seededRandom(player, crackedCount(player)),
-                action -> {}, Map.of());
-    }
 
     private static ItemStack getTreasureFromGeode(String geodeType, ServerPlayer player, Random r,
             java.util.function.Consumer<com.stardew.craft.api.v1.action.StardewAction> effects,
@@ -167,8 +163,12 @@ public class GeodeLootService {
      * mystery boxes), the world and the player, so the result is reproducible across save and reload.
      */
     private static Random seededRandom(ServerPlayer player, long counter) {
-        long worldHalf = player == null ? 0L : player.serverLevel().getSeed() / 2L;
-        long playerHalf = player == null ? 0L : player.getUUID().getLeastSignificantBits() / 2L;
+        return player == null ? new Random(counter) : seededRandom(player.serverLevel().getSeed(), player.getUUID(), counter);
+    }
+
+    private static Random seededRandom(long worldSeed, UUID farmer, long counter) {
+        long worldHalf = worldSeed / 2L;
+        long playerHalf = farmer.getLeastSignificantBits() / 2L;
         long seed = counter * 0x9E3779B97F4A7C15L;
         seed = (seed ^ (seed >>> 31)) + worldHalf * 0xBF58476D1CE4E5B9L;
         seed = (seed ^ (seed >>> 29)) + playerHalf * 0x94D049BB133111EBL;
@@ -180,12 +180,44 @@ public class GeodeLootService {
         return id != null && GeodeDropData.snapshot().definitions().get(id).crusherAllowed();
     }
 
-    public static ItemStack getTreasureForGeodeCrusher(ItemStack stack, ServerPlayer player) {
+    /**
+     * Object.OutputGeodeCrusher: Utility.getTreasureFromGeode with the loading farmer's current counters. The machine
+     * then increments GeodesCracked (and MysteryBoxesOpened for boxes) as Data/Machines StatsToIncrementWhenLoaded,
+     * see {@link #recordGeodeCrushed}, so the next geode rolls from a new seed. A hopper has no farmer at hand: it
+     * counts for the owner of the farm the crusher stands on, and rolls freely where no farm owns the machine.
+     */
+    public static ItemStack getTreasureForGeodeCrusher(ItemStack stack, net.minecraft.server.level.ServerLevel level,
+                                                       @javax.annotation.Nullable UUID farmer, @javax.annotation.Nullable ServerPlayer player) {
         String geodeType = getGeodeType(stack);
         if (!isGeodeCrusherInput(stack) || geodeType == null) {
             return ItemStack.EMPTY;
         }
-        return getTreasureFromGeode(geodeType, player);
+        if (player == null) {
+            // Drop conditions read a farmer, as SDV reads Game1.player: the owner when online, else the host.
+            var players = level.getServer().getPlayerList();
+            player = farmer == null ? null : players.getPlayer(farmer);
+            if (player == null && !players.getPlayers().isEmpty()) player = players.getPlayers().getFirst();
+            if (player == null) return ItemStack.EMPTY;
+        }
+        Random random = farmer == null ? new Random(level.random.nextLong())
+                : seededRandom(level.getSeed(), farmer, crusherCounter(farmer, geodeType));
+        return getTreasureFromGeode(geodeType, player, random, action -> {}, Map.of());
+    }
+
+    public static void recordGeodeCrushed(@javax.annotation.Nullable UUID farmer, ItemStack geode) {
+        if (farmer == null) return;
+        var data = PlayerDataManager.get().getOrCreateData(farmer);
+        data.incrementStat(STAT_GEODES_CRACKED, 1);
+        if (isMysteryBox(getGeodeType(geode))) data.incrementStat(STAT_MYSTERY_BOXES_OPENED, 1);
+    }
+
+    private static long crusherCounter(UUID farmer, String geodeType) {
+        var data = PlayerDataManager.get().getOrCreateData(farmer);
+        return data.getStat(isMysteryBox(geodeType) ? STAT_MYSTERY_BOXES_OPENED : STAT_GEODES_CRACKED);
+    }
+
+    private static boolean isMysteryBox(String geodeType) {
+        return "stardewcraft:mystery_box".equals(geodeType) || "stardewcraft:golden_mystery_box".equals(geodeType);
     }
 
     /** The blacksmith menu and its inventory picker use the same inputs as server processing. */

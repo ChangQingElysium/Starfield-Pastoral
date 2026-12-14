@@ -22,6 +22,7 @@ final class TownInteriorRepairs {
     private TownInteriorRepairs() {}
 
     static void loaded(ServerLevel level, LevelChunk chunk) {
+        if (inside(chunk, TownKennel.BOWL)) TownKennel.upgrade(level, chunk);
         if (inside(chunk, SAM_WALL) && chunk.getBlockState(SAM_WALL).is(ModBlocks.DARK_GRASS_BLOCK.get())
                 && chunk.getBlockState(SAM_WALL.above()).is(Blocks.CALCITE)
                 && chunk.getBlockState(SAM_WALL.below()).is(Blocks.CALCITE)) {

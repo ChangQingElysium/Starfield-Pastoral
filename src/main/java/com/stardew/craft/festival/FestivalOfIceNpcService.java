@@ -8,7 +8,7 @@ import net.minecraft.world.phys.AABB;
 
 import java.util.LinkedHashMap;
 
-import static com.stardew.craft.festival.FestivalNpcActorRuntime.canonical;
+import static com.stardew.craft.npc.NpcIds.canonical;
 
 public final class FestivalOfIceNpcService {
     private static final String OVERLAY_ID = "Forest-IceFestival";
@@ -82,6 +82,14 @@ public final class FestivalOfIceNpcService {
             gathering = createRuntime(false);
             fishing = createRuntime(true);
         }
+    }
+
+    static {
+        // Same state a fresh server process starts with; memory only, the world is already gone.
+        com.stardew.craft.server.ServerScopedState.onStop("FestivalOfIceNpcService.actorRuntime", () -> {
+            gathering.clearRuntime();
+            fishing.clearRuntime();
+        });
     }
 
     private FestivalOfIceNpcService() {

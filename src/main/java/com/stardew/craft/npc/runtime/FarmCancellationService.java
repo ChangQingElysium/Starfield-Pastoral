@@ -1,5 +1,6 @@
 package com.stardew.craft.npc.runtime;
 
+import com.stardew.craft.server.ServerScopedState;
 import com.stardew.craft.core.ModDimensions;
 import com.stardew.craft.farm.FarmInstance;
 import com.stardew.craft.farm.FarmInstanceRegistry;
@@ -23,7 +24,7 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class FarmCancellationService {
-    private static final Map<UUID, PendingCancellation> PENDING = new ConcurrentHashMap<>();
+    private static final Map<UUID, PendingCancellation> PENDING = ServerScopedState.track("FarmCancellationService.PENDING", new ConcurrentHashMap<>());
 
     private FarmCancellationService() {
     }

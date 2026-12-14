@@ -7,6 +7,8 @@ import net.minecraft.world.entity.LivingEntity;
 public final class TemplarJudgementImpactClient {
     private TemplarJudgementImpactClient() {}
     public static void playImpact(int entityId, boolean settlement) {
+        TemplarBladeVisuals.judgementImpact(entityId, settlement);
+        if (true) return;
         var mc = Minecraft.getInstance();
         if (mc.level == null || !(mc.level.getEntity(entityId) instanceof LivingEntity target)) return;
         WeaponTargetImpactClient.show(-1, entityId, mc.level.getGameTime(), target.getBoundingBox().getCenter(),

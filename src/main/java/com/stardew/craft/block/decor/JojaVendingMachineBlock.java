@@ -17,7 +17,7 @@ import javax.annotation.Nonnull;
 import java.util.List;
 
 @SuppressWarnings("null")
-public class JojaVendingMachineBlock extends MapDecorStaticBlock {
+public class JojaVendingMachineBlock extends PaintedMapPropBlock {
 
     public JojaVendingMachineBlock(Properties properties) {
         super(properties, "stardewcraft:decor/common/joja_vending_machine");

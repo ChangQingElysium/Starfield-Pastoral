@@ -1,5 +1,6 @@
 package com.stardew.craft.cutscene.runtime;
 
+import com.stardew.craft.npc.NpcIds;
 import com.stardew.craft.festival.FairBoothVendor;
 import com.stardew.craft.festival.FairVisitor;
 import com.stardew.craft.festival.trout.DerbyAttendant;
@@ -7,7 +8,6 @@ import com.stardew.craft.model.AnimatedModel;
 import com.stardew.craft.model.ModelAnimation;
 import com.stardew.craft.npc.animation.SamActivity;
 
-import com.stardew.craft.StardewCraft;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.InteractionHand;
@@ -23,7 +23,6 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 
-import java.util.Locale;
 
 /**
  * Lightweight, temporary actor entity for cutscenes and photography commands.
@@ -96,6 +95,15 @@ public class EventActorEntity extends Mob implements AnimatedModel, StoryHop.Act
         return start < 0 ? -1 : (level().getGameTime() - start) + partialTick;
     }
 
+    private int busCushionHeight;
+
+    public void sitOnBus(boolean driver) {
+        busCushionHeight = driver ? 11 : 12;
+        setCinemaSeated(true);
+    }
+
+    public int busCushionHeight() { return busCushionHeight; }
+
     public boolean cinemaSeated() { return entityData.get(CINEMA_SEATED); }
     public float cinemaSeatProgress(float partialTick) {
         float time = Math.clamp((level().getGameTime() - entityData.get(CINEMA_SEAT_START) + partialTick) / CINEMA_SEAT_TICKS, 0, 1);
@@ -142,11 +150,7 @@ public class EventActorEntity extends Mob implements AnimatedModel, StoryHop.Act
     }
 
     public static String normalizeNpcId(String id) {
-        String normalized = id == null ? "" : id.trim().toLowerCase(Locale.ROOT);
-        String ownNamespace = StardewCraft.MODID + ":";
-        if (normalized.startsWith(ownNamespace)) {
-            normalized = normalized.substring(ownNamespace.length());
-        }
+        String normalized = NpcIds.withoutModNamespace(id);
         return normalized.matches("[a-z0-9_./-]+") ? normalized : "";
     }
 

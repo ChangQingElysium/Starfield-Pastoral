@@ -175,8 +175,21 @@ public final class NativeNpcPose {
     public float[][][] clothVertices() { return cloth==null?null:cloth.update(matrices()); }
     /** Final production surface, shared by rendering and animation preview/checks. */
     public float[][][] surfaceVertices(Matrix4f[] transforms) {
-        return skin.update(transforms, cloth==null?null:cloth.update(transforms));
+        if (cloth == null) return skin.update(transforms, null);
+        if (!clothDetail) {
+            if (!skin.hasSkinned()) return null;
+            skin.attach(null);
+            return skin.skinOnly(transforms);
+        }
+        if (!skin.hasSkinned()) return cloth.update(transforms, null);
+        // The garment's hip/arm contact needs exactly these skinned surfaces; skin once and share them.
+        var garment = cloth.update(transforms, skin.skinOnly(transforms));
+        return skin.attach(garment);
     }
+
+    private boolean clothDetail = true;
+    /** Distant actors may skip the contact solve; the garment then follows its attachment bone rigidly. */
+    public void setClothDetail(boolean enabled) { clothDetail = enabled; }
     public NativeNpcModel.LookLimits lookLimits() { return model.profile().lookLimits(); }
 
     private void add(float[][] channel, String bone, double x, double y, double z) {
@@ -217,6 +230,17 @@ public final class NativeNpcPose {
     public float eyelidClosure(int bone) {
         // Z is the authored visibility switch. Y scale lowers the lid from its upper edge.
         return positions[bone][2] < 0 ? Math.clamp(scales[bone][1], 0F, 1F) : 0F;
+    }
+
+    /** Every bone's inherited opacity in one pass (parents precede children), reused for a whole frame. */
+    public float[] boneOpacities(float[] out) {
+        int size = model.bones().size();
+        if (out == null || out.length < size) out = new float[size];
+        for (int i = 0; i < size; i++) {
+            int parent = model.bones().get(i).parent();
+            out[i] = (parent >= 0 ? out[parent] : 1F) * (opacity.isEmpty() ? 1F : opacity.getOrDefault(i, 1F));
+        }
+        return out;
     }
 
     public float opacity(int bone) {

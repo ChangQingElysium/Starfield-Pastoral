@@ -2,7 +2,6 @@ package com.stardew.craft.client.renderer.entity;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
-import com.mojang.math.Axis;
 import com.stardew.craft.StardewCraft;
 import com.stardew.craft.entity.mastery.PrismaticButterflyEntity;
 import net.minecraft.client.Minecraft;
@@ -16,22 +15,11 @@ import net.minecraft.util.Mth;
 import org.joml.Matrix4f;
 
 public class PrismaticButterflyRenderer extends EntityRenderer<PrismaticButterflyEntity> {
-    private static final ResourceLocation TEXTURE = ResourceLocation.fromNamespaceAndPath(
-        StardewCraft.MODID,
-        "textures/entity/mastery/critters.png"
-    );
     private static final ResourceLocation CURSORS = ResourceLocation.fromNamespaceAndPath(
         StardewCraft.MODID,
         "textures/gui/cursors_1_6.png"
     );
-    private static final ResourceLocation POWDER_TEXTURE = ResourceLocation.fromNamespaceAndPath(
-        StardewCraft.MODID,
-        "textures/entity/pet/butterfly_powder_effect.png"
-    );
-    private static final int TEXTURE_WIDTH = 320;
-    private static final int TEXTURE_HEIGHT = 640;
     private static final int CURSORS_SIZE = 512;
-    private static final int[] PRISMATIC_FRAMES = {395, 396, 395, 394};
 
     public PrismaticButterflyRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -39,7 +27,7 @@ public class PrismaticButterflyRenderer extends EntityRenderer<PrismaticButterfl
 
     @Override
     public ResourceLocation getTextureLocation(@SuppressWarnings("null") PrismaticButterflyEntity entity) {
-        return TEXTURE;
+        return entity.isVisualOnly() ? ButterflyModels.colour(entity.isPowderVisual() ? 169 : entity.getBaseFrame()) : ButterflyModels.PEARL;
     }
 
     @SuppressWarnings("null")
@@ -51,62 +39,29 @@ public class PrismaticButterflyRenderer extends EntityRenderer<PrismaticButterfl
             return;
         }
 
+        boolean prism = !entity.isVisualOnly();
+        float time = entity.tickCount + partialTick;
+        float size = entity.isCapturing() ? .76f : prism ? .83f : .69f;
+        int colour = prism ? 0xFF000000 | Mth.hsvToRgb((time % 140) / 140,.65f,1) : 0xFFFFFFFF;
+        int variation = entity.getBaseFrame();
         if (entity.isPowderVisual()) {
-            renderPowderVisual(entity, partialTick, poseStack, buffer, mc);
-            super.render(entity, entityYaw, partialTick, poseStack, buffer, 0xF000F0);
-            return;
+            float life = Mth.clamp(time / entity.visualLifetimeTicks(),0,1);
+            size = .35f + life * .1f;
+            variation = 169;
+            colour = (Math.round(191*(1-life))<<24) | 0xFFFFFF;
         }
-
-        int frame = entity.isFestivalVisual() ? entity.festivalFrame() : entity.isVisualOnly()
-            ? entity.getBaseFrame() + ((entity.tickCount / 4) % 2)
-            : PRISMATIC_FRAMES[((entity.tickCount / 3) % PRISMATIC_FRAMES.length + PRISMATIC_FRAMES.length) % PRISMATIC_FRAMES.length];
-        int frameX = (frame % 20) * 16;
-        int frameY = (frame / 20) * 16;
-        float u0 = frameX / (float) TEXTURE_WIDTH;
-        float v0 = frameY / (float) TEXTURE_HEIGHT;
-        float u1 = (frameX + 16) / (float) TEXTURE_WIDTH;
-        float v1 = (frameY + 16) / (float) TEXTURE_HEIGHT;
-
-        int red = 255;
-        int green = 255;
-        int blue = 255;
-        if (!entity.isVisualOnly()) {
-            int color = Mth.hsvToRgb(((entity.tickCount + partialTick) % 140.0f) / 140.0f, 0.85f, 1.0f);
-            red = (color >> 16) & 0xFF;
-            green = (color >> 8) & 0xFF;
-            blue = color & 0xFF;
+        if (entity.getBurstTicks() <= 0) {
+            ButterflyModels.draw(poseStack,buffer,prism || entity.isPowderVisual() ? 0xF000F0 : packedLight,
+                    OverlayTexture.NO_OVERLAY,prism,variation,entity.isCapturing(),
+                    Mth.rotLerp(partialTick,entity.yRotO,entity.getYRot()),size,(time+entity.getId()%13)/20,colour);
         }
-
-        poseStack.pushPose();
-        poseStack.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
-        float size = entity.isCapturing() ? 0.92f : 1.0f;
-        poseStack.scale(size, size, size);
-
-        VertexConsumer consumer = buffer.getBuffer(RenderType.entityCutoutNoCull(TEXTURE));
-        Matrix4f pose = poseStack.last().pose();
-        int alpha = entity.getBurstTicks() > 0 ? 0 : 255;
-        if (alpha > 0) {
-            quad(consumer, pose, -0.5f, -0.5f, 0.5f, 0.5f, u0, v0, u1, v1, red, green, blue, alpha);
+        if (prism) {
+            poseStack.pushPose();
+            poseStack.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
+            renderSparkles(entity,partialTick,poseStack,buffer);
+            poseStack.popPose();
         }
-        renderSparkles(entity, partialTick, poseStack, buffer);
-
-        poseStack.popPose();
-        super.render(entity, entityYaw, partialTick, poseStack, buffer, 0xF000F0);
-    }
-
-    private static void renderPowderVisual(PrismaticButterflyEntity entity, float partialTick,
-                                           PoseStack poseStack, MultiBufferSource buffer, Minecraft mc) {
-        float life = Mth.clamp((entity.tickCount + partialTick) / entity.visualLifetimeTicks(), 0.0F, 1.0F);
-        float size = 0.44F + life * 0.12F;
-        int alpha = (int) (191.0F * (1.0F - life));
-        poseStack.pushPose();
-        poseStack.mulPose(mc.getEntityRenderDispatcher().cameraOrientation());
-        poseStack.mulPose(Axis.ZP.rotationDegrees((entity.getId() * 47.0F + entity.tickCount * 2.0F) % 360.0F));
-        Matrix4f pose = poseStack.last().pose();
-        VertexConsumer consumer = buffer.getBuffer(RenderType.entityTranslucent(POWDER_TEXTURE));
-        quad(consumer, pose, -size / 2.0F, -size / 2.0F, size / 2.0F, size / 2.0F,
-                0.0F, 0.0F, 1.0F, 1.0F, 255, 255, 255, alpha);
-        poseStack.popPose();
+        super.render(entity,entityYaw,partialTick,poseStack,buffer,packedLight);
     }
 
     private static void renderSparkles(PrismaticButterflyEntity entity, float partialTick, PoseStack poseStack, MultiBufferSource buffer) {

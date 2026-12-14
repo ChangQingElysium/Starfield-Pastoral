@@ -397,6 +397,9 @@ public final class ModSounds {
 
     // ─── Crow / Bird ───
     /** SDV cue "crow" — a singular crow caw. */
+    public static final DeferredHolder<SoundEvent, SoundEvent> RACCOON_WINDSTORM = register("raccoon_windstorm");
+    public static final DeferredHolder<SoundEvent, SoundEvent> RACCOON_SONG = register("raccoon_song");
+    public static final DeferredHolder<SoundEvent, SoundEvent> FOREST_RACCOON = register("forest_raccoon");
     public static final DeferredHolder<SoundEvent, SoundEvent> CROW_CAW  = register("crow_caw");
     /** SDV cue "batFlap" — wings flapping (used by crows in SDV). */
     public static final DeferredHolder<SoundEvent, SoundEvent> CROW_FLAP = register("crow_flap");

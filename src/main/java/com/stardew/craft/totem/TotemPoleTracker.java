@@ -18,17 +18,19 @@ import java.util.Map;
 
 /**
  * 全局图腾柱注册表 — 以 SavedData 形式存储在 Stardew 维度中。
- * 每个图腾柱拥有唯一 int ID（0 为系统柱，>0 为玩家放置）。
+ * 每个图腾柱拥有唯一 int ID；历史系统柱保留 0–3，玩家柱从 4 起。
  */
 @SuppressWarnings("null")
 public class TotemPoleTracker extends SavedData {
 
     private static final String DATA_NAME = "stardewcraft_totem_poles";
 
+    private static final int FIRST_PLAYER_ID = 4;
+
     public record PoleEntry(BlockPos pos, String name, TotemType type, boolean systemPole) {}
 
     private final Map<Integer, PoleEntry> poles = new HashMap<>();
-    private int nextId = 3; // 0/1/2 保留给系统柱
+    private int nextId = FIRST_PLAYER_ID;
 
     public TotemPoleTracker() {
         super();
@@ -41,11 +43,9 @@ public class TotemPoleTracker extends SavedData {
         return poles.get(id);
     }
 
-    /** 获取指定类型的系统柱（ID 0 组中对应类型） */
+    /** 获取指定类型的系统柱 */
     @Nullable
     public PoleEntry getDefaultPole(TotemType type) {
-        // 系统柱以 type.ordinal() 的负值存储 (-1, -2, -3)，0 不使用
-        // 简化：遍历找 systemPole && type 匹配
         for (PoleEntry entry : poles.values()) {
             if (entry.systemPole() && entry.type() == type) {
                 return entry;
@@ -117,7 +117,7 @@ public class TotemPoleTracker extends SavedData {
 
     private static TotemPoleTracker load(CompoundTag tag, HolderLookup.Provider registries) {
         TotemPoleTracker tracker = new TotemPoleTracker();
-        tracker.nextId = tag.getInt("nextId");
+        tracker.nextId = Math.max(FIRST_PLAYER_ID, tag.getInt("nextId"));
         ListTag list = tag.getList("poles", Tag.TAG_COMPOUND);
         for (int i = 0; i < list.size(); i++) {
             CompoundTag entry = list.getCompound(i);

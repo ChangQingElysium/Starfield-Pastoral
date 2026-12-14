@@ -17,21 +17,36 @@ final class TownDoorSodiumLists {
     private Constructor<?> sortedConstructor;
     private Constructor<?> regionConstructor;
 
-    Object copy(Object source) throws ReflectiveOperationException {
+    /** Only reuse the previous private snapshot of this same view, never Sodium's shared empty list. */
+    @SuppressWarnings("unchecked")
+    Object copy(Object source, Object previous) throws ReflectiveOperationException {
+        if (source == previous) return previous;
         if (lists == null) resolve(source.getClass());
         var originals = (ObjectArrayList<?>) lists.get(source);
-        var copies = new ObjectArrayList<Object>(originals.size());
-        for (Object original : originals) {
-            Object copy = regionConstructor.newInstance(region.get(original));
+        var copies = previous == null ? new ObjectArrayList<Object>(originals.size())
+                : (ObjectArrayList<Object>) lists.get(previous);
+        for (int i = 0; i < originals.size(); i++) {
+            Object original = originals.get(i);
+            Object owner = region.get(original);
+            Object copy = i < copies.size() ? copies.get(i) : null;
+            // Visibility order can change on any frame. A ChunkRenderList permanently
+            // references its RenderRegion and must never be reused for another region.
+            if (copy == null || region.get(copy) != owner) {
+                copy = regionConstructor.newInstance(owner);
+                if (i == copies.size()) copies.add(copy);
+                else copies.set(i, copy);
+            }
             for (Field array : arrays) {
                 Object from = array.get(original);
-                Object to = array.get(copy);
-                System.arraycopy(from, 0, to, 0, Array.getLength(from));
+                System.arraycopy(from, 0, array.get(copy), 0, Array.getLength(from));
             }
-            for (Field scalar : scalars) scalar.set(copy, scalar.get(original));
-            copies.add(copy);
+            for (Field scalar : scalars) {
+                if (scalar.getType() == int.class) scalar.setInt(copy, scalar.getInt(original));
+                else scalar.set(copy, scalar.get(original));
+            }
         }
-        return sortedConstructor.newInstance(copies);
+        if (copies.size() > originals.size()) copies.size(originals.size());
+        return previous == null ? sortedConstructor.newInstance(copies) : previous;
     }
 
     private void resolve(Class<?> sorted) throws ReflectiveOperationException {
