@@ -234,7 +234,8 @@ BLOCK_ENTITY_LOAD_CLASSES = {
         "TimedProductionBlockEntity", "FeedTroughBlockEntity", "FishPondBucketBlockEntity",
         "WardrobeBlockEntity", "ScarecrowBlockEntity", "PortalTriggerBlockEntity", "AutoFeedTroughBlockEntity",
         "FridgeBlockEntity", "AquariumBlockEntity", "FishMarketCrateBlockEntity", "PlacedFishBlockEntity",
-        "AnimalProduceSpotBlockEntity", "FriendshipDoorBlockEntity", "PillarGeoBlockEntity", "WizardBuildingBlockEntity")],
+        "AnimalProduceSpotBlockEntity", "FriendshipDoorBlockEntity", "PillarGeoBlockEntity", "WizardBuildingBlockEntity",
+        "TotemPoleBlockEntity", "DailyStatueBlockEntity", "ParkedVehicleBlockEntity")],
     "com/stardew/craft/templates/TemplateBlockEntity.java",
 }
 DATA_MAP_CALLERS = {
@@ -1331,12 +1332,42 @@ def convert(source: str, relative: str = "") -> tuple[str, dict[str, int]]:
         changes["GameTest.FabricBlockCapabilities"] = count
     if relative in {"com/stardew/craft/gametest/" + name + ".java" for name in (
             "DedicatedLoginGameTests", "PetAddonApiGameTests", "PetInitialAdoptionGameTests",
-            "PetInteractionGameTests", "PetRefinementGameTests")}:
+            "PetInteractionGameTests", "PetRefinementGameTests")} | {
+            "com/stardew/craft/npc/runtime/LewisMenuServerGameTests.java"}:
         source = re.sub(r"(?m)^import net\.neoforged\.neoforge\.network\.connection\.ConnectionType;\s*\n", "", source)
         # Native/FAPI payload codecs use the registry buffer directly; the
         # NeoForge-only third constructor argument selects no Fabric protocol.
         source, count = re.subn(r",\s*(?:net\.neoforged\.neoforge\.network\.connection\.)?ConnectionType\.NEOFORGE\b", "", source)
         changes["GameTest.nativeRegistryCodecBuffers"] = count
+    if relative == "com/stardew/craft/menu/ModMenuTypes.java":
+        # Fabric opens buffer-built menus through FAPI's extended menu type.
+        source, count = re.subn(r"\bnet\.neoforged\.neoforge\.common\.extensions\.IMenuTypeExtension\.create\(",
+                "com.stardew.craft.platform.fabric.menu.BufferMenus.create(", source)
+        if count != 1:
+            raise ValueError("Review the buffer-built menu registrations: " + relative)
+        changes["Menu.extendedMenuType"] = count
+    if relative == "com/stardew/craft/forest/RaccoonMenu.java":
+        source, count = re.subn(r"\bplayer\.openMenu\((new SimpleMenuProvider\(\(id, inv, p\) ->)",
+                r"com.stardew.craft.platform.fabric.menu.BufferMenus.open(player, \1", source)
+        if count != 1:
+            raise ValueError("Review the raccoon request menu opening: " + relative)
+        changes["Menu.extendedMenuOpen"] = count
+    if relative == "com/stardew/craft/forest/RaccoonStumpGameTests.java":
+        # The visitor checks the opening bytes that FAPI would send to the client.
+        old = ("@Override public java.util.OptionalInt openMenu(net.minecraft.world.MenuProvider provider,\n"
+               "                java.util.function.Consumer<net.minecraft.network.RegistryFriendlyByteBuf> writer) {\n"
+               "            var buffer = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.buffer(), registryAccess());\n"
+               "            try {\n"
+               "                writer.accept(buffer);\n")
+        new = ("@Override public java.util.OptionalInt openMenu(net.minecraft.world.MenuProvider provider) {\n"
+               "            byte[] opening = com.stardew.craft.platform.fabric.menu.BufferMenus.openingData(provider, this);\n"
+               "            if (opening == null) return super.openMenu(provider);\n"
+               "            var buffer = new net.minecraft.network.RegistryFriendlyByteBuf(io.netty.buffer.Unpooled.wrappedBuffer(opening), registryAccess());\n"
+               "            try {\n")
+        if source.count(old) != 1:
+            raise ValueError("Review the raccoon visitor menu check: " + relative)
+        source = source.replace(old, new)
+        changes["GameTest.extendedMenuOpen"] = 1
     if relative == "com/stardew/craft/blockentity/StorageChestBlockEntity.java":
         source, count = re.subn(r"(?m)^\s*level\.invalidateCapabilities\(worldPosition\);", "", source)
         if count != 1:

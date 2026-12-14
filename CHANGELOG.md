@@ -2,16 +2,20 @@
 
 ## 0.7.1
 
-- 武器特效继续重做：矮人匕首、生锈的剑、钢制轻剑、木剑、海盗剑、银刀、弯刀、铁刃、彩虹猫之刃、骨剑、阔剑、昆虫头、钢刀、矮人剑、铁制短剑、疾风利剑、飞贼之胫、暗影匕首等武器的挥砍、刀光、命中和技能表现重新制作，加入 3D 碎屑和光效。重做尚未全部完成，后续版本继续。
-- Weapon effects rework continues: swings, trails, hits and skills redone for the Dwarf Dagger, Rusty Sword, Steel Smallsword, Wooden Blade, Pirate's Sword, Silver Saber, Cutlass, Iron Edge, Meowmere, Bone Sword, Claymore, Insect Head, Steel Falchion, Dwarf Sword, Iron Dirk, Wind Spire, Burglar's Shank, Shadow Dagger and others, with 3D debris and light. The rework is not finished yet and continues in later versions.
-- 莉亚小屋和海莉与艾米丽家的室内按原版重新装修。
-- Leah's Cottage and Haley and Emily's house have been refurnished after the original interiors.
-- 新增和调整了野外小动物、季节装饰与若干互动物件。
-- Added and adjusted wildlife, seasonal decorations and several interactive objects.
-- 修复了大量问题。
-- Fixed many bugs.
-- 网络协议版本更新，0.7.1 客户端和服务端需要配套使用。
-- The network protocol changed: 0.7.1 clients and servers must match.
+- 武器特效继续重做：森林剑、精灵之刃、圣剑、圣堂之刃、黑曜石之刃、骨化剑、黑暗剑、淬火阔剑、水晶匕首、蛇形邪剑、海王星大剑、矮人匕首、生锈的剑、钢制轻剑、木剑、海盗剑、镀银军刀、弯刀、铁刃、彩虹猫之刃、骨剑、双刃大剑、昆虫头部、钢刀、矮人剑、铁制短剑、疾风利剑、飞贼之胫和暗影匕首的挥砍、刀光、命中与技能表现重新制作，加入立体碎屑、光效和音效。重做尚未全部完成，部分武器后续还会调整。
+- Weapon effects rework continues: swings, trails, hits and skills redone for the Forest Sword, Elf Blade, Holy Blade, Templar's Blade, Obsidian Edge, Ossified Blade, Dark Sword, Tempered Broadsword, Crystal Dagger, Wicked Kris, Neptune's Glaive, Dwarf Dagger, Rusty Sword, Steel Smallsword, Wooden Blade, Pirate's Sword, Silver Saber, Cutlass, Iron Edge, Meowmere, Bone Sword, Claymore, Insect Head, Steel Falchion, Dwarf Sword, Iron Dirk, Wind Spire, Burglar's Shank and Shadow Dagger, with 3D debris, light and sound. The rework is not finished; some weapons will still change.
+- 莉亚小屋和海莉与艾米丽家的室内按原版重新布置。
+- Leah's Cottage and Haley and Emily's house are refurnished after the original interiors.
+- 山谷里多了松鼠、负鼠、野蛙、岸蟹、蝴蝶、萤火虫和果蝠。绿雨会长出巨型蕨。
+- Squirrels, opossums, wild frogs, shore crabs, butterflies, fireflies and fruit bats now live in the valley. Green rain grows giant ferns.
+- 浣熊一家的季节委托、浣熊商店扩建和“热心邻居”成就；多名玩家可以一起完成第一个委托。
+- The raccoon family's seasonal requests, the expanded raccoon shop and the Good Neighbors achievement. Several players can share the first request.
+- 电影院零食、观影反应和影片旁白改为随语言显示。
+- Movie theater snacks, reactions and film narration now follow the game language.
+- 修复：炸弹炸开树枝按方块本身的掉落给木头；赌场楼梯可以走回绿洲；同种晶洞的产出不再雷同；送货委托只来自已结识、当时在场的村民；森林树桩会清除整片占地；旧下水道恢复双向通行；草原农场的起始小鸡会吃饲槽里的干草；风暴天气在登出和联机后保持；书商的交易台只在他来访的日子、在摊位前开放。
+- Fixes: blasted twigs drop wood like a broken one; the casino stairs lead back to the oasis; cracking the same geode kind gives varied treasure; delivery requests only come from villagers you have met who are around; forest stumps clear their whole footprint; the old sewer routes work both ways again; Meadowlands starter chickens eat hay from their troughs; windstorms survive logging out and multiplayer; the bookseller's trade desk opens only at his stall on a visiting day.
+- 网络协议版本更新，客户端和服务端都需要 0.7.1。
+- The network protocol changed; clients and servers both need 0.7.1.
 
 ## 0.7.0fix4
 

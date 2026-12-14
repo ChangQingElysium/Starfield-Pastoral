@@ -1,21 +1,17 @@
-// Upstream-SHA256: 8d2fbfe22ed68e8b25738b4ed09483ba0a46d2e0f75e9499fa75565da1e741b5
+// Upstream-SHA256: b197692c4e768517143dd272c536ee061d6eee668cd6f5fbffad820c1defa5f2
 package com.stardew.craft.blockentity;
 
-
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import com.stardew.craft.block.utility.DailyStatueBlock;
+import com.stardew.craft.npc.data.NpcDataRegistry;
+import com.stardew.craft.npc.runtime.VanillaGiftTasteResolver;
 import com.stardew.craft.item.ModItems;
 import com.stardew.craft.time.StardewTimeManager;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
-import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
@@ -23,12 +19,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.items.IItemHandler;
 
 import javax.annotation.Nullable;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
 import java.util.Locale;
 import java.util.Map;
-import java.util.Random;
 
 /** Persistent output state for the two daily production statues. */
 public final class DailyStatueBlockEntity extends BlockEntity
@@ -54,13 +46,6 @@ public final class DailyStatueBlockEntity extends BlockEntity
                     && old_lastDayIndex == lastDayIndex;
         }
     }
-
-    private static final String BIRTHDAYS =
-            "data/stardewcraft/npc/events/npc_birthdays.json";
-    private static final String GIFT_TASTES =
-            "data/stardewcraft/npc/vanilla/data/npc_gift_tastes.json";
-    private static final String OBJECTS =
-            "data/stardewcraft/npc/vanilla/data/objects.json";
     private static final Map<String, Integer> SEASONS = Map.of(
             "spring", 0, "summer", 1, "fall", 2, "winter", 3);
 
@@ -77,6 +62,18 @@ public final class DailyStatueBlockEntity extends BlockEntity
         ENDLESS_FORTUNE
     }
 
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        if (level != null && !level.isClientSide && getBlockState().getBlock() instanceof DailyStatueBlock block) {
+            level.scheduleTick(worldPosition, block, 1);
+        }
+    }
+
+    private boolean isEndlessFortune() {
+        return getBlockState().getBlock() instanceof DailyStatueBlock block && block.kind() == Kind.ENDLESS_FORTUNE;
+    }
+
     public static void serverTick(Level level, BlockPos pos, BlockState state,
                                   DailyStatueBlockEntity statue) {
         long today = dayIndex();
@@ -89,12 +86,9 @@ public final class DailyStatueBlockEntity extends BlockEntity
             return;
         }
         statue.lastDayIndex = today;
-        Kind kind = state.getBlock() instanceof DailyStatueBlock dailyStatue
-                ? dailyStatue.kind()
-                : Kind.PERFECTION;
         // Data/Machines: Endless Fortune clears yesterday's uncollected
         // output overnight; Perfection keeps its existing ore until collected.
-        if (statue.product.isEmpty() || kind == Kind.ENDLESS_FORTUNE) {
+        if (statue.product.isEmpty() || statue.isEndlessFortune()) {
             statue.product = statue.createDailyOutput(today);
             statue.syncToClient();
         } else {
@@ -126,11 +120,8 @@ public final class DailyStatueBlockEntity extends BlockEntity
             return;
         }
         long today = dayIndex();
-        Kind kind = getBlockState().getBlock() instanceof DailyStatueBlock dailyStatue
-                ? dailyStatue.kind()
-                : Kind.PERFECTION;
         lastDayIndex = today;
-        if (product.isEmpty() || kind == Kind.ENDLESS_FORTUNE) {
+        if (product.isEmpty() || isEndlessFortune()) {
             product = createDailyOutput(today + days);
         }
         syncToClient();
@@ -204,18 +195,14 @@ public final class DailyStatueBlockEntity extends BlockEntity
     }
 
     private ItemStack createDailyOutput(long today) {
-        Kind kind = getBlockState().getBlock() instanceof DailyStatueBlock statue
-                ? statue.kind()
-                : Kind.PERFECTION;
-        Random random = new Random(today * 0x9E3779B97F4A7C15L ^ worldPosition.asLong());
-        if (kind == Kind.PERFECTION) {
-            return new ItemStack(ModItems.IRIDIUM_ORE.get(), 2 + random.nextInt(7));
+        if (!isEndlessFortune()) {
+            return new ItemStack(ModItems.IRIDIUM_ORE.get(), 2 + level.random.nextInt(7));
         }
-        ItemStack birthdayGift = birthdayGift();
+        ItemStack birthdayGift = birthdayGift(today);
         if (!birthdayGift.isEmpty()) {
             return birthdayGift;
         }
-        return switch (random.nextInt(4)) {
+        return switch (level.random.nextInt(4)) {
             case 0 -> new ItemStack(ModItems.DIAMOND.get());
             case 1 -> new ItemStack(ModItems.IRIDIUM_BAR.get());
             case 2 -> new ItemStack(ModItems.OMNI_GEODE.get());
@@ -223,77 +210,24 @@ public final class DailyStatueBlockEntity extends BlockEntity
         };
     }
 
-    private static ItemStack birthdayGift() {
-        StardewTimeManager time = StardewTimeManager.get();
-        JsonObject birthdays = read(BIRTHDAYS);
-        JsonObject tastes = read(GIFT_TASTES);
-        JsonObject objects = read(OBJECTS);
-        if (birthdays == null || tastes == null || objects == null
-                || !birthdays.has("birthdays")) {
-            return ItemStack.EMPTY;
-        }
-        String birthdayNpc = null;
-        for (Map.Entry<String, JsonElement> entry
-                : birthdays.getAsJsonObject("birthdays").entrySet()) {
-            JsonObject birthday = entry.getValue().getAsJsonObject();
-            if (birthday.has("min_year") && time.getCurrentYear() < birthday.get("min_year").getAsInt()) continue;
-            Integer season = SEASONS.get(birthday.get("season").getAsString()
-                    .toLowerCase(Locale.ROOT));
-            if (season != null && season == time.getCurrentSeason()
-                    && birthday.get("day").getAsInt() == time.getCurrentDay()) {
-                birthdayNpc = entry.getKey();
-                break;
-            }
-        }
-        if (birthdayNpc == null) {
-            return ItemStack.EMPTY;
-        }
-        String currentBirthdayNpc = birthdayNpc;
-        String tasteKey = tastes.keySet().stream()
-                .filter(key -> key.equalsIgnoreCase(currentBirthdayNpc))
-                .findFirst().orElse(null);
-        if (tasteKey == null) {
-            return ItemStack.EMPTY;
-        }
-        String[] fields = tastes.get(tasteKey).getAsString().split("/", -1);
-        if (fields.length < 2 || fields[1].isBlank()) {
-            return ItemStack.EMPTY;
-        }
-        for (String objectId : fields[1].trim().split("\\s+")) {
-            JsonObject object = objects.has(objectId) && objects.get(objectId).isJsonObject()
-                    ? objects.getAsJsonObject(objectId)
-                    : null;
-            if (object == null || !object.has("Name")) {
-                continue;
-            }
-            String path = object.get("Name").getAsString()
-                    .toLowerCase(Locale.ROOT)
-                    .replaceAll("[^a-z0-9]+", "_")
-                    .replaceAll("^_+|_+$", "");
-            Item item = BuiltInRegistries.ITEM.get(
-                    ResourceLocation.fromNamespaceAndPath("stardewcraft", path));
-            if (item != null && item != net.minecraft.world.item.Items.AIR) {
-                return new ItemStack(item);
+    private static ItemStack birthdayGift(long today) {
+        JsonObject calendar = NpcDataRegistry.events().get("npc_birthdays");
+        if (calendar == null || !calendar.has("birthdays")) return ItemStack.EMPTY;
+        long zeroBased = today - 1;
+        int year = (int)(zeroBased / 112) + 1;
+        int season = (int)(zeroBased % 112) / 28;
+        int day = (int)(zeroBased % 28) + 1;
+        for (var entry : calendar.getAsJsonObject("birthdays").entrySet()) {
+            if (!entry.getValue().isJsonObject()) continue;
+            var birthday = entry.getValue().getAsJsonObject();
+            if (!birthday.has("season") || !birthday.has("day")
+                    || (birthday.has("min_year") && year < birthday.get("min_year").getAsInt())) continue;
+            Integer seasonIndex = SEASONS.get(birthday.get("season").getAsString().toLowerCase(Locale.ROOT));
+            if (seasonIndex != null && seasonIndex == season && birthday.get("day").getAsInt() == day) {
+                return VanillaGiftTasteResolver.firstLovedItem(entry.getKey());
             }
         }
         return ItemStack.EMPTY;
-    }
-
-    @Nullable
-    private static JsonObject read(String path) {
-        try (InputStream stream = DailyStatueBlockEntity.class.getClassLoader()
-                .getResourceAsStream(path)) {
-            if (stream == null) {
-                return null;
-            }
-            try (InputStreamReader reader =
-                         new InputStreamReader(stream, StandardCharsets.UTF_8)) {
-                JsonElement element = JsonParser.parseReader(reader);
-                return element.isJsonObject() ? element.getAsJsonObject() : null;
-            }
-        } catch (Exception ignored) {
-            return null;
-        }
     }
 
     private static long dayIndex() {
