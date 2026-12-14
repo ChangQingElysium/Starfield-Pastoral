@@ -14,6 +14,8 @@
 - Movie theater snacks, reactions and film narration now follow the game language.
 - 修复：炸弹炸开树枝按方块本身的掉落给木头；赌场楼梯可以走回绿洲；同种晶洞的产出不再雷同；送货委托只来自已结识、当时在场的村民；森林树桩会清除整片占地；旧下水道恢复双向通行；草原农场的起始小鸡会吃饲槽里的干草；风暴天气在登出和联机后保持；书商的交易台只在他来访的日子、在摊位前开放。
 - Fixes: blasted twigs drop wood like a broken one; the casino stairs lead back to the oasis; cracking the same geode kind gives varied treasure; delivery requests only come from villagers you have met who are around; forest stumps clear their whole footprint; the old sewer routes work both ways again; Meadowlands starter chickens eat hay from their troughs; windstorms survive logging out and multiplayer; the bookseller's trade desk opens only at his stall on a visiting day.
+- 修复：木桶陈酿到铱星品质才出货，中途敲下仍保留当前品质；树液采集器的成品气泡对附近所有玩家及时显示；温室里空着的耕地可以用镐恢复成泥土后重新施肥；肥料施不上时会说明原因，保湿土壤会提示次日保持湿润的概率；电影院零食在开场后送到，大厅出口上方的墙面补齐；仅供开发的调试指令不再出现在玩家服务器上。
+- Fixes: casks pay out only at iridium quality, and knocking one loose early keeps the current quality; tapper product bubbles show up for every nearby player; empty greenhouse beds can be turned back into dirt with a pickaxe and fertilized again; fertilizer explains why it cannot be applied, and retaining soil states the chance it stays watered overnight; movie theater snacks arrive after the film starts, and the wall above the lobby exit is complete; development-only debug commands no longer appear on player servers.
 - 网络协议版本更新，客户端和服务端都需要 0.7.1。
 - The network protocol changed; clients and servers both need 0.7.1.
 
